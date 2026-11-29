@@ -23,7 +23,11 @@ from homeassistant.core import HomeAssistant
 from .browse_media import async_browse_media, async_browse_media_search
 from .const import DOMAIN
 from .hls_manager import is_live_tv_item, open_live_tv_hls_session
-from .media_strategy import MediaStrategy
+from .media_strategy import (
+    MediaStrategy,
+    async_resolve_cast_playback,
+    is_cast_media_player,
+)
 from .security import is_valid_item_id
 
 _LOGGER = logging.getLogger(__name__)
@@ -201,6 +205,35 @@ class JellyHAMediaSource(MediaSource):
             except Exception as err:
                 _LOGGER.error("Failed to open Live TV stream for %s: %s", item_id, err)
                 raise Unresolvable(f"Failed to open Live TV stream: {err}") from err
+
+        # Google Cast targets (e.g. Chromecast v1/v2/v3/Ultra/Google TV) cannot
+        # direct-play incompatible codecs (such as HEVC/H.265, 10-bit, EAC3/DTS 5.1,
+        # or FLAC on Gen 1). Route through MediaStrategy + HLS transcoding proxy so
+        # casting from HA's Media Browser works just like jellyha.play_on_chromecast.
+        target_media_player = getattr(item, "target_media_player", None)
+        if item_info and is_cast_media_player(self.hass, target_media_player):
+            try:
+                cast_playback = await async_resolve_cast_playback(
+                    self.hass,
+                    entry_id,
+                    api,
+                    item_info,
+                    item_id,
+                    target_media_player,
+                    user_id=user_id,
+                    filename=filename,
+                )
+                return PlayMedia(
+                    cast_playback["media_url"],
+                    cast_playback["content_type"],
+                )
+            except Exception as err:
+                _LOGGER.warning(
+                    "Cast strategy resolution failed for %s on %s, falling back to direct stream: %s",
+                    item_id,
+                    target_media_player,
+                    err,
+                )
 
         # Use signed proxy URL — no API key exposed to the client
         stream_path = api.get_stream_path(entry_id, item_id, item_type, filename=filename)

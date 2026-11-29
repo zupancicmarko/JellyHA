@@ -13,7 +13,9 @@ class MediaStrategy:
     @staticmethod
     def analyze_media(item: dict[str, Any]) -> dict[str, Any]:
         """Analyze media item to extract codec and dimension info."""
-        media_streams = item.get("MediaStreams", [])
+        media_streams = item.get("MediaStreams") or []
+        if not media_streams and "MediaSources" in item and item["MediaSources"]:
+            media_streams = item["MediaSources"][0].get("MediaStreams", [])
         info = {
             "container": (item.get("Container") or "unknown").lower(),
             "video_codec": "unknown",
@@ -767,4 +769,156 @@ class MediaStrategy:
         # If no artist provided, strip leading track numbers if present
         title_part = re.sub(r"^\d+[\s._-]+", "", clean_name).strip()
         return title_part or clean_name or "Unknown Track"
+
+
+def _sign_path_for_cast(hass: Any, path: str, expiration: Any) -> str:
+    """Sign a path using Home Assistant's persistent content user when available."""
+    from homeassistant.components.http.auth import async_sign_path
+
+    try:
+        return async_sign_path(hass, path, expiration, use_content_user=True)
+    except TypeError:
+        return async_sign_path(hass, path, expiration)
+
+
+def is_cast_media_player(hass: Any, entity_id: str | None) -> bool:
+    """Return True if the given entity_id belongs to Home Assistant's Google Cast integration."""
+    if not entity_id:
+        return False
+    try:
+        from homeassistant.helpers import entity_registry as er
+
+        registry = er.async_get(hass)
+        ent = registry.async_get(entity_id) if registry else None
+        if ent is not None:
+            return getattr(ent, "platform", None) == "cast"
+    except Exception:
+        pass
+    return False
+
+
+async def async_resolve_cast_playback(
+    hass: Any,
+    entry_id: str,
+    api: Any,
+    item: dict[str, Any],
+    item_id: str,
+    target_entity_id: str,
+    *,
+    user_id: str | None = None,
+    selected_sub: dict[str, Any] | None = None,
+    filename: str | None = None,
+) -> dict[str, Any]:
+    """Resolve codec-aware, HA-proxied playback URL and MIME type for a Google Cast target.
+
+    Returns relative Home Assistant proxy URLs (/api/jellyha/hls/... for transcoded HLS
+    streams or signed /api/jellyha/stream/... for Direct Play) so Jellyfin API keys are
+    never exposed and incompatible codecs (e.g. HEVC / EAC3 5.1 on Chromecast v1) are
+    transcoded automatically.
+    """
+    from datetime import timedelta
+    from urllib.parse import parse_qsl, urlencode, urlparse
+
+    from .const import DOMAIN
+    from .hls_manager import HlsSessionManager, _SENSITIVE_QUERY_KEYS
+
+    zc = None
+    try:
+        from homeassistant.components import zeroconf
+
+        zc = await zeroconf.async_get_instance(hass)
+    except Exception:
+        pass
+
+    model_name, _ = await hass.async_add_executor_job(
+        MediaStrategy.discover_chromecast_model, hass, target_entity_id, zc
+    )
+
+    media_source_id = None
+    if "MediaSources" in item and item["MediaSources"]:
+        media_source_id = item["MediaSources"][0].get("Id")
+
+    server_url = getattr(api, "_server_url", None) or getattr(api, "server_url", "")
+    api_key = getattr(api, "_api_key", None) or getattr(api, "api_key", "") or ""
+    item_type_str = item.get("Type") or "Video"
+
+    media_info = MediaStrategy.analyze_media(item)
+    raw_playback_info = MediaStrategy.get_playback_info(
+        server_url,
+        api_key,
+        item_id,
+        media_info,
+        model_name,
+        item_type=item_type_str,
+        selected_sub=selected_sub,
+        media_source_id=media_source_id,
+        user_id=user_id,
+    )
+
+    playback_info = dict(raw_playback_info)
+    raw_media_url = raw_playback_info.get("media_url", "")
+    parsed_media = urlparse(raw_media_url)
+    parsed_path = parsed_media.path.lstrip("/")
+
+    if parsed_path.lower().endswith(".m3u8"):
+        # Route HLS transcode through tokenized JellyHAHlsView
+        hls_manager = hass.data.get(DOMAIN, {}).get("hls_manager")
+        if not hls_manager:
+            hass.data.setdefault(DOMAIN, {})
+            hls_manager = HlsSessionManager(hass)
+            hass.data[DOMAIN]["hls_manager"] = hls_manager
+
+        clean_params: dict[str, str] = {}
+        for k, v in parse_qsl(parsed_media.query):
+            if k.lower() in _SENSITIVE_QUERY_KEYS:
+                continue
+            clean_params[k] = v
+
+        play_session_id = clean_params.get("PlaySessionId") or f"cast_{item_id[:12]}"
+        clean_params["PlaySessionId"] = play_session_id
+        hls_session = hls_manager.create_session(
+            entry_id=entry_id,
+            item_id=item_id,
+            play_session_id=play_session_id,
+            media_source_id=str(media_source_id or item_id),
+            server_url=server_url,
+            api_key=api_key,
+            api=api,
+            device_id=clean_params.get("DeviceId", "jellyha"),
+        )
+        hls_rel_path = (
+            parsed_path
+            if parsed_path.lower().startswith(("videos/", "audio/"))
+            else "master.m3u8"
+        )
+        proxied_media_url = (
+            f"/api/jellyha/hls/{hls_session.token}/{hls_rel_path}?{urlencode(clean_params)}"
+        )
+    else:
+        # Route DirectPlay through signed JellyHAStreamView
+        stream_type = "Audio" if item_type_str == "Audio" else "Video"
+        stream_path = api.get_stream_path(
+            entry_id,
+            item_id,
+            item_type=stream_type,
+            filename=filename,
+        )
+        proxied_media_url = _sign_path_for_cast(hass, stream_path, timedelta(hours=24))
+
+    playback_info["media_url"] = proxied_media_url
+
+    if (
+        raw_playback_info.get("vtt_url")
+        and raw_playback_info.get("subtitle_stream_index") is not None
+    ):
+        sub_idx = raw_playback_info["subtitle_stream_index"]
+        ms_id = media_source_id or item_id
+        sub_path = (
+            f"/api/jellyha/subtitles/{entry_id}/{item_id}/{sub_idx}"
+            f"?media_source_id={ms_id}"
+        )
+        playback_info["vtt_url"] = _sign_path_for_cast(hass, sub_path, timedelta(hours=24))
+
+    return playback_info
+
 

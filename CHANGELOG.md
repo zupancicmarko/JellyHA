@@ -5,6 +5,14 @@ All notable changes to JellyHA will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.11] - 2026-11-29
+
+### Fixed
+- **Chromecast Transcoding via Home Assistant Media Browser** ([#78](https://github.com/zupancicmarko/JellyHA/issues/78)):
+  - Routed Google Cast targets (`platform == "cast"`) resolved through `JellyHAMediaSource.async_resolve_media()` through the shared codec-aware `MediaStrategy` + tokenized HLS proxy (`async_resolve_cast_playback`).
+  - Fixes black-screen / `LOAD_FAILED` failures when casting incompatible video/audio codecs (such as HEVC/H.265, 10-bit video, EAC3/DTS/TrueHD 5.1+, or FLAC on legacy Chromecast Gen 1/2/3) directly from Home Assistant's Media Browser or `media_player.play_media` automations, while preserving Direct Play for compatible streams and leaving non-Cast players unchanged.
+  - Added `MediaSources[0].MediaStreams` fallback to `MediaStrategy.analyze_media()` and deduplicated Cast playback resolution between `media_source.py` and `services.py`.
+
 ## [1.7.10] - 2026-11-27
 
 ### Fixed
