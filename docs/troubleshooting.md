@@ -16,7 +16,7 @@ This error indicates that the frontend JavaScript card bundle was not yet loaded
    - Force reload your browser using `Ctrl + F5` (Windows/Linux) or `Cmd + Shift + R` (macOS).
    - Test in a Private / Incognito window or the Home Assistant mobile companion app.
 3. **Re-download Integration:**
-   - If installed via HACS: Go to HACS -> JellyHA -> three dots -> **Redownload**.
+   - If installed via Marketplace *(formerly HACS)*: Go to **Settings -> Marketplace -> JellyHA** -> three dots -> **Redownload**.
    - Restart Home Assistant after redownloading.
 
 ---

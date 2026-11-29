@@ -1,6 +1,6 @@
 # JellyHA
 
-[![HACS][hacs-badge]][hacs-url]
+[![Marketplace][marketplace-badge]][marketplace-url]
 [![GitHub Release][release-badge]][release-url]
 [![Buy Me A Coffee][coffee-badge]][coffee-url]
 
@@ -30,7 +30,7 @@ Jellyfin for Home Assistant
 - ▶️ In-Dashboard Browser Playback: Stream media directly within your Home Assistant dashboards with native Closed Captions (CC) and subtitle track support
 - 📱 Native Jellyfin Client Remote Control: 1-tap playback to official Jellyfin apps (Android TV, Google TV, Fire TV, Web, etc.) via native session control without Chromecast transcoding overhead
 - 🎯 Configurable Play Actions: Instant Browser playback, Native Jellyfin Client playback, Chromecast casting, or custom scripts in More Info
-- 📺 Cast media directly to Chromecast (Gen 1 supported)
+- 📺 Cast media directly to Chromecast (Gen 1 supported) with automatic codec detection & HLS transcoding from both Dashboard Cards and Media Browser
 - 📡 Live TV Support: Visual channel browsing in Media Browser
 - 🎵 Music Support
 - 📂 Full integration with Home Assistant Media Browser
@@ -42,7 +42,6 @@ Jellyfin for Home Assistant
 - 🔍 Built-in Search Bar with Title and Genre filtering
 - 🤖 Advanced automation triggers via custom sensors & services
 - 🌍 8 languages: English, German, French, Spanish, Italian, Dutch, Slovenian, Russian
-
 - 🚀 Multi-Instance Support: Run multiple servers concurrently
 
 ## Documentation
@@ -60,26 +59,22 @@ For detailed references, configuration options, entity catalogs, and services, e
 
 ## Installation
 
-JellyHA requires two setup steps: installing the integration and registering the dashboard card frontend resource.
+### Via Home Assistant Marketplace (Recommended)
 
-### Step 1: Install the Integration
-
-#### Via HACS (Recommended)
-
-Before installing JellyHA, ensure you have **HACS (Home Assistant Community Store)** installed. Please follow the [official HACS installation guide](https://www.hacs.xyz/docs/use/download/download/) if needed.
+[Home Assistant Marketplace](https://www.home-assistant.io/integrations/marketplace/) (formerly HACS) is built directly into Home Assistant 2026.11+.
 
 **Option A: Using the Quick Link**
 
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=zupancicmarko&repository=jellyha&category=Integration)
+[![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=zupancicmarko&repository=jellyha&category=integration)
 
 **Option B: Manual Search**
 
-1. Open **HACS** in Home Assistant.
+1. Open **Settings** -> **Marketplace** in Home Assistant *(or **HACS** on Home Assistant < 2026.11)*.
 2. In the search bar, type **JellyHA**.
 3. Select the **JellyHA** integration and click **Download**.
 4. **Restart Home Assistant**.
 
-#### Manual Installation
+### Manual Installation
 
 1. Copy `custom_components/jellyha` to your `config/custom_components/` directory.
 2. **Restart Home Assistant**.
@@ -172,9 +167,12 @@ idle_backdrop_cycle: true # Enable ambient media slideshow when nothing is playi
 
 👉 **[See full Now Playing Card configuration in docs/cards.md](docs/cards.md#now-playing-card-customjellyha-now-playing-card)**
 
-#### 🔄 Migrating from Legacy Now Playing Sensors to Media Players
+<details>
+<summary><b>🔄 Migrating from Legacy Now Playing Sensors (pre-v1.3.0) to Media Players</b></summary>
 
-Starting in **JellyHA v1.3.0**, per-user `media_player.jellyha_user_<user>` entities (and per-device `media_player.jellyha_device_<device>`) are the primary, official entities for tracking and controlling playback. Legacy `sensor.jellyha_now_playing_<user>` entities remain active for backward compatibility until **v2.0.0**.
+<br>
+
+Starting in **JellyHA v1.3.0**, per-user `media_player.jellyha_user_<user>` entities (and per-device `media_player.jellyha_device_<device>`) are the primary entities for tracking and controlling playback. Legacy `sensor.jellyha_now_playing_<user>` entities remain active for backward compatibility until **v2.0.0**.
 
 **Migrating existing cards requires changing only one line:**
 
@@ -186,12 +184,11 @@ title: Now Playing
 show_background: true
 ```
 
-**Why this migration is 100% safe and non-breaking:**
-- **Exact Visual & Feature Parity**: `custom:jellyha-now-playing-card` provides identical styling, dynamic fanart backdrops, poster art, season/episode badges (`S01E05`), IMDB/TMDB ratings, elapsed/remaining runtime, live scrubbing, and tap-to-rewind.
-- **Identical State Values**: `media_player.jellyha_user_<user>` outputs the exact same state values (`playing`, `paused`, `idle`). Any dashboard conditional visibility rules (e.g. `state: playing` or `state_not: idle`) continue to work seamlessly without modifying your conditions.
-- **Direct Playback Controls**: Enables native Home Assistant services (`media_player.media_play_pause`, `media_player.media_seek`, `media_player.media_stop`), physical client device tracking (`media_player.jellyha_device_<device_name>`), and voice commands via Home Assistant Assist. Existing installations preserve legacy entity IDs without breaking.
+- **Exact Visual & Feature Parity**: Identical styling, dynamic fanart backdrops, poster art, season/episode badges, ratings, and live scrubbing.
+- **Identical State Values**: Outputs the same states (`playing`, `paused`, `idle`), so conditional visibility rules continue to work unchanged.
+- **Direct Playback Controls**: Enables native Home Assistant media player services, physical client device tracking, and Assist voice commands.
 
-👉 **[See full Now Playing Card options in docs/cards.md](docs/cards.md)**
+</details>
 
 ## Media Browser
 
@@ -200,7 +197,7 @@ JellyHA integrates natively with Home Assistant's Media Browser:
 1. Open **Media** in the Home Assistant sidebar.
 2. Select **JellyHA**.
 3. Choose your server (if multiple are connected).
-4. Browse your media with instant 1-tap playback to your browser or Cast players:
+4. Browse your media with instant 1-tap playback to your browser or Cast players (with automatic Chromecast codec detection & HLS transcoding, including Gen 1):
    - 🎬 **Movies & TV Series**: Unwatched items and Next Up episodes.
    - 📦 **Collections / BoxSets**: 1-tap playback automatically resolves and plays the first movie.
    - 📡 **Live TV Channels**: Authenticated channel logos, channel numbers, and live stream tuning.
@@ -216,7 +213,7 @@ Explore ready-to-use recipes in the dedicated **[Examples & Cookbook Library](ex
 - **[Cinema Lighting Experience](examples/automations/cinema_lighting_segments.yaml)**: Dims lights on playback and raises lights when credits roll.
 - **[New Media Push Notification](examples/automations/new_movie_notification.yaml)**: Sends mobile notifications with artwork and dynamic range badges when new media is added.
 - **[Play on Android TV / Wholphin (ADB)](examples/scripts/card_action_play_on_wholpin.yaml)**: Card click action to play directly on Wholphin via ADB without confirmation prompts.
-- **[Cast with Custom Subtitles](examples/scripts/card_action_cast_with_subtitles.yaml)**: Routes library card clicks to Chromecast with prioritized subtitle selection (e.g. `sl, en`) and automatic server-side transcode burn-in.
+- **[Cast with Custom Subtitles](examples/scripts/card_action_cast_with_subtitles.yaml)**: Routes library card clicks to Chromecast with prioritized subtitle selection (e.g. `sl, en`) and automatic WebVTT sidecar / bitmap burn-in handling.
 - **[Play on Apple TV (Infuse)](examples/scripts/card_action_play_on_apple_tv.yaml)**: Routes library card clicks to Apple TV.
 - **[Play on Kodi (JellyCon & Direct Path)](examples/scripts/card_action_play_on_kodi.yaml)**: Routes library card clicks to Kodi via JellyCon streaming or direct file path.
 - **[System & Library Monitoring Stack](examples/dashboards/system_monitoring_card.yaml)**: Lovelace dashboard with server health, storage percentage meters, and library breakdown.
@@ -249,8 +246,8 @@ MIT
 **Personal Use Only**  
 This integration is provided as a neutral interface for your private media library. JellyHA does not provide, facilitate, or encourage the use of unauthorized or pirated content. By using this software, you agree that you are solely responsible for the legality of the media you host and stream.
 
-[hacs-badge]: https://img.shields.io/badge/HACS-Custom-orange.svg
-[hacs-url]: https://github.com/hacs/integration
+[marketplace-badge]: https://img.shields.io/badge/Home%20Assistant-Marketplace-41BDF5.svg
+[marketplace-url]: https://www.home-assistant.io/integrations/marketplace/
 [release-badge]: https://img.shields.io/github/v/release/zupancicmarko/jellyha
 [release-url]: https://github.com/zupancicmarko/jellyha/releases
 [my-ha-badge]: https://my.home-assistant.io/badges/config_flow_start.svg
