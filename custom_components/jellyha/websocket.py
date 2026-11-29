@@ -498,6 +498,23 @@ async def websocket_get_item(
             if current_prog.get("Name"):
                 item["current_program"] = current_prog["Name"]
 
+        # Include typed MediaSegments (Intro, Recap, Outro, etc.) for Skip Segment UI on Chromecast
+        if raw_item.get("Type") in ("Movie", "Episode") and hasattr(coordinator._api, "get_media_segments"):
+            try:
+                raw_segments = await coordinator._api.get_media_segments(item_id)
+                if raw_segments:
+                    item["media_segments"] = [
+                        {
+                            "type": seg.get("Type"),
+                            "start_seconds": round(seg.get("StartTicks", 0) / 10_000_000, 1),
+                            "end_seconds": round(seg.get("EndTicks", 0) / 10_000_000, 1),
+                        }
+                        for seg in raw_segments
+                        if seg.get("Type") and seg.get("EndTicks", 0) > seg.get("StartTicks", 0)
+                    ]
+            except Exception as seg_err:
+                _LOGGER.debug("Could not fetch media segments for %s: %s", item_id, seg_err)
+
         connection.send_result(msg["id"], {"item": item})
     except Exception as err:
         _LOGGER.exception("Error fetching item details for %s: %s", item_id, err)

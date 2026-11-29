@@ -9,6 +9,7 @@ import {
 } from '../shared/types';
 import { localize } from '../shared/localize';
 import { formatRuntime, addImageParams } from '../shared/utils';
+import { extractDominantColor } from '../shared/color-utils';
 import {
     resolvePowerState,
     callPowerAction,
@@ -49,8 +50,13 @@ export class JellyHANowPlayingCard extends LitElement {
     @state() private _isDragging: boolean = false;
     @state() private _dragPercentage: number = 0;
     @state() private _optimisticSeekPercent: number | null = null;
+    @state() private _optimisticPaused: boolean | null = null;
     @state() private _isSeeking: boolean = false;
     @state() private _powerActivating: boolean = false;
+    @state() private _skippingSegment: boolean = false;
+    @state() private _transferMenuOpen: boolean = false;
+    @state() private _transferringTarget: string | null = null;
+    @state() private _transferError: string | null = null;
     @state() private _isVolumeDragging: boolean = false;
     @state() private _dragVolumePercent: number | null = null;
     @state() private _optimisticVolume: Record<string, number> = {};
@@ -63,6 +69,8 @@ export class JellyHANowPlayingCard extends LitElement {
     private _fetchingIdleItems: boolean = false;
     private _visibilityHandler?: () => void;
     private _optimisticSeekTimer?: any;
+    private _optimisticPausedTimer?: any;
+    private _optimisticPausedPosition: number | null = null;
     private _optimisticVolumeTimers: Record<string, any> = {};
     private _optimisticBaseVolume: Record<string, number> = {};
     private _seekingTimer?: any;
@@ -108,6 +116,8 @@ export class JellyHANowPlayingCard extends LitElement {
             stop_on_power_off: true,
             show_volume_step_buttons: true,
             volume_step: 5,
+            show_skip_segment: true,
+            show_transfer_button: true,
             ...config,
             show_power_button: showPowerBtn,
             show_volume: showVol,
@@ -274,7 +284,8 @@ export class JellyHANowPlayingCard extends LitElement {
 
         const backdropUrl = this._cachedBackdropUrl;
         const showBackground = this._config.show_background !== false && backdropUrl;
-        const isPaused = isMediaPlayer ? stateObj.state === 'paused' : attributes.is_paused;
+        const serverIsPaused = isMediaPlayer ? stateObj.state === 'paused' : Boolean(attributes.is_paused);
+        const isPaused = this._optimisticPaused !== null ? this._optimisticPaused : serverIsPaused;
 
         const rawMediaType = attributes.media_type || (cachedItem?.type ? cachedItem.type : null) || (stateObj.attributes as any).media_content_type || '';
         const mediaType = rawMediaType.toLowerCase();
@@ -436,6 +447,7 @@ export class JellyHANowPlayingCard extends LitElement {
                                     ${showHeaderBadge ? html`
                                         <span class="media-type-badge header-badge ${mediaType}">${badgeText}</span>
                                     ` : nothing}
+                                    ${this._renderTransferButton(stateObj)}
                                     ${this._renderPowerButton()}
                                 </div>
                             </div>
@@ -512,8 +524,11 @@ export class JellyHANowPlayingCard extends LitElement {
                                                 <ha-icon icon="mdi:fast-forward-30"></ha-icon>
                                             </ha-icon-button>
                                         `}
+                                        ${this._renderSkipSegmentPill(stateObj, cachedItem, currentPositionSeconds, supportsRemote)}
                                     </div>
-                                ` : nothing}
+                                ` : html`
+                                    ${this._renderSkipSegmentPill(stateObj, cachedItem, currentPositionSeconds, supportsRemote, true)}
+                                `}
 
                                 ${this._renderVolumeControls()}
 
@@ -524,8 +539,8 @@ export class JellyHANowPlayingCard extends LitElement {
                                     @pointercancel=${supportsRemote ? this._cancelDrag : undefined}
                                 >
                                     <div class="progress-bar">
-                                        <div class="progress-fill" style="width: ${curProgress}%; transition: ${this._isDragging ? 'none' : 'width 1s linear'}; background: ${this._dominantColor}"></div>
-                                        <div class="seek-handle" style="left: ${handleLeft}; transition: ${this._isDragging ? 'none' : 'left 1s linear'}; transform: translate(-50%, -50%) ${this._isDragging ? 'scale(1.3)' : 'scale(1)'}; background: ${this._dominantColor}"></div>
+                                        <div class="progress-fill" style="width: ${curProgress}%; transition: ${this._isDragging || this._optimisticSeekPercent !== null || this._isSeeking ? 'none' : 'width 1s linear'}; background: ${this._dominantColor}"></div>
+                                        <div class="seek-handle" style="left: ${handleLeft}; transition: ${this._isDragging || this._optimisticSeekPercent !== null || this._isSeeking ? 'none' : 'left 1s linear'}; transform: translate(-50%, -50%) ${this._isDragging ? 'scale(1.3)' : 'scale(1)'}; background: ${this._dominantColor}"></div>
                                     </div>
                                 </div>
 
@@ -539,6 +554,7 @@ export class JellyHANowPlayingCard extends LitElement {
                         </div>
                     </div>
                 </div>
+                ${this._renderTransferPopover(stateObj)}
             </ha-card>
         `;
     }
@@ -616,6 +632,7 @@ export class JellyHANowPlayingCard extends LitElement {
                             ${p.showHeaderBadge ? html`
                                 <span class="media-type-badge header-badge ${p.mediaType}">${p.badgeText}</span>
                             ` : nothing}
+                            ${this._renderTransferButton(p.stateObj)}
                             ${this._renderPowerButton()}
                         </div>
                     </div>
@@ -700,8 +717,11 @@ export class JellyHANowPlayingCard extends LitElement {
                                     <ha-icon icon="mdi:fast-forward-30"></ha-icon>
                                 </ha-icon-button>
                             `}
+                            ${this._renderSkipSegmentPill(p.stateObj, p.cachedItem, p.displayPositionSeconds, p.supportsRemote)}
                         </div>
-                    ` : nothing}
+                    ` : html`
+                        ${this._renderSkipSegmentPill(p.stateObj, p.cachedItem, p.displayPositionSeconds, p.supportsRemote, true)}
+                    `}
 
                     ${this._renderVolumeControls()}
 
@@ -712,8 +732,8 @@ export class JellyHANowPlayingCard extends LitElement {
                         @pointercancel=${p.supportsRemote ? this._cancelDrag : undefined}
                     >
                         <div class="progress-bar">
-                            <div class="progress-fill" style="width: ${p.curProgress}%; transition: ${this._isDragging ? 'none' : 'width 1s linear'}; background: ${this._dominantColor}"></div>
-                            <div class="seek-handle" style="left: ${p.handleLeft}; transition: ${this._isDragging ? 'none' : 'left 1s linear'}; transform: translate(-50%, -50%) ${this._isDragging ? 'scale(1.3)' : 'scale(1)'}; background: ${this._dominantColor}"></div>
+                            <div class="progress-fill" style="width: ${p.curProgress}%; transition: ${this._isDragging || this._optimisticSeekPercent !== null || this._isSeeking ? 'none' : 'width 1s linear'}; background: ${this._dominantColor}"></div>
+                            <div class="seek-handle" style="left: ${p.handleLeft}; transition: ${this._isDragging || this._optimisticSeekPercent !== null || this._isSeeking ? 'none' : 'left 1s linear'}; transform: translate(-50%, -50%) ${this._isDragging ? 'scale(1.3)' : 'scale(1)'}; background: ${this._dominantColor}"></div>
                         </div>
                     </div>
 
@@ -724,6 +744,7 @@ export class JellyHANowPlayingCard extends LitElement {
                         </div>
                     ` : nothing}
                 </div>
+                ${this._renderTransferPopover(p.stateObj)}
             </ha-card>
         `;
     }
@@ -1614,6 +1635,18 @@ export class JellyHANowPlayingCard extends LitElement {
         if (!stateObj || !this._supportsRemote(stateObj)) return;
         const isMediaPlayer = entityId.startsWith('media_player.');
 
+        if (command === 'Pause' || command === 'Unpause' || command === 'Play' || command === 'PlayPause') {
+            const currentPaused = isMediaPlayer
+                ? stateObj.state === 'paused'
+                : Boolean((stateObj.attributes as any).is_paused);
+            const nextPaused =
+                command === 'Pause' ? true :
+                command === 'PlayPause' ? !currentPaused :
+                false;
+            const frozenPos = nextPaused ? this._getCurrentPositionSeconds(stateObj) : null;
+            this._setOptimisticPaused(nextPaused, frozenPos);
+        }
+
         if (isMediaPlayer) {
             let service = '';
             if (command === 'Pause') service = 'media_pause';
@@ -1695,6 +1728,224 @@ export class JellyHANowPlayingCard extends LitElement {
 
     private get _targetPowerEntity(): string | undefined {
         return resolveTargetPowerEntity(this._config);
+    }
+
+    private _getActiveSegment(
+        stateObj: HassEntity,
+        cachedItem: any,
+        currentPositionSeconds: number
+    ): { type: string; label: string; endSeconds: number } | null {
+        const attributes = stateObj.attributes as unknown as NowPlayingSensorData;
+        const labelMap: Record<string, string> = {
+            intro: 'Skip Intro',
+            outro: 'Skip Outro',
+        };
+
+        const rawType = attributes.media_segment_type;
+        const rawEnd = attributes.segment_end_seconds;
+        if (rawType && typeof rawEnd === 'number' && rawEnd > 0) {
+            const key = String(rawType).toLowerCase();
+            if (labelMap[key]) {
+                return { type: rawType, label: labelMap[key], endSeconds: rawEnd };
+            }
+        }
+
+        const segments = cachedItem?.media_segments;
+        if (Array.isArray(segments) && currentPositionSeconds >= 0) {
+            for (const seg of segments) {
+                const start = Number(seg?.start_seconds ?? -1);
+                const end = Number(seg?.end_seconds ?? -1);
+                const key = String(seg?.type || '').toLowerCase();
+                if (labelMap[key] && start >= 0 && end > start && currentPositionSeconds >= start && currentPositionSeconds < end) {
+                    return { type: seg.type, label: labelMap[key], endSeconds: end };
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private _renderSkipSegmentPill(
+        stateObj: HassEntity,
+        cachedItem: any,
+        currentPositionSeconds: number,
+        supportsRemote: boolean,
+        wrapInRow = false
+    ): TemplateResult | typeof nothing {
+        if (!supportsRemote || this._config.show_skip_segment === false) return nothing;
+        const segment = this._getActiveSegment(stateObj, cachedItem, currentPositionSeconds);
+        if (!segment) return nothing;
+
+        const button = html`
+            <button
+                type="button"
+                class="skip-segment-pill ${this._skippingSegment ? 'skipping' : ''}"
+                ?disabled=${this._skippingSegment}
+                @click=${(e: Event) => this._handleSkipSegment(e, stateObj, segment.endSeconds)}
+                title="${segment.label}"
+            >
+                ${this._skippingSegment ? html`<ha-icon icon="mdi:loading"></ha-icon>` : nothing}
+                <span>${segment.label}</span>
+            </button>
+        `;
+
+        return wrapInRow ? html`<div class="skip-segment-row">${button}</div>` : button;
+    }
+
+    private async _handleSkipSegment(e: Event, stateObj: HassEntity, endSeconds: number): Promise<void> {
+        e.stopPropagation();
+        if (this._skippingSegment) return;
+        this._haptic('light');
+        this._skippingSegment = true;
+        try {
+            const attributes = stateObj.attributes as unknown as NowPlayingSensorData;
+            const serviceData: Record<string, any> = {
+                entity_id: stateObj.entity_id,
+                end_seconds: endSeconds,
+            };
+            if (attributes.session_id) {
+                serviceData.session_id = attributes.session_id;
+            }
+            await this.hass.callService('jellyha', 'skip_segment', serviceData);
+        } catch (err) {
+            console.warn('[JellyHA] Skip segment failed:', err);
+        } finally {
+            setTimeout(() => {
+                this._skippingSegment = false;
+            }, 600);
+        }
+    }
+
+    private _getTransferTargets(sourceEntityId: string): Array<{ entity_id: string; name: string; subtitle?: string; state: string; icon: string }> {
+        if (!this.hass?.states) return [];
+
+        const sourceState = this.hass.states[sourceEntityId];
+        const sourceType = String((sourceState?.attributes as any)?.media_content_type || '').toLowerCase();
+        const isMusic = sourceType === 'music' || sourceType === 'audio';
+
+        const configured = this._config.transfer_targets;
+        let candidateIds: string[];
+        if (Array.isArray(configured) && configured.length > 0) {
+            candidateIds = configured.filter((id) => id && id !== sourceEntityId && Boolean(this.hass.states[id]));
+        } else {
+            candidateIds = Object.keys(this.hass.states).filter((id) => {
+                if (!id.startsWith('media_player.') || id === sourceEntityId) return false;
+                if (id.endsWith('_library_browser') || id.endsWith('_media_browser')) return false;
+                const st = this.hass.states[id];
+                if (!st || st.state === 'unavailable') return false;
+                const attrs = (st.attributes || {}) as Record<string, any>;
+                const isMusicAssistant = attrs.mass_player_type !== undefined || attrs.app_id === 'music_assistant';
+                if (!isMusic && isMusicAssistant) return false;
+                const isJellyhaDevice = id.startsWith('media_player.jellyha_device_');
+                const isCastOrSpeaker =
+                    Boolean(attrs.app_id !== undefined) ||
+                    attrs.device_class === 'tv' ||
+                    attrs.device_class === 'speaker' ||
+                    Boolean((attrs.supported_features || 0) & 512); // PLAY_MEDIA
+                return isJellyhaDevice || isCastOrSpeaker;
+            });
+        }
+
+        const mapped = candidateIds
+            .map((id) => {
+                const st = this.hass.states[id];
+                const attrs = (st?.attributes || {}) as Record<string, any>;
+                const name = String(attrs.friendly_name || attrs.device_name || id);
+                const isJellyha = id.startsWith('media_player.jellyha_');
+                const isCast = attrs.app_id !== undefined || id.toLowerCase().includes('chromecast') || id.toLowerCase().includes('cast');
+                const icon = attrs.icon || (isJellyha ? 'mdi:television-play' : isCast ? 'mdi:cast' : attrs.device_class === 'tv' ? 'mdi:television' : 'mdi:cast');
+                return { entity_id: id, name, state: st?.state || 'unknown', icon, subtitle: undefined as string | undefined };
+            })
+            .sort((a, b) => a.name.localeCompare(b.name));
+
+        // Disambiguate targets that share the same friendly_name (e.g. Chromecast vs TV remote)
+        const nameCounts = new Map<string, number>();
+        for (const item of mapped) {
+            const key = item.name.toLowerCase();
+            nameCounts.set(key, (nameCounts.get(key) || 0) + 1);
+        }
+        for (const item of mapped) {
+            if ((nameCounts.get(item.name.toLowerCase()) || 0) > 1) {
+                item.subtitle = item.entity_id.replace(/^media_player\./, '');
+            }
+        }
+
+        return mapped;
+    }
+
+    private _renderTransferButton(stateObj: HassEntity): TemplateResult | typeof nothing {
+        if (this._config.show_transfer_button === false) return nothing;
+        const targets = this._getTransferTargets(stateObj.entity_id);
+        if (targets.length === 0) return nothing;
+
+        return html`
+            <button
+                type="button"
+                class="header-action-btn transfer-btn ${this._transferMenuOpen ? 'active' : ''}"
+                title="Move playback to another device"
+                @click=${(e: Event) => {
+                    e.stopPropagation();
+                    this._haptic('light');
+                    this._transferError = null;
+                    this._transferMenuOpen = !this._transferMenuOpen;
+                }}
+            >
+                <ha-icon icon="${this._transferringTarget ? 'mdi:loading' : 'mdi:cast-connected'}"></ha-icon>
+            </button>
+        `;
+    }
+
+    private _renderTransferPopover(stateObj: HassEntity): TemplateResult | typeof nothing {
+        if (!this._transferMenuOpen) return nothing;
+        const targets = this._getTransferTargets(stateObj.entity_id);
+        if (targets.length === 0) return nothing;
+
+        return html`
+            <div class="transfer-backdrop" @click=${(e: Event) => { e.stopPropagation(); this._transferMenuOpen = false; this._transferError = null; }}></div>
+            <div class="transfer-popover" @click=${(e: Event) => e.stopPropagation()}>
+                <div class="transfer-popover-header">Move playback to</div>
+                ${this._transferError ? html`<div class="transfer-error">${this._transferError}</div>` : nothing}
+                <div class="transfer-target-list">
+                    ${targets.map((t) => html`
+                        <button
+                            type="button"
+                            class="transfer-target-item ${this._transferringTarget === t.entity_id ? 'busy' : ''}"
+                            ?disabled=${Boolean(this._transferringTarget)}
+                            @click=${(e: Event) => this._handleTransferToTarget(e, stateObj.entity_id, t.entity_id)}
+                        >
+                            <ha-icon icon="${this._transferringTarget === t.entity_id ? 'mdi:loading' : t.icon}"></ha-icon>
+                            <span class="transfer-target-text">
+                                <span class="transfer-target-name">${t.name}</span>
+                                ${t.subtitle ? html`<span class="transfer-target-sub">${t.subtitle}</span>` : nothing}
+                            </span>
+                            <span class="transfer-status-dot ${t.state === 'playing' ? 'playing' : (t.state === 'idle' || t.state === 'paused' ? 'ready' : 'off')}"></span>
+                        </button>
+                    `)}
+                </div>
+            </div>
+        `;
+    }
+
+    private async _handleTransferToTarget(e: Event, sourceEntityId: string, targetEntityId: string): Promise<void> {
+        e.stopPropagation();
+        if (this._transferringTarget) return;
+        this._haptic('medium');
+        this._transferError = null;
+        this._transferringTarget = targetEntityId;
+        try {
+            await this.hass.callService('jellyha', 'transfer_playback', {
+                source_entity_id: sourceEntityId,
+                target_entity_id: targetEntityId,
+                source_action: 'stop',
+                rewind_seconds: 2,
+            });
+            this._transferMenuOpen = false;
+        } catch (err: any) {
+            console.warn('[JellyHA] Transfer playback failed:', err);
+            this._transferError = err?.message || 'Transfer failed';
+        } finally {
+            this._transferringTarget = null;
+        }
     }
 
     private async _handlePowerClick(e: Event): Promise<void> {
@@ -1968,10 +2219,8 @@ export class JellyHANowPlayingCard extends LitElement {
     private _getDragPercent(e: PointerEvent): number {
         const container = e.currentTarget as HTMLElement;
         const rect = container.getBoundingClientRect();
-        // Give 10px buffer on each side for easier edge grabbing
-        let x = e.clientX - rect.left;
-        if (x < 10) x = 0;
-        if (x > rect.width - 10) x = rect.width;
+        if (rect.width <= 0) return 0;
+        const x = e.clientX - rect.left;
         return Math.max(0, Math.min(100, (x / rect.width) * 100));
     }
 
@@ -2022,6 +2271,10 @@ export class JellyHANowPlayingCard extends LitElement {
     }
 
     private _getCurrentPositionSeconds(stateObj: HassEntity): number {
+        if (this._optimisticPaused === true && this._optimisticPausedPosition !== null) {
+            return this._optimisticPausedPosition;
+        }
+
         const attributes = stateObj.attributes as unknown as NowPlayingSensorData;
         const durationSeconds = this._getDurationSeconds(stateObj);
 
@@ -2041,11 +2294,13 @@ export class JellyHANowPlayingCard extends LitElement {
             updatedAt = stateObj.last_updated;
         }
 
-        // 2. Extrapolate if playing
+        // 2. Extrapolate if playing (freeze immediately when optimistically paused)
         const isMediaPlayer = stateObj.entity_id.startsWith('media_player.');
-        const isPlaying = isMediaPlayer
-            ? stateObj.state === 'playing'
-            : (!attributes.is_paused && !!attributes.item_id);
+        const isPlaying = this._optimisticPaused === true
+            ? false
+            : (isMediaPlayer
+                ? stateObj.state === 'playing'
+                : (!attributes.is_paused && !!attributes.item_id));
 
         if (isPlaying && updatedAt) {
             const updatedAtMs = new Date(updatedAt).getTime();
@@ -2110,7 +2365,8 @@ export class JellyHANowPlayingCard extends LitElement {
         if (this._optimisticSeekTimer) clearTimeout(this._optimisticSeekTimer);
         this._optimisticSeekPercent = percent;
 
-        // Set seeking state with a grace timeout to prevent screensaver flash on Chromecast
+        // Set seeking state with a grace timeout to prevent screensaver flash / premature snap-back
+        // while clients (e.g. Moonfin, Chromecast) re-buffer HLS segments
         this._isSeeking = true;
         if (this._seekingTimer) clearTimeout(this._seekingTimer);
         this._seekingTimer = setTimeout(() => {
@@ -2122,7 +2378,40 @@ export class JellyHANowPlayingCard extends LitElement {
         this._optimisticSeekTimer = setTimeout(() => {
             this._optimisticSeekPercent = null;
             this.requestUpdate();
-        }, 2500);
+        }, 6500);
+    }
+
+    private _clearOptimisticSeek(): void {
+        if (this._optimisticSeekTimer) {
+            clearTimeout(this._optimisticSeekTimer);
+            this._optimisticSeekTimer = undefined;
+        }
+        if (this._seekingTimer) {
+            clearTimeout(this._seekingTimer);
+            this._seekingTimer = undefined;
+        }
+        this._optimisticSeekPercent = null;
+        this._isSeeking = false;
+    }
+
+    private _setOptimisticPaused(paused: boolean, frozenPosition: number | null = null): void {
+        if (this._optimisticPausedTimer) clearTimeout(this._optimisticPausedTimer);
+        this._optimisticPaused = paused;
+        this._optimisticPausedPosition = paused ? frozenPosition : null;
+        this._optimisticPausedTimer = setTimeout(() => {
+            this._optimisticPaused = null;
+            this._optimisticPausedPosition = null;
+            this._optimisticPausedTimer = undefined;
+        }, 4000);
+    }
+
+    private _clearOptimisticPaused(): void {
+        if (this._optimisticPausedTimer) {
+            clearTimeout(this._optimisticPausedTimer);
+            this._optimisticPausedTimer = undefined;
+        }
+        this._optimisticPaused = null;
+        this._optimisticPausedPosition = null;
     }
 
     private async _handleSeekRelative(seconds: number): Promise<void> {
@@ -2220,64 +2509,12 @@ export class JellyHANowPlayingCard extends LitElement {
     }
 
     private _extractDominantColor(imgUrl: string): void {
-        if (typeof Image === 'undefined') return;
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        img.onload = () => {
-            try {
-                const canvas = document.createElement('canvas');
-                canvas.width = 50;
-                canvas.height = 50;
-                const ctx = canvas.getContext('2d');
-                if (!ctx) return;
-                ctx.drawImage(img, 0, 0, 50, 50);
-                const data = ctx.getImageData(0, 0, 50, 50).data;
-
-                let bestR = 0, bestG = 0, bestB = 0;
-                let bestSaturation = 0;
-
-                for (let i = 0; i < data.length; i += 16) {
-                    const r = data[i], g = data[i + 1], b = data[i + 2];
-                    const max = Math.max(r, g, b), min = Math.min(r, g, b);
-                    const saturation = max === 0 ? 0 : (max - min) / max;
-                    const brightness = max / 255;
-
-                    if (saturation > bestSaturation && brightness > 0.15 && brightness < 0.95) {
-                        bestSaturation = saturation;
-                        bestR = r; bestG = g; bestB = b;
-                    }
-                }
-
-                if (bestSaturation > 0.1) {
-                    // Convert to HSL and boost lightness for visibility on dark backgrounds
-                    const rn = bestR / 255, gn = bestG / 255, bn = bestB / 255;
-                    const max = Math.max(rn, gn, bn), min = Math.min(rn, gn, bn);
-                    let h = 0;
-                    const l = (max + min) / 2;
-                    const d = max - min;
-                    const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
-
-                    if (d !== 0) {
-                        if (max === rn) h = ((gn - bn) / d + (gn < bn ? 6 : 0)) * 60;
-                        else if (max === gn) h = ((bn - rn) / d + 2) * 60;
-                        else h = ((rn - gn) / d + 4) * 60;
-                    }
-
-                    // Clamp lightness to at least 70% and saturation to at least 60%
-                    const boostedL = Math.max(l * 100, 70);
-                    const boostedS = Math.max(s * 100, 60);
-                    this._dominantColor = `hsl(${Math.round(h)}, ${Math.round(boostedS)}%, ${Math.round(boostedL)}%)`;
-                } else {
-                    this._dominantColor = 'var(--primary-color)';
-                }
-            } catch {
-                this._dominantColor = 'var(--primary-color)';
-            }
-        };
-        img.onerror = () => {
-            this._dominantColor = 'var(--primary-color)';
-        };
-        img.src = imgUrl;
+        const cached = extractDominantColor(imgUrl, (color) => {
+            this._dominantColor = color;
+        });
+        if (cached) {
+            this._dominantColor = cached;
+        }
     }
 
     public connectedCallback(): void {
@@ -2328,6 +2565,10 @@ export class JellyHANowPlayingCard extends LitElement {
             clearTimeout(this._optimisticSeekTimer);
             this._optimisticSeekTimer = undefined;
         }
+        if (this._optimisticPausedTimer) {
+            clearTimeout(this._optimisticPausedTimer);
+            this._optimisticPausedTimer = undefined;
+        }
         for (const entityId of Object.keys(this._optimisticVolumeTimers)) {
             clearTimeout(this._optimisticVolumeTimers[entityId]);
         }
@@ -2349,7 +2590,7 @@ export class JellyHANowPlayingCard extends LitElement {
             const isPlaying = isMediaPlayer
                 ? stateObj.state === 'playing'
                 : (!stateObj.attributes?.is_paused && !!stateObj.attributes?.item_id);
-            if (isPlaying && !this._isDragging) {
+            if (isPlaying && !this._isDragging && this._optimisticPaused !== true) {
                 this.requestUpdate();
             }
         }, 1000);
@@ -2366,6 +2607,31 @@ export class JellyHANowPlayingCard extends LitElement {
         super.updated(changedProps);
         this._checkLayout();
         if (changedProps.has('hass')) {
+            // Release optimistic pause/play as soon as server state confirms it
+            if (this._optimisticPaused !== null && this._config?.entity) {
+                const st = this.hass?.states[this._config.entity];
+                if (st) {
+                    const isMP = this._config.entity.startsWith('media_player.');
+                    const serverPaused = isMP ? st.state === 'paused' : Boolean((st.attributes as any).is_paused);
+                    if (serverPaused === this._optimisticPaused) {
+                        this._clearOptimisticPaused();
+                    }
+                }
+            }
+            // Release optimistic seek as soon as server position catches up near the dropped mark
+            if (this._optimisticSeekPercent !== null && !this._isDragging && this._config?.entity) {
+                const st = this.hass?.states[this._config.entity];
+                if (st) {
+                    const dur = this._getDurationSeconds(st);
+                    if (dur > 0) {
+                        const serverPos = this._getCurrentPositionSeconds(st);
+                        const serverPct = Math.min(100, Math.max(0, (serverPos / dur) * 100));
+                        if (Math.abs(serverPct - this._optimisticSeekPercent) <= 2.5) {
+                            this._clearOptimisticSeek();
+                        }
+                    }
+                }
+            }
             const targetEntity = this._config?.volume_entity || this._config?.entity;
             if (targetEntity && this._optimisticVolume[targetEntity] !== undefined && !this._isVolumeDragging) {
                 const oldHass = changedProps.get('hass') as HomeAssistant | undefined;
@@ -3074,6 +3340,7 @@ export class JellyHANowPlayingCard extends LitElement {
 
         /* Playback controls (centered) */
         .playback-controls {
+            position: relative;
             display: flex;
             gap: 8px;
             align-items: center;
@@ -4871,6 +5138,252 @@ export class JellyHANowPlayingCard extends LitElement {
                 gap: 6px;
             }
         }
+
+        /* Skip Segment Pill (matches playback button aesthetic, anchored right so controls stay centered) */
+        .skip-segment-row {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 4px;
+            flex-shrink: 0;
+        }
+
+        .skip-segment-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            height: 38px;
+            box-sizing: border-box;
+            padding: 0 16px;
+            border-radius: 9999px;
+            border: none;
+            background: rgba(var(--rgb-primary-text-color), 0.08);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+            color: var(--primary-text-color);
+            font-size: 0.84rem;
+            font-weight: 600;
+            letter-spacing: 0.01em;
+            white-space: nowrap;
+            flex-shrink: 0;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.15s ease;
+            animation: skipPillFadeIn 0.2s ease-out;
+        }
+
+        .playback-controls .skip-segment-pill {
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .skip-segment-pill:hover:not(:disabled) {
+            background: rgba(var(--rgb-primary-text-color), 0.15);
+        }
+
+        .jellyha-now-playing.has-background .skip-segment-pill,
+        .full-art-playing-card .skip-segment-pill {
+            background: rgba(255, 255, 255, 0.15);
+            color: #ffffff;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .jellyha-now-playing.has-background .skip-segment-pill:hover:not(:disabled),
+        .full-art-playing-card .skip-segment-pill:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .skip-segment-pill:active:not(:disabled) {
+            transform: scale(0.96);
+        }
+
+        .playback-controls .skip-segment-pill:active:not(:disabled) {
+            transform: translateY(-50%) scale(0.96);
+        }
+
+        .skip-segment-pill ha-icon {
+            --mdc-icon-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .skip-segment-pill span {
+            line-height: 1.1;
+        }
+
+        .skip-segment-pill.skipping ha-icon {
+            animation: spin 1s linear infinite;
+        }
+
+        @container now-playing (max-width: 420px) {
+            .playback-controls .skip-segment-pill {
+                padding: 0 11px;
+                font-size: 0.68rem;
+                white-space: normal;
+                text-align: center;
+                max-width: 78px;
+                line-height: 1.08;
+            }
+        }
+
+        @container now-playing (max-width: 300px) {
+            .playback-controls .skip-segment-pill {
+                padding: 0 8px;
+                font-size: 0.62rem;
+                max-width: 64px;
+            }
+        }
+
+        @keyframes skipPillFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Follow-Me Transfer Button & Popover */
+        .title-row {
+            margin-bottom: 4px;
+        }
+
+        .header-action-btn.transfer-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(255, 255, 255, 0.08);
+            color: rgba(255, 255, 255, 0.9);
+            cursor: pointer;
+            padding: 0;
+            flex-shrink: 0;
+            transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+        }
+
+        .header-action-btn.transfer-btn:hover,
+        .header-action-btn.transfer-btn.active {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+
+        .header-action-btn.transfer-btn ha-icon {
+            --mdc-icon-size: 15px;
+        }
+
+        .transfer-backdrop {
+            position: absolute;
+            inset: 0;
+            z-index: 40;
+            background: rgba(0, 0, 0, 0.25);
+        }
+
+        .transfer-popover {
+            position: absolute;
+            top: 46px;
+            right: 12px;
+            z-index: 50;
+            min-width: 210px;
+            max-width: 260px;
+            max-height: 220px;
+            overflow-y: auto;
+            border-radius: 12px;
+            background: rgba(18, 22, 32, 0.92);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+            padding: 6px;
+            color: #ffffff;
+        }
+
+        .transfer-popover-header {
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: rgba(255, 255, 255, 0.6);
+            padding: 6px 10px 4px;
+        }
+
+        .transfer-target-list {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .transfer-target-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            padding: 7px 10px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: #ffffff;
+            font-size: 0.84rem;
+            text-align: left;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        .transfer-target-item:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.14);
+        }
+
+        .transfer-target-item ha-icon {
+            --mdc-icon-size: 18px;
+            flex-shrink: 0;
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        .transfer-target-item.busy ha-icon {
+            animation: spin 1s linear infinite;
+        }
+
+        .transfer-error {
+            font-size: 0.74rem;
+            color: #fca5a5;
+            background: rgba(239, 68, 68, 0.16);
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            border-radius: 6px;
+            padding: 5px 8px;
+            margin: 2px 4px 6px;
+            line-height: 1.3;
+        }
+
+        .transfer-target-text {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .transfer-target-name {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .transfer-target-sub {
+            font-size: 0.68rem;
+            color: rgba(255, 255, 255, 0.55);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .transfer-status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .transfer-status-dot.playing { background: #22c55e; }
+        .transfer-status-dot.ready { background: #38bdf8; }
+        .transfer-status-dot.off { background: rgba(255, 255, 255, 0.3); }
 
     `;
 
