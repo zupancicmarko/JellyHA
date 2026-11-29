@@ -65,6 +65,8 @@ SERVICE_PLAY_MUSIC = "play_music"
 SERVICE_PLAY_PLAYLIST = "play_playlist"
 SERVICE_GET_PLAYLISTS = "get_playlists"
 SERVICE_GET_COLLECTIONS = "get_collections"
+SERVICE_SKIP_SEGMENT = "skip_segment"
+SERVICE_TRANSFER_PLAYBACK = "transfer_playback"
 
 def _get_coordinator(
     hass: HomeAssistant,
@@ -189,6 +191,7 @@ PLAY_ON_CHROMECAST_SCHEMA = vol.Schema(
         vol.Optional("subtitle_mode", default="auto"): vol.In(["auto", "none", "forced_only", "custom"]),
         vol.Optional("subtitle_language"): vol.Any(cv.string, None),
         vol.Optional("subtitle_index"): vol.Any(vol.Coerce(int), None),
+        vol.Optional("start_position_seconds"): vol.All(vol.Coerce(float), vol.Range(min=0)),
     }
 )
 
@@ -405,6 +408,27 @@ GET_COLLECTIONS_SCHEMA = vol.Schema(
         vol.Optional("config_entry_id"): cv.string,
         vol.Optional("server_entity_id"): cv.entity_id,
         vol.Optional("entity_id"): cv.entity_id,
+    }
+)
+
+SKIP_SEGMENT_SCHEMA = vol.Schema(
+    {
+        vol.Optional("entity_id"): cv.entity_id,
+        vol.Optional("session_id"): cv.string,
+        vol.Optional("end_seconds"): vol.All(vol.Coerce(float), vol.Range(min=0)),
+        vol.Optional("server_entity_id"): cv.entity_id,
+        vol.Optional("config_entry_id"): cv.string,
+    }
+)
+
+TRANSFER_PLAYBACK_SCHEMA = vol.Schema(
+    {
+        vol.Required("source_entity_id"): cv.entity_id,
+        vol.Required("target_entity_id"): cv.entity_id,
+        vol.Optional("source_action", default="stop"): vol.In(["stop", "pause", "none"]),
+        vol.Optional("rewind_seconds", default=2.0): vol.All(vol.Coerce(float), vol.Range(min=0, max=30)),
+        vol.Optional("server_entity_id"): cv.entity_id,
+        vol.Optional("config_entry_id"): cv.string,
     }
 )
 
@@ -631,6 +655,9 @@ async def async_register_services(hass: HomeAssistant) -> None:
             "autoplay": True,
             "metadata": metadata,
         }
+        start_pos_secs = call.data.get("start_position_seconds")
+        if start_pos_secs and float(start_pos_secs) > 0 and not is_live_tv_item(item):
+            extra_payload["current_time"] = float(start_pos_secs)
         if playback_info.get("vtt_url"):
             extra_payload.update({
                 "subtitles": playback_info["vtt_url"],
@@ -1750,6 +1777,248 @@ async def async_register_services(hass: HomeAssistant) -> None:
         except Exception as err:
             raise ValueError(f"Live TV playback failed: {err}") from err
 
+    async def async_skip_segment(call: ServiceCall) -> None:
+        """Skip the currently active MediaSegment (Intro, Recap, Credits, Commercial)."""
+        entity_id = call.data.get("entity_id")
+        session_id = call.data.get("session_id")
+        end_seconds = call.data.get("end_seconds")
+        server_entity_id = call.data.get("server_entity_id")
+        config_entry_id = call.data.get("config_entry_id")
+
+        if session_id:
+            try:
+                session_id = validate_session_id(session_id)
+            except ValueError as err:
+                raise HomeAssistantError(f"Invalid session ID: {err}") from err
+
+        state = hass.states.get(entity_id) if entity_id else None
+        if state:
+            if not session_id and state.attributes.get("session_id"):
+                try:
+                    session_id = validate_session_id(state.attributes["session_id"])
+                except ValueError:
+                    session_id = None
+            if end_seconds is None and state.attributes.get("segment_end_seconds") is not None:
+                try:
+                    end_seconds = float(state.attributes["segment_end_seconds"])
+                except (TypeError, ValueError):
+                    end_seconds = None
+
+        # Native Jellyfin session seek
+        if session_id:
+            try:
+                coordinator = _get_coordinator(hass, config_entry_id, server_entity_id or entity_id)
+            except ValueError as err:
+                raise HomeAssistantError(str(err)) from err
+
+            duration_secs: float | None = None
+            current_pos_secs: float | None = None
+            media_type_str = ""
+            if state:
+                if state.attributes.get("media_duration") is not None:
+                    try:
+                        duration_secs = float(state.attributes["media_duration"])
+                    except (TypeError, ValueError):
+                        duration_secs = None
+                if state.attributes.get("media_position") is not None:
+                    try:
+                        current_pos_secs = float(state.attributes["media_position"])
+                    except (TypeError, ValueError):
+                        current_pos_secs = None
+                media_type_str = str(state.attributes.get("media_content_type") or "").lower()
+
+            session_coord = getattr(coordinator.entry.runtime_data, "session", None)
+            if session_coord and session_coord.data:
+                for s in session_coord.data:
+                    if s.get("Id") == session_id:
+                        pos_ticks = s.get("PlayState", {}).get("PositionTicks", 0)
+                        if current_pos_secs is None and pos_ticks:
+                            current_pos_secs = pos_ticks / 10_000_000
+                        rt_ticks = s.get("NowPlayingItem", {}).get("RunTimeTicks")
+                        if duration_secs is None and rt_ticks:
+                            duration_secs = rt_ticks / 10_000_000
+                        if not media_type_str:
+                            media_type_str = str(s.get("NowPlayingItem", {}).get("Type") or "").lower()
+                        if end_seconds is None:
+                            seg = session_coord._get_current_segment(session_id, pos_ticks)
+                            if seg and seg.get("end_ticks"):
+                                end_seconds = seg["end_ticks"] / 10_000_000
+                        break
+
+            if end_seconds is None or end_seconds <= 0:
+                raise HomeAssistantError("No active skippable segment found for this session")
+
+            # Credits/Outro segments that run to the end of the item cannot be skipped via Seek
+            # on many Jellyfin clients (notably Jellyfin for Android / ExoPlayer), which ignore
+            # seeks near or at RunTimeTicks. Advance to NextTrack for episodes or Stop for movies.
+            target_secs = float(end_seconds)
+            if duration_secs and duration_secs > 10 and target_secs >= duration_secs - 2.0:
+                cmd = "NextTrack" if media_type_str == "episode" else "Stop"
+                ok = await coordinator._api.session_control(session_id, cmd)
+                if not ok:
+                    raise HomeAssistantError(f"Failed to {cmd.lower()} playback at end of credits")
+                return
+
+            position_ticks = int(target_secs * 10_000_000)
+            ok = await coordinator._api.session_seek(session_id, position_ticks)
+            if not ok:
+                raise HomeAssistantError("Failed to seek past active segment")
+            return
+
+        # Generic Home Assistant media_player seek (e.g. Chromecast)
+        if entity_id and end_seconds is not None and float(end_seconds) > 0:
+            await hass.services.async_call(
+                MEDIA_PLAYER_DOMAIN,
+                "media_seek",
+                {"entity_id": entity_id, "seek_position": float(end_seconds)},
+                blocking=True,
+            )
+            return
+
+        raise HomeAssistantError("No active skippable segment found")
+
+    async def async_transfer_playback(call: ServiceCall) -> None:
+        """Transfer active playback ('Follow Me') from source_entity_id to target_entity_id."""
+        import re as _re
+        from homeassistant.util import dt as dt_util
+        from .hls_manager import is_live_tv_item
+        from .media_player import extract_item_id
+
+        source_entity_id = call.data["source_entity_id"]
+        target_entity_id = call.data["target_entity_id"]
+        source_action = call.data.get("source_action", "stop")
+        rewind_seconds = float(call.data.get("rewind_seconds", 2.0))
+        config_entry_id = call.data.get("config_entry_id")
+        server_entity_id = call.data.get("server_entity_id")
+
+        if source_entity_id == target_entity_id:
+            raise HomeAssistantError("Source and target media players must be different")
+
+        source_state = hass.states.get(source_entity_id)
+        if not source_state or source_state.state not in ("playing", "paused", "buffering"):
+            raise HomeAssistantError(f"Source player '{source_entity_id}' is not actively playing")
+
+        src_attrs = source_state.attributes
+        raw_item_id = src_attrs.get("item_id")
+        hls_entry_id = None
+
+        if not raw_item_id:
+            content_id = str(src_attrs.get("media_content_id") or "")
+            hls_match = _re.search(r"/api/jellyha/hls/([a-zA-Z0-9_-]+)/", content_id, _re.IGNORECASE)
+            if hls_match:
+                manager = hass.data.get(DOMAIN, {}).get("hls_manager")
+                hls_session = manager.get_session(hls_match.group(1)) if manager else None
+                if hls_session:
+                    raw_item_id = hls_session.item_id
+                    hls_entry_id = hls_session.entry_id
+            if not raw_item_id and content_id:
+                raw_item_id = extract_item_id(content_id)
+            if not raw_item_id and src_attrs.get("entity_picture"):
+                raw_item_id = extract_item_id(str(src_attrs["entity_picture"]))
+
+        try:
+            item_id = validate_item_id(raw_item_id)
+        except ValueError as err:
+            raise HomeAssistantError(
+                f"Could not determine a valid Jellyfin item ID from '{source_entity_id}'"
+            ) from err
+
+        effective_entry_id = config_entry_id or hls_entry_id or src_attrs.get("config_entry_id") or src_attrs.get("entry_id")
+        try:
+            coordinator = _get_coordinator(hass, effective_entry_id, server_entity_id or source_entity_id)
+        except ValueError as err:
+            raise HomeAssistantError(str(err)) from err
+
+        api = coordinator._api
+        user_id = coordinator.entry.data.get("user_id")
+        raw_item = await api.get_item(user_id, item_id) if (api and user_id) else None
+        is_live = is_live_tv_item(raw_item) or str(src_attrs.get("media_content_type") or "").lower() == "channel"
+
+        # Calculate live resume timestamp (skip for Live TV)
+        target_seconds = 0.0
+        if not is_live:
+            pos_secs = src_attrs.get("media_position")
+            if pos_secs is None and src_attrs.get("position_ticks") is not None:
+                pos_secs = float(src_attrs["position_ticks"]) / 10_000_000
+            if pos_secs is not None:
+                try:
+                    live_pos = float(pos_secs)
+                    updated_at = src_attrs.get("media_position_updated_at")
+                    if source_state.state == "playing" and updated_at is not None:
+                        if isinstance(updated_at, str):
+                            updated_at = dt_util.parse_datetime(updated_at)
+                        if updated_at is not None:
+                            elapsed = (dt_util.utcnow() - updated_at).total_seconds()
+                            if 0 < elapsed < 3600:
+                                live_pos += elapsed
+                    target_seconds = max(0.0, live_pos - rewind_seconds)
+                except (TypeError, ValueError):
+                    target_seconds = 0.0
+
+        # Start playback on target BEFORE stopping source (failure-safe handoff)
+        target_state = hass.states.get(target_entity_id)
+        is_target_jellyfin_client = (
+            target_entity_id.startswith("media_player.jellyha_device_")
+            or target_entity_id.startswith("media_player.jellyha_user_")
+            or (
+                target_state is not None
+                and (
+                    target_state.attributes.get("client") is not None
+                    or (
+                        target_state.attributes.get("session_id") is not None
+                        and target_state.attributes.get("device_id") is not None
+                    )
+                )
+            )
+        )
+
+        from types import SimpleNamespace
+
+        if is_target_jellyfin_client:
+            play_data: dict[str, Any] = {
+                "entity_id": target_entity_id,
+                "item_id": item_id,
+                "config_entry_id": coordinator.entry.entry_id,
+            }
+            if target_seconds > 0:
+                play_data["start_position_ticks"] = int(target_seconds * 10_000_000)
+            await async_session_play(
+                SimpleNamespace(data=play_data, context=getattr(call, "context", None))  # type: ignore[arg-type]
+            )
+        else:
+            cast_data: dict[str, Any] = {
+                "entity_id": target_entity_id,
+                "item_id": item_id,
+                "config_entry_id": coordinator.entry.entry_id,
+            }
+            if target_seconds > 0:
+                cast_data["start_position_seconds"] = round(target_seconds, 1)
+            await async_play_on_device(
+                SimpleNamespace(data=cast_data, context=getattr(call, "context", None))  # type: ignore[arg-type]
+            )
+
+        # Stop or pause source player after target handoff succeeds
+        if source_action in ("stop", "pause"):
+            source_session_id = src_attrs.get("session_id")
+            if source_session_id and api:
+                try:
+                    valid_sid = validate_session_id(source_session_id)
+                    cmd = "Stop" if source_action == "stop" else "Pause"
+                    await api.session_control(valid_sid, cmd)
+                except Exception as err:
+                    _LOGGER.debug("Could not %s source Jellyfin session %s: %s", source_action, source_session_id, err)
+            else:
+                ha_service = SERVICE_MEDIA_STOP if source_action == "stop" else "media_pause"
+                try:
+                    await hass.services.async_call(
+                        MEDIA_PLAYER_DOMAIN,
+                        ha_service,
+                        {"entity_id": source_entity_id},
+                        blocking=True,
+                    )
+                except Exception as err:
+                    _LOGGER.debug("Could not %s source player %s: %s", source_action, source_entity_id, err)
+
     # Register all services properly
     service_map = [
         (SERVICE_REFRESH_LIBRARY, async_refresh_library, None),
@@ -1771,6 +2040,8 @@ async def async_register_services(hass: HomeAssistant) -> None:
         (SERVICE_PLAY_PLAYLIST, async_play_playlist, PLAY_PLAYLIST_SCHEMA),
         (SERVICE_GET_PLAYLISTS, async_get_playlists, GET_PLAYLISTS_SCHEMA, True),
         (SERVICE_GET_COLLECTIONS, async_get_collections, GET_COLLECTIONS_SCHEMA, True),
+        (SERVICE_SKIP_SEGMENT, async_skip_segment, SKIP_SEGMENT_SCHEMA),
+        (SERVICE_TRANSFER_PLAYBACK, async_transfer_playback, TRANSFER_PLAYBACK_SCHEMA),
     ]
 
     for name, func, schema, *resp in service_map:

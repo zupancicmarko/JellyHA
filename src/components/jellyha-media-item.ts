@@ -2,6 +2,7 @@ import { LitElement, html, nothing, TemplateResult, PropertyValues } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { HomeAssistant, MediaItem, JellyHALibraryCardConfig } from '../shared/types';
 import { isNewItem, formatDate, formatRuntime, addImageParams } from '../shared/utils';
+import { extractDominantColor } from '../shared/color-utils';
 import { localize } from '../shared/localize';
 import { cardStyles } from '../styles/jellyha-library-styles';
 import { findActiveMediaItemPlayer, stopMediaPlayback } from '../shared/power-volume-helpers';
@@ -26,6 +27,8 @@ export class JellyHAMediaItem extends LitElement {
   @state() private _rewindActive: boolean = false;
   @state() private _longPressProgress: number = 0;
   @state() private _stopPulse: boolean = false;
+  @state() private _playingAccentColor: string | null = null;
+  private _playingColorUrl: string | null = null;
   private _longPressRaf: number | null = null;
   private _longPressConsumed: boolean = false;
   private _metaResizeObserver?: ResizeObserver;
@@ -75,6 +78,26 @@ export class JellyHAMediaItem extends LitElement {
       const isWrapped = metaRow.offsetHeight > 22;
       card.classList.toggle('meta-wrapped', isWrapped);
     }
+  }
+
+  private _getPlayingAccentStyle(item: MediaItem, isPlaying: boolean): string {
+    if (!isPlaying) return '';
+    const rawUrl = this.config.use_series_image && item.series_poster_url
+      ? item.series_poster_url
+      : item.poster_url;
+    const thumbUrl = rawUrl ? addImageParams(rawUrl, 80) : '';
+    if (thumbUrl && thumbUrl !== this._playingColorUrl) {
+      this._playingColorUrl = thumbUrl;
+      const cached = extractDominantColor(thumbUrl, (color) => {
+        if (this._playingColorUrl === thumbUrl) {
+          this._playingAccentColor = color;
+        }
+      });
+      if (cached) {
+        this._playingAccentColor = cached;
+      }
+    }
+    return this._playingAccentColor ? `--jf-primary: ${this._playingAccentColor};` : '';
   }
 
   protected render(): TemplateResult {
@@ -144,6 +167,7 @@ export class JellyHAMediaItem extends LitElement {
     return html`
       <div
         class="media-item list-item ${this.layout === 'featured-queue' ? 'featured-queue-item' : ''} ${showBackdrop ? 'has-backdrop' : ''} ${isPlaying ? 'playing' : ''} ${this.config.show_title === false ? 'no-title' : ''} ${subtitle ? 'has-subtitle' : ''} ${isCramped ? 'cramped' : ''}"
+        style="${this._getPlayingAccentStyle(item, isPlaying)}"
         tabindex="0"
         role="button"
         aria-label="${item.name}"
@@ -290,6 +314,7 @@ export class JellyHAMediaItem extends LitElement {
     return html`
       <div
         class="media-item ${isPlaying ? 'playing' : ''}"
+        style="${this._getPlayingAccentStyle(item, isPlaying)}"
         tabindex="0"
         role="button"
         aria-label="${item.name}"
@@ -885,6 +910,7 @@ export class JellyHAMediaItem extends LitElement {
     return html`
       <div
         class="media-item featured-hero ${isPlaying ? 'playing' : ''}"
+        style="${this._getPlayingAccentStyle(item, isPlaying)}"
         tabindex="0"
         role="button"
         aria-label="${item.name}"

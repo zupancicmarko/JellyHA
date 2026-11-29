@@ -232,6 +232,8 @@ export interface NowPlayingSensorData {
     shuffle_mode?: string;
     is_favorite?: boolean;
     supports_remote_control?: boolean;
+    media_segment_type?: string;
+    segment_end_seconds?: number;
 }
 
 export interface JellyHANowPlayingCardConfig extends LovelaceCardConfig {
@@ -273,6 +275,9 @@ export interface JellyHANowPlayingCardConfig extends LovelaceCardConfig {
     volume_entity?: string;
     show_volume_step_buttons?: boolean;
     volume_step?: number;
+    show_skip_segment?: boolean;
+    show_transfer_button?: boolean;
+    transfer_targets?: string[];
 }
 
 // Card registration info

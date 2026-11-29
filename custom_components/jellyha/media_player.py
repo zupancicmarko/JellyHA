@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import logging
 import re
+import time
 from datetime import datetime
 from typing import TYPE_CHECKING, Any
 from urllib.parse import parse_qs, urlparse
@@ -495,6 +496,43 @@ class JellyHABasePlaybackMediaPlayer(
         super().__init__(coordinator)
         self._entry = entry
         self._device_name = device_name
+        self._last_pos_key: tuple[str | None, int, bool] | None = None
+        self._last_pos_updated_at: datetime | None = None
+        self._optimistic_paused: bool | None = None
+        self._optimistic_position: int | None = None
+        self._optimistic_until: float = 0.0
+
+    def _clear_optimistic_playback(self) -> None:
+        """Clear optimistic pause/play and frozen position overrides."""
+        self._optimistic_paused = None
+        self._optimistic_position = None
+        self._optimistic_until = 0.0
+
+    def _get_effective_paused(self, session: dict[str, Any]) -> bool:
+        """Return effective paused state, honoring short-lived optimistic overrides."""
+        server_paused = bool(session.get("PlayState", {}).get("IsPaused", False))
+        if self._optimistic_paused is not None:
+            if time.monotonic() >= self._optimistic_until or server_paused == self._optimistic_paused:
+                self._clear_optimistic_playback()
+                return server_paused
+            return self._optimistic_paused
+        return server_paused
+
+    def _get_extrapolated_position(self, session: dict[str, Any]) -> int:
+        """Return the current playback position in seconds, extrapolating if playing."""
+        ticks = session.get("PlayState", {}).get("PositionTicks", 0)
+        base_pos = int(ticks / TICKS_PER_SECOND) if ticks else 0
+        if (
+            not bool(session.get("PlayState", {}).get("IsPaused", False))
+            and self._last_pos_updated_at is not None
+        ):
+            elapsed = (dt_util.utcnow() - self._last_pos_updated_at).total_seconds()
+            if 0 < elapsed < 3600:
+                base_pos = int(round(base_pos + elapsed))
+        duration = self.media_duration
+        if duration is not None and duration > 0:
+            return min(duration, max(0, base_pos))
+        return max(0, base_pos)
 
     # ------------------------------------------------------------------
     # Device info
@@ -561,9 +599,12 @@ class JellyHABasePlaybackMediaPlayer(
         """Return the current state of the media player."""
         session = self._get_active_session()
         if not session or "NowPlayingItem" not in session:
+            self._clear_optimistic_playback()
+            self._last_pos_key = None
+            self._last_pos_updated_at = None
             return MediaPlayerState.IDLE
 
-        if session.get("PlayState", {}).get("IsPaused", False):
+        if self._get_effective_paused(session):
             return MediaPlayerState.PAUSED
 
         return MediaPlayerState.PLAYING
@@ -689,6 +730,10 @@ class JellyHABasePlaybackMediaPlayer(
         session = self._get_active_session()
         if not session or "NowPlayingItem" not in session:
             return None
+        # Refresh optimistic expiry/match check before reading override
+        self._get_effective_paused(session)
+        if self._optimistic_position is not None and time.monotonic() < self._optimistic_until:
+            return self._optimistic_position
         ticks = session.get("PlayState", {}).get("PositionTicks", 0)
         return int(ticks / TICKS_PER_SECOND) if ticks else 0
 
@@ -697,12 +742,24 @@ class JellyHABasePlaybackMediaPlayer(
         """Return when position was last updated.
 
         HA uses this together with media_position to interpolate the
-        current position in the UI without polling every second.
+        current position in the UI without polling every second. Only
+        advance the timestamp when item, position, or paused state
+        actually changes so stale heartbeats never cause backward jumps.
         """
         session = self._get_active_session()
         if not session or "NowPlayingItem" not in session:
             return None
-        return dt_util.utcnow()
+        effective_paused = self._get_effective_paused(session)
+        item_id = session.get("NowPlayingItem", {}).get("Id")
+        if self._optimistic_position is not None and time.monotonic() < self._optimistic_until:
+            pos_ticks = int(self._optimistic_position * TICKS_PER_SECOND)
+        else:
+            pos_ticks = int(session.get("PlayState", {}).get("PositionTicks", 0) or 0)
+        pos_key = (item_id, pos_ticks, effective_paused)
+        if pos_key != self._last_pos_key or self._last_pos_updated_at is None:
+            self._last_pos_key = pos_key
+            self._last_pos_updated_at = dt_util.utcnow()
+        return self._last_pos_updated_at
 
     @property
     def shuffle(self) -> bool | None:
@@ -858,7 +915,7 @@ class JellyHABasePlaybackMediaPlayer(
         # Playback state
         position_ticks = play_state.get("PositionTicks", 0)
         duration_ticks = item.get("RunTimeTicks", 0)
-        attrs["is_paused"] = play_state.get("IsPaused", False)
+        attrs["is_paused"] = self._get_effective_paused(session)
         attrs["position_ticks"] = position_ticks
         attrs["duration_ticks"] = duration_ticks
 
@@ -1093,10 +1150,30 @@ class JellyHABasePlaybackMediaPlayer(
 
     async def async_media_play(self) -> None:
         """Send play (unpause) command to session."""
+        session = self._get_active_session()
+        if session and "NowPlayingItem" in session:
+            current_pos = self.media_position or 0
+            item_id = session.get("NowPlayingItem", {}).get("Id")
+            self._optimistic_paused = False
+            self._optimistic_position = current_pos
+            self._optimistic_until = time.monotonic() + 5.0
+            self._last_pos_key = (item_id, int(current_pos * TICKS_PER_SECOND), False)
+            self._last_pos_updated_at = dt_util.utcnow()
+            self.async_write_ha_state()
         await self._send_session_control("Unpause")
 
     async def async_media_pause(self) -> None:
         """Send pause command to session."""
+        session = self._get_active_session()
+        if session and "NowPlayingItem" in session:
+            frozen_pos = self._get_extrapolated_position(session)
+            item_id = session.get("NowPlayingItem", {}).get("Id")
+            self._optimistic_paused = True
+            self._optimistic_position = frozen_pos
+            self._optimistic_until = time.monotonic() + 5.0
+            self._last_pos_key = (item_id, int(frozen_pos * TICKS_PER_SECOND), True)
+            self._last_pos_updated_at = dt_util.utcnow()
+            self.async_write_ha_state()
         await self._send_session_control("Pause")
 
     async def async_media_stop(self) -> None:

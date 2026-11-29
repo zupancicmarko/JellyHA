@@ -1128,3 +1128,102 @@ get_collections:
         entity:
           integration: jellyha
 
+skip_segment:
+  name: Skip Media Segment
+  description: Skip the currently active Jellyfin MediaSegment (Intro, Recap, Credits, Commercial, or Preview).
+  fields:
+    entity_id:
+      name: Media Player Entity
+      description: JellyHA or Chromecast media_player entity currently playing inside a skippable segment.
+      required: false
+      selector:
+        entity:
+          domain: media_player
+    session_id:
+      name: Session ID
+      description: Optional explicit Jellyfin session ID to seek.
+      required: false
+      selector:
+        text:
+    end_seconds:
+      name: End Position (Seconds)
+      description: Optional explicit seek target in seconds (auto-detected from active segment when omitted).
+      required: false
+      selector:
+        number:
+          min: 0
+          step: 0.1
+          mode: box
+    config_entry_id:
+      name: JellyHA Instance
+      description: Optional JellyHA instance.
+      required: false
+      selector:
+        config_entry:
+          integration: jellyha
+    server_entity_id:
+      name: JellyHA Server Entity
+      description: Optional JellyHA server entity.
+      required: false
+      selector:
+        entity:
+          integration: jellyha
+
+transfer_playback:
+  name: Transfer Playback (Follow Me)
+  description: Move active Jellyfin playback from one media player to another at the exact current timestamp.
+  fields:
+    source_entity_id:
+      name: Source Media Player
+      description: The media player currently playing Jellyfin media.
+      required: true
+      selector:
+        entity:
+          domain: media_player
+    target_entity_id:
+      name: Target Media Player
+      description: The destination Jellyfin client or Chromecast media player to resume playback on.
+      required: true
+      selector:
+        entity:
+          domain: media_player
+    source_action:
+      name: Source Player Action
+      description: What to do with the source player after handoff succeeds (default stop).
+      required: false
+      default: stop
+      selector:
+        select:
+          options:
+            - label: Stop source player
+              value: stop
+            - label: Pause source player
+              value: pause
+            - label: Keep source playing
+              value: none
+    rewind_seconds:
+      name: Rewind Buffer (Seconds)
+      description: Rewind slightly on resume so you don't miss dialogue during room transitions (default 2s, ignored for Live TV).
+      required: false
+      default: 2
+      selector:
+        number:
+          min: 0
+          max: 30
+          step: 0.5
+          mode: box
+    config_entry_id:
+      name: JellyHA Instance
+      description: Optional JellyHA instance.
+      required: false
+      selector:
+        config_entry:
+          integration: jellyha
+    server_entity_id:
+      name: JellyHA Server Entity
+      description: Optional JellyHA server entity.
+      required: false
+      selector:
+        entity:
+          integration: jellyha
+

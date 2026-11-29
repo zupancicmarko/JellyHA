@@ -309,6 +309,23 @@ export class JellyHANowPlayingEditor extends LitElement {
           <span>${localize(lang, 'editor.show_controls') || 'Show Playback Controls'}</span>
         </div>
 
+        <div class="checkbox-pair">
+          <div class="checkbox-row">
+            <ha-switch
+              .checked=${this._config.show_skip_segment !== false}
+              @change=${(e: Event) => this._updateConfig('show_skip_segment', (e.target as HTMLInputElement).checked)}
+            ></ha-switch>
+            <span>${localize(lang, 'editor.show_skip_segment') || 'Show Skip Intro Button'}</span>
+          </div>
+          <div class="checkbox-row">
+            <ha-switch
+              .checked=${this._config.show_transfer_button !== false}
+              @change=${(e: Event) => this._updateConfig('show_transfer_button', (e.target as HTMLInputElement).checked)}
+            ></ha-switch>
+            <span>${localize(lang, 'editor.show_transfer_button') || 'Show Transfer Playback'}</span>
+          </div>
+        </div>
+
         <div class="form-row" style="margin-top: 10px;">
           <ha-selector
             .hass=${this.hass}

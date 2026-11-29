@@ -544,6 +544,7 @@ export const cardStyles = css`
 
   .media-item.featured-hero.playing .poster-inner {
     border-color: var(--jf-primary);
+    border-color: color-mix(in srgb, var(--jf-primary), transparent 38%);
     box-shadow: 
       0 0 16px rgba(24, 188, 242, 0.3),
       0 4px 16px rgba(0, 0, 0, 0.4);
@@ -555,6 +556,7 @@ export const cardStyles = css`
   .media-item.featured-hero.playing:hover .poster-inner {
     transform: scale(1.02);
     border-color: var(--jf-primary);
+    border-color: color-mix(in srgb, var(--jf-primary), transparent 20%);
     box-shadow: 
       0 0 20px rgba(24, 188, 242, 0.45),
       0 8px 22px rgba(0, 0, 0, 0.5);
@@ -744,6 +746,7 @@ export const cardStyles = css`
 
   .media-item.featured-queue-item.playing {
     border-color: var(--jf-primary);
+    border-color: color-mix(in srgb, var(--jf-primary), transparent 38%);
     background: color-mix(in srgb, var(--jf-primary), transparent 90%);
     box-shadow: 0 0 16px rgba(24, 188, 242, 0.3);
     box-shadow: 0 0 16px color-mix(in srgb, var(--jf-primary), transparent 65%);
@@ -751,6 +754,7 @@ export const cardStyles = css`
 
   .media-item.featured-queue-item.playing:hover {
     border-color: var(--jf-primary);
+    border-color: color-mix(in srgb, var(--jf-primary), transparent 20%);
     box-shadow: 0 0 20px rgba(24, 188, 242, 0.45);
     box-shadow: 0 0 20px color-mix(in srgb, var(--jf-primary), transparent 50%);
   }
@@ -1034,7 +1038,9 @@ export const cardStyles = css`
 
   .media-item:not(.featured-queue-item):not(.list-item).has-backdrop.playing {
     border-color: var(--jf-primary);
+    border-color: color-mix(in srgb, var(--jf-primary), transparent 38%);
     box-shadow: 0 0 16px rgba(24, 188, 242, 0.3);
+    box-shadow: 0 0 16px color-mix(in srgb, var(--jf-primary), transparent 65%);
   }
 
   .grid-card-backdrop-container {
@@ -1307,6 +1313,7 @@ export const cardStyles = css`
 
   .media-item.featured-queue-item.has-backdrop.playing {
     border-color: var(--jf-primary);
+    border-color: color-mix(in srgb, var(--jf-primary), transparent 38%);
     box-shadow: 0 0 14px color-mix(in srgb, var(--jf-primary), transparent 60%);
   }
 
@@ -1403,7 +1410,9 @@ export const cardStyles = css`
 
   .media-item.list-item.playing {
     border-color: var(--jf-primary);
+    border-color: color-mix(in srgb, var(--jf-primary), transparent 38%);
     box-shadow: 0 0 16px rgba(24, 188, 242, 0.3);
+    box-shadow: 0 0 16px color-mix(in srgb, var(--jf-primary), transparent 65%);
   }
 
   /* Specific override for List view */
@@ -1455,7 +1464,9 @@ export const cardStyles = css`
 
   .media-item.list-item.has-backdrop.playing {
     border-color: var(--jf-primary);
+    border-color: color-mix(in srgb, var(--jf-primary), transparent 38%);
     box-shadow: 0 0 16px rgba(24, 188, 242, 0.3);
+    box-shadow: 0 0 16px color-mix(in srgb, var(--jf-primary), transparent 65%);
   }
 
   .media-item.list-item .list-poster-wrapper,
@@ -1798,12 +1809,14 @@ export const cardStyles = css`
   /* Theme border for currently playing item */
   .media-item.playing .poster-container {
     border-color: var(--jf-primary);
+    border-color: color-mix(in srgb, var(--jf-primary), transparent 38%);
     box-shadow: 0 0 16px rgba(24, 188, 242, 0.3);
     box-shadow: 0 0 16px color-mix(in srgb, var(--jf-primary), transparent 65%);
   }
 
   .media-item.playing:hover .poster-container {
     border-color: var(--jf-primary);
+    border-color: color-mix(in srgb, var(--jf-primary), transparent 20%);
     box-shadow: 0 0 20px rgba(24, 188, 242, 0.45);
     box-shadow: 0 0 20px color-mix(in srgb, var(--jf-primary), transparent 50%);
   }

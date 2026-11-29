@@ -123,6 +123,7 @@ Casts media to a Google Cast / Chromecast / Android TV device with automatic dir
     * `custom`: Checks the languages listed under `subtitle_language` in priority order.
   * `subtitle_language` (Optional, string): Prioritized comma-separated list of language codes or names (e.g. `"sl, en"` or `"slv, eng"`).
   * `use_series_image` (Optional, boolean, default: `true`): For TV episodes, sends the official Series vertical poster to Chromecast instead of the episode thumbnail.
+  * `start_position_seconds` (Optional, float): Starting playback timestamp in seconds (passed as `current_time` to Google Cast; skipped for Live TV).
   * `server_entity_id` / `config_entry_id` (Optional, string): Target JellyHA instance in multi-server setups.
 * **SUBTITLE ENGINE BEHAVIOR**:
   * If a text subtitle track (SRT, VTT) is selected, it is delivered directly to Chromecast without video re-encoding.
@@ -318,6 +319,25 @@ Fetches all BoxSets / Movie Collections from Jellyfin into `response_variable`.
   * `limit` (Optional, integer): Maximum number of collections to return.
   * `include_items` (Optional, boolean, default: `false`): Include contained movies in the response.
   * `server_entity_id` / `config_entry_id` / `entity_id` (Optional, string): Target JellyHA instance.
+
+### 16. `jellyha.skip_segment`
+Skips the currently active Jellyfin MediaSegment (`Intro` or `Outro`) on either a native Jellyfin client session or a generic Home Assistant `media_player` (e.g. Google Cast).
+* **Fields**:
+  * `entity_id` (Optional, string): Target `media_player` entity (JellyHA session player or Chromecast).
+  * `session_id` (Optional, string): Direct Jellyfin session ID (auto-resolved from `entity_id` attributes if omitted).
+  * `end_seconds` (Optional, float): Explicit segment end timestamp in seconds (auto-resolved from `segment_end_seconds` attribute or active session segment if omitted).
+  * `server_entity_id` / `config_entry_id` (Optional, string): Target JellyHA instance.
+* **End-of-File Credits Handling**: When an `Outro` segment runs to the end of the item (`end_seconds >= duration - 2s`), sends `NextTrack` for TV episodes or `Stop` for movies instead of an out-of-bounds `Seek` (which clients like Jellyfin for Android / ExoPlayer ignore).
+
+### 17. `jellyha.transfer_playback`
+Transfers active playback ("Follow Me") from one media player to another (Jellyfin client ↔ Chromecast ↔ Jellyfin client) at the live playback timestamp.
+* **Fields**:
+  * `source_entity_id` (Required, string): Currently playing source `media_player` entity.
+  * `target_entity_id` (Required, string): Destination `media_player` entity (JellyHA client device/user entity or Google Cast device).
+  * `source_action` (Optional, select, default: `"stop"`): Action to run on the source player *after* target handoff succeeds (`"stop"`, `"pause"`, or `"none"`).
+  * `rewind_seconds` (Optional, float, default: `2.0`, range `0–30`): Context rewind subtracted from the live playback timestamp (skipped automatically for Live TV).
+  * `server_entity_id` / `config_entry_id` (Optional, string): Target JellyHA instance.
+* **Failure-Safe Handoff**: Starts playback on `target_entity_id` first (via `session_play` with `start_position_ticks` for Jellyfin clients, or `play_on_chromecast` with `start_position_seconds` for Cast devices) and only stops/pauses `source_entity_id` after the target succeeds.
 * **Return Structure**:
   Returns a dictionary `{"collections": [...]}` where each item contains `id`, `name`, `item_count`, `image_url`, and optional `items` list (`id`, `name`, `year`, `runtime`, `image_url`).
 
@@ -816,6 +836,12 @@ show_volume: false                 # (Boolean, default false) Option 1 transluce
 volume_entity: media_player.soundbar # (Optional, string) Dedicated entity for external AVR/soundbar volume
 show_volume_step_buttons: true     # (Boolean, default true) Discrete - and + step buttons inside volume capsule
 volume_step: 5                     # (Number, default 5) Step increment percentage
+# Skip Intro/Outro & Follow-Me Transfer Options (v1.8.0+)
+show_skip_segment: true            # (Boolean, default true) Frosted-glass Skip Intro / Skip Outro pill in playback row
+show_transfer_button: true         # (Boolean, default true) Follow-Me cast handoff button & target picker in header
+transfer_targets:                  # (Optional, list of entity_ids) Explicit allow-list of transfer destinations (auto-discovers Cast & JellyHA device players if omitted)
+  - media_player.living_room_tv
+  - media_player.jellyha_device_bedroom_shield
 # Ambient Idle Showcase (Screensaver & Spotlight)
 idle_backdrop_cycle: true         # (Boolean, default false) Cycle library media artwork when idle (instead of static placeholder)
 idle_content_source: random        # (String, default 'random') 'random', 'recent', 'latest_movie', 'latest_episode', 'latest_both'
