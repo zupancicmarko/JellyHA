@@ -293,6 +293,87 @@ class TestDeviceMediaPlayer(unittest.IsolatedAsyncioTestCase):
         self.assertIn("Device samsung SM-S911B (Moonfin for Android)", names)
         self.assertIn("Device samsung SM-S911B (Android)", names)
 
+    async def test_duplicate_device_names_do_not_combine_play_status(self):
+        """Two devices with identical Name+Client must not share sessions (Issue #81)."""
+        mock_hass = MagicMock()
+        mock_entry = MagicMock()
+        mock_entry.entry_id = "entry_81"
+        mock_entry.data = {}
+        mock_entry.options = {
+            CONF_DEVICE_PLAYERS: ["shield_a", "shield_b", "unique_tv"],
+            CONF_DEVICE_NAMES: {
+                "shield_a": "SHIELD (Wholphin)",
+                "shield_b": "SHIELD (Wholphin)",
+                "unique_tv": "Living Room TV (Android TV)",
+            },
+        }
+
+        mock_api = MagicMock()
+        mock_api.get_devices = AsyncMock(return_value=[
+            {"Id": "shield_a", "Name": "SHIELD", "AppName": "Wholphin"},
+            {"Id": "shield_b", "Name": "SHIELD", "AppName": "Wholphin"},
+            {"Id": "unique_tv", "Name": "Living Room TV", "AppName": "Android TV"},
+        ])
+
+        mock_session_coord = MagicMock()
+        mock_session_coord.api = mock_api
+        mock_session_coord.users = {}
+
+        mock_entry.runtime_data = MagicMock()
+        mock_entry.runtime_data.library = MagicMock()
+        mock_entry.runtime_data.session = mock_session_coord
+
+        added_entities = []
+        await media_player_async_setup_entry(mock_hass, mock_entry, added_entities.extend)
+
+        players = {
+            e._device_id: e
+            for e in added_entities
+            if isinstance(e, JellyHADeviceMediaPlayer)
+        }
+        shield_a = players["shield_a"]
+        shield_b = players["shield_b"]
+        unique_tv = players["unique_tv"]
+
+        session_a = {
+            "Id": "sess_a",
+            "DeviceId": "shield_a",
+            "DeviceName": "SHIELD",
+            "Client": "Wholphin",
+        }
+        session_b = {
+            "Id": "sess_b",
+            "DeviceId": "shield_b",
+            "DeviceName": "SHIELD",
+            "Client": "Wholphin",
+        }
+        session_unknown_shield = {
+            "Id": "sess_unknown",
+            "DeviceId": "shield_c_unknown",
+            "DeviceName": "SHIELD",
+            "Client": "Wholphin",
+        }
+        session_unique_tv_fallback = {
+            "Id": "sess_tv",
+            "DeviceId": "different_android_tv_runtime_id",
+            "DeviceName": "Living Room TV",
+            "Client": "Jellyfin for Android TV",
+        }
+
+        # Each Shield only matches its own DeviceId session
+        self.assertTrue(shield_a._is_matching_device_session(session_a))
+        self.assertFalse(shield_b._is_matching_device_session(session_a))
+
+        self.assertTrue(shield_b._is_matching_device_session(session_b))
+        self.assertFalse(shield_a._is_matching_device_session(session_b))
+
+        # Ambiguous name fallback is disabled for duplicate SHIELD (Wholphin) entities
+        self.assertFalse(shield_a._is_matching_device_session(session_unknown_shield))
+        self.assertFalse(shield_b._is_matching_device_session(session_unknown_shield))
+
+        # Uniquely named device still supports name+client fallback
+        self.assertTrue(unique_tv._is_matching_device_session(session_unique_tv_fallback))
+
 
 if __name__ == "__main__":
     unittest.main()

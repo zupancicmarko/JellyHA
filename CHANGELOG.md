@@ -5,6 +5,18 @@ All notable changes to JellyHA will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.1] - 2026-12-01
+
+### Fixed
+- **Duplicate-Named Devices Sharing Play Status** ([#81](https://github.com/zupancicmarko/JellyHA/issues/81)):
+  - Prevented `JellyHADeviceMediaPlayer` from falling back to `DeviceName + Client` matching when a session's `DeviceId` already belongs to another configured device or when multiple configured devices share the same normalized name and client (e.g., two `SHIELD (Wholphin)` devices), while keeping the fallback active for uniquely named Android TV / Fire TV clients.
+- **Google Cast Speaker Automation Failures (`play_playlist` & `play_music`)** ([#82](https://github.com/zupancicmarko/JellyHA/issues/82)):
+  - Removed unsupported top-level `extra` keys (`artist`, `album_name`, `playlist_id`, `playlist_name`, `total_tracks`) from `media_player.play_media` calls in `jellyha.play_playlist` and `jellyha.play_music` that caused `TypeError: BaseMediaPlayer.play_media() got an unexpected keyword argument 'artist'` in `pychromecast`, keeping `artist` and `albumTitle` inside `extra.metadata`.
+- **Restricted / Non-Admin Account Setup & Setup Error Visibility** ([#83](https://github.com/zupancicmarko/JellyHA/issues/83)):
+  - Imported the missing `CONF_USERNAME` constant in `coordinator.py` so `JellyHASessionCoordinator._async_setup()` falls back cleanly when `/Users` returns `403`.
+  - Handled HTTP `403` (`Access forbidden`) on `/Sessions` gracefully by logging a warning once and returning an empty session list instead of failing initial setup with `ConfigEntryNotReady` retries.
+  - Added explicit `WARNING` logs before raising `UpdateFailed` during coordinator setup and refresh so Home Assistant's **Check the logs** (`?search=jellyha`) displays the root cause of setup retries.
+
 ## [1.8.0] - 2026-11-29
 
 ### Added

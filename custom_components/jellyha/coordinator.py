@@ -38,6 +38,7 @@ from .const import (
     CONF_REFRESH_INTERVAL,
     CONF_SERVER_URL,
     CONF_USER_ID,
+    CONF_USERNAME,
     DEFAULT_IMAGE_HEIGHT,
     DEFAULT_IMAGE_QUALITY,
     DEFAULT_REFRESH_INTERVAL,
@@ -146,10 +147,21 @@ class JellyHALibraryCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 self.entry.data[CONF_SERVER_URL],
             )
         except JellyfinAuthError as err:
+            _LOGGER.warning("Jellyfin authentication failed during setup: %s", err)
             raise ConfigEntryAuthFailed(str(err)) from err
         except JellyfinConnectionError as err:
+            _LOGGER.warning(
+                "Failed to connect to Jellyfin server at %s during setup: %s",
+                self.entry.data[CONF_SERVER_URL],
+                err,
+            )
             raise UpdateFailed(f"Failed to connect to Jellyfin: {err}") from err
         except JellyfinApiError as err:
+            _LOGGER.warning(
+                "Jellyfin API error during setup at %s: %s",
+                self.entry.data[CONF_SERVER_URL],
+                err,
+            )
             raise UpdateFailed(f"Error connecting to Jellyfin: {err}") from err
 
     async def _async_update_data(self) -> dict[str, Any]:
@@ -335,11 +347,21 @@ class JellyHALibraryCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             )
             raise ConfigEntryAuthFailed(str(err)) from err
         except JellyfinConnectionError as err:
+            _LOGGER.warning(
+                "Cannot reach Jellyfin server at %s during library refresh: %s",
+                self.entry.data[CONF_SERVER_URL],
+                err,
+            )
             raise UpdateFailed(
                 f"Cannot reach Jellyfin server at "
                 f"{self.entry.data[CONF_SERVER_URL]}: {err}"
             ) from err
         except JellyfinApiError as err:
+            _LOGGER.warning(
+                "Jellyfin API error during library refresh (server version %s): %s",
+                self._server_version or "unknown",
+                err,
+            )
             raise UpdateFailed(
                 f"Jellyfin API error (server version "
                 f"{self._server_version or 'unknown'}): {err}"
@@ -614,6 +636,7 @@ class JellyHASessionCoordinator(DataUpdateCoordinator[list[dict[str, Any]]]):
         self._previous_chapter_index: dict[str, int | None] = {}
         self._previous_segment_type: dict[str, str | None] = {}
         self._current_item_id: dict[str, str | None] = {}
+        self._sessions_forbidden_logged: bool = False
 
         if self._ws_client:
             self._ws_client.set_on_session_update(self._handle_ws_session_update)
@@ -677,7 +700,20 @@ class JellyHASessionCoordinator(DataUpdateCoordinator[list[dict[str, Any]]]):
             # Fire events even during polling to ensure automation triggers work
             self._fire_session_events(sessions)
             return sessions
+        except JellyfinAuthError as err:
+            if "forbidden" in str(err).lower():
+                if not self._sessions_forbidden_logged:
+                    _LOGGER.warning(
+                        "Access forbidden fetching Jellyfin sessions (non-admin or restricted account); "
+                        "continuing setup with session monitoring disabled: %s",
+                        err,
+                    )
+                    self._sessions_forbidden_logged = True
+                return []
+            _LOGGER.warning("Authentication error fetching Jellyfin sessions: %s", err)
+            raise UpdateFailed(f"Error fetching sessions: {err}") from err
         except JellyfinApiError as err:
+            _LOGGER.warning("Error fetching Jellyfin sessions: %s", err)
             raise UpdateFailed(f"Error fetching sessions: {err}") from err
 
     def _enrich_sessions(self, sessions: list[dict[str, Any]]) -> None:

@@ -9688,7 +9688,7 @@ var Ki = Object.defineProperty, Zi = Object.getOwnPropertyDescriptor, z = (e, t,
     (r = e[a]) && (s = (o ? r(t, i, s) : r(s)) || s);
   return o && s && Ki(t, i, s), s;
 };
-const Qi = "1.8.0";
+const Qi = "1.8.1";
 console.info(
   `%c JELLYHA-LIBRARY-CARD %c v${Qi} `,
   "color: white; background: #00a4dc; font-weight: bold;",
