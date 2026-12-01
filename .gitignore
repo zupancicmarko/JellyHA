@@ -48,4 +48,6 @@ build_log_utf8.txt
 # Agent
 .agent/
 .agents/
+.archify/
 .superpowers/
+AGENTS.md

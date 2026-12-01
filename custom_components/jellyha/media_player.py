@@ -182,11 +182,28 @@ async def async_setup_entry(
         except Exception as err:
             _LOGGER.debug("Could not refresh client device names from Jellyfin: %s", err)
 
+    known_device_ids = set(device_ids)
+    label_counts: dict[tuple[str, str], int] = {}
+    device_signatures: dict[str, tuple[str, str]] = {}
     for dev_id in device_ids:
         dev_title = device_names.get(dev_id) or "Device"
+        base_name, client_target = JellyHADeviceMediaPlayer._split_device_and_client(dev_title)
+        sig = (base_name, JellyHADeviceMediaPlayer._normalize_client_name(client_target))
+        device_signatures[dev_id] = sig
+        label_counts[sig] = label_counts.get(sig, 0) + 1
+
+    for dev_id in device_ids:
+        dev_title = device_names.get(dev_id) or "Device"
+        allow_name_fallback = label_counts.get(device_signatures[dev_id], 0) <= 1
         entities.append(
             JellyHADeviceMediaPlayer(
-                session_coordinator, entry, dev_id, dev_title, device_name
+                session_coordinator,
+                entry,
+                dev_id,
+                dev_title,
+                device_name,
+                known_device_ids=known_device_ids,
+                allow_name_fallback=allow_name_fallback,
             )
         )
 
@@ -1298,11 +1315,20 @@ class JellyHADeviceMediaPlayer(JellyHABasePlaybackMediaPlayer):
         device_id: str,
         custom_device_name: str,
         base_device_name: str,
+        known_device_ids: set[str] | None = None,
+        allow_name_fallback: bool = True,
     ) -> None:
         """Initialize the device media player."""
         super().__init__(coordinator, entry, base_device_name)
         self._device_id = device_id
         self._custom_device_name = custom_device_name
+        if known_device_ids is not None:
+            self._known_device_ids = set(known_device_ids)
+        elif isinstance(getattr(entry, "options", None), dict):
+            self._known_device_ids = set(entry.options.get(CONF_DEVICE_PLAYERS, []) or [])
+        else:
+            self._known_device_ids = set()
+        self._allow_name_fallback = allow_name_fallback
         self._attr_unique_id = f"{entry.entry_id}_device_player_{device_id}"
         if custom_device_name.startswith("Device "):
             self._attr_name = custom_device_name
@@ -1354,6 +1380,14 @@ class JellyHADeviceMediaPlayer(JellyHABasePlaybackMediaPlayer):
         # 1. Exact DeviceId match (e.g. web clients, desktop media player)
         if session_dev_id and self._device_id and session_dev_id == self._device_id:
             return True
+
+        # Do not steal a session whose DeviceId already belongs to another configured device
+        if session_dev_id and session_dev_id in self._known_device_ids:
+            return False
+
+        # Skip name fallback when multiple configured devices share the same name+client
+        if not self._allow_name_fallback:
+            return False
 
         # 2. Match by device name (case-insensitive) for clients where Jellyfin's
         # /Devices endpoint assigns an internal database ID instead of the client's DeviceId

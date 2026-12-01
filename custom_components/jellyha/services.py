@@ -950,19 +950,19 @@ async def async_register_services(hass: HomeAssistant) -> None:
         artist = item.get("artist_name") or item.get("album_artist")
         album = item.get("album")
 
-        metadata = {
+        metadata: dict[str, Any] = {
             "metadataType": 3,
             "title": title,
-            "artist": artist,
-            "albumTitle": album,
         }
+        if artist:
+            metadata["artist"] = artist
+        if album:
+            metadata["albumTitle"] = album
         if thumb_url:
             metadata["images"] = [{"url": thumb_url}]
 
         extra_payload = {
             "title": title,
-            "artist": artist,
-            "album_name": album,
             "thumb": thumb_url,
             "autoplay": True,
             "metadata": metadata,
@@ -1192,25 +1192,22 @@ async def async_register_services(hass: HomeAssistant) -> None:
         )
         album = first_transformed.get("album") or playlist_name
 
-        metadata = {
+        metadata: dict[str, Any] = {
             "metadataType": 3,
             "title": title,
-            "artist": artist,
-            "albumTitle": album,
         }
+        if artist:
+            metadata["artist"] = artist
+        if album:
+            metadata["albumTitle"] = album
         if thumb_url:
             metadata["images"] = [{"url": thumb_url}]
 
         extra_payload = {
             "title": title,
-            "artist": artist,
-            "album_name": album,
             "thumb": thumb_url,
             "autoplay": True,
             "metadata": metadata,
-            "playlist_id": playlist_id,
-            "playlist_name": playlist_name,
-            "total_tracks": len(tracks),
         }
 
         # Stop prior playback if active
