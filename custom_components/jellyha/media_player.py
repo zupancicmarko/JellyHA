@@ -527,7 +527,7 @@ class JellyHABasePlaybackMediaPlayer(
 
     def _get_effective_paused(self, session: dict[str, Any]) -> bool:
         """Return effective paused state, honoring short-lived optimistic overrides."""
-        server_paused = bool(session.get("PlayState", {}).get("IsPaused", False))
+        server_paused = bool((session.get("PlayState") or {}).get("IsPaused", False))
         if self._optimistic_paused is not None:
             if time.monotonic() >= self._optimistic_until or server_paused == self._optimistic_paused:
                 self._clear_optimistic_playback()
@@ -537,10 +537,10 @@ class JellyHABasePlaybackMediaPlayer(
 
     def _get_extrapolated_position(self, session: dict[str, Any]) -> int:
         """Return the current playback position in seconds, extrapolating if playing."""
-        ticks = session.get("PlayState", {}).get("PositionTicks", 0)
+        ticks = (session.get("PlayState") or {}).get("PositionTicks", 0)
         base_pos = int(ticks / TICKS_PER_SECOND) if ticks else 0
         if (
-            not bool(session.get("PlayState", {}).get("IsPaused", False))
+            not bool((session.get("PlayState") or {}).get("IsPaused", False))
             and self._last_pos_updated_at is not None
         ):
             elapsed = (dt_util.utcnow() - self._last_pos_updated_at).total_seconds()
@@ -615,7 +615,7 @@ class JellyHABasePlaybackMediaPlayer(
     def state(self) -> MediaPlayerState:
         """Return the current state of the media player."""
         session = self._get_active_session()
-        if not session or "NowPlayingItem" not in session:
+        if not session or not isinstance(session.get("NowPlayingItem"), dict):
             self._clear_optimistic_playback()
             self._last_pos_key = None
             self._last_pos_updated_at = None
@@ -634,9 +634,9 @@ class JellyHABasePlaybackMediaPlayer(
     def media_content_type(self) -> MediaType | str | None:
         """Return the content type of current playing media."""
         session = self._get_active_session()
-        if not session or "NowPlayingItem" not in session:
+        if not session or not isinstance(session.get("NowPlayingItem"), dict):
             return None
-        item_type = session.get("NowPlayingItem", {}).get("Type", "")
+        item_type = (session.get("NowPlayingItem") or {}).get("Type", "")
         if item_type == "Episode":
             return MediaType.TVSHOW
         if item_type == "Movie":
@@ -649,9 +649,9 @@ class JellyHABasePlaybackMediaPlayer(
     def media_title(self) -> str | None:
         """Return the title of current playing media."""
         session = self._get_active_session()
-        if not session or "NowPlayingItem" not in session:
+        if not session or not isinstance(session.get("NowPlayingItem"), dict):
             return None
-        item = session.get("NowPlayingItem", {})
+        item = (session.get("NowPlayingItem") or {})
         name = item.get("Name")
         if item.get("Type") == "Audio" and name:
             album_artist = item.get("AlbumArtist")
@@ -664,9 +664,9 @@ class JellyHABasePlaybackMediaPlayer(
     def media_artist(self) -> str | None:
         """Return the artist of current playing media (music track)."""
         session = self._get_active_session()
-        if not session or "NowPlayingItem" not in session:
+        if not session or not isinstance(session.get("NowPlayingItem"), dict):
             return None
-        item = session.get("NowPlayingItem", {})
+        item = (session.get("NowPlayingItem") or {})
         album_artist = item.get("AlbumArtist")
         artists = item.get("Artists", [])
         return album_artist or (artists[0] if artists else None)
@@ -675,27 +675,27 @@ class JellyHABasePlaybackMediaPlayer(
     def media_album_name(self) -> str | None:
         """Return the album name of current playing media (music track)."""
         session = self._get_active_session()
-        if not session or "NowPlayingItem" not in session:
+        if not session or not isinstance(session.get("NowPlayingItem"), dict):
             return None
-        item = session.get("NowPlayingItem", {})
+        item = (session.get("NowPlayingItem") or {})
         return item.get("Album")
 
     @property
     def media_series_title(self) -> str | None:
         """Return the series title (TV shows only)."""
         session = self._get_active_session()
-        if not session or "NowPlayingItem" not in session:
+        if not session or not isinstance(session.get("NowPlayingItem"), dict):
             return None
-        item = session.get("NowPlayingItem", {})
+        item = (session.get("NowPlayingItem") or {})
         return item.get("SeriesName")
 
     @property
     def media_season(self) -> str | None:
         """Return the season number (TV shows only)."""
         session = self._get_active_session()
-        if not session or "NowPlayingItem" not in session:
+        if not session or not isinstance(session.get("NowPlayingItem"), dict):
             return None
-        item = session.get("NowPlayingItem", {})
+        item = (session.get("NowPlayingItem") or {})
         season = item.get("ParentIndexNumber")
         return str(season) if season is not None else None
 
@@ -703,9 +703,9 @@ class JellyHABasePlaybackMediaPlayer(
     def media_episode(self) -> str | None:
         """Return the episode number (TV shows only)."""
         session = self._get_active_session()
-        if not session or "NowPlayingItem" not in session:
+        if not session or not isinstance(session.get("NowPlayingItem"), dict):
             return None
-        item = session.get("NowPlayingItem", {})
+        item = (session.get("NowPlayingItem") or {})
         episode = item.get("IndexNumber")
         return str(episode) if episode is not None else None
 
@@ -713,15 +713,15 @@ class JellyHABasePlaybackMediaPlayer(
     def media_content_id(self) -> str | None:
         """Return the content ID of current playing media."""
         session = self._get_active_session()
-        if not session or "NowPlayingItem" not in session:
+        if not session or not isinstance(session.get("NowPlayingItem"), dict):
             return None
-        return session.get("NowPlayingItem", {}).get("Id")
+        return (session.get("NowPlayingItem") or {}).get("Id")
 
     @property
     def media_image_url(self) -> str | None:
         """Return the image URL of current playing media (signed poster)."""
         session = self._get_active_session()
-        if not session or "NowPlayingItem" not in session:
+        if not session or not isinstance(session.get("NowPlayingItem"), dict):
             return None
         return session.get("jellyha_poster_url")
 
@@ -734,9 +734,9 @@ class JellyHABasePlaybackMediaPlayer(
     def media_duration(self) -> int | None:
         """Return the duration of current playing media in seconds."""
         session = self._get_active_session()
-        if not session or "NowPlayingItem" not in session:
+        if not session or not isinstance(session.get("NowPlayingItem"), dict):
             return None
-        ticks = session.get("NowPlayingItem", {}).get("RunTimeTicks", 0)
+        ticks = (session.get("NowPlayingItem") or {}).get("RunTimeTicks", 0)
         if ticks and ticks > 0:
             return int(ticks / TICKS_PER_SECOND)
         return None
@@ -745,13 +745,13 @@ class JellyHABasePlaybackMediaPlayer(
     def media_position(self) -> int | None:
         """Return the current position in seconds."""
         session = self._get_active_session()
-        if not session or "NowPlayingItem" not in session:
+        if not session or not isinstance(session.get("NowPlayingItem"), dict):
             return None
         # Refresh optimistic expiry/match check before reading override
         self._get_effective_paused(session)
         if self._optimistic_position is not None and time.monotonic() < self._optimistic_until:
             return self._optimistic_position
-        ticks = session.get("PlayState", {}).get("PositionTicks", 0)
+        ticks = (session.get("PlayState") or {}).get("PositionTicks", 0)
         return int(ticks / TICKS_PER_SECOND) if ticks else 0
 
     @property
@@ -764,14 +764,14 @@ class JellyHABasePlaybackMediaPlayer(
         actually changes so stale heartbeats never cause backward jumps.
         """
         session = self._get_active_session()
-        if not session or "NowPlayingItem" not in session:
+        if not session or not isinstance(session.get("NowPlayingItem"), dict):
             return None
         effective_paused = self._get_effective_paused(session)
-        item_id = session.get("NowPlayingItem", {}).get("Id")
+        item_id = (session.get("NowPlayingItem") or {}).get("Id")
         if self._optimistic_position is not None and time.monotonic() < self._optimistic_until:
             pos_ticks = int(self._optimistic_position * TICKS_PER_SECOND)
         else:
-            pos_ticks = int(session.get("PlayState", {}).get("PositionTicks", 0) or 0)
+            pos_ticks = int((session.get("PlayState") or {}).get("PositionTicks", 0) or 0)
         pos_key = (item_id, pos_ticks, effective_paused)
         if pos_key != self._last_pos_key or self._last_pos_updated_at is None:
             self._last_pos_key = pos_key
@@ -782,9 +782,9 @@ class JellyHABasePlaybackMediaPlayer(
     def shuffle(self) -> bool | None:
         """Return True if shuffle is enabled."""
         session = self._get_active_session()
-        if not session or "NowPlayingItem" not in session:
+        if not session or not isinstance(session.get("NowPlayingItem"), dict):
             return None
-        play_state = session.get("PlayState", {})
+        play_state = (session.get("PlayState") or {})
         return (
             play_state.get("ShuffleMethod") == "Shuffle"
             or play_state.get("ShuffleMode") == "Shuffle"
@@ -794,9 +794,9 @@ class JellyHABasePlaybackMediaPlayer(
     def repeat(self) -> RepeatMode | str | None:
         """Return current repeat mode."""
         session = self._get_active_session()
-        if not session or "NowPlayingItem" not in session:
+        if not session or not isinstance(session.get("NowPlayingItem"), dict):
             return None
-        play_state = session.get("PlayState", {})
+        play_state = (session.get("PlayState") or {})
         mode = play_state.get("RepeatMode", "RepeatNone")
         if mode == "RepeatAll":
             return RepeatMode.ALL
@@ -878,11 +878,11 @@ class JellyHABasePlaybackMediaPlayer(
             "color_primaries": None,
         }
 
-        if not session or "NowPlayingItem" not in session:
+        if not session or not isinstance(session.get("NowPlayingItem"), dict):
             return attrs
 
-        item = session.get("NowPlayingItem", {})
-        play_state = session.get("PlayState", {})
+        item = (session.get("NowPlayingItem") or {})
+        play_state = (session.get("PlayState") or {})
         item_type = item.get("Type")
         item_id = item.get("Id")
 
@@ -1168,9 +1168,9 @@ class JellyHABasePlaybackMediaPlayer(
     async def async_media_play(self) -> None:
         """Send play (unpause) command to session."""
         session = self._get_active_session()
-        if session and "NowPlayingItem" in session:
+        if session and isinstance(session.get("NowPlayingItem"), dict):
             current_pos = self.media_position or 0
-            item_id = session.get("NowPlayingItem", {}).get("Id")
+            item_id = (session.get("NowPlayingItem") or {}).get("Id")
             self._optimistic_paused = False
             self._optimistic_position = current_pos
             self._optimistic_until = time.monotonic() + 5.0
@@ -1182,9 +1182,9 @@ class JellyHABasePlaybackMediaPlayer(
     async def async_media_pause(self) -> None:
         """Send pause command to session."""
         session = self._get_active_session()
-        if session and "NowPlayingItem" in session:
+        if session and isinstance(session.get("NowPlayingItem"), dict):
             frozen_pos = self._get_extrapolated_position(session)
-            item_id = session.get("NowPlayingItem", {}).get("Id")
+            item_id = (session.get("NowPlayingItem") or {}).get("Id")
             self._optimistic_paused = True
             self._optimistic_position = frozen_pos
             self._optimistic_until = time.monotonic() + 5.0
@@ -1261,6 +1261,11 @@ class JellyHAUserMediaPlayer(JellyHABasePlaybackMediaPlayer):
         self._attr_name = f"User {username}"
         self._attr_icon = "mdi:account-play"
 
+    @staticmethod
+    def _normalize_id(val: Any) -> str:
+        """Normalize Jellyfin/Remux UUIDs by stripping dashes and lowercasing."""
+        return str(val).strip().replace("-", "").lower() if val else ""
+
     def _get_active_session(self) -> dict[str, Any] | None:
         """Get the active session for this user with stable priority.
 
@@ -1271,10 +1276,11 @@ class JellyHAUserMediaPlayer(JellyHABasePlaybackMediaPlayer):
         if not self.coordinator.data:
             return None
 
+        target_uid = self._normalize_id(self._user_id)
         user_sessions = [
             s
             for s in self.coordinator.data
-            if s.get("UserId") == self._user_id
+            if self._normalize_id(s.get("UserId")) == target_uid
         ]
 
         if not user_sessions:
@@ -1282,8 +1288,8 @@ class JellyHAUserMediaPlayer(JellyHABasePlaybackMediaPlayer):
 
         user_sessions.sort(
             key=lambda s: (
-                0 if "NowPlayingItem" in s else 1,
-                s.get("PlayState", {}).get("IsPaused", False),
+                0 if isinstance(s.get("NowPlayingItem"), dict) else 1,
+                (s.get("PlayState") or {}).get("IsPaused", False),
                 -_session_activity_timestamp(s),
                 s.get("Id", ""),
             )
@@ -1441,8 +1447,8 @@ class JellyHADeviceMediaPlayer(JellyHABasePlaybackMediaPlayer):
 
         device_sessions.sort(
             key=lambda s: (
-                0 if "NowPlayingItem" in s else 1,
-                s.get("PlayState", {}).get("IsPaused", False),
+                0 if isinstance(s.get("NowPlayingItem"), dict) else 1,
+                (s.get("PlayState") or {}).get("IsPaused", False),
                 -_session_activity_timestamp(s),
                 s.get("Id", ""),
             )
@@ -1453,8 +1459,8 @@ class JellyHADeviceMediaPlayer(JellyHABasePlaybackMediaPlayer):
             self._custom_device_name,
             len(device_sessions),
             selected.get("Id"),
-            "NowPlayingItem" in selected,
-            selected.get("NowPlayingItem", {}).get("Name"),
+            isinstance(selected.get("NowPlayingItem"), dict),
+            (selected.get("NowPlayingItem") or {}).get("Name"),
         )
         return selected
 
