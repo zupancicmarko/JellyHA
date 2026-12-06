@@ -1831,11 +1831,12 @@ async def async_register_services(hass: HomeAssistant) -> None:
                         pos_ticks = s.get("PlayState", {}).get("PositionTicks", 0)
                         if current_pos_secs is None and pos_ticks:
                             current_pos_secs = pos_ticks / 10_000_000
-                        rt_ticks = s.get("NowPlayingItem", {}).get("RunTimeTicks")
+                        now_playing = s.get("NowPlayingItem") or {}
+                        rt_ticks = now_playing.get("RunTimeTicks")
                         if duration_secs is None and rt_ticks:
                             duration_secs = rt_ticks / 10_000_000
                         if not media_type_str:
-                            media_type_str = str(s.get("NowPlayingItem", {}).get("Type") or "").lower()
+                            media_type_str = str(now_playing.get("Type") or "").lower()
                         if end_seconds is None:
                             seg = session_coord._get_current_segment(session_id, pos_ticks)
                             if seg and seg.get("end_ticks"):

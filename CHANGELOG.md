@@ -5,6 +5,16 @@ All notable changes to JellyHA will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.2] - 2026-12-06
+
+### Fixed
+- **Clearer Setup Timeout Logs & More Reliable Startup** ([#83](https://github.com/zupancicmarko/JellyHA/issues/83)):
+  - Server timeouts during initial setup are now properly logged in Home Assistant under **Check the logs** instead of silently retrying with no log entries.
+  - A slow "Next Up" response from the server will no longer block the integration from finishing setup.
+- **Better Compatibility with Remux & Jellyfin-Compatible Servers** ([#85](https://github.com/zupancicmarko/JellyHA/issues/85)):
+  - Fixed session tracking breaking when a server reports idle devices with empty playback details.
+  - Fixed per-user media players and sensors staying `idle` during playback when user IDs use different formatting (dashes or letter casing).
+
 ## [1.8.1] - 2026-12-01
 
 ### Fixed

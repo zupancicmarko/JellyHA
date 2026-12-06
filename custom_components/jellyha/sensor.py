@@ -522,7 +522,7 @@ class JellyHAUserSensor(CoordinatorEntity[JellyHASessionCoordinator], SensorEnti
         if not session:
             return "idle"
         
-        if session.get("PlayState", {}).get("IsPaused"):
+        if (session.get("PlayState") or {}).get("IsPaused"):
             return "paused"
         
         return "playing"
@@ -588,8 +588,8 @@ class JellyHAUserSensor(CoordinatorEntity[JellyHASessionCoordinator], SensorEnti
             "supports_remote_control": self._is_session_remote_controllable(session),
         }
 
-        if "NowPlayingItem" in session:
-            item = session["NowPlayingItem"]
+        item = session.get("NowPlayingItem")
+        if isinstance(item, dict):
             item_type = item.get("Type")
             item_id = item.get("Id")
             
@@ -635,7 +635,7 @@ class JellyHAUserSensor(CoordinatorEntity[JellyHASessionCoordinator], SensorEnti
             attributes["year"] = prod_year
 
             # Progress
-            play_state = session.get("PlayState", {})
+            play_state = (session.get("PlayState") or {})
             position_ticks = play_state.get("PositionTicks", 0)
             duration_ticks = item.get("RunTimeTicks", 0)
             
@@ -664,15 +664,22 @@ class JellyHAUserSensor(CoordinatorEntity[JellyHASessionCoordinator], SensorEnti
 
         return attributes
 
+    @staticmethod
+    def _normalize_id(val: Any) -> str:
+        """Normalize Jellyfin/Remux UUIDs by stripping dashes and lowercasing."""
+        return str(val).strip().replace("-", "").lower() if val else ""
+
     def _get_active_session(self) -> dict[str, Any] | None:
         """Get the active session for this user with stable priority."""
         if not self.coordinator.data:
             return None
-            
+
+        target_uid = self._normalize_id(self._user_id)
         # Find all sessions for this user that have active media
         user_sessions = [
-            s for s in self.coordinator.data 
-            if s.get("UserId") == self._user_id and "NowPlayingItem" in s
+            s for s in self.coordinator.data
+            if self._normalize_id(s.get("UserId")) == target_uid
+            and isinstance(s.get("NowPlayingItem"), dict)
         ]
         
         if not user_sessions:
@@ -683,7 +690,7 @@ class JellyHAUserSensor(CoordinatorEntity[JellyHASessionCoordinator], SensorEnti
         # 2. Use SessionId for deterministic fallback
         user_sessions.sort(
             key=lambda s: (
-                s.get("PlayState", {}).get("IsPaused", False),
+                (s.get("PlayState") or {}).get("IsPaused", False),
                 s.get("Id", "")
             )
         )
@@ -786,7 +793,7 @@ class JellyHAActiveSessionsSensor(CoordinatorEntity[JellyHASessionCoordinator], 
         """Return the number of active sessions with media playing."""
         if not self.coordinator.data:
             return 0
-        return len([s for s in self.coordinator.data if "NowPlayingItem" in s])
+        return len([s for s in self.coordinator.data if isinstance(s.get("NowPlayingItem"), dict)])
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
@@ -794,10 +801,10 @@ class JellyHAActiveSessionsSensor(CoordinatorEntity[JellyHASessionCoordinator], 
         if not self.coordinator.data:
             return {}
         
-        active_sessions = [s for s in self.coordinator.data if "NowPlayingItem" in s]
+        active_sessions = [s for s in self.coordinator.data if isinstance(s.get("NowPlayingItem"), dict)]
         sessions_info = []
         for session in active_sessions:
-            item = session.get("NowPlayingItem", {})
+            item = session.get("NowPlayingItem") or {}
             sessions_info.append({
                 "user": session.get("UserName"),
                 "device": session.get("DeviceName"),
@@ -871,7 +878,7 @@ class JellyHAConnectedClientsSensor(CoordinatorEntity[JellyHASessionCoordinator]
                 "device": s.get("DeviceName"),
                 "client": s.get("Client"),
                 "last_activity_date": s.get("LastActivityDate"),
-                "is_playing": "NowPlayingItem" in s,
+                "is_playing": isinstance(s.get("NowPlayingItem"), dict),
             }
             for s in self._external_sessions()
         ]
@@ -1381,7 +1388,7 @@ class JellyHATranscodingSessionsSensor(CoordinatorEntity[JellyHASessionCoordinat
         for s in self.coordinator.data:
             if not s.get("NowPlayingItem"):
                 continue
-            play_state = s.get("PlayState", {})
+            play_state = (s.get("PlayState") or {})
             ti = s.get("TranscodingInfo")
             if play_state.get("PlayMethod") == "Transcode" or ti is not None:
                 count += 1
@@ -1401,7 +1408,7 @@ class JellyHATranscodingSessionsSensor(CoordinatorEntity[JellyHASessionCoordinat
         for s in self.coordinator.data:
             if not s.get("NowPlayingItem"):
                 continue
-            play_state = s.get("PlayState", {})
+            play_state = (s.get("PlayState") or {})
             ti = s.get("TranscodingInfo")
             if play_state.get("PlayMethod") == "Transcode" or ti is not None:
                 item = s.get("NowPlayingItem", {})

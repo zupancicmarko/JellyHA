@@ -314,10 +314,15 @@ class JellyfinApiClient:
                  if "Session is closed" in str(err):
                      raise JellyfinConnectionError("Session is closed") from err
                  raise err
-            except aiohttp.ClientError as err:
+            except (aiohttp.ClientError, TimeoutError) as err:
+                err_desc = (
+                    f"Request to {endpoint} timed out after {req_timeout}s"
+                    if isinstance(err, TimeoutError)
+                    else str(err)
+                )
                 if attempt == MAX_RETRIES - 1:
                     raise JellyfinConnectionError(
-                        f"Failed to connect after {MAX_RETRIES} attempts: {err}"
+                        f"Failed to connect after {MAX_RETRIES} attempts: {err_desc}"
                     ) from err
                 wait_time = RETRY_BACKOFF_FACTOR ** attempt
                 _LOGGER.debug(
@@ -325,7 +330,7 @@ class JellyfinApiClient:
                     attempt + 1,
                     MAX_RETRIES,
                     wait_time,
-                    err,
+                    err_desc,
                 )
                 await asyncio.sleep(wait_time)
 
@@ -369,8 +374,9 @@ class JellyfinApiClient:
                 
         except (JellyfinAuthError, JellyfinApiError):
             raise
-        except aiohttp.ClientError as err:
-            raise JellyfinConnectionError(f"Connection failed: {err}") from err
+        except (aiohttp.ClientError, TimeoutError) as err:
+            err_desc = f"Timed out after {self._timeout}s" if isinstance(err, TimeoutError) else str(err)
+            raise JellyfinConnectionError(f"Connection failed: {err_desc}") from err
 
     async def get_users(self) -> list[dict[str, Any]]:
         """Get list of users."""

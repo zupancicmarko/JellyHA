@@ -200,22 +200,25 @@ class JellyHALibraryCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
             items = await asyncio.gather(*(self._async_transform_item(item) for item in raw_items))
 
-            # Fetch Next Up items (limit 20)
+            # Fetch Next Up items (limit 20) — non-fatal so slow queries don't block setup
             next_up_limit = 20
-            raw_next_up = await self._api.get_next_up_items(user_id=user_id, limit=next_up_limit)
             next_up_items = []
-            if raw_next_up:
-                next_up_items = await asyncio.gather(*(self._async_transform_item(item) for item in raw_next_up))
-                # Enhance Next Up items with season/episode info specifically
-                for i, raw in zip(next_up_items, raw_next_up):
-                    i["season"] = raw.get("ParentIndexNumber")
-                    i["episode"] = raw.get("IndexNumber")
-                    i["season_name"] = raw.get("SeasonName")
-                    i["series_name"] = raw.get("SeriesName")
-                    series_id = raw.get("SeriesId")
-                    i["series_id"] = series_id
-                    if series_id and series_id in self._favorite_series_ids:
-                        i["is_favorite"] = True
+            try:
+                raw_next_up = await self._api.get_next_up_items(user_id=user_id, limit=next_up_limit)
+                if raw_next_up:
+                    next_up_items = await asyncio.gather(*(self._async_transform_item(item) for item in raw_next_up))
+                    # Enhance Next Up items with season/episode info specifically
+                    for i, raw in zip(next_up_items, raw_next_up):
+                        i["season"] = raw.get("ParentIndexNumber")
+                        i["episode"] = raw.get("IndexNumber")
+                        i["season_name"] = raw.get("SeasonName")
+                        i["series_name"] = raw.get("SeriesName")
+                        series_id = raw.get("SeriesId")
+                        i["series_id"] = series_id
+                        if series_id and series_id in self._favorite_series_ids:
+                            i["is_favorite"] = True
+            except Exception as err:
+                _LOGGER.debug("Failed to fetch Next Up items: %s", err)
 
             # Fetch latest items
             latest_movie = None
@@ -663,34 +666,55 @@ class JellyHASessionCoordinator(DataUpdateCoordinator[list[dict[str, Any]]]):
             else:
                 self.users = {"default": "User"}
 
+    @staticmethod
+    def _normalize_sessions(sessions: list[dict[str, Any]] | None) -> list[dict[str, Any]]:
+        """Normalize incoming session payloads from Jellyfin / compatible servers (e.g. Remux).
+
+        Removes null/non-dict NowPlayingItem keys so idle sessions are treated uniformly
+        whether the server omits NowPlayingItem or sends `"NowPlayingItem": null`.
+        """
+        if not sessions:
+            return []
+        normalized: list[dict[str, Any]] = []
+        for s in sessions:
+            if not isinstance(s, dict):
+                continue
+            if "NowPlayingItem" in s and not isinstance(s["NowPlayingItem"], dict):
+                s.pop("NowPlayingItem", None)
+            if "PlayState" in s and not isinstance(s["PlayState"], dict):
+                s["PlayState"] = {}
+            normalized.append(s)
+        return normalized
+
     async def _async_update_data(self) -> list[dict[str, Any]]:
         """Fetch sessions from Jellyfin API."""
         if not self.users:
             await self._async_setup()
 
         try:
-            sessions = await self._api.get_sessions()
+            sessions = self._normalize_sessions(await self._api.get_sessions())
             
             # Fetch UserData for playing items since /Sessions endpoint omits it
             for s in sessions:
                 user_id = s.get("UserId")
-                if user_id and "NowPlayingItem" in s:
-                    item_id = s["NowPlayingItem"].get("Id")
+                now_playing = s.get("NowPlayingItem")
+                if user_id and isinstance(now_playing, dict):
+                    item_id = now_playing.get("Id")
                     if item_id:
                         try:
                             item_details = await self._api.get_item(user_id, item_id)
                             user_data = item_details.get("UserData")
                             if user_data:
-                                s["NowPlayingItem"]["UserData"] = user_data
+                                now_playing["UserData"] = user_data
                             chapters = item_details.get("Chapters")
                             if chapters:
-                                s["NowPlayingItem"]["Chapters"] = chapters
-                            if "MediaStreams" in item_details and "MediaStreams" not in s["NowPlayingItem"]:
-                                s["NowPlayingItem"]["MediaStreams"] = item_details["MediaStreams"]
-                            if "MediaSources" in item_details and "MediaSources" not in s["NowPlayingItem"]:
-                                s["NowPlayingItem"]["MediaSources"] = item_details["MediaSources"]
-                            if "Path" in item_details and "Path" not in s["NowPlayingItem"]:
-                                s["NowPlayingItem"]["Path"] = item_details["Path"]
+                                now_playing["Chapters"] = chapters
+                            if "MediaStreams" in item_details and "MediaStreams" not in now_playing:
+                                now_playing["MediaStreams"] = item_details["MediaStreams"]
+                            if "MediaSources" in item_details and "MediaSources" not in now_playing:
+                                now_playing["MediaSources"] = item_details["MediaSources"]
+                            if "Path" in item_details and "Path" not in now_playing:
+                                now_playing["Path"] = item_details["Path"]
                         except JellyfinApiError as err:
                             _LOGGER.debug("Failed to fetch UserData for item %s: %s", item_id, err)
 
@@ -728,8 +752,8 @@ class JellyHASessionCoordinator(DataUpdateCoordinator[list[dict[str, Any]]]):
         }
         
         for s in sessions:
-            if "NowPlayingItem" in s:
-                item = s["NowPlayingItem"]
+            item = s.get("NowPlayingItem")
+            if isinstance(item, dict):
                 item_id = item.get("Id")
                 
                 if item_id:
@@ -778,28 +802,30 @@ class JellyHASessionCoordinator(DataUpdateCoordinator[list[dict[str, Any]]]):
 
     async def _handle_ws_session_update(self, sessions: list[dict[str, Any]]) -> None:
         """Handle session updates from WebSocket."""
+        sessions = self._normalize_sessions(sessions)
         _LOGGER.debug("Coordinator received %d sessions from WS", len(sessions))
         
         # Fetch UserData for playing items since WS sessions payload omits it
         for s in sessions:
             user_id = s.get("UserId")
-            if user_id and "NowPlayingItem" in s:
-                item_id = s["NowPlayingItem"].get("Id")
+            now_playing = s.get("NowPlayingItem")
+            if user_id and isinstance(now_playing, dict):
+                item_id = now_playing.get("Id")
                 if item_id:
                     try:
                         item_details = await self._api.get_item(user_id, item_id)
                         user_data = item_details.get("UserData")
                         if user_data:
-                            s["NowPlayingItem"]["UserData"] = user_data
+                            now_playing["UserData"] = user_data
                         chapters = item_details.get("Chapters")
                         if chapters:
-                            s["NowPlayingItem"]["Chapters"] = chapters
-                        if "MediaStreams" in item_details and "MediaStreams" not in s["NowPlayingItem"]:
-                            s["NowPlayingItem"]["MediaStreams"] = item_details["MediaStreams"]
-                        if "MediaSources" in item_details and "MediaSources" not in s["NowPlayingItem"]:
-                            s["NowPlayingItem"]["MediaSources"] = item_details["MediaSources"]
-                        if "Path" in item_details and "Path" not in s["NowPlayingItem"]:
-                            s["NowPlayingItem"]["Path"] = item_details["Path"]
+                            now_playing["Chapters"] = chapters
+                        if "MediaStreams" in item_details and "MediaStreams" not in now_playing:
+                            now_playing["MediaStreams"] = item_details["MediaStreams"]
+                        if "MediaSources" in item_details and "MediaSources" not in now_playing:
+                            now_playing["MediaSources"] = item_details["MediaSources"]
+                        if "Path" in item_details and "Path" not in now_playing:
+                            now_playing["Path"] = item_details["Path"]
                     except JellyfinApiError as err:
                         _LOGGER.debug("Failed to fetch UserData for WS item %s: %s", item_id, err)
 
@@ -812,7 +838,7 @@ class JellyHASessionCoordinator(DataUpdateCoordinator[list[dict[str, Any]]]):
         
         for s in sessions:
              _LOGGER.debug("Session user: %s, Device: %s, NowPlaying: %s", 
-                           s.get("UserId"), s.get("DeviceName"), "Yes" if "NowPlayingItem" in s else "No")
+                           s.get("UserId"), s.get("DeviceName"), "Yes" if isinstance(s.get("NowPlayingItem"), dict) else "No")
         self.async_set_updated_data(sessions)
 
     def _fire_session_events(self, current_sessions: list[dict[str, Any]]) -> None:
@@ -841,16 +867,17 @@ class JellyHASessionCoordinator(DataUpdateCoordinator[list[dict[str, Any]]]):
             event_type = None
             
             # Check for Play/Pause logic
-            # "NowPlayingItem" must exist for it to be a relevant media session
-            if "NowPlayingItem" in s:
-                is_paused = s.get("PlayState", {}).get("IsPaused", False)
+            # "NowPlayingItem" must be a dict for it to be a relevant media session
+            now_playing = s.get("NowPlayingItem")
+            if isinstance(now_playing, dict):
+                is_paused = (s.get("PlayState") or {}).get("IsPaused", False)
                 
-                if not prev or "NowPlayingItem" not in prev:
+                if not prev or not isinstance(prev.get("NowPlayingItem"), dict):
                     # New media session -> Play
                     event_type = "media_play" if not is_paused else "media_pause"
                 else:
                     # Existing session, check state change
-                    prev_paused = prev.get("PlayState", {}).get("IsPaused", False)
+                    prev_paused = (prev.get("PlayState") or {}).get("IsPaused", False)
                     if is_paused != prev_paused:
                         event_type = "media_pause" if is_paused else "media_play"
             
@@ -862,14 +889,15 @@ class JellyHASessionCoordinator(DataUpdateCoordinator[list[dict[str, Any]]]):
                         "device_id": self._device_id,
                         "session_id": s_id,
                         "user_id": s.get("UserId"),
-                        "media_title": s.get("NowPlayingItem", {}).get("Name"),
+                        "media_title": (s.get("NowPlayingItem") or {}).get("Name"),
                     }
                 )
 
         # Check for Stops (session removed or media stopped)
         for s_id, prev in self._previous_sessions.items():
-            if s_id not in curr_map or "NowPlayingItem" not in curr_map[s_id]:
-                if "NowPlayingItem" in prev:
+            curr = curr_map.get(s_id)
+            if not curr or not isinstance(curr.get("NowPlayingItem"), dict):
+                if isinstance(prev.get("NowPlayingItem"), dict):
                     self._cleanup_session(s_id, prev)
                     self.hass.bus.async_fire(
                         f"{DOMAIN}_event",
@@ -878,7 +906,7 @@ class JellyHASessionCoordinator(DataUpdateCoordinator[list[dict[str, Any]]]):
                             "device_id": self._device_id,
                             "session_id": s_id,
                             "user_id": prev.get("UserId"),
-                            "media_title": prev.get("NowPlayingItem", {}).get("Name"),
+                            "media_title": (prev.get("NowPlayingItem") or {}).get("Name"),
                         }
                     )
 
