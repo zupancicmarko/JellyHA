@@ -403,11 +403,13 @@ class JellyfinApiClient:
         endpoint: str,
         params: dict[str, Any],
         page_size: int = 500,
+        on_first_page: Any = None,
     ) -> list[dict[str, Any]]:
         """Fetch all items from an endpoint using chunked pagination."""
         all_items: list[dict[str, Any]] = []
         start_index = int(params.get("StartIndex", 0))
         req_params = dict(params)
+        first_page_notified = False
 
         while True:
             req_params["StartIndex"] = start_index
@@ -418,9 +420,17 @@ class JellyfinApiClient:
                 break
             all_items.extend(page_items)
             total_records = result.get("TotalRecordCount")
-            if total_records is not None and len(all_items) >= total_records:
-                break
-            if len(page_items) < page_size:
+            has_more = (
+                len(page_items) >= page_size
+                and (total_records is None or len(all_items) < total_records)
+            )
+            if has_more and on_first_page and not first_page_notified:
+                first_page_notified = True
+                try:
+                    await on_first_page(list(page_items))
+                except Exception as err:  # pylint: disable=broad-except
+                    _LOGGER.debug("on_first_page callback failed: %s", err)
+            if not has_more:
                 break
             start_index += len(page_items)
 
@@ -447,6 +457,7 @@ class JellyfinApiClient:
         studio: str | None = None,
         person: str | None = None,
         offset: int | None = None,
+        on_first_page: Any = None,
     ) -> list[dict[str, Any]]:
         """Get library items."""
         if item_types is None:
@@ -531,7 +542,7 @@ class JellyfinApiClient:
                         items_for_lib = result.get("Items", [])
                     else:
                         items_for_lib = await self._fetch_items_paginated(
-                            "/Items", lib_params
+                            "/Items", lib_params, on_first_page=on_first_page
                         )
 
                     for item in items_for_lib:
@@ -554,7 +565,9 @@ class JellyfinApiClient:
             result = await self._request("GET", "/Items", params=params)
             return result.get("Items", [])
 
-        return await self._fetch_items_paginated("/Items", params)
+        return await self._fetch_items_paginated(
+            "/Items", params, on_first_page=on_first_page
+        )
 
 
     async def get_item(self, user_id: str, item_id: str) -> dict[str, Any]:

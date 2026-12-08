@@ -67,7 +67,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: JellyHAConfigEntry) -> b
     await storage.async_load()
 
     lib_coordinator = JellyHALibraryCoordinator(hass, entry, storage)
-    await lib_coordinator.async_config_entry_first_refresh()
+    await lib_coordinator.async_initialize_fast()
 
     # Initialize WebSocket Client
     session = async_get_clientsession(hass)
@@ -133,6 +133,17 @@ async def async_setup_entry(hass: HomeAssistant, entry: JellyHAConfigEntry) -> b
 
     # Start WebSocket client
     await ws_client.start()
+
+    # Run the initial full library refresh in the background so large libraries
+    # never block Home Assistant startup or trigger the bootstrap stage 2 timeout
+    if hasattr(entry, "async_create_background_task"):
+        entry.async_create_background_task(
+            hass,
+            lib_coordinator.async_refresh(),
+            f"{DOMAIN}_initial_library_refresh_{entry.entry_id}",
+        )
+    else:
+        hass.async_create_task(lib_coordinator.async_refresh())
 
     # Listen for media events to trigger library refresh
     async def _handle_media_event(event):

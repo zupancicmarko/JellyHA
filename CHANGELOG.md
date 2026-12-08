@@ -5,6 +5,14 @@ All notable changes to JellyHA will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.3] - 2026-12-08
+
+### Fixed
+- **Non-Blocking Startup & Instant Posters for Very Large Libraries** ([#83](https://github.com/zupancicmarko/JellyHA/issues/83)):
+  - Moved the initial full library sync to a background task so Home Assistant startup and integration reloads finish in seconds instead of hanging on `Initializing` or hitting Home Assistant's 5-minute startup timeout on massive (100k+ item) libraries.
+  - Even on a brand-new install, the first 500 posters now appear in the Library Card as soon as the first page loads while the rest of the library continues syncing in the background.
+  - On subsequent restarts, user/device media players and Library Cards show cached data immediately while the fresh sync completes in the background.
+
 ## [1.8.2] - 2026-12-06
 
 ### Fixed
