@@ -82,6 +82,108 @@ class TestApiTimeoutAndSetupResilience(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(data["count"], 0)
         self.assertEqual(data["next_up_items"], [])
 
+    async def test_initialize_fast_seeds_cached_items_without_fetching_full_library(self):
+        """Fast startup validates connection and seeds cached items without calling get_library_items (#83)."""
+        mock_hass = MagicMock()
+        mock_entry = MagicMock()
+        mock_entry.entry_id = "entry_83_fast"
+        mock_entry.data = {
+            CONF_SERVER_URL: "http://jellyfin.local:8096",
+            "api_key": "test_key",
+            CONF_USER_ID: "user_1",
+        }
+        mock_entry.options = {}
+
+        mock_storage = MagicMock()
+        mock_storage.get_all_items = MagicMock(return_value=[{"id": "cached_1", "name": "Cached Movie"}])
+
+        mock_api = MagicMock()
+        mock_api.validate_connection = AsyncMock(return_value={"ServerName": "BigServer", "Version": "10.10.0"})
+        mock_api.get_storage_info = AsyncMock(return_value={"Libraries": [{"Id": "lib1", "Name": "Movies"}]})
+        mock_api.get_item_counts = AsyncMock(return_value={"movies": 100000})
+        mock_api.get_library_items = AsyncMock(side_effect=AssertionError("Must not fetch full library during fast startup"))
+
+        coord = JellyHALibraryCoordinator(mock_hass, mock_entry, mock_storage)
+
+        with (
+            patch("custom_components.jellyha.coordinator.async_get_clientsession", return_value=MagicMock()),
+            patch("custom_components.jellyha.coordinator.JellyfinApiClient", return_value=mock_api),
+        ):
+            await coord.async_initialize_fast()
+
+        self.assertTrue(coord.last_update_success)
+        self.assertEqual(coord.data["count"], 1)
+        self.assertEqual(coord.data["items"][0]["id"], "cached_1")
+        self.assertEqual(coord.data["server_name"], "BigServer")
+        self.assertEqual(coord.data["storage"]["Libraries"][0]["Name"], "Movies")
+        mock_api.get_library_items.assert_not_called()
+
+    async def test_progressive_first_page_publishes_items_before_full_sync_finishes(self):
+        """Brand-new install publishes page 1 items immediately while later pages keep syncing."""
+        mock_hass = MagicMock()
+        mock_hass.async_add_executor_job = AsyncMock(return_value="hash_prog")
+
+        mock_entry = MagicMock()
+        mock_entry.entry_id = "entry_83_prog"
+        mock_entry.data = {
+            CONF_SERVER_URL: "http://jellyfin.local:8096",
+            "api_key": "test_key",
+            CONF_USER_ID: "user_1",
+        }
+        mock_entry.options = {}
+
+        coord = JellyHALibraryCoordinator(mock_hass, mock_entry)
+        coord._server_name = "BigServer"
+        published_snapshots = []
+        coord.async_set_updated_data = lambda d: published_snapshots.append(d)
+
+        # Build a real JellyfinApiClient whose _request serves 2 pages (2 items/page, total 3)
+        api_client = JellyfinApiClient(
+            server_url="http://jellyfin.local:8096",
+            api_key="test_key",
+            session=MagicMock(),
+        )
+        page_1 = [
+            {"Id": "m1", "Name": "Movie 1", "Type": "Movie"},
+            {"Id": "m2", "Name": "Movie 2", "Type": "Movie"},
+        ]
+        page_2 = [
+            {"Id": "m3", "Name": "Movie 3", "Type": "Movie"},
+        ]
+
+        async def fake_request(method, endpoint, params=None, **kwargs):
+            start = (params or {}).get("StartIndex", 0)
+            if start == 0:
+                return {"Items": page_1, "TotalRecordCount": 3}
+            return {"Items": page_2, "TotalRecordCount": 3}
+
+        api_client._request = AsyncMock(side_effect=fake_request)
+        api_client.get_favorite_series_ids = AsyncMock(return_value=[])
+        api_client.get_next_up_items = AsyncMock(return_value=[])
+        api_client.get_latest_items = AsyncMock(return_value=[])
+        api_client.get_storage_info = AsyncMock(return_value=None)
+        api_client.get_item_counts = AsyncMock(return_value={})
+        coord._api = api_client
+
+        # Patch default page_size=2 in _fetch_items_paginated so 2 items triggers progressive publish
+        orig_fetch = api_client._fetch_items_paginated
+
+        async def small_page_fetch(endpoint, params, page_size=2, on_first_page=None):
+            return await orig_fetch(endpoint, params, page_size=2, on_first_page=on_first_page)
+
+        api_client._fetch_items_paginated = small_page_fetch
+
+        with patch("custom_components.jellyha.coordinator._sign_path", side_effect=lambda h, p, e: p):
+            final_data = await coord._async_update_data()
+
+        # Page 1 was published progressively before page 2 completed
+        self.assertEqual(len(published_snapshots), 1)
+        self.assertEqual(published_snapshots[0]["count"], 2)
+        self.assertEqual([i["id"] for i in published_snapshots[0]["items"]], ["m1", "m2"])
+        # Final returned data contains all 3 items
+        self.assertEqual(final_data["count"], 3)
+        self.assertEqual([i["id"] for i in final_data["items"]], ["m1", "m2", "m3"])
+
 
 class TestRemuxSessionCompatibility(unittest.IsolatedAsyncioTestCase):
     """Ensure null NowPlayingItem and dashed/cased UserId work cleanly (#85)."""

@@ -9,7 +9,7 @@ from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import ConfigEntryAuthFailed
+from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 from homeassistant.helpers.update_coordinator import (
     DataUpdateCoordinator,
     UpdateFailed,
@@ -164,6 +164,48 @@ class JellyHALibraryCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             )
             raise UpdateFailed(f"Error connecting to Jellyfin: {err}") from err
 
+    async def async_initialize_fast(self) -> None:
+        """Validate connection and seed coordinator with cached/lightweight data.
+
+        This avoids blocking Home Assistant startup (and hitting the Bootstrap
+        stage 2 timeout) on very large libraries (e.g. 50k-100k+ items) while
+        still failing fast on authentication or connectivity errors.
+        """
+        try:
+            await self._async_setup()
+        except UpdateFailed as err:
+            raise ConfigEntryNotReady(str(err)) from err
+
+        user_id = self.entry.data.get(CONF_USER_ID)
+        storage_info = None
+        try:
+            storage_info = await self._api.get_storage_info()
+        except Exception as err:
+            _LOGGER.debug("Fast startup: failed to fetch storage info: %s", err)
+
+        if user_id:
+            try:
+                self.item_counts = await self._api.get_item_counts(user_id)
+            except Exception as err:
+                _LOGGER.debug("Fast startup: failed to fetch item counts: %s", err)
+                self.item_counts = {}
+
+        cached_items = self.storage.get_all_items() if self.storage else []
+        self.data = {
+            "items": cached_items,
+            "count": len(cached_items),
+            "server_name": self._server_name,
+            "last_refresh": None,
+            "last_data_change": None,
+            "next_up_items": [],
+            "latest_movie": None,
+            "latest_episode": None,
+            "storage": storage_info,
+            "live_tv_channels": [],
+            "item_counts": self.item_counts,
+        }
+        self.last_update_success = True
+
     async def _async_update_data(self) -> dict[str, Any]:
         """Fetch data from Jellyfin API."""
         start_time = time.monotonic()
@@ -181,10 +223,40 @@ class JellyHALibraryCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         )
 
         try:
+            # On a brand-new install (empty cache), progressively publish the first
+            # 500 items as soon as page 1 arrives so Library Cards show posters immediately
+            # while the remaining pages finish syncing in the background.
+            on_first_page = None
+            if not (self.data and self.data.get("items")):
+                first_page_published = False
+
+                async def _publish_first_page(page_raw: list[dict[str, Any]]) -> None:
+                    nonlocal first_page_published
+                    if first_page_published or not page_raw:
+                        return
+                    first_page_published = True
+                    first_items = list(
+                        await asyncio.gather(*(self._async_transform_item(i) for i in page_raw))
+                    )
+                    base_data = dict(self.data) if isinstance(self.data, dict) else {}
+                    base_data.update({
+                        "items": first_items,
+                        "count": len(first_items),
+                        "server_name": self._server_name,
+                    })
+                    self.async_set_updated_data(base_data)
+                    _LOGGER.debug(
+                        "Published initial %d library items progressively while full sync continues",
+                        len(first_items),
+                    )
+
+                on_first_page = _publish_first_page
+
             raw_items = await self._api.get_library_items(
                 user_id=user_id,
                 limit=0,  # 0 = no limit, fetch all items
                 library_ids=libraries if libraries else None,
+                on_first_page=on_first_page,
             )
 
             # Pre-compute favorite series IDs from raw items or API so episode transforms inherit favorite status
