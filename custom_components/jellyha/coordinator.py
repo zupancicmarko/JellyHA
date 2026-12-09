@@ -34,6 +34,7 @@ from .const import (
     CONF_API_KEY,
     CONF_API_TIMEOUT,
     CONF_ENABLE_LIVE_TV,
+    CONF_INCLUDE_MEDIA_STREAMS,
     CONF_LIBRARIES,
     CONF_REFRESH_INTERVAL,
     CONF_SERVER_URL,
@@ -41,6 +42,7 @@ from .const import (
     CONF_USERNAME,
     DEFAULT_IMAGE_HEIGHT,
     DEFAULT_IMAGE_QUALITY,
+    DEFAULT_INCLUDE_MEDIA_STREAMS,
     DEFAULT_REFRESH_INTERVAL,
     DEFAULT_API_TIMEOUT,
     DOMAIN,
@@ -252,11 +254,20 @@ class JellyHALibraryCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
                 on_first_page = _publish_first_page
 
+            include_media_streams = bool(
+                self.entry.options.get(
+                    CONF_INCLUDE_MEDIA_STREAMS,
+                    self.entry.data.get(
+                        CONF_INCLUDE_MEDIA_STREAMS, DEFAULT_INCLUDE_MEDIA_STREAMS
+                    ),
+                )
+            )
             raw_items = await self._api.get_library_items(
                 user_id=user_id,
                 limit=0,  # 0 = no limit, fetch all items
                 library_ids=libraries if libraries else None,
                 on_first_page=on_first_page,
+                include_media_streams=include_media_streams,
             )
 
             # Pre-compute favorite series IDs from raw items or API so episode transforms inherit favorite status

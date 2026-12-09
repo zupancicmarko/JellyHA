@@ -19,12 +19,14 @@ CONF_INSTANCE_LABEL = "instance_label"
 CONF_DEVICE_PLAYERS = "device_players"
 CONF_DEVICE_NAMES = "device_names"
 CONF_ENABLE_LIVE_TV = "enable_live_tv"
+CONF_INCLUDE_MEDIA_STREAMS = "include_media_streams"
 CONF_API_TIMEOUT = "api_timeout"
 
 # Defaults
 DEFAULT_REFRESH_INTERVAL = 3600  # 1 hour
 DEFAULT_DEVICE_NAME = "JellyHA"
 DEFAULT_ENABLE_LIVE_TV = False
+DEFAULT_INCLUDE_MEDIA_STREAMS = False
 
 # Refresh interval dropdown options: list of (label, seconds)
 # Value 0 = Off (disables polling)

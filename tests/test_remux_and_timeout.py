@@ -8,7 +8,11 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 import tests.ha_mock  # noqa: F401
 
 from custom_components.jellyha.api import JellyfinApiClient, JellyfinConnectionError
-from custom_components.jellyha.const import CONF_SERVER_URL, CONF_USER_ID
+from custom_components.jellyha.const import (
+    CONF_INCLUDE_MEDIA_STREAMS,
+    CONF_SERVER_URL,
+    CONF_USER_ID,
+)
 from custom_components.jellyha.coordinator import (
     JellyHALibraryCoordinator,
     JellyHASessionCoordinator,
@@ -183,6 +187,55 @@ class TestApiTimeoutAndSetupResilience(unittest.IsolatedAsyncioTestCase):
         # Final returned data contains all 3 items
         self.assertEqual(final_data["count"], 3)
         self.assertEqual([i["id"] for i in final_data["items"]], ["m1", "m2", "m3"])
+
+    async def test_bulk_library_sync_omits_media_streams_by_default_and_respects_toggle(self):
+        """Bulk library sync omits MediaStreams/MediaSources by default unless opted in."""
+        captured_fields = []
+
+        async def capture_request(method, endpoint, params=None, **kwargs):
+            if endpoint == "/Items":
+                captured_fields.append((params or {}).get("Fields", ""))
+            return {"Items": [], "TotalRecordCount": 0}
+
+        for opt_value, expect_streams in [(None, False), (True, True)]:
+            captured_fields.clear()
+            mock_hass = MagicMock()
+            mock_hass.async_add_executor_job = AsyncMock(return_value="hash_ms")
+
+            mock_entry = MagicMock()
+            mock_entry.entry_id = "entry_ms"
+            mock_entry.data = {
+                CONF_SERVER_URL: "http://jellyfin.local:8096",
+                "api_key": "test_key",
+                CONF_USER_ID: "user_1",
+            }
+            mock_entry.options = {} if opt_value is None else {CONF_INCLUDE_MEDIA_STREAMS: opt_value}
+
+            api_client = JellyfinApiClient(
+                server_url="http://jellyfin.local:8096",
+                api_key="test_key",
+                session=MagicMock(),
+            )
+            api_client._request = AsyncMock(side_effect=capture_request)
+            api_client.get_favorite_series_ids = AsyncMock(return_value=[])
+            api_client.get_next_up_items = AsyncMock(return_value=[])
+            api_client.get_latest_items = AsyncMock(return_value=[])
+            api_client.get_storage_info = AsyncMock(return_value=None)
+            api_client.get_item_counts = AsyncMock(return_value={})
+
+            coord = JellyHALibraryCoordinator(mock_hass, mock_entry)
+            coord._api = api_client
+            coord._server_name = "TestServer"
+
+            await coord._async_update_data()
+
+            self.assertEqual(len(captured_fields), 1)
+            if expect_streams:
+                self.assertIn("MediaStreams", captured_fields[0])
+                self.assertIn("MediaSources", captured_fields[0])
+            else:
+                self.assertNotIn("MediaStreams", captured_fields[0])
+                self.assertNotIn("MediaSources", captured_fields[0])
 
 
 class TestRemuxSessionCompatibility(unittest.IsolatedAsyncioTestCase):

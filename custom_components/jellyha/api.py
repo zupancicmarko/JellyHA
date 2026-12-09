@@ -458,6 +458,7 @@ class JellyfinApiClient:
         person: str | None = None,
         offset: int | None = None,
         on_first_page: Any = None,
+        include_media_streams: bool = True,
     ) -> list[dict[str, Any]]:
         """Get library items."""
         if item_types is None:
@@ -474,13 +475,23 @@ class JellyfinApiClient:
             effective_sort_by = sort_by
             effective_sort_order = sort_order or "Descending"
 
+        fields = (
+            "Genres,RunTimeTicks,DateCreated,CommunityRating,Overview,UserData,"
+            "RemoteTrailers,AlbumArtist,Artists,ParentId,ParentIndexNumber,"
+            "IndexNumber,SeriesName,SeriesId,SeasonName,SeasonId,"
+            "SeriesPrimaryImageTag,BackdropImageTags,ParentBackdropImageTags,"
+            "ParentBackdropItemId,Path,RecursiveItemCount,ChildCount"
+        )
+        if include_media_streams:
+            fields += ",MediaStreams,MediaSources"
+
         params = {
             "UserId": user_id,
             "SortBy": effective_sort_by,
             "SortOrder": effective_sort_order,
             "Recursive": "true",
             "IncludeItemTypes": ",".join(item_types),
-            "Fields": "Genres,RunTimeTicks,DateCreated,CommunityRating,Overview,UserData,RemoteTrailers,AlbumArtist,Artists,ParentId,ParentIndexNumber,IndexNumber,SeriesName,SeriesId,SeasonName,SeasonId,SeriesPrimaryImageTag,BackdropImageTags,ParentBackdropImageTags,ParentBackdropItemId,MediaStreams,MediaSources,Path,RecursiveItemCount,ChildCount",
+            "Fields": fields,
             "CollapseBoxSetItems": "false",
         }
 
