@@ -5,6 +5,13 @@ All notable changes to JellyHA will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.5] - 2026-12-09
+
+### Improved
+- **Season & Multi-Type Support in `jellyha.search`** ([#89](https://github.com/zupancicmarko/JellyHA/issues/89)):
+  - Added `Season` as a supported `media_type` in `jellyha.search`, returning `series_name`, `season`, `season_name`, `total_episodes`, and `unplayed_count`.
+  - `media_type` in `jellyha.search` now accepts multiple values (e.g., `["Movie", "Season", "Episode"]`), making it easy to fetch recently added movies, seasons, and episodes in a single call while preserving default behavior when omitted.
+
 ## [1.8.4] - 2026-12-09
 
 ### Improved

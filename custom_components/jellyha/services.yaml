@@ -427,15 +427,18 @@ search:
         text:
     media_type:
       name: Media Type
-      description: Filter by media type.
+      description: Filter by one or more media types (e.g. Movie, Season, Episode).
       required: false
       selector:
         select:
+          multiple: true
           options:
             - label: Movie
               value: Movie
             - label: Series
               value: Series
+            - label: Season
+              value: Season
             - label: Episode
               value: Episode
             - label: Audio (Song)

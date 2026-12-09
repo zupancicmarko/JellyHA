@@ -173,6 +173,18 @@ def _clean_transformed_item(item: dict[str, Any]) -> dict[str, Any]:
             "audio_bit_depth", "audio_channel_layout", "is_lossless", "is_hi_res",
         ):
             cleaned.pop(k, None)
+    elif item_type == "Season":
+        for k in music_keys:
+            cleaned.pop(k, None)
+        for k in (
+            "episode", "series_poster_url",
+            "dynamic_range", "video_range", "video_range_type",
+            "video_codec", "video_bit_depth", "dv_profile", "width", "height",
+            "resolution", "aspect_ratio", "trailer_url", "media_streams",
+            "audio_codec", "audio_channels", "audio_bit_rate", "audio_sample_rate",
+            "audio_bit_depth", "audio_channel_layout", "is_lossless", "is_hi_res",
+        ):
+            cleaned.pop(k, None)
     elif item_type == "Episode":
         for k in music_keys:
             cleaned.pop(k, None)
@@ -253,14 +265,19 @@ SESSION_PLAY_SCHEMA = vol.Schema(
     }
 )
 
+SEARCH_MEDIA_TYPES = [
+    "Movie", "Series", "Season", "Episode",
+    "Audio", "MusicAlbum", "MusicArtist", "MusicVideo", "Video",
+    "Playlist", "BoxSet",
+]
+
 SEARCH_SCHEMA = vol.Schema(
     {
         vol.Optional("query"): cv.string,
-        vol.Optional("media_type"): vol.In([
-            "Movie", "Series", "Episode",
-            "Audio", "MusicAlbum", "MusicArtist", "MusicVideo", "Video",
-            "Playlist", "BoxSet",
-        ]),
+        vol.Optional("media_type"): vol.Any(
+            vol.In(SEARCH_MEDIA_TYPES),
+            [vol.In(SEARCH_MEDIA_TYPES)],
+        ),
         vol.Optional("limit", default=5): cv.positive_int,
         vol.Optional("is_played"): cv.boolean,
         vol.Optional("is_favorite"): cv.boolean,
@@ -716,7 +733,14 @@ async def async_register_services(hass: HomeAssistant) -> None:
         person = call.data.get("person")
         offset = call.data.get("offset")
 
-        if media_type == "MusicArtist":
+        if isinstance(media_type, list):
+            item_types = [t for t in media_type if t] or None
+        elif media_type:
+            item_types = [media_type]
+        else:
+            item_types = None
+
+        if item_types == ["MusicArtist"]:
             params = {
                 "SortBy": sort_by or "SortName",
                 "SortOrder": sort_order or "Ascending",
@@ -735,7 +759,7 @@ async def async_register_services(hass: HomeAssistant) -> None:
                 user_id=user_id,
                 limit=limit,
                 search_term=query,
-                item_types=[media_type] if media_type else None,
+                item_types=item_types,
                 is_played=call.data.get("is_played"),
                 is_favorite=call.data.get("is_favorite"),
                 genre=call.data.get("genre"),
