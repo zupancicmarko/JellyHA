@@ -5,6 +5,14 @@ All notable changes to JellyHA will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.4] - 2026-12-09
+
+### Improved
+- **Faster Library Sync & Lower Memory Usage** ([#83](https://github.com/zupancicmarko/JellyHA/issues/83)):
+  - Bulk library syncs now skip heavy per-track stream metadata (`MediaStreams` / `MediaSources`) by default, significantly speeding up Jellyfin queries and reducing Home Assistant memory and storage usage (especially on very large libraries).
+  - Stream details (4K, HDR, Dolby Vision, audio tracks, and subtitles) continue to load automatically on demand when opening the More Info modal, playing media, or using search services.
+  - Added an optional **"Include media stream details in library sync"** toggle in the integration's Configure settings (off by default) for users who want stream metadata included in the bulk sync cache.
+
 ## [1.8.3] - 2026-12-08
 
 ### Fixed

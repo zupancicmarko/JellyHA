@@ -26,6 +26,7 @@ from .const import (
     CONF_DEVICE_NAMES,
     CONF_DEVICE_PLAYERS,
     CONF_ENABLE_LIVE_TV,
+    CONF_INCLUDE_MEDIA_STREAMS,
     CONF_LIBRARIES,
     CONF_PASSWORD,
     CONF_REFRESH_INTERVAL,
@@ -36,6 +37,7 @@ from .const import (
     CONF_USERNAME,
     DEFAULT_DEVICE_NAME,
     DEFAULT_ENABLE_LIVE_TV,
+    DEFAULT_INCLUDE_MEDIA_STREAMS,
     DEFAULT_REFRESH_INTERVAL,
     DEFAULT_API_TIMEOUT,
     DOMAIN,
@@ -653,6 +655,9 @@ class JellyHAOptionsFlowHandler(config_entries.OptionsFlow):
                 if CONF_ENABLE_LIVE_TV in user_input:
                     new_options[CONF_ENABLE_LIVE_TV] = user_input[CONF_ENABLE_LIVE_TV]
 
+                if CONF_INCLUDE_MEDIA_STREAMS in user_input:
+                    new_options[CONF_INCLUDE_MEDIA_STREAMS] = user_input[CONF_INCLUDE_MEDIA_STREAMS]
+
                 if CONF_DEVICE_PLAYERS in user_input:
                     selected_devs = user_input[CONF_DEVICE_PLAYERS]
                     new_options[CONF_DEVICE_PLAYERS] = selected_devs
@@ -731,6 +736,15 @@ class JellyHAOptionsFlowHandler(config_entries.OptionsFlow):
                     vol.Optional(
                         CONF_ENABLE_LIVE_TV,
                         default=self._config_entry.options.get(CONF_ENABLE_LIVE_TV, DEFAULT_ENABLE_LIVE_TV),
+                    ): selector.BooleanSelector(),
+                    vol.Optional(
+                        CONF_INCLUDE_MEDIA_STREAMS,
+                        default=self._config_entry.options.get(
+                            CONF_INCLUDE_MEDIA_STREAMS,
+                            self._config_entry.data.get(
+                                CONF_INCLUDE_MEDIA_STREAMS, DEFAULT_INCLUDE_MEDIA_STREAMS
+                            ),
+                        ),
                     ): selector.BooleanSelector(),
                     vol.Optional(
                         CONF_API_TIMEOUT,
