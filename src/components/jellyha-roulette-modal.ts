@@ -182,8 +182,6 @@ export class JellyHARouletteModal extends LitElement {
     decade: '',
   };
   @state() private _reelSlots: ReelSlot[] = [{ kind: 'mystery' }];
-  @state() private _reelOffset = 0;
-  @state() private _reelBlurPx = 0;
   @state() private _revealedItem: MediaItem | null = null;
   @state() private _hasSpun = false;
   @state() private _poolSize = 0;
@@ -195,8 +193,17 @@ export class JellyHARouletteModal extends LitElement {
   private _rafId: number | null = null;
   private _chimeTimer: number | null = null;
   private _spinSeq = 0;
+  private _currentOffset = 0;
   private _audioCtx: AudioContext | null = null;
   private _onDetails?: (item: MediaItem) => void;
+
+  private _applyStripTransform(offset: number): void {
+    this._currentOffset = offset;
+    const stripEl = this.renderRoot?.querySelector('.reel-strip') as HTMLElement | null;
+    if (stripEl) {
+      stripEl.style.transform = `translate3d(0, -${offset}px, 0)`;
+    }
+  }
 
   constructor() {
     super();
@@ -633,6 +640,8 @@ export class JellyHARouletteModal extends LitElement {
       display: flex;
       flex-direction: column;
       will-change: transform;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
     }
     .reel-slot {
       width: 180px;
@@ -875,12 +884,12 @@ export class JellyHARouletteModal extends LitElement {
     this._justLanded = false;
     this._suspended = false;
     this._reelSlots = [{ kind: 'mystery' }];
-    this._reelOffset = 0;
-    this._reelBlurPx = 0;
+    this._currentOffset = 0;
     this._poolSize = filterRouletteItems(this._allItems, this._filters).length;
     this._open = true;
     document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', this._handleKeyDown);
+    void this.updateComplete.then(() => this._applyStripTransform(0));
   }
 
   /** Restore the Roulette modal when returning from the More Information modal. */
@@ -980,8 +989,9 @@ export class JellyHARouletteModal extends LitElement {
     this._spinning = true;
     this._justLanded = false;
     this._reelSlots = slots;
-    this._reelOffset = 0;
-    this._reelBlurPx = 0;
+    this._currentOffset = 0;
+    await this.updateComplete;
+    this._applyStripTransform(0);
 
     const uniqueDecoyUrls = Array.from(
       new Set(decoys.map((d) => safeMediaUrl(d.poster_url)).filter(Boolean))
@@ -997,7 +1007,9 @@ export class JellyHARouletteModal extends LitElement {
 
     // Hide old backdrop once actual reel motion begins
     this._revealedItem = null;
+    await this.updateComplete;
 
+    const stripEl = this.renderRoot?.querySelector('.reel-strip') as HTMLElement | null;
     const totalDistance = (slots.length - 1) * REEL_ITEM_HEIGHT;
     const startTime = performance.now();
     let lastSlotIndex = 0;
@@ -1010,10 +1022,10 @@ export class JellyHARouletteModal extends LitElement {
 
       const eased = 1 - Math.pow(1 - t, 3.8);
       const offset = eased * totalDistance;
-      this._reelOffset = offset;
-
-      const velocity = Math.pow(1 - t, 2.8);
-      this._reelBlurPx = velocity > 0.12 ? Math.min(2.2, velocity * 2.5) : 0;
+      this._currentOffset = offset;
+      if (stripEl) {
+        stripEl.style.transform = `translate3d(0, -${offset.toFixed(2)}px, 0)`;
+      }
 
       // Fire a tick at each poster boundary crossing while spinning
       const currentSlot = Math.floor(offset / REEL_ITEM_HEIGHT);
@@ -1027,8 +1039,10 @@ export class JellyHARouletteModal extends LitElement {
         this._rafId = window.requestAnimationFrame(tickFrame);
       } else {
         this._rafId = null;
-        this._reelOffset = totalDistance;
-        this._reelBlurPx = 0;
+        this._currentOffset = totalDistance;
+        if (stripEl) {
+          stripEl.style.transform = `translate3d(0, -${totalDistance}px, 0)`;
+        }
         this._spinning = false;
         this._hasSpun = true;
         this._revealedItem = winner;
@@ -1234,7 +1248,7 @@ export class JellyHARouletteModal extends LitElement {
                         <div class="reel-viewport">
                           <div
                             class="reel-strip"
-                            style="transform: translateY(-${this._reelOffset}px);"
+                            style="transform: translate3d(0, -${this._currentOffset}px, 0);"
                           >
                             ${this._reelSlots.map((slot) => {
                               if (slot.kind === 'mystery') {
@@ -1250,13 +1264,7 @@ export class JellyHARouletteModal extends LitElement {
                               return html`
                                 <div class="reel-slot">
                                   ${src
-                                    ? html`
-                                        <img
-                                          src=${src}
-                                          alt=${slot.item.name}
-                                          style=${this._reelBlurPx > 0 ? `filter: blur(${this._reelBlurPx.toFixed(1)}px);` : ''}
-                                        />
-                                      `
+                                    ? html`<img src=${src} alt=${slot.item.name} decoding="async" />`
                                     : nothing}
                                 </div>
                               `;
