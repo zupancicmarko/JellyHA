@@ -4,6 +4,10 @@
   "after_dependencies": [
     "zeroconf"
   ],
+  "categories": [
+    "media_entertainment.tv_streaming",
+    "media_entertainment.music_radio_services"
+  ],
   "codeowners": [
     "@zupancicmarko"
   ],
