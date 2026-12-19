@@ -10,7 +10,7 @@ import { customElement, property, state, query } from 'lit/decorators.js';
 import { HomeAssistant, LovelaceCard, MediaItem, SensorData, JellyHALibraryCardConfig, PlayTarget } from '../shared/types';
 import { isNewItem, getScriptDefaultName } from '../shared/utils';
 import { JellyHAItemDetailsModal } from '../components/jellyha-item-details-modal';
-import { showJellyHARouletteModal } from '../components/jellyha-roulette-modal';
+import { showJellyHARouletteModal, resumeJellyHARouletteModal } from '../components/jellyha-roulette-modal';
 import { showJellyHABrowserPlayer } from '../components/jellyha-browser-player';
 import { cardStyles } from '../styles/jellyha-library-styles';
 import { localize } from '../shared/localize';
@@ -1974,37 +1974,17 @@ export class JellyHALibraryCard extends LitElement {
       items: this._items || [],
       playTargets: this._getEffectivePlayTargets(),
       lang: this.hass?.locale?.language || this.hass?.language || 'en',
-      onDetails: (item) => this._showItemDetails(item),
-      onPlay: (item) => this._playRouletteItem(item),
+      onDetails: (item) => {
+        if (this._modal) {
+          this._modal.addEventListener(
+            'closed',
+            () => resumeJellyHARouletteModal(),
+            { once: true }
+          );
+        }
+        this._showItemDetails(item);
+      },
     });
-  }
-
-  private _playRouletteItem(item: MediaItem): void {
-    const targets = this._getEffectivePlayTargets();
-    if (targets.length === 1) {
-      const target = targets[0];
-      if (target.type === 'cast' && target.device) {
-        this.hass.callService('jellyha', 'play_on_chromecast', {
-          entity_id: target.device,
-          media_id: item.id,
-          ...(this._config.entity ? { server_entity_id: this._config.entity } : {}),
-        });
-        return;
-      }
-      if (target.type === 'client' && target.device) {
-        this.hass.callService('jellyha', 'play_on_client', {
-          entity_id: target.device,
-          media_id: item.id,
-          ...(this._config.entity ? { server_entity_id: this._config.entity } : {}),
-        });
-        return;
-      }
-      if (target.type === 'browser' || target.type === 'play-browser') {
-        showJellyHABrowserPlayer(this.hass, item, this._config.entity);
-        return;
-      }
-    }
-    this._showItemDetails(item);
   }
 
   private _showItemDetails(item: MediaItem): void {

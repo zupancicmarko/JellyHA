@@ -1,7 +1,8 @@
 /**
  * JellyHA Movie Night Roulette ("Surprise Me") Modal
- * Casino slot-reel experience with decelerating poster spin, preloaded atomic reveal,
- * blurred fanart backdrop, sparkle burst, Web Audio ticks/chime, and mobile haptic feedback.
+ * Casino slot-reel experience driven by requestAnimationFrame physics (2.2s–4.8s variable spin)
+ * with 100% frame-synced mechanical ticks, mobile haptics, large centered poster + fanart backdrop,
+ * More Info button styling, and seamless return when closing More Information.
  */
 
 import { LitElement, html, css, TemplateResult, nothing } from 'lit';
@@ -9,7 +10,6 @@ import { customElement, property, state } from 'lit/decorators.js';
 import { MediaItem, PlayTarget } from '../shared/types';
 import { localize } from '../shared/localize';
 import { isSafeExternalUrl } from '../shared/safe-url';
-import { extractDominantColorFromElement } from '../shared/color-utils';
 
 export type RouletteDecade = '' | '2020s' | '2010s' | '2000s' | '1990s_older';
 
@@ -23,7 +23,7 @@ export interface RouletteFilters {
   decade: RouletteDecade;
 }
 
-const REEL_ITEM_HEIGHT = 180; // px height of each poster slot in the reel
+const REEL_ITEM_HEIGHT = 270; // px height of each large poster slot (180x270, 2:3 aspect)
 const MUTE_STORAGE_KEY = 'jellyha_roulette_muted';
 const NEWLY_ADDED_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
 
@@ -109,7 +109,7 @@ function safeMediaUrl(url?: string | null): string {
   return '';
 }
 
-function preloadImage(url: string, timeoutMs = 600): Promise<void> {
+function preloadImage(url: string, timeoutMs = 700): Promise<void> {
   if (!url || typeof Image === 'undefined') return Promise.resolve();
   return new Promise((resolve) => {
     let settled = false;
@@ -157,6 +157,7 @@ function fireHaptic(type: 'selection' | 'light' | 'medium' | 'success', vibrateP
 export class JellyHARouletteModal extends LitElement {
   @property({ type: String }) lang = 'en';
   @state() private _open = false;
+  @state() private _suspended = false; // Hidden temporarily while More Info modal is open
   @state() private _allItems: MediaItem[] = [];
   @state() private _filters: RouletteFilters = {
     unwatchedOnly: true,
@@ -169,16 +170,15 @@ export class JellyHARouletteModal extends LitElement {
   };
   @state() private _reelItems: MediaItem[] = [];
   @state() private _reelOffset = 0;
-  @state() private _reelAnimate = false;
+  @state() private _reelBlurPx = 0;
   @state() private _revealedItem: MediaItem | null = null;
   @state() private _poolSize = 0;
   @state() private _spinning = false;
   @state() private _justLanded = false;
-  @state() private _accentColor = '';
   @state() private _muted = false;
 
   private _seenIds = new Set<string>();
-  private _timers: number[] = [];
+  private _rafId: number | null = null;
   private _spinSeq = 0;
   private _audioCtx: AudioContext | null = null;
   private _onDetails?: (item: MediaItem) => void;
@@ -193,30 +193,25 @@ export class JellyHARouletteModal extends LitElement {
   }
 
   private _handleKeyDown = (e: KeyboardEvent): void => {
-    if (e.key === 'Escape' && this._open) {
+    if (e.key === 'Escape' && this._open && !this._suspended) {
       this.close();
     }
   };
 
   public disconnectedCallback(): void {
     super.disconnectedCallback();
-    this._clearTimers();
+    this._stopRaf();
     window.removeEventListener('keydown', this._handleKeyDown);
     if (this._open) {
       document.body.style.overflow = '';
     }
   }
 
-  private _clearTimers(): void {
-    for (const id of this._timers) {
-      window.clearTimeout(id);
+  private _stopRaf(): void {
+    if (this._rafId !== null) {
+      window.cancelAnimationFrame(this._rafId);
+      this._rafId = null;
     }
-    this._timers = [];
-  }
-
-  private _schedule(fn: () => void, ms: number): void {
-    const id = window.setTimeout(fn, ms);
-    this._timers.push(id);
   }
 
   private _ensureAudioCtx(): AudioContext | null {
@@ -236,24 +231,26 @@ export class JellyHARouletteModal extends LitElement {
     }
   }
 
-  private _playTickSound(pitchHz = 620): void {
+  private _playTickSound(progress: number): void {
     const ctx = this._ensureAudioCtx();
     if (!ctx) return;
     try {
       const now = ctx.currentTime;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
+      // Crisp mechanical wheel peg click — higher when fast, deeper clack as it slows
+      const startFreq = 760 - progress * 280;
       osc.type = 'triangle';
-      osc.frequency.setValueAtTime(pitchHz, now);
-      osc.frequency.exponentialRampToValueAtTime(220, now + 0.035);
-      gain.gain.setValueAtTime(0.06, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+      osc.frequency.setValueAtTime(startFreq, now);
+      osc.frequency.exponentialRampToValueAtTime(170, now + 0.028);
+      gain.gain.setValueAtTime(0.065, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.032);
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.start(now);
-      osc.stop(now + 0.045);
+      osc.stop(now + 0.036);
     } catch {
-      // ignore audio errors
+      // ignore
     }
   }
 
@@ -262,7 +259,7 @@ export class JellyHARouletteModal extends LitElement {
     if (!ctx) return;
     try {
       const now = ctx.currentTime;
-      const notes = [523.25, 659.25, 783.99]; // C5 - E5 - G5 warm chord arpeggio
+      const notes = [523.25, 659.25, 783.99, 1046.5]; // C5 - E5 - G5 - C6 casino chime
       notes.forEach((freq, i) => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
@@ -270,15 +267,15 @@ export class JellyHARouletteModal extends LitElement {
         osc.type = 'sine';
         osc.frequency.setValueAtTime(freq, start);
         gain.gain.setValueAtTime(0.001, start);
-        gain.gain.linearRampToValueAtTime(0.08, start + 0.015);
-        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.28);
+        gain.gain.linearRampToValueAtTime(0.075, start + 0.014);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.32);
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start(start);
-        osc.stop(start + 0.3);
+        osc.stop(start + 0.34);
       });
     } catch {
-      // ignore audio errors
+      // ignore
     }
   }
 
@@ -300,13 +297,13 @@ export class JellyHARouletteModal extends LitElement {
       position: fixed;
       inset: 0;
       z-index: 99999;
-      background: rgba(0, 0, 0, 0.78);
+      background: rgba(0, 0, 0, 0.8);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 12px;
       animation: fadeIn 0.2s ease-out;
     }
     @keyframes fadeIn {
@@ -316,41 +313,47 @@ export class JellyHARouletteModal extends LitElement {
     .dialog {
       position: relative;
       width: 100%;
-      max-width: 540px;
-      max-height: 92vh;
+      max-width: 460px;
+      max-height: 94vh;
       overflow-y: auto;
       overflow-x: hidden;
-      background: var(--ha-card-background, var(--card-background-color, #18181b));
+      scrollbar-width: none;
+      background: #141418;
       color: var(--primary-text-color, #fff);
-      border-radius: 20px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
-      padding: 20px;
+      border-radius: 22px;
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      box-shadow: 0 26px 75px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+      padding: 16px 18px 18px;
       box-sizing: border-box;
     }
+    .dialog::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Full visible movie fanart backdrop */
     .fanart-bg {
       position: absolute;
       inset: 0;
       background-size: cover;
-      background-position: center top;
-      filter: blur(26px) saturate(1.35) brightness(0.42);
-      transform: scale(1.18);
+      background-position: center 22%;
       opacity: 0;
-      transition: opacity 0.45s ease;
+      transform: scale(1.04);
+      transition: opacity 0.55s ease, transform 0.7s ease;
       pointer-events: none;
       z-index: 0;
     }
     .fanart-bg.visible {
-      opacity: 0.75;
+      opacity: 0.42;
+      transform: scale(1);
     }
     .fanart-scrim {
       position: absolute;
       inset: 0;
-      background: linear-gradient(
-        180deg,
-        rgba(18, 18, 22, 0.45) 0%,
-        rgba(18, 18, 22, 0.86) 55%,
-        rgba(18, 18, 22, 0.96) 100%
+      background: radial-gradient(
+        ellipse at 50% 42%,
+        rgba(18, 16, 22, 0.35) 0%,
+        rgba(14, 14, 18, 0.82) 65%,
+        rgba(12, 12, 16, 0.96) 100%
       );
       pointer-events: none;
       z-index: 0;
@@ -359,19 +362,29 @@ export class JellyHARouletteModal extends LitElement {
       position: relative;
       z-index: 1;
     }
+
+    /* Header */
     .header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .title {
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 1.15rem;
-      font-weight: 600;
+      font-size: 1.08rem;
+      font-weight: 700;
       margin: 0;
+      letter-spacing: 0.3px;
+      background: linear-gradient(90deg, #fff6d6 0%, #f5c85c 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .title ha-icon {
+      color: #f5c85c;
+      --mdc-icon-size: 22px;
     }
     .title ha-icon.spinning-dice {
       animation: diceRoll 0.45s linear infinite;
@@ -386,129 +399,186 @@ export class JellyHARouletteModal extends LitElement {
       align-items: center;
       gap: 6px;
     }
-    .icon-btn {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: var(--primary-text-color, #fff);
-      cursor: pointer;
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
+    .action-btn {
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: background 0.15s ease, transform 0.12s ease;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.08);
+      color: #d0d4e0;
+      transition: all 0.2s ease;
+      padding: 0;
     }
-    .icon-btn:hover {
-      background: rgba(255, 255, 255, 0.18);
+    .action-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.35);
+      transform: translateY(-1px);
     }
-    .icon-btn:active {
+    .action-btn:active {
       transform: scale(0.92);
     }
-    .icon-btn ha-icon {
+    .action-btn ha-icon {
       --mdc-icon-size: 18px;
     }
+    .action-btn.favorite-btn.active {
+      color: #ff5252;
+      border-color: #ff5252;
+      background: rgba(255, 82, 82, 0.2);
+    }
+
+    /* Compact Filter Bar */
     .filters {
       display: flex;
       flex-wrap: wrap;
-      gap: 7px;
-      margin-bottom: 10px;
+      gap: 6px;
+      margin-bottom: 8px;
       align-items: center;
-    }
-    .dropdown-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
     }
     .chip {
       border: 1px solid rgba(255, 255, 255, 0.16);
       background: rgba(255, 255, 255, 0.07);
-      color: var(--primary-text-color, #fff);
+      color: rgba(255, 255, 255, 0.88);
       border-radius: 999px;
-      padding: 5px 11px;
-      font-size: 0.78rem;
+      padding: 5px 10px;
+      font-size: 0.76rem;
       font-weight: 500;
       cursor: pointer;
-      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+      transition: all 0.15s ease;
     }
     .chip:active {
-      transform: scale(0.95);
+      transform: scale(0.94);
     }
     .chip.active {
-      background: var(--primary-color, #03a9f4);
-      border-color: var(--primary-color, #03a9f4);
-      color: #fff;
+      background: rgba(245, 200, 92, 0.2);
+      border-color: rgba(245, 200, 92, 0.65);
+      color: #ffe082;
       font-weight: 600;
+    }
+    .dropdown-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
     }
     .filter-select {
       flex: 1;
       min-width: 0;
       background: rgba(255, 255, 255, 0.08);
       color: var(--primary-text-color, #fff);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.15);
       border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 0.8rem;
+      padding: 5px 11px;
+      font-size: 0.78rem;
       cursor: pointer;
     }
     .filter-select option {
       background: #1c1c1e;
       color: #fff;
     }
-    .pool-count {
-      font-size: 0.78rem;
-      color: var(--secondary-text-color, #aaa);
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
 
-    /* Casino Slot Reel Stage */
-    .stage {
+    /* Casino Slot Machine Stage */
+    .casino-stage {
       position: relative;
       display: flex;
-      gap: 16px;
+      flex-direction: column;
       align-items: center;
-      padding: 14px;
-      border-radius: 16px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      margin-bottom: 18px;
-      min-height: 204px;
+      justify-content: center;
+      padding: 14px 12px 12px;
+      margin-bottom: 14px;
+      border-radius: 18px;
+      background: radial-gradient(circle at 50% 45%, rgba(245, 200, 92, 0.08) 0%, rgba(10, 10, 14, 0.55) 75%);
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.65);
       transition: border-color 0.35s ease, box-shadow 0.35s ease;
     }
-    .stage.landed {
-      border-color: var(--roulette-accent, var(--primary-color, #03a9f4));
-      box-shadow: 0 0 28px color-mix(in srgb, var(--roulette-accent, #03a9f4) 32%, transparent);
+    .casino-stage.landed {
+      border-color: rgba(245, 200, 92, 0.65);
+      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.55), 0 0 26px rgba(245, 200, 92, 0.22);
+    }
+
+    /* Marquee lights across top of slot bezel */
+    .marquee-lights {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .bulb {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(245, 200, 92, 0.3);
+      transition: background 0.2s, box-shadow 0.2s;
+    }
+    .casino-stage.spinning .bulb:nth-child(odd) {
+      animation: bulbChase 0.32s ease-in-out infinite alternate;
+    }
+    .casino-stage.spinning .bulb:nth-child(even) {
+      animation: bulbChase 0.32s ease-in-out 0.16s infinite alternate;
+    }
+    .casino-stage.landed .bulb {
+      background: #ffd54f;
+      box-shadow: 0 0 8px #ffd54f;
+    }
+    @keyframes bulbChase {
+      from { background: rgba(245, 200, 92, 0.22); box-shadow: none; }
+      to { background: #ffd54f; box-shadow: 0 0 8px #ffd54f; }
+    }
+
+    /* Reel Housing with Gold Pointers */
+    .reel-housing {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .pointer {
+      color: rgba(245, 200, 92, 0.78);
+      font-size: 1.15rem;
+      line-height: 1;
+      user-select: none;
+      text-shadow: 0 0 10px rgba(245, 200, 92, 0.45);
+      transition: transform 0.2s ease, color 0.2s ease;
+    }
+    .casino-stage.landed .pointer {
+      color: #ffd54f;
+      transform: scale(1.22);
     }
 
     .reel-wrapper {
       position: relative;
-      width: 120px;
-      height: 180px;
-      flex-shrink: 0;
+      width: 180px;
+      height: 270px;
       cursor: pointer;
     }
     .reel-viewport {
       position: relative;
-      width: 120px;
-      height: 180px;
-      border-radius: 12px;
+      width: 180px;
+      height: 270px;
+      border-radius: 14px;
       overflow: hidden;
-      background: rgba(0, 0, 0, 0.45);
-      border: 2px solid rgba(255, 255, 255, 0.14);
-      box-shadow: inset 0 8px 16px rgba(0, 0, 0, 0.55), inset 0 -8px 16px rgba(0, 0, 0, 0.55);
-      transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.25s cubic-bezier(0.22, 1.4, 0.36, 1);
+      background: #0b0b0e;
+      border: 2px solid rgba(212, 175, 55, 0.42);
+      box-shadow:
+        inset 0 14px 22px rgba(0, 0, 0, 0.65),
+        inset 0 -14px 22px rgba(0, 0, 0, 0.65),
+        0 10px 26px rgba(0, 0, 0, 0.6);
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
     }
-    .stage.landed .reel-viewport {
-      border-color: var(--roulette-accent, var(--primary-color, #03a9f4));
-      box-shadow: 0 0 18px color-mix(in srgb, var(--roulette-accent, #03a9f4) 55%, transparent);
-      animation: jackpotPop 0.36s cubic-bezier(0.22, 1.45, 0.36, 1);
+    .casino-stage.landed .reel-viewport {
+      border-color: #f5c85c;
+      box-shadow:
+        0 0 24px rgba(245, 200, 92, 0.45),
+        0 12px 30px rgba(0, 0, 0, 0.7);
+      animation: jackpotPop 0.38s cubic-bezier(0.22, 1.45, 0.36, 1);
     }
     @keyframes jackpotPop {
       0% { transform: scale(0.95); }
-      55% { transform: scale(1.04); }
+      55% { transform: scale(1.045); }
       100% { transform: scale(1); }
     }
     .reel-strip {
@@ -516,14 +586,10 @@ export class JellyHARouletteModal extends LitElement {
       flex-direction: column;
       will-change: transform;
     }
-    .reel-strip.animating {
-      transition: transform 0.72s cubic-bezier(0.14, 1.04, 0.28, 1);
-    }
     .reel-slot {
-      width: 120px;
-      height: 180px;
+      width: 180px;
+      height: 270px;
       flex-shrink: 0;
-      position: relative;
     }
     .reel-slot img {
       width: 100%;
@@ -531,22 +597,19 @@ export class JellyHARouletteModal extends LitElement {
       object-fit: cover;
       display: block;
     }
-    .reel-strip.spinning .reel-slot img {
-      filter: blur(1.4px);
-    }
     .sheen {
       position: absolute;
       inset: 0;
       background: linear-gradient(
         115deg,
         transparent 25%,
-        rgba(255, 255, 255, 0.42) 50%,
+        rgba(255, 244, 200, 0.45) 50%,
         transparent 75%
       );
       transform: translateX(-140%);
       pointer-events: none;
     }
-    .stage.landed .sheen {
+    .casino-stage.landed .sheen {
       animation: sheenSweep 0.65s ease-out forwards;
     }
     @keyframes sheenSweep {
@@ -554,10 +617,10 @@ export class JellyHARouletteModal extends LitElement {
       100% { transform: translateX(140%); }
     }
 
-    /* Sparkle particles on jackpot landing */
+    /* Gold Sparkle Burst */
     .sparkles {
       position: absolute;
-      inset: -12px;
+      inset: -16px;
       pointer-events: none;
       overflow: visible;
     }
@@ -569,158 +632,145 @@ export class JellyHARouletteModal extends LitElement {
       height: 7px;
       border-radius: 50%;
       background: var(--spark-color, #ffd54f);
-      box-shadow: 0 0 8px var(--spark-color, #ffd54f);
+      box-shadow: 0 0 10px var(--spark-color, #ffd54f);
       opacity: 0;
-      animation: sparkBurst 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: sparkBurst 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
     @keyframes sparkBurst {
-      0% {
-        opacity: 1;
-        transform: translate(-50%, -50%) scale(0.4);
-      }
-      70% {
-        opacity: 1;
-      }
-      100% {
-        opacity: 0;
-        transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.1);
-      }
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.4); }
+      70% { opacity: 1; }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.15); }
     }
 
-    /* Right side metadata */
-    .meta {
-      flex: 1;
-      min-width: 0;
+    /* Clean Title + Pool Count below Poster */
+    .result-title-area {
+      margin-top: 12px;
+      text-align: center;
+      min-height: 44px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
     }
-    .item-title {
+    .movie-title {
       font-size: 1.15rem;
       font-weight: 700;
-      margin: 0 0 8px;
+      color: #ffffff;
+      margin: 0;
       line-height: 1.25;
       cursor: pointer;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
       animation: revealUp 0.25s ease-out;
+    }
+    .movie-subtitle {
+      font-size: 0.76rem;
+      color: rgba(255, 255, 255, 0.62);
+      margin-top: 3px;
+    }
+    .spinning-text {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #f5c85c;
+      letter-spacing: 0.5px;
+      animation: pulseText 0.75s ease-in-out infinite alternate;
+    }
+    @keyframes pulseText {
+      from { opacity: 0.55; }
+      to { opacity: 1; }
     }
     @keyframes revealUp {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 10px;
-      animation: revealUp 0.28s ease-out;
-    }
-    .meta-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      padding: 3px 8px;
-      border-radius: 6px;
-      font-size: 0.74rem;
-      font-weight: 600;
-      background: rgba(255, 255, 255, 0.1);
-      color: rgba(255, 255, 255, 0.9);
-    }
-    .meta-pill.rating {
-      background: rgba(255, 193, 7, 0.18);
-      color: #ffd54f;
-    }
-    .overview {
-      font-size: 0.83rem;
-      line-height: 1.42;
-      color: rgba(255, 255, 255, 0.78);
-      display: -webkit-box;
-      -webkit-line-clamp: 4;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-      margin: 0;
-      animation: revealUp 0.32s ease-out;
-    }
-
-    /* Spinning shimmer mask (hides winner until reel lands) */
-    .shimmer-box {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .shimmer-label {
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: var(--roulette-accent, var(--primary-color, #03a9f4));
-      letter-spacing: 0.3px;
-    }
-    .shimmer-line {
-      height: 12px;
-      border-radius: 6px;
-      background: linear-gradient(
-        90deg,
-        rgba(255, 255, 255, 0.06) 25%,
-        rgba(255, 255, 255, 0.18) 50%,
-        rgba(255, 255, 255, 0.06) 75%
-      );
-      background-size: 200% 100%;
-      animation: shimmer 0.8s linear infinite;
-    }
-    @keyframes shimmer {
-      0% { background-position: 200% 0; }
-      100% { background-position: -200% 0; }
-    }
 
     .empty {
       text-align: center;
-      padding: 32px 12px;
+      padding: 40px 12px;
       color: var(--secondary-text-color, #aaa);
       font-size: 0.9rem;
-      width: 100%;
     }
 
-    /* More-Info-style pill action buttons */
+    /* Exact More Information Card Button Styles */
     .actions {
       display: flex;
       gap: 10px;
-      justify-content: flex-end;
     }
-    .pill-btn {
+    .spin-btn {
       flex: 1;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
+      padding: 11px 16px;
+      box-sizing: border-box;
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
       border: 1px solid rgba(255, 255, 255, 0.18);
-      background: rgba(255, 255, 255, 0.1);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      color: #fff;
       border-radius: 24px;
-      padding: 11px 18px;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s ease, transform 0.12s ease, box-shadow 0.2s ease;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: all 0.2s ease;
     }
-    .pill-btn:hover:not(:disabled) {
-      background: rgba(255, 255, 255, 0.18);
+    .spin-btn ha-icon {
+      --mdc-icon-size: 20px;
+      color: #f5c85c;
+    }
+    .spin-btn:hover:not(:disabled) {
+      background: rgba(245, 200, 92, 0.18);
+      border-color: rgba(245, 200, 92, 0.5);
       transform: translateY(-1px);
     }
-    .pill-btn:active:not(:disabled) {
-      transform: scale(0.96);
+    .spin-btn:active:not(:disabled) {
+      transform: scale(0.98);
     }
-    .pill-btn.primary {
-      background: var(--roulette-accent, var(--primary-color, #03a9f4));
-      border-color: transparent;
-      color: #fff;
-      box-shadow: 0 6px 20px color-mix(in srgb, var(--roulette-accent, #03a9f4) 40%, transparent);
+
+    .primary-play-btn {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 16px;
+      box-sizing: border-box;
+      background: rgba(3, 169, 244, 0.15);
+      color: #ffffff;
+      border: 1px solid rgba(3, 169, 244, 0.35);
+      border-radius: 24px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: all 0.2s ease;
     }
-    .pill-btn.primary:hover:not(:disabled) {
-      filter: brightness(1.1);
+    .primary-play-btn ha-icon {
+      --mdc-icon-size: 20px;
+      color: #03a9f4;
+      transition: color 0.2s ease;
     }
-    .pill-btn:disabled {
+    .primary-play-btn:hover:not(:disabled) {
+      background: rgba(3, 169, 244, 0.28);
+      color: #ffffff;
+      border-color: rgba(3, 169, 244, 0.6);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35), 0 0 16px rgba(3, 169, 244, 0.3);
+      transform: translateY(-1px);
+    }
+    .primary-play-btn:hover:not(:disabled) ha-icon {
+      color: #ffffff;
+    }
+    .primary-play-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+    .spin-btn:disabled,
+    .primary-play-btn:disabled {
       opacity: 0.45;
       cursor: not-allowed;
-    }
-    .pill-btn ha-icon {
-      --mdc-icon-size: 19px;
     }
   `;
 
@@ -733,17 +783,25 @@ export class JellyHARouletteModal extends LitElement {
     this._onDetails = callbacks?.onDetails || callbacks?.onPlay;
     this._seenIds.clear();
     this._revealedItem = null;
-    this._accentColor = '';
+    this._suspended = false;
     this._open = true;
     document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', this._handleKeyDown);
     void this._spin();
   }
 
+  /** Restore the Roulette modal when returning from the More Information modal. */
+  public resume(): void {
+    if (!this._open) return;
+    this._suspended = false;
+    document.body.style.overflow = 'hidden';
+  }
+
   public close(): void {
     this._spinSeq++;
-    this._clearTimers();
+    this._stopRaf();
     this._open = false;
+    this._suspended = false;
     this._spinning = false;
     this._justLanded = false;
     document.body.style.overflow = '';
@@ -763,7 +821,6 @@ export class JellyHARouletteModal extends LitElement {
   private _updateFilters(patch: Partial<RouletteFilters>): void {
     fireHaptic('selection', 8);
     const next = { ...this._filters, ...patch };
-    // If enabling Favorites Only and Unwatched Only yields 0 movies, relax Unwatched automatically
     if (patch.favoritesOnly === true && next.unwatchedOnly) {
       if (filterRouletteItems(this._allItems, next).length === 0) {
         next.unwatchedOnly = false;
@@ -774,19 +831,24 @@ export class JellyHARouletteModal extends LitElement {
     void this._spin();
   }
 
-  private _buildDecoys(pool: MediaItem[], winner: MediaItem, count = 5): MediaItem[] {
+  private _buildDecoys(pool: MediaItem[], winner: MediaItem, count: number): MediaItem[] {
     const others = pool.filter((i) => i.id !== winner.id);
-    const decoys: MediaItem[] = [];
     const source = others.length > 0 ? others : pool;
+    const decoys: MediaItem[] = [];
     for (let i = 0; i < count; i++) {
-      decoys.push(source[Math.floor(Math.random() * source.length)]);
+      let pick = source[Math.floor(Math.random() * source.length)];
+      // Avoid two identical posters right next to each other when pool allows
+      if (source.length > 1 && decoys.length > 0 && pick.id === decoys[decoys.length - 1].id) {
+        pick = source[(source.indexOf(pick) + 1) % source.length];
+      }
+      decoys.push(pick);
     }
     return decoys;
   }
 
   private async _spin(): Promise<void> {
     const seq = ++this._spinSeq;
-    this._clearTimers();
+    this._stopRaf();
 
     const pool = filterRouletteItems(this._allItems, this._filters);
     this._poolSize = pool.length;
@@ -797,6 +859,7 @@ export class JellyHARouletteModal extends LitElement {
       this._revealedItem = null;
       this._reelItems = [];
       this._reelOffset = 0;
+      this._reelBlurPx = 0;
       return;
     }
 
@@ -804,78 +867,85 @@ export class JellyHARouletteModal extends LitElement {
     this._seenIds = seenIds;
     if (!winner) return;
 
-    const decoys = this._buildDecoys(pool, winner, Math.min(5, Math.max(3, pool.length - 1)));
+    // Variable casino duration: 2.2s to 4.8s with proportional number of poster slots (14–26)
+    const durationMs = 2200 + Math.random() * 2600;
+    const decoyCount = Math.round(13 + ((durationMs - 2200) / 2600) * 12);
+    const decoys = this._buildDecoys(pool, winner, decoyCount);
     const strip = [...decoys, winner];
 
-    // Kick off tactile press feedback + start spinning mask immediately
-    fireHaptic('light', 14);
+    fireHaptic('medium', 16);
     this._spinning = true;
     this._justLanded = false;
     this._revealedItem = null;
-    this._reelAnimate = false;
     this._reelItems = strip;
     this._reelOffset = 0;
+    this._reelBlurPx = 0;
 
-    // Preload winner poster & backdrop (plus decoys) so reveal is 100% atomic with zero image lag
-    const winnerPoster = safeMediaUrl(winner.poster_url);
-    const winnerBackdrop = safeMediaUrl(winner.backdrop_url);
+    // Preload winner poster & backdrop + unique decoy posters so the reel never shows blank frames
+    const uniqueDecoyUrls = Array.from(
+      new Set(decoys.map((d) => safeMediaUrl(d.poster_url)).filter(Boolean))
+    ).slice(0, 8);
+
     await Promise.all([
-      preloadImage(winnerPoster, 650),
-      preloadImage(winnerBackdrop, 450),
-      ...decoys.slice(0, 3).map((d) => preloadImage(safeMediaUrl(d.poster_url), 250)),
+      preloadImage(safeMediaUrl(winner.poster_url), 750),
+      preloadImage(safeMediaUrl(winner.backdrop_url), 550),
+      ...uniqueDecoyUrls.map((u) => preloadImage(u, 300)),
     ]);
 
     if (seq !== this._spinSeq || !this._open) return;
 
-    // Trigger CSS decelerating vertical reel spin on next animation frame
-    await this.updateComplete;
-    requestAnimationFrame(() => {
+    const totalDistance = (strip.length - 1) * REEL_ITEM_HEIGHT;
+    const startTime = performance.now();
+    let lastSlotIndex = 0;
+
+    const tickFrame = (now: number) => {
       if (seq !== this._spinSeq || !this._open) return;
-      this._reelAnimate = true;
-      this._reelOffset = (strip.length - 1) * REEL_ITEM_HEIGHT;
 
-      // Decelerating mechanical ticks (haptics + Web Audio) matching the cubic-bezier curve
-      const tickSchedule = [55, 130, 235, 375, 550];
-      tickSchedule.forEach((delay, idx) => {
-        this._schedule(() => {
-          if (seq !== this._spinSeq || !this._open) return;
-          fireHaptic('selection', 10);
-          this._playTickSound(680 - idx * 55);
-        }, delay);
-      });
+      const elapsed = now - startTime;
+      const t = Math.min(1, elapsed / durationMs);
 
-      // Jackpot landing moment — atomic reveal of poster + backdrop + text + sparkles + haptic thump
-      this._schedule(() => {
-        if (seq !== this._spinSeq || !this._open) return;
+      // Quartic ease-out for dramatic fast start + nail-biting slow deceleration
+      const eased = 1 - Math.pow(1 - t, 3.8);
+      const offset = eased * totalDistance;
+      this._reelOffset = offset;
+
+      // Velocity-proportional vertical motion blur (sharpens cleanly as it slows down)
+      const velocity = Math.pow(1 - t, 2.8);
+      this._reelBlurPx = velocity > 0.12 ? Math.min(2.2, velocity * 2.5) : 0;
+
+      // Frame-accurate audio + haptic tick every time a new poster crosses the win-line!
+      const currentSlot = Math.floor((offset + REEL_ITEM_HEIGHT * 0.5) / REEL_ITEM_HEIGHT);
+      if (currentSlot > lastSlotIndex && currentSlot < strip.length) {
+        lastSlotIndex = currentSlot;
+        this._playTickSound(t);
+        fireHaptic('selection', 8);
+      }
+
+      if (t < 1) {
+        this._rafId = window.requestAnimationFrame(tickFrame);
+      } else {
+        this._rafId = null;
+        this._reelOffset = totalDistance;
+        this._reelBlurPx = 0;
         this._spinning = false;
         this._revealedItem = winner;
         this._justLanded = true;
-        fireHaptic('success', [25, 35, 50]);
+        fireHaptic('success', [25, 35, 55]);
         this._playJackpotSound();
-      }, 730);
-    });
-  }
-
-  private _handleWinnerPosterLoad(e: Event): void {
-    const img = e.target as HTMLImageElement;
-    try {
-      const color = extractDominantColorFromElement(img);
-      if (color) {
-        this._accentColor = color;
       }
-    } catch {
-      // ignore CORS/canvas errors
-    }
+    };
+
+    this._rafId = window.requestAnimationFrame(tickFrame);
   }
 
   private _handleOpenDetails(): void {
     if (!this._revealedItem || this._spinning) return;
     fireHaptic('light', 12);
     const picked = this._revealedItem;
-    const cb = this._onDetails;
-    this.close();
-    if (cb) {
-      cb(picked);
+    // Suspend (hide) Roulette while More Info is open so closing More Info returns right here
+    this._suspended = true;
+    if (this._onDetails) {
+      this._onDetails(picked);
     } else {
       this.dispatchEvent(
         new CustomEvent('roulette-details', {
@@ -888,24 +958,21 @@ export class JellyHARouletteModal extends LitElement {
   }
 
   protected render(): TemplateResult | typeof nothing {
-    if (!this._open) return nothing;
+    if (!this._open || this._suspended) return nothing;
 
     const genres = this._getAvailableGenres();
     const item = this._revealedItem;
-    const rating = item ? (item.rating ?? item.community_rating) : undefined;
-    const overview = item ? (item.description || item.overview || '') : '';
     const backdropUrl = item ? safeMediaUrl(item.backdrop_url || item.poster_url) : '';
-    const accentStyle = this._accentColor ? `--roulette-accent: ${this._accentColor};` : '';
 
     const sparkCoords = [
-      { dx: '-72px', dy: '-85px', c: '#ffd54f' },
-      { dx: '76px', dy: '-78px', c: this._accentColor || '#03a9f4' },
-      { dx: '-82px', dy: '12px', c: '#fff176' },
-      { dx: '84px', dy: '18px', c: '#ffd54f' },
-      { dx: '-58px', dy: '92px', c: this._accentColor || '#03a9f4' },
-      { dx: '64px', dy: '88px', c: '#ffd54f' },
-      { dx: '0px', dy: '-102px', c: '#ffffff' },
-      { dx: '0px', dy: '104px', c: '#fff176' },
+      { dx: '-95px', dy: '-115px', c: '#ffd54f' },
+      { dx: '98px', dy: '-105px', c: '#fff176' },
+      { dx: '-108px', dy: '14px', c: '#ffd54f' },
+      { dx: '112px', dy: '20px', c: '#ffffff' },
+      { dx: '-80px', dy: '125px', c: '#ffd54f' },
+      { dx: '86px', dy: '118px', c: '#fff176' },
+      { dx: '0px', dy: '-145px', c: '#ffffff' },
+      { dx: '0px', dy: '148px', c: '#ffd54f' },
     ];
 
     return html`
@@ -917,7 +984,6 @@ export class JellyHARouletteModal extends LitElement {
       >
         <div
           class="dialog"
-          style=${accentStyle}
           role="dialog"
           aria-modal="true"
           aria-label="${localize(this.lang, 'roulette.title') || 'Surprise Me'}"
@@ -939,14 +1005,14 @@ export class JellyHARouletteModal extends LitElement {
               </h3>
               <div class="header-actions">
                 <button
-                  class="icon-btn"
+                  class="action-btn"
                   @click=${this._toggleMute}
                   title=${this._muted ? 'Unmute reel sounds' : 'Mute reel sounds'}
                   aria-label=${this._muted ? 'Unmute' : 'Mute'}
                 >
                   <ha-icon icon=${this._muted ? 'mdi:volume-off' : 'mdi:volume-high'}></ha-icon>
                 </button>
-                <button class="icon-btn" @click=${this.close} aria-label="Close">
+                <button class="action-btn" @click=${this.close} aria-label="Close">
                   <ha-icon icon="mdi:close"></ha-icon>
                 </button>
               </div>
@@ -960,16 +1026,18 @@ export class JellyHARouletteModal extends LitElement {
                 ${localize(this.lang, 'roulette.unwatched') || 'Unwatched'}
               </button>
               <button
-                class="chip ${this._filters.favoritesOnly ? 'active' : ''}"
+                class="action-btn favorite-btn ${this._filters.favoritesOnly ? 'active' : ''}"
                 @click=${() => this._updateFilters({ favoritesOnly: !this._filters.favoritesOnly })}
+                title="${localize(this.lang, 'roulette.favorites') || 'Favorites'}"
+                aria-label="${localize(this.lang, 'roulette.favorites') || 'Favorites'}"
               >
-                ❤️ ${localize(this.lang, 'roulette.favorites') || 'Favorites'}
+                <ha-icon icon=${this._filters.favoritesOnly ? 'mdi:heart' : 'mdi:heart-outline'}></ha-icon>
               </button>
               <button
                 class="chip ${this._filters.newlyAddedOnly ? 'active' : ''}"
                 @click=${() => this._updateFilters({ newlyAddedOnly: !this._filters.newlyAddedOnly })}
               >
-                🆕 ${localize(this.lang, 'roulette.new') || 'New'}
+                ${localize(this.lang, 'roulette.new') || 'New'}
               </button>
               <button
                 class="chip ${this._filters.maxRuntime === 90 ? 'active' : ''}"
@@ -1025,95 +1093,78 @@ export class JellyHARouletteModal extends LitElement {
               </select>
             </div>
 
-            <div class="pool-count">
-              <span>
-                ${this._poolSize > 0
-                  ? `${this._poolSize} ${localize(this.lang, 'roulette.matching_movies') || 'matching movies'}`
-                  : localize(this.lang, 'roulette.no_matches') || 'No movies match these filters'}
-              </span>
-            </div>
+            <div class="casino-stage ${this._spinning ? 'spinning' : ''} ${this._justLanded && !this._spinning ? 'landed' : ''}">
+              <div class="marquee-lights">
+                ${[0, 1, 2, 3, 4, 5, 6, 7, 8].map(() => html`<span class="bulb"></span>`)}
+              </div>
 
-            <div class="stage ${this._justLanded && !this._spinning ? 'landed' : ''}">
               ${this._poolSize === 0
                 ? html`
                     <div class="empty">
-                      ${localize(this.lang, 'roulette.empty_hint') || 'Try loosening one of the filters above to find a movie.'}
+                      ${localize(this.lang, 'roulette.empty_hint') || 'No movies match these filters.'}
                     </div>
                   `
                 : html`
-                    <div class="reel-wrapper" @click=${this._handleOpenDetails}>
-                      <div class="reel-viewport">
-                        <div
-                          class="reel-strip ${this._reelAnimate ? 'animating' : ''} ${this._spinning ? 'spinning' : ''}"
-                          style="transform: translateY(-${this._reelOffset}px);"
-                        >
-                          ${this._reelItems.map((slotItem, idx) => {
-                            const src = safeMediaUrl(slotItem.poster_url);
-                            const isWinnerSlot = idx === this._reelItems.length - 1;
-                            return html`
-                              <div class="reel-slot">
-                                ${src
-                                  ? html`
-                                      <img
-                                        src=${src}
-                                        alt=${slotItem.name}
-                                        @load=${isWinnerSlot ? this._handleWinnerPosterLoad : nothing}
-                                      />
-                                    `
-                                  : nothing}
-                              </div>
-                            `;
-                          })}
+                    <div class="reel-housing">
+                      <span class="pointer">▸</span>
+                      <div class="reel-wrapper" @click=${this._handleOpenDetails}>
+                        <div class="reel-viewport">
+                          <div
+                            class="reel-strip"
+                            style="transform: translateY(-${this._reelOffset}px);"
+                          >
+                            ${this._reelItems.map((slotItem) => {
+                              const src = safeMediaUrl(slotItem.poster_url);
+                              return html`
+                                <div class="reel-slot">
+                                  ${src
+                                    ? html`
+                                        <img
+                                          src=${src}
+                                          alt=${slotItem.name}
+                                          style=${this._reelBlurPx > 0 ? `filter: blur(${this._reelBlurPx.toFixed(1)}px);` : ''}
+                                        />
+                                      `
+                                    : nothing}
+                                </div>
+                              `;
+                            })}
+                          </div>
+                          <div class="sheen"></div>
                         </div>
-                        <div class="sheen"></div>
-                      </div>
 
-                      ${this._justLanded && !this._spinning
-                        ? html`
-                            <div class="sparkles">
-                              ${sparkCoords.map(
-                                (s) => html`
-                                  <span
-                                    class="spark"
-                                    style="--dx: ${s.dx}; --dy: ${s.dy}; --spark-color: ${s.c};"
-                                  ></span>
-                                `
-                              )}
-                            </div>
-                          `
-                        : nothing}
+                        ${this._justLanded && !this._spinning
+                          ? html`
+                              <div class="sparkles">
+                                ${sparkCoords.map(
+                                  (s) => html`
+                                    <span
+                                      class="spark"
+                                      style="--dx: ${s.dx}; --dy: ${s.dy}; --spark-color: ${s.c};"
+                                    ></span>
+                                  `
+                                )}
+                              </div>
+                            `
+                          : nothing}
+                      </div>
+                      <span class="pointer">◂</span>
                     </div>
 
-                    <div class="meta">
+                    <div class="result-title-area">
                       ${this._spinning || !item
                         ? html`
-                            <div class="shimmer-box">
-                              <div class="shimmer-label">
-                                ${localize(this.lang, 'roulette.spinning') || 'Spinning the reel…'}
-                              </div>
-                              <div class="shimmer-line" style="width: 85%;"></div>
-                              <div class="shimmer-line" style="width: 60%;"></div>
-                              <div class="shimmer-line" style="width: 92%;"></div>
-                              <div class="shimmer-line" style="width: 72%;"></div>
+                            <div class="spinning-text">
+                              ${localize(this.lang, 'roulette.spinning') || 'Spinning…'}
                             </div>
                           `
                         : html`
-                            <div class="item-title" @click=${this._handleOpenDetails}>
+                            <div class="movie-title" @click=${this._handleOpenDetails}>
                               ${item.name}
                             </div>
-                            <div class="badges">
-                              ${item.year ? html`<span class="meta-pill">${item.year}</span>` : nothing}
-                              ${item.runtime_minutes
-                                ? html`<span class="meta-pill">${item.runtime_minutes}m</span>`
-                                : nothing}
-                              ${rating
-                                ? html`<span class="meta-pill rating">★ ${Number(rating).toFixed(1)}</span>`
-                                : nothing}
-                              ${item.genres?.slice(0, 2).map(
-                                (g) => html`<span class="meta-pill">${g}</span>`
-                              )}
+                            <div class="movie-subtitle">
+                              ${this._poolSize} ${localize(this.lang, 'roulette.matching_movies') || 'matching movies'}
                             </div>
-                            ${overview ? html`<p class="overview">${overview}</p>` : nothing}
                           `}
                     </div>
                   `}
@@ -1121,7 +1172,7 @@ export class JellyHARouletteModal extends LitElement {
 
             <div class="actions">
               <button
-                class="pill-btn"
+                class="spin-btn"
                 ?disabled=${this._poolSize === 0 || this._spinning}
                 @click=${() => void this._spin()}
               >
@@ -1129,7 +1180,7 @@ export class JellyHARouletteModal extends LitElement {
                 <span>${localize(this.lang, 'roulette.reroll') || 'Spin Again'}</span>
               </button>
               <button
-                class="pill-btn primary"
+                class="primary-play-btn"
                 ?disabled=${!item || this._spinning}
                 @click=${this._handleOpenDetails}
               >
@@ -1172,4 +1223,9 @@ export function showJellyHARouletteModal(params: {
     onDetails: params.onDetails,
     onPlay: params.onPlay,
   });
+}
+
+/** Resume the Roulette modal after closing the More Information dialog. */
+export function resumeJellyHARouletteModal(): void {
+  _globalRouletteModal?.resume();
 }
