@@ -58,18 +58,18 @@ if (typeof window < "u") {
  * Copyright 2019 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const dt = globalThis, $t = dt.ShadowRoot && (dt.ShadyCSS === void 0 || dt.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, St = Symbol(), zt = /* @__PURE__ */ new WeakMap();
-let Kt = class {
+const ct = globalThis, St = ct.ShadowRoot && (ct.ShadyCSS === void 0 || ct.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, Pt = Symbol(), Dt = /* @__PURE__ */ new WeakMap();
+let Zt = class {
   constructor(t, i, o) {
-    if (this._$cssResult$ = !0, o !== St) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
+    if (this._$cssResult$ = !0, o !== Pt) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
     this.cssText = t, this.t = i;
   }
   get styleSheet() {
     let t = this.o;
     const i = this.t;
-    if ($t && t === void 0) {
+    if (St && t === void 0) {
       const o = i !== void 0 && i.length === 1;
-      o && (t = zt.get(i)), t === void 0 && ((this.o = t = new CSSStyleSheet()).replaceSync(this.cssText), o && zt.set(i, t));
+      o && (t = Dt.get(i)), t === void 0 && ((this.o = t = new CSSStyleSheet()).replaceSync(this.cssText), o && Dt.set(i, t));
     }
     return t;
   }
@@ -77,20 +77,20 @@ let Kt = class {
     return this.cssText;
   }
 };
-const pi = (e) => new Kt(typeof e == "string" ? e : e + "", void 0, St), xe = (e, ...t) => {
+const pi = (e) => new Zt(typeof e == "string" ? e : e + "", void 0, Pt), xe = (e, ...t) => {
   const i = e.length === 1 ? e[0] : t.reduce((o, s, a) => o + ((r) => {
     if (r._$cssResult$ === !0) return r.cssText;
     if (typeof r == "number") return r;
     throw Error("Value passed to 'css' function must be a 'css' function result: " + r + ". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.");
   })(s) + e[a + 1], e[0]);
-  return new Kt(i, e, St);
+  return new Zt(i, e, Pt);
 }, hi = (e, t) => {
-  if ($t) e.adoptedStyleSheets = t.map((i) => i instanceof CSSStyleSheet ? i : i.styleSheet);
+  if (St) e.adoptedStyleSheets = t.map((i) => i instanceof CSSStyleSheet ? i : i.styleSheet);
   else for (const i of t) {
-    const o = document.createElement("style"), s = dt.litNonce;
+    const o = document.createElement("style"), s = ct.litNonce;
     s !== void 0 && o.setAttribute("nonce", s), o.textContent = i.cssText, e.appendChild(o);
   }
-}, Dt = $t ? (e) => e : (e) => e instanceof CSSStyleSheet ? ((t) => {
+}, Lt = St ? (e) => e : (e) => e instanceof CSSStyleSheet ? ((t) => {
   let i = "";
   for (const o of t.cssRules) i += o.cssText;
   return pi(i);
@@ -100,7 +100,7 @@ const pi = (e) => new Kt(typeof e == "string" ? e : e + "", void 0, St), xe = (e
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const { is: ui, defineProperty: _i, getOwnPropertyDescriptor: gi, getOwnPropertyNames: mi, getOwnPropertySymbols: fi, getPrototypeOf: bi } = Object, gt = globalThis, Lt = gt.trustedTypes, yi = Lt ? Lt.emptyScript : "", vi = gt.reactiveElementPolyfillSupport, Ye = (e, t) => e, pt = { toAttribute(e, t) {
+const { is: ui, defineProperty: _i, getOwnPropertyDescriptor: gi, getOwnPropertyNames: mi, getOwnPropertySymbols: fi, getPrototypeOf: bi } = Object, mt = globalThis, Rt = mt.trustedTypes, yi = Rt ? Rt.emptyScript : "", vi = mt.reactiveElementPolyfillSupport, Ge = (e, t) => e, ht = { toAttribute(e, t) {
   switch (t) {
     case Boolean:
       e = e ? yi : null;
@@ -128,16 +128,16 @@ const { is: ui, defineProperty: _i, getOwnPropertyDescriptor: gi, getOwnProperty
       }
   }
   return i;
-} }, Pt = (e, t) => !ui(e, t), Rt = { attribute: !0, type: String, converter: pt, reflect: !1, useDefault: !1, hasChanged: Pt };
-Symbol.metadata ??= Symbol("metadata"), gt.litPropertyMetadata ??= /* @__PURE__ */ new WeakMap();
-let Ae = class extends HTMLElement {
+} }, Ct = (e, t) => !ui(e, t), Nt = { attribute: !0, type: String, converter: ht, reflect: !1, useDefault: !1, hasChanged: Ct };
+Symbol.metadata ??= Symbol("metadata"), mt.litPropertyMetadata ??= /* @__PURE__ */ new WeakMap();
+let Ee = class extends HTMLElement {
   static addInitializer(t) {
     this._$Ei(), (this.l ??= []).push(t);
   }
   static get observedAttributes() {
     return this.finalize(), this._$Eh && [...this._$Eh.keys()];
   }
-  static createProperty(t, i = Rt) {
+  static createProperty(t, i = Nt) {
     if (i.state && (i.attribute = !1), this._$Ei(), this.prototype.hasOwnProperty(t) && ((i = Object.create(i)).wrapped = !0), this.elementProperties.set(t, i), !i.noAccessor) {
       const o = Symbol(), s = this.getPropertyDescriptor(t, o, i);
       s !== void 0 && _i(this.prototype, t, s);
@@ -155,16 +155,16 @@ let Ae = class extends HTMLElement {
     }, configurable: !0, enumerable: !0 };
   }
   static getPropertyOptions(t) {
-    return this.elementProperties.get(t) ?? Rt;
+    return this.elementProperties.get(t) ?? Nt;
   }
   static _$Ei() {
-    if (this.hasOwnProperty(Ye("elementProperties"))) return;
+    if (this.hasOwnProperty(Ge("elementProperties"))) return;
     const t = bi(this);
     t.finalize(), t.l !== void 0 && (this.l = [...t.l]), this.elementProperties = new Map(t.elementProperties);
   }
   static finalize() {
-    if (this.hasOwnProperty(Ye("finalized"))) return;
-    if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(Ye("properties"))) {
+    if (this.hasOwnProperty(Ge("finalized"))) return;
+    if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(Ge("properties"))) {
       const i = this.properties, o = [...mi(i), ...fi(i)];
       for (const s of o) this.createProperty(s, i[s]);
     }
@@ -184,8 +184,8 @@ let Ae = class extends HTMLElement {
     const i = [];
     if (Array.isArray(t)) {
       const o = new Set(t.flat(1 / 0).reverse());
-      for (const s of o) i.unshift(Dt(s));
-    } else t !== void 0 && i.push(Dt(t));
+      for (const s of o) i.unshift(Lt(s));
+    } else t !== void 0 && i.push(Lt(t));
     return i;
   }
   static _$Eu(t, i) {
@@ -227,14 +227,14 @@ let Ae = class extends HTMLElement {
   _$ET(t, i) {
     const o = this.constructor.elementProperties.get(t), s = this.constructor._$Eu(t, o);
     if (s !== void 0 && o.reflect === !0) {
-      const a = (o.converter?.toAttribute !== void 0 ? o.converter : pt).toAttribute(i, o.type);
+      const a = (o.converter?.toAttribute !== void 0 ? o.converter : ht).toAttribute(i, o.type);
       this._$Em = t, a == null ? this.removeAttribute(s) : this.setAttribute(s, a), this._$Em = null;
     }
   }
   _$AK(t, i) {
     const o = this.constructor, s = o._$Eh.get(t);
     if (s !== void 0 && this._$Em !== s) {
-      const a = o.getPropertyOptions(s), r = typeof a.converter == "function" ? { fromAttribute: a.converter } : a.converter?.fromAttribute !== void 0 ? a.converter : pt;
+      const a = o.getPropertyOptions(s), r = typeof a.converter == "function" ? { fromAttribute: a.converter } : a.converter?.fromAttribute !== void 0 ? a.converter : ht;
       this._$Em = s;
       const n = r.fromAttribute(i, a.type);
       this[s] = n ?? this._$Ej?.get(s) ?? n, this._$Em = null;
@@ -243,7 +243,7 @@ let Ae = class extends HTMLElement {
   requestUpdate(t, i, o, s = !1, a) {
     if (t !== void 0) {
       const r = this.constructor;
-      if (s === !1 && (a = this[t]), o ??= r.getPropertyOptions(t), !((o.hasChanged ?? Pt)(a, i) || o.useDefault && o.reflect && a === this._$Ej?.get(t) && !this.hasAttribute(r._$Eu(t, o)))) return;
+      if (s === !1 && (a = this[t]), o ??= r.getPropertyOptions(t), !((o.hasChanged ?? Ct)(a, i) || o.useDefault && o.reflect && a === this._$Ej?.get(t) && !this.hasAttribute(r._$Eu(t, o)))) return;
       this.C(t, i, o);
     }
     this.isUpdatePending === !1 && (this._$ES = this._$EP());
@@ -311,56 +311,56 @@ let Ae = class extends HTMLElement {
   firstUpdated(t) {
   }
 };
-Ae.elementStyles = [], Ae.shadowRootOptions = { mode: "open" }, Ae[Ye("elementProperties")] = /* @__PURE__ */ new Map(), Ae[Ye("finalized")] = /* @__PURE__ */ new Map(), vi?.({ ReactiveElement: Ae }), (gt.reactiveElementVersions ??= []).push("2.1.2");
+Ee.elementStyles = [], Ee.shadowRootOptions = { mode: "open" }, Ee[Ge("elementProperties")] = /* @__PURE__ */ new Map(), Ee[Ge("finalized")] = /* @__PURE__ */ new Map(), vi?.({ ReactiveElement: Ee }), (mt.reactiveElementVersions ??= []).push("2.1.2");
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const Ct = globalThis, Nt = (e) => e, ht = Ct.trustedTypes, Ot = ht ? ht.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, Zt = "$lit$", ue = `lit$${Math.random().toFixed(9).slice(2)}$`, Qt = "?" + ue, wi = `<${Qt}>`, we = document, Ge = () => we.createComment(""), Xe = (e) => e === null || typeof e != "object" && typeof e != "function", jt = Array.isArray, xi = (e) => jt(e) || typeof e?.[Symbol.iterator] == "function", ft = `[ 	
-\f\r]`, We = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, Ut = /-->/g, Ft = />/g, be = RegExp(`>|${ft}(?:([^\\s"'>=/]+)(${ft}*=${ft}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`, "g"), Bt = /'/g, Ht = /"/g, ei = /^(?:script|style|textarea|title)$/i, ki = (e) => (t, ...i) => ({ _$litType$: e, strings: t, values: i }), l = ki(1), De = Symbol.for("lit-noChange"), h = Symbol.for("lit-nothing"), qt = /* @__PURE__ */ new WeakMap(), ye = we.createTreeWalker(we, 129);
-function ti(e, t) {
-  if (!jt(e) || !e.hasOwnProperty("raw")) throw Error("invalid template strings array");
-  return Ot !== void 0 ? Ot.createHTML(t) : t;
+const jt = globalThis, Ot = (e) => e, ut = jt.trustedTypes, Ut = ut ? ut.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, Qt = "$lit$", ue = `lit$${Math.random().toFixed(9).slice(2)}$`, ei = "?" + ue, wi = `<${ei}>`, we = document, Xe = () => we.createComment(""), Ke = (e) => e === null || typeof e != "object" && typeof e != "function", Tt = Array.isArray, xi = (e) => Tt(e) || typeof e?.[Symbol.iterator] == "function", bt = `[ 	
+\f\r]`, Je = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, Ft = /-->/g, Bt = />/g, be = RegExp(`>|${bt}(?:([^\\s"'>=/]+)(${bt}*=${bt}*(?:[^ 	
+\f\r"'\`<>=]|("|')|))|$)`, "g"), Ht = /'/g, qt = /"/g, ti = /^(?:script|style|textarea|title)$/i, ki = (e) => (t, ...i) => ({ _$litType$: e, strings: t, values: i }), l = ki(1), Le = Symbol.for("lit-noChange"), h = Symbol.for("lit-nothing"), Vt = /* @__PURE__ */ new WeakMap(), ye = we.createTreeWalker(we, 129);
+function ii(e, t) {
+  if (!Tt(e) || !e.hasOwnProperty("raw")) throw Error("invalid template strings array");
+  return Ut !== void 0 ? Ut.createHTML(t) : t;
 }
 const $i = (e, t) => {
   const i = e.length - 1, o = [];
-  let s, a = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", r = We;
+  let s, a = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", r = Je;
   for (let n = 0; n < i; n++) {
     const c = e[n];
     let p, u, _ = -1, g = 0;
-    for (; g < c.length && (r.lastIndex = g, u = r.exec(c), u !== null); ) g = r.lastIndex, r === We ? u[1] === "!--" ? r = Ut : u[1] !== void 0 ? r = Ft : u[2] !== void 0 ? (ei.test(u[2]) && (s = RegExp("</" + u[2], "g")), r = be) : u[3] !== void 0 && (r = be) : r === be ? u[0] === ">" ? (r = s ?? We, _ = -1) : u[1] === void 0 ? _ = -2 : (_ = r.lastIndex - u[2].length, p = u[1], r = u[3] === void 0 ? be : u[3] === '"' ? Ht : Bt) : r === Ht || r === Bt ? r = be : r === Ut || r === Ft ? r = We : (r = be, s = void 0);
+    for (; g < c.length && (r.lastIndex = g, u = r.exec(c), u !== null); ) g = r.lastIndex, r === Je ? u[1] === "!--" ? r = Ft : u[1] !== void 0 ? r = Bt : u[2] !== void 0 ? (ti.test(u[2]) && (s = RegExp("</" + u[2], "g")), r = be) : u[3] !== void 0 && (r = be) : r === be ? u[0] === ">" ? (r = s ?? Je, _ = -1) : u[1] === void 0 ? _ = -2 : (_ = r.lastIndex - u[2].length, p = u[1], r = u[3] === void 0 ? be : u[3] === '"' ? qt : Ht) : r === qt || r === Ht ? r = be : r === Ft || r === Bt ? r = Je : (r = be, s = void 0);
     const m = r === be && e[n + 1].startsWith("/>") ? " " : "";
-    a += r === We ? c + wi : _ >= 0 ? (o.push(p), c.slice(0, _) + Zt + c.slice(_) + ue + m) : c + ue + (_ === -2 ? n : m);
+    a += r === Je ? c + wi : _ >= 0 ? (o.push(p), c.slice(0, _) + Qt + c.slice(_) + ue + m) : c + ue + (_ === -2 ? n : m);
   }
-  return [ti(e, a + (e[i] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), o];
+  return [ii(e, a + (e[i] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), o];
 };
-class Ke {
+class Ze {
   constructor({ strings: t, _$litType$: i }, o) {
     let s;
     this.parts = [];
     let a = 0, r = 0;
     const n = t.length - 1, c = this.parts, [p, u] = $i(t, i);
-    if (this.el = Ke.createElement(p, o), ye.currentNode = this.el.content, i === 2 || i === 3) {
+    if (this.el = Ze.createElement(p, o), ye.currentNode = this.el.content, i === 2 || i === 3) {
       const _ = this.el.content.firstChild;
       _.replaceWith(..._.childNodes);
     }
     for (; (s = ye.nextNode()) !== null && c.length < n; ) {
       if (s.nodeType === 1) {
-        if (s.hasAttributes()) for (const _ of s.getAttributeNames()) if (_.endsWith(Zt)) {
+        if (s.hasAttributes()) for (const _ of s.getAttributeNames()) if (_.endsWith(Qt)) {
           const g = u[r++], m = s.getAttribute(_).split(ue), b = /([.?@])?(.*)/.exec(g);
-          c.push({ type: 1, index: a, name: b[2], strings: m, ctor: b[1] === "." ? Pi : b[1] === "?" ? Ci : b[1] === "@" ? ji : mt }), s.removeAttribute(_);
+          c.push({ type: 1, index: a, name: b[2], strings: m, ctor: b[1] === "." ? Pi : b[1] === "?" ? Ci : b[1] === "@" ? ji : ft }), s.removeAttribute(_);
         } else _.startsWith(ue) && (c.push({ type: 6, index: a }), s.removeAttribute(_));
-        if (ei.test(s.tagName)) {
+        if (ti.test(s.tagName)) {
           const _ = s.textContent.split(ue), g = _.length - 1;
           if (g > 0) {
-            s.textContent = ht ? ht.emptyScript : "";
-            for (let m = 0; m < g; m++) s.append(_[m], Ge()), ye.nextNode(), c.push({ type: 2, index: ++a });
-            s.append(_[g], Ge());
+            s.textContent = ut ? ut.emptyScript : "";
+            for (let m = 0; m < g; m++) s.append(_[m], Xe()), ye.nextNode(), c.push({ type: 2, index: ++a });
+            s.append(_[g], Xe());
           }
         }
-      } else if (s.nodeType === 8) if (s.data === Qt) c.push({ type: 2, index: a });
+      } else if (s.nodeType === 8) if (s.data === ei) c.push({ type: 2, index: a });
       else {
         let _ = -1;
         for (; (_ = s.data.indexOf(ue, _ + 1)) !== -1; ) c.push({ type: 7, index: a }), _ += ue.length - 1;
@@ -373,11 +373,11 @@ class Ke {
     return o.innerHTML = t, o;
   }
 }
-function Le(e, t, i = e, o) {
-  if (t === De) return t;
+function Re(e, t, i = e, o) {
+  if (t === Le) return t;
   let s = o !== void 0 ? i._$Co?.[o] : i._$Cl;
-  const a = Xe(t) ? void 0 : t._$litDirective$;
-  return s?.constructor !== a && (s?._$AO?.(!1), a === void 0 ? s = void 0 : (s = new a(e), s._$AT(e, i, o)), o !== void 0 ? (i._$Co ??= [])[o] = s : i._$Cl = s), s !== void 0 && (t = Le(e, s._$AS(e, t.values), s, o)), t;
+  const a = Ke(t) ? void 0 : t._$litDirective$;
+  return s?.constructor !== a && (s?._$AO?.(!1), a === void 0 ? s = void 0 : (s = new a(e), s._$AT(e, i, o)), o !== void 0 ? (i._$Co ??= [])[o] = s : i._$Cl = s), s !== void 0 && (t = Re(e, s._$AS(e, t.values), s, o)), t;
 }
 class Si {
   constructor(t, i) {
@@ -396,7 +396,7 @@ class Si {
     for (; c !== void 0; ) {
       if (r === c.index) {
         let p;
-        c.type === 2 ? p = new et(a, a.nextSibling, this, t) : c.type === 1 ? p = new c.ctor(a, c.name, c.strings, this, t) : c.type === 6 && (p = new Ti(a, this, t)), this._$AV.push(p), c = o[++n];
+        c.type === 2 ? p = new tt(a, a.nextSibling, this, t) : c.type === 1 ? p = new c.ctor(a, c.name, c.strings, this, t) : c.type === 6 && (p = new Ti(a, this, t)), this._$AV.push(p), c = o[++n];
       }
       r !== c?.index && (a = ye.nextNode(), r++);
     }
@@ -407,7 +407,7 @@ class Si {
     for (const o of this._$AV) o !== void 0 && (o.strings !== void 0 ? (o._$AI(t, o, i), i += o.strings.length - 2) : o._$AI(t[i])), i++;
   }
 }
-class et {
+class tt {
   get _$AU() {
     return this._$AM?._$AU ?? this._$Cv;
   }
@@ -426,7 +426,7 @@ class et {
     return this._$AB;
   }
   _$AI(t, i = this) {
-    t = Le(this, t, i), Xe(t) ? t === h || t == null || t === "" ? (this._$AH !== h && this._$AR(), this._$AH = h) : t !== this._$AH && t !== De && this._(t) : t._$litType$ !== void 0 ? this.$(t) : t.nodeType !== void 0 ? this.T(t) : xi(t) ? this.k(t) : this._(t);
+    t = Re(this, t, i), Ke(t) ? t === h || t == null || t === "" ? (this._$AH !== h && this._$AR(), this._$AH = h) : t !== this._$AH && t !== Le && this._(t) : t._$litType$ !== void 0 ? this.$(t) : t.nodeType !== void 0 ? this.T(t) : xi(t) ? this.k(t) : this._(t);
   }
   O(t) {
     return this._$AA.parentNode.insertBefore(t, this._$AB);
@@ -435,10 +435,10 @@ class et {
     this._$AH !== t && (this._$AR(), this._$AH = this.O(t));
   }
   _(t) {
-    this._$AH !== h && Xe(this._$AH) ? this._$AA.nextSibling.data = t : this.T(we.createTextNode(t)), this._$AH = t;
+    this._$AH !== h && Ke(this._$AH) ? this._$AA.nextSibling.data = t : this.T(we.createTextNode(t)), this._$AH = t;
   }
   $(t) {
-    const { values: i, _$litType$: o } = t, s = typeof o == "number" ? this._$AC(t) : (o.el === void 0 && (o.el = Ke.createElement(ti(o.h, o.h[0]), this.options)), o);
+    const { values: i, _$litType$: o } = t, s = typeof o == "number" ? this._$AC(t) : (o.el === void 0 && (o.el = Ze.createElement(ii(o.h, o.h[0]), this.options)), o);
     if (this._$AH?._$AD === s) this._$AH.p(i);
     else {
       const a = new Si(s, this), r = a.u(this.options);
@@ -446,27 +446,27 @@ class et {
     }
   }
   _$AC(t) {
-    let i = qt.get(t.strings);
-    return i === void 0 && qt.set(t.strings, i = new Ke(t)), i;
+    let i = Vt.get(t.strings);
+    return i === void 0 && Vt.set(t.strings, i = new Ze(t)), i;
   }
   k(t) {
-    jt(this._$AH) || (this._$AH = [], this._$AR());
+    Tt(this._$AH) || (this._$AH = [], this._$AR());
     const i = this._$AH;
     let o, s = 0;
-    for (const a of t) s === i.length ? i.push(o = new et(this.O(Ge()), this.O(Ge()), this, this.options)) : o = i[s], o._$AI(a), s++;
+    for (const a of t) s === i.length ? i.push(o = new tt(this.O(Xe()), this.O(Xe()), this, this.options)) : o = i[s], o._$AI(a), s++;
     s < i.length && (this._$AR(o && o._$AB.nextSibling, s), i.length = s);
   }
   _$AR(t = this._$AA.nextSibling, i) {
     for (this._$AP?.(!1, !0, i); t !== this._$AB; ) {
-      const o = Nt(t).nextSibling;
-      Nt(t).remove(), t = o;
+      const o = Ot(t).nextSibling;
+      Ot(t).remove(), t = o;
     }
   }
   setConnected(t) {
     this._$AM === void 0 && (this._$Cv = t, this._$AP?.(t));
   }
 }
-class mt {
+class ft {
   get tagName() {
     return this.element.tagName;
   }
@@ -479,11 +479,11 @@ class mt {
   _$AI(t, i = this, o, s) {
     const a = this.strings;
     let r = !1;
-    if (a === void 0) t = Le(this, t, i, 0), r = !Xe(t) || t !== this._$AH && t !== De, r && (this._$AH = t);
+    if (a === void 0) t = Re(this, t, i, 0), r = !Ke(t) || t !== this._$AH && t !== Le, r && (this._$AH = t);
     else {
       const n = t;
       let c, p;
-      for (t = a[0], c = 0; c < a.length - 1; c++) p = Le(this, n[o + c], i, c), p === De && (p = this._$AH[c]), r ||= !Xe(p) || p !== this._$AH[c], p === h ? t = h : t !== h && (t += (p ?? "") + a[c + 1]), this._$AH[c] = p;
+      for (t = a[0], c = 0; c < a.length - 1; c++) p = Re(this, n[o + c], i, c), p === Le && (p = this._$AH[c]), r ||= !Ke(p) || p !== this._$AH[c], p === h ? t = h : t !== h && (t += (p ?? "") + a[c + 1]), this._$AH[c] = p;
     }
     r && !s && this.j(t);
   }
@@ -491,7 +491,7 @@ class mt {
     t === h ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, t ?? "");
   }
 }
-class Pi extends mt {
+class Pi extends ft {
   constructor() {
     super(...arguments), this.type = 3;
   }
@@ -499,7 +499,7 @@ class Pi extends mt {
     this.element[this.name] = t === h ? void 0 : t;
   }
 }
-class Ci extends mt {
+class Ci extends ft {
   constructor() {
     super(...arguments), this.type = 4;
   }
@@ -507,12 +507,12 @@ class Ci extends mt {
     this.element.toggleAttribute(this.name, !!t && t !== h);
   }
 }
-class ji extends mt {
+class ji extends ft {
   constructor(t, i, o, s, a) {
     super(t, i, o, s, a), this.type = 5;
   }
   _$AI(t, i = this) {
-    if ((t = Le(this, t, i, 0) ?? h) === De) return;
+    if ((t = Re(this, t, i, 0) ?? h) === Le) return;
     const o = this._$AH, s = t === h && o !== h || t.capture !== o.capture || t.once !== o.once || t.passive !== o.passive, a = t !== h && (o === h || s);
     s && this.element.removeEventListener(this.name, this, o), a && this.element.addEventListener(this.name, this, t), this._$AH = t;
   }
@@ -528,17 +528,17 @@ class Ti {
     return this._$AM._$AU;
   }
   _$AI(t) {
-    Le(this, t);
+    Re(this, t);
   }
 }
-const Ii = Ct.litHtmlPolyfillSupport;
-Ii?.(Ke, et), (Ct.litHtmlVersions ??= []).push("3.3.2");
-const ut = (e, t, i) => {
+const Ii = jt.litHtmlPolyfillSupport;
+Ii?.(Ze, tt), (jt.litHtmlVersions ??= []).push("3.3.2");
+const _t = (e, t, i) => {
   const o = i?.renderBefore ?? t;
   let s = o._$litPart$;
   if (s === void 0) {
     const a = i?.renderBefore ?? null;
-    o._$litPart$ = s = new et(t.insertBefore(Ge(), a), a, void 0, i ?? {});
+    o._$litPart$ = s = new tt(t.insertBefore(Xe(), a), a, void 0, i ?? {});
   }
   return s._$AI(e), s;
 };
@@ -547,8 +547,8 @@ const ut = (e, t, i) => {
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const Tt = globalThis;
-class X extends Ae {
+const It = globalThis;
+class X extends Ee {
   constructor() {
     super(...arguments), this.renderOptions = { host: this }, this._$Do = void 0;
   }
@@ -558,7 +558,7 @@ class X extends Ae {
   }
   update(t) {
     const i = this.render();
-    this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(t), this._$Do = ut(i, this.renderRoot, this.renderOptions);
+    this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(t), this._$Do = _t(i, this.renderRoot, this.renderOptions);
   }
   connectedCallback() {
     super.connectedCallback(), this._$Do?.setConnected(!0);
@@ -567,13 +567,13 @@ class X extends Ae {
     super.disconnectedCallback(), this._$Do?.setConnected(!1);
   }
   render() {
-    return De;
+    return Le;
   }
 }
-X._$litElement$ = !0, X.finalized = !0, Tt.litElementHydrateSupport?.({ LitElement: X });
-const Ai = Tt.litElementPolyfillSupport;
+X._$litElement$ = !0, X.finalized = !0, It.litElementHydrateSupport?.({ LitElement: X });
+const Ai = It.litElementPolyfillSupport;
 Ai?.({ LitElement: X });
-(Tt.litElementVersions ??= []).push("4.2.2");
+(It.litElementVersions ??= []).push("4.2.2");
 /**
  * @license
  * Copyright 2017 Google LLC
@@ -589,7 +589,7 @@ const _e = (e) => (t, i) => {
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const Ei = { attribute: !0, type: String, converter: pt, reflect: !1, hasChanged: Pt }, Mi = (e = Ei, t, i) => {
+const Ei = { attribute: !0, type: String, converter: ht, reflect: !1, hasChanged: Ct }, Mi = (e = Ei, t, i) => {
   const { kind: o, metadata: s } = i;
   let a = globalThis.litPropertyMetadata.get(s);
   if (a === void 0 && globalThis.litPropertyMetadata.set(s, a = /* @__PURE__ */ new Map()), o === "setter" && ((e = Object.create(e)).wrapped = !0), a.set(i.name, e), o === "accessor") {
@@ -635,7 +635,7 @@ const zi = (e, t, i) => (i.configurable = !0, i.enumerable = !0, Reflect.decorat
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-function ii(e, t) {
+function Di(e, t) {
   return (i, o, s) => {
     const a = (r) => r.renderRoot?.querySelector(e) ?? null;
     return zi(i, o, { get() {
@@ -643,13 +643,13 @@ function ii(e, t) {
     } });
   };
 }
-function ct(e, t) {
+function pt(e, t) {
   if (!t || !e.date_added)
     return !1;
   const i = new Date(e.date_added);
   return ((/* @__PURE__ */ new Date()).getTime() - i.getTime()) / (1e3 * 60 * 60 * 24) <= t;
 }
-function bt(e, t = "en") {
+function yt(e, t = "en") {
   try {
     const i = new Date(e);
     return new Intl.DateTimeFormat(t, {
@@ -672,7 +672,7 @@ function R(e, t) {
   const i = e.includes("?") ? "&" : "?";
   return `${e}${i}width=${t}`;
 }
-function Me(e, t) {
+function ze(e, t) {
   if (!t) return "Run Script";
   const i = t.includes(".") ? t : `script.${t}`, o = e?.states?.[i]?.attributes?.friendly_name;
   if (typeof o == "string" && o.trim())
@@ -684,12 +684,1729 @@ function Me(e, t) {
   }
   return (t.includes(".") ? t.split(".").slice(1).join(".") : t).split("_").map((a) => ["on", "in", "at", "to", "for", "a", "an", "the", "and", "or", "of"].includes(a.toLowerCase()) ? a.toLowerCase() : a.toLowerCase() === "tv" ? "TV" : a.charAt(0).toUpperCase() + a.slice(1)).join(" ").replace(/^\w/, (a) => a.toUpperCase());
 }
-var Di = Object.defineProperty, Li = Object.getOwnPropertyDescriptor, U = (e, t, i, o) => {
-  for (var s = o > 1 ? void 0 : o ? Li(t, i) : t, a = e.length - 1, r; a >= 0; a--)
-    (r = e[a]) && (s = (o ? r(t, i, s) : r(s)) || s);
-  return o && s && Di(t, i, s), s;
+const lt = {
+  en: {
+    loading: "Loading…",
+    no_media: "No recent media found",
+    error: "Error loading media",
+    new: "New",
+    minutes: "min",
+    play: "Play",
+    pause: "Pause",
+    stop: "Stop",
+    previous: "Previous",
+    next: "Next",
+    nothing_playing: "Nothing is currently playing",
+    entity_not_found: "Entity not found",
+    rewinding: "REWINDING",
+    no_trailer: "No trailer available",
+    // Editor
+    "editor.entity": "Entity",
+    "editor.title": "Title",
+    "editor.show_title": "Show Title",
+    "editor.show_subtitle": "Show Artist / Series",
+    "editor.show_year": "Show Year",
+    "editor.show_runtime": "Show Runtime",
+    "editor.show_rating": "Show Rating",
+    "editor.show_genres": "Show Genre",
+    "editor.show_client": "Show Jellyfin Client",
+    "editor.show_device_name": "Show Device Name",
+    "editor.show_user": "Show User",
+    "editor.show_time": "Show Elapsed / Remaining Time",
+    "editor.show_background": "Show Background",
+    "editor.use_series_image": "Use Series Cover Image",
+    "editor.show_media_type_badge": "Show Media Type Badge",
+    "editor.badge_style": "Badge Style",
+    "editor.badge_style_poster": "Badge on Poster (Default)",
+    "editor.badge_style_header": "Badge in Header",
+    "editor.badge_style_inline": "Inline with Metadata",
+    "editor.badge_style_none": "Hidden",
+    "editor.show_watched_status": "Show Watched Status",
+    "editor.show_date_added": "Show Date Added",
+    "editor.show_description": "Show Description",
+    "editor.layout": "Layout",
+    "editor.layout_carousel": "Carousel",
+    "editor.layout_grid": "Grid",
+    "editor.layout_list": "List",
+    "editor.layout_featured": "Featured",
+    "editor.featured_columns_helper": "Number of side card columns beside the hero poster (1 to 4)",
+    "editor.featured_rows": "Rows",
+    "editor.featured_rows_helper": "Number of side card rows beside the hero poster (2 or 3)",
+    "editor.featured_queue_backdrop": "Show Card Backdrop",
+    "editor.featured_queue_backdrop_helper": "Show backdrop fanart in the background of cards",
+    "editor.show_card_backdrop": "Show Card Backdrop",
+    "editor.show_card_backdrop_helper": "Show backdrop fanart in the background of cards",
+    "editor.media_type": "Media Type",
+    "editor.media_type_both": "Movies & TV Shows",
+    "editor.media_type_movies_episodes": "Movies & Episodes",
+    "editor.media_type_movies": "Movies Only",
+    "editor.media_type_series": "TV Shows Only",
+    "editor.media_type_episodes": "Episodes Only",
+    "editor.media_type_next_up": "Next Up",
+    "editor.tv_content": "TV Content",
+    "editor.tv_content_series": "Shows / Series",
+    "editor.tv_content_episodes": "Episodes",
+    "editor.items_per_page": "Items Per Page",
+    "editor.max_pages": "Max Pages (0 = no limit)",
+    "editor.auto_swipe": "Auto Swipe (sec, 0 = off)",
+    "editor.new_badge_days": "New Badge Days (0 = off)",
+    "editor.click_action": "Single Tap (Click)",
+    "editor.hold_action": "Long Press (Hold)",
+    "editor.double_tap_action": "Double Tap",
+    "editor.action_jellyfin": "Open in Jellyfin",
+    "editor.action_play_browser": "Play in Browser",
+    "editor.action_play_client": "Play on Jellyfin Client",
+    "editor.action_cast": "Cast to Chromecast",
+    "editor.action_more_info": "More Information",
+    "editor.action_trailer": "Watch Trailer",
+    "editor.action_none": "No Action",
+    "editor.action_call_service": "Run Script",
+    "editor.service_to_call": "Script",
+    "editor.service_data": 'Service Data (Optional JSON, e.g. {"player":"tv"})',
+    "editor.default_cast_device": "Default Cast Device",
+    "editor.default_client_device": "Default Jellyfin Client",
+    "editor.no_client_devices_warning": "No Jellyfin client devices configured in the JellyHA integration. Please configure devices in Settings → Devices & services → JellyHA → Configure.",
+    "editor.enable_browser_player": 'Enable "Play in Browser"',
+    "editor.show_now_playing_overlay": 'Show "Now Playing" Overlay on Posters',
+    "editor.enable_custom_play_actions": "Custom Play Actions",
+    "editor.custom_play_actions_helper": "When enabled, play targets in the More Info dialog are controlled by modal_play_actions in YAML. You can configure browser playback (type: browser), Cast devices (type: cast), multiple scripts (type: script), or custom labels. When disabled, standard card settings are used.",
+    "editor.custom_play_actions_none_configured": "None of the actions have been selected yet. Configure a Cast device, enable browser playback, or configure a Script above, or define custom play targets in YAML under modal_play_actions.",
+    "modal.play_on": "Play On",
+    "modal.play_on_client": "Play on Client",
+    "modal.play_in_browser": "Play in Browser",
+    "modal.cancel": "Cancel",
+    "editor.metadata_position": "Metadata Position",
+    "editor.metadata_below": "Below",
+    "editor.metadata_above": "Above",
+    "editor.sort_order": "Sort Order",
+    "editor.sort_date_added_desc": "Date Added (Newest First)",
+    "editor.sort_date_added_asc": "Date Added (Oldest First)",
+    "editor.sort_title_asc": "Title (A-Z)",
+    "editor.sort_title_desc": "Title (Z-A)",
+    "editor.sort_year_desc": "Year (Newest First)",
+    "editor.sort_year_asc": "Year (Oldest First)",
+    "editor.sort_last_played_desc": "Last Played (Newest First)",
+    "editor.sort_last_played_asc": "Last Played (Oldest First)",
+    "editor.enable_pagination": "Enable Pagination",
+    "editor.show_pagination_dots": "Show Pagination Dots",
+    "editor.filter_watch_status": "Filter Watch Status",
+    "editor.filter_all": "All",
+    "editor.filter_unwatched": "Unwatched",
+    "editor.filter_watched": "Watched",
+    "editor.filter_favorites": "Filter Favorites",
+    "editor.filter_new_items": "Filter New Items",
+    "editor.columns": "Columns",
+    "editor.rows": "Rows",
+    "editor.media_player": "Media Player",
+    "editor.now_playing_sensor": "Media Player",
+    "editor.auto": "Auto",
+    "editor.show_search": "Show Search Bar",
+    "editor.show_controls": "Show Playback Controls",
+    "editor.horizontal_alignment": "Carousel Alignment",
+    "editor.alignment_center": "Center",
+    "editor.alignment_left": "Left",
+    "editor.subtitles": "Cast Subtitles",
+    "editor.subtitles_auto": "Auto (Jellyfin User Profile)",
+    "editor.subtitles_none": "None (Disabled)",
+    "editor.subtitles_forced_only": "Forced Only",
+    "editor.subtitles_custom": "Custom Language List",
+    "editor.subtitle_languages": "Cast Subtitle Priority (e.g. sl, en)",
+    "editor.idle_section_title": "Ambient Showcase (When Idle)",
+    "editor.idle_backdrop_cycle": "Cycle Library Media when Idle",
+    "editor.idle_cycle_interval": "Cycle Interval (seconds)",
+    "editor.idle_display_mode": "Display Style",
+    "editor.idle_display_mode_backdrop": "Full Fanart Backdrop (Screensaver)",
+    "editor.idle_display_mode_card": "Card Layout (Poster + Backdrop)",
+    "editor.playing_display_mode": "Playback Display Style",
+    "editor.playing_display_mode_card": "Card Layout (Poster + Details)",
+    "editor.playing_display_mode_full_art": "Full Artwork (Cinematic Hero)",
+    "editor.playing_artwork_source": "Playback Artwork Image",
+    "editor.playing_artwork_source_backdrop": "Fanart Backdrop",
+    "editor.playing_artwork_source_poster": "Poster",
+    "editor.playing_artwork_fit": "Artwork Fit",
+    "editor.playing_artwork_fit_cover": "Cover (Fill Card)",
+    "editor.playing_artwork_fit_contain": "Contain (Fit Whole Image)",
+    "editor.idle_media_type": "Media Types to Showcase",
+    "editor.idle_content_source": "Content to Showcase",
+    "editor.idle_source_random": "Random Library Media",
+    "editor.idle_source_recent": "Recently Added",
+    "editor.idle_source_latest_movie": "Latest Movie Added",
+    "editor.idle_source_latest_episode": "Latest Episode Added",
+    "editor.idle_source_latest_both": "Alternating Latest Movie & Episode",
+    "editor.idle_recent_limit": "Number of Recent Items",
+    "editor.power_section_title": "TV / Display Power",
+    "editor.power_entity": "Power Entity (TV, Switch, Script, etc.)",
+    "editor.power_entity_helper": "Optional. If not set, the default selected Media Player will be used.",
+    "editor.power_state_entity": "Power State Entity (Optional state sensor)",
+    "editor.show_power_button": "Show Power Button",
+    "editor.stop_on_power_off": "Stop Media on Power Off",
+    "editor.volume_section_title": "Volume Controls",
+    "editor.show_volume": "Show Volume Controls",
+    "editor.volume_entity": "Volume Entity (External AVR/Soundbar, Optional)",
+    "editor.volume_entity_helper": "Optional. If not set, the default selected Media Player will be used.",
+    "editor.show_volume_step_buttons": "Show Step Buttons (− / +)",
+    "editor.volume_step": "Volume Step %",
+    "card.latest_movie_badge": "LATEST MOVIE",
+    "card.latest_episode_badge": "LATEST EPISODE",
+    "card.latest_series_badge": "LATEST SERIES",
+    "idle.spotlight": "LIBRARY SPOTLIGHT",
+    "idle.discover": "DISCOVER",
+    "search.placeholder_title": "Search Title",
+    "search.placeholder_genre": "Genre",
+    "search.all_genres": "All Genres"
+  },
+  de: {
+    loading: "Laden…",
+    no_media: "Keine Medien gefunden",
+    error: "Fehler beim Laden",
+    new: "Neu",
+    minutes: "Min",
+    play: "Abspielen",
+    pause: "Pause",
+    stop: "Stopp",
+    previous: "Zurück",
+    next: "Weiter",
+    nothing_playing: "Nichts wird abgespielt",
+    entity_not_found: "Entität nicht gefunden",
+    rewinding: "SPULEN",
+    no_trailer: "Kein Trailer verfügbar",
+    // Editor
+    "editor.entity": "Entität",
+    "editor.title": "Titel",
+    "editor.show_title": "Titel anzeigen",
+    "editor.show_subtitle": "Interpret / Serie anzeigen",
+    "editor.show_year": "Jahr anzeigen",
+    "editor.show_runtime": "Laufzeit anzeigen",
+    "editor.show_rating": "Bewertung anzeigen",
+    "editor.show_genres": "Genre anzeigen",
+    "editor.show_client": "Jellyfin-Client anzeigen",
+    "editor.show_device_name": "Gerätename anzeigen",
+    "editor.show_user": "Benutzer anzeigen",
+    "editor.show_time": "Verstrichene / Restzeit anzeigen",
+    "editor.show_background": "Hintergrund anzeigen",
+    "editor.use_series_image": "Serien-Cover verwenden",
+    "editor.show_media_type_badge": "Medientyp-Abzeichen anzeigen",
+    "editor.badge_style": "Abzeichen-Stil",
+    "editor.badge_style_poster": "Abzeichen auf Poster (Standard)",
+    "editor.badge_style_header": "Abzeichen in Kopfzeile",
+    "editor.badge_style_inline": "In Metadaten eingebettet",
+    "editor.badge_style_none": "Ausgeblendet",
+    "editor.show_watched_status": "Gesehen-Status anzeigen",
+    "editor.show_date_added": "Hinzugefügt am anzeigen",
+    "editor.show_description": "Beschreibung anzeigen",
+    "editor.layout": "Layout",
+    "editor.layout_carousel": "Karussell",
+    "editor.layout_grid": "Raster",
+    "editor.layout_list": "Liste",
+    "editor.layout_featured": "Hervorgehoben",
+    "editor.featured_columns_helper": "Anzahl der Spalten für Seitenkarten neben dem Hauptposter (1 bis 4)",
+    "editor.featured_rows": "Zeilen",
+    "editor.featured_rows_helper": "Anzahl der Zeilen für Seitenkarten neben dem Hauptposter (2 oder 3)",
+    "editor.featured_queue_backdrop": "Karten-Hintergrundbild anzeigen",
+    "editor.featured_queue_backdrop_helper": "Fanart-Hintergrundbild in den Karten anzeigen",
+    "editor.show_card_backdrop": "Karten-Hintergrundbild anzeigen",
+    "editor.show_card_backdrop_helper": "Fanart-Hintergrundbild in den Karten anzeigen",
+    "editor.media_type": "Medientyp",
+    "editor.media_type_both": "Filme & Serien",
+    "editor.media_type_movies_episodes": "Filme & Episoden",
+    "editor.media_type_movies": "Nur Filme",
+    "editor.media_type_series": "Nur Serien",
+    "editor.media_type_episodes": "Nur Episoden",
+    "editor.media_type_next_up": "Als Nächstes",
+    "editor.tv_content": "TV-Inhalt",
+    "editor.tv_content_series": "Shows / Serien",
+    "editor.tv_content_episodes": "Episoden",
+    "editor.items_per_page": "Elemente pro Seite",
+    "editor.max_pages": "Max. Seiten (0 = kein Limit)",
+    "editor.auto_swipe": "Auto-Swipe (Sek., 0 = aus)",
+    "editor.new_badge_days": 'Badge "Neu" Tage (0 = aus)',
+    "editor.click_action": "Kurz drücken (Klick)",
+    "editor.hold_action": "Lang drücken (Halten)",
+    "editor.double_tap_action": "Doppeltippen",
+    "editor.action_jellyfin": "In Jellyfin öffnen",
+    "editor.action_play_browser": "Im Browser abspielen",
+    "editor.action_play_client": "Auf Jellyfin-Client abspielen",
+    "editor.action_cast": "An Chromecast senden",
+    "editor.action_more_info": "Mehr Informationen",
+    "editor.action_trailer": "Trailer ansehen",
+    "editor.action_none": "Keine Aktion",
+    "editor.action_call_service": "Skript ausführen",
+    "editor.service_to_call": "Skript",
+    "editor.service_data": 'Servicedaten (Optional JSON, z.B. {"player":"tv"})',
+    "editor.default_cast_device": "Standard-Chromecast-Gerät",
+    "editor.default_client_device": "Standard-Jellyfin-Client",
+    "editor.no_client_devices_warning": "Keine Jellyfin-Client-Geräte in der JellyHA-Integration konfiguriert. Bitte konfigurieren Sie Geräte unter Einstellungen → Geräte & Dienste → JellyHA → Konfigurieren.",
+    "editor.enable_browser_player": '"Im Browser abspielen" aktivieren',
+    "editor.show_now_playing_overlay": '"Jetzt läuft"-Overlay anzeigen',
+    "editor.enable_custom_play_actions": "Benutzerdefinierte Wiedergabeaktionen",
+    "editor.custom_play_actions_helper": "Wenn aktiviert, werden Wiedergabeziele im Dialogfeld durch modal_play_actions in YAML gesteuert. Sie können Browser-Wiedergabe (type: browser), Cast-Geräte (type: cast), mehrere Skripte (type: script) oder Beschriftungen hinzufügen. Wenn deaktiviert, gelten die Standardeinstellungen.",
+    "editor.custom_play_actions_none_configured": "Es wurden noch keine Aktionen ausgewählt. Aktivieren Sie Browser-Wiedergabe, konfigurieren Sie oben ein Cast-Gerät oder Skript oder definieren Sie Ziele in YAML unter modal_play_actions.",
+    "modal.play_on": "Abspielen auf",
+    "modal.play_on_client": "Auf Client abspielen",
+    "modal.play_in_browser": "Im Browser abspielen",
+    "modal.cancel": "Abbrechen",
+    "editor.metadata_position": "Metadaten-Position",
+    "editor.metadata_below": "Darunter",
+    "editor.metadata_above": "Darüber",
+    "editor.sort_order": "Sortierung",
+    "editor.sort_date_added_desc": "Hinzugefügt (Neueste zuerst)",
+    "editor.sort_date_added_asc": "Hinzugefügt (Älteste zuerst)",
+    "editor.sort_title_asc": "Titel (A-Z)",
+    "editor.sort_title_desc": "Titel (Z-A)",
+    "editor.sort_year_desc": "Jahr (Neueste zuerst)",
+    "editor.sort_year_asc": "Jahr (Älteste zuerst)",
+    "editor.sort_last_played_desc": "Zuletzt gespielt (Neueste zuerst)",
+    "editor.sort_last_played_asc": "Zuletzt gespielt (Älteste zuerst)",
+    "editor.enable_pagination": "Seitennummerierung aktivieren",
+    "editor.show_pagination_dots": "Paginierungspunkte anzeigen",
+    "editor.filter_watch_status": "Gesehen-Status filtern",
+    "editor.filter_all": "Alle",
+    "editor.filter_unwatched": "Ungesehen",
+    "editor.filter_watched": "Gesehen",
+    "editor.filter_favorites": "Favoriten filtern",
+    "editor.filter_new_items": "Neue Elemente filtern",
+    "editor.columns": "Spalten",
+    "editor.rows": "Zeilen",
+    "editor.media_player": "Medienplayer",
+    "editor.now_playing_sensor": "Medienplayer",
+    "editor.auto": "Automatisch",
+    "editor.show_search": "Suchleiste anzeigen",
+    "editor.show_controls": "Wiedergabesteuerung anzeigen",
+    "editor.horizontal_alignment": "Karussell-Ausrichtung",
+    "editor.alignment_center": "Zentriert",
+    "editor.alignment_left": "Links",
+    "editor.subtitles": "Cast-Untertitel",
+    "editor.subtitles_auto": "Automatisch (Jellyfin-Benutzerprofil)",
+    "editor.subtitles_none": "Keine (Deaktiviert)",
+    "editor.subtitles_forced_only": "Nur erzwungene",
+    "editor.subtitles_custom": "Benutzerdefinierte Sprachliste",
+    "editor.subtitle_languages": "Cast-Untertitelpriorität (z. B. sl, en)",
+    "editor.idle_section_title": "Ambient-Anzeige (im Ruhezustand)",
+    "editor.idle_backdrop_cycle": "Mediathek im Ruhezustand durchwechseln",
+    "editor.idle_cycle_interval": "Wechselintervall (Sekunden)",
+    "editor.idle_display_mode": "Anzeigestil",
+    "editor.idle_display_mode_backdrop": "Vollbild-Fanart (Bildschirmschoner)",
+    "editor.idle_display_mode_card": "Karten-Layout (Poster + Hintergrund)",
+    "editor.playing_display_mode": "Wiedergabe-Anzeigestil",
+    "editor.playing_display_mode_card": "Karten-Layout (Poster + Details)",
+    "editor.playing_display_mode_full_art": "Vollbild-Grafik (Kino-Held)",
+    "editor.playing_artwork_source": "Wiedergabe-Grafikbild",
+    "editor.playing_artwork_source_backdrop": "Fanart-Hintergrund",
+    "editor.playing_artwork_source_poster": "Poster",
+    "editor.playing_artwork_fit": "Grafik-Anpassung",
+    "editor.playing_artwork_fit_cover": "Ausfüllen (Karte füllen)",
+    "editor.playing_artwork_fit_contain": "Einpassen (Ganzes Bild)",
+    "editor.idle_media_type": "Medientypen für Anzeige",
+    "editor.idle_content_source": "Präsentierte Inhalte",
+    "editor.idle_source_random": "Zufällige Mediathek-Titel",
+    "editor.idle_source_recent": "Kürzlich hinzugefügt",
+    "editor.idle_source_latest_movie": "Neuester Film",
+    "editor.idle_source_latest_episode": "Neueste Serienfolge",
+    "editor.idle_source_latest_both": "Neuester Film & Folge abwechselnd",
+    "editor.idle_recent_limit": "Anzahl der kürzlich hinzugefügten Titel",
+    "card.latest_movie_badge": "NEUER FILM",
+    "card.latest_episode_badge": "NEUE FOLGE",
+    "card.latest_series_badge": "NEUE SERIE",
+    "idle.spotlight": "HIGHLIGHT",
+    "idle.discover": "ENTDECKEN",
+    "search.placeholder_title": "Titel suchen",
+    "search.placeholder_genre": "Genre",
+    "search.all_genres": "Alle Genres"
+  },
+  fr: {
+    loading: "Chargement…",
+    no_media: "Aucun média récent trouvé",
+    error: "Erreur de chargement des médias",
+    new: "Nouveau",
+    minutes: "min",
+    play: "Lire",
+    pause: "Pause",
+    stop: "Arrêt",
+    previous: "Précédent",
+    next: "Suivant",
+    nothing_playing: "Rien en lecture",
+    entity_not_found: "Entité non trouvée",
+    rewinding: "BOBINAGE",
+    no_trailer: "Aucune bande-annonce disponible",
+    // Editor
+    "editor.entity": "Entité",
+    "editor.title": "Titre",
+    "editor.show_title": "Afficher le titre",
+    "editor.show_subtitle": "Afficher l'artiste / la série",
+    "editor.show_year": "Afficher l'année",
+    "editor.show_runtime": "Afficher la durée",
+    "editor.show_rating": "Afficher la note",
+    "editor.show_genres": "Afficher le genre",
+    "editor.show_client": "Afficher le client Jellyfin",
+    "editor.show_device_name": "Afficher le nom de l'appareil",
+    "editor.show_user": "Afficher l'utilisateur",
+    "editor.show_time": "Afficher le temps écoulé / restant",
+    "editor.show_background": "Afficher l'arrière-plan",
+    "editor.use_series_image": "Utiliser l'image de couverture de la série",
+    "editor.show_media_type_badge": "Afficher le badge de type de média",
+    "editor.badge_style": "Style de badge",
+    "editor.badge_style_poster": "Badge sur l’affiche (Par défaut)",
+    "editor.badge_style_header": "Badge dans l’en-tête",
+    "editor.badge_style_inline": "Intégré aux métadonnées",
+    "editor.badge_style_none": "Masqué",
+    "editor.show_watched_status": "Afficher le statut de visionnage",
+    "editor.show_date_added": "Afficher la date d'ajout",
+    "editor.show_description": "Afficher la description",
+    "editor.layout": "Mise en page",
+    "editor.layout_carousel": "Carrousel",
+    "editor.layout_grid": "Grille",
+    "editor.layout_list": "Liste",
+    "editor.layout_featured": "En vedette",
+    "editor.featured_columns_helper": "Nombre de colonnes de cartes latérales à côté de l'affiche principale (1 à 4)",
+    "editor.featured_rows": "Lignes",
+    "editor.featured_rows_helper": "Nombre de lignes de cartes latérales à côté de l'affiche principale (2 ou 3)",
+    "editor.featured_queue_backdrop": "Afficher l'arrière-plan des cartes",
+    "editor.featured_queue_backdrop_helper": "Afficher l'arrière-plan fanart dans les cartes",
+    "editor.show_card_backdrop": "Afficher l'arrière-plan des cartes",
+    "editor.show_card_backdrop_helper": "Afficher l'arrière-plan fanart dans les cartes",
+    "editor.media_type": "Type de média",
+    "editor.media_type_both": "Films et séries",
+    "editor.media_type_movies_episodes": "Films et épisodes",
+    "editor.media_type_movies": "Films seulement",
+    "editor.media_type_series": "Séries seulement",
+    "editor.media_type_episodes": "Épisodes uniquement",
+    "editor.media_type_next_up": "À suivre",
+    "editor.tv_content": "Contenu TV",
+    "editor.tv_content_series": "Émissions / Séries",
+    "editor.tv_content_episodes": "Épisodes",
+    "editor.items_per_page": "Éléments par page",
+    "editor.max_pages": "Pages max (0 = illimité)",
+    "editor.auto_swipe": "Défilement auto (sec, 0 = désactivé)",
+    "editor.new_badge_days": "Jours badge nouveau (0 = désactivé)",
+    "editor.click_action": "Appui court (Clic)",
+    "editor.hold_action": "Appui long (Maintenir)",
+    "editor.double_tap_action": "Double appui",
+    "editor.action_jellyfin": "Ouvrir dans Jellyfin",
+    "editor.action_play_browser": "Lire dans le navigateur",
+    "editor.action_play_client": "Lire sur le client Jellyfin",
+    "editor.action_cast": "Caster sur Chromecast",
+    "editor.action_more_info": "Plus d'informations",
+    "editor.action_trailer": "Voir la bande-annonce",
+    "editor.action_none": "Aucune action",
+    "editor.action_call_service": "Exécuter un script",
+    "editor.service_to_call": "Script",
+    "editor.service_data": 'Données du service (JSON optionnel, ex: {"player":"tv"})',
+    "editor.default_cast_device": "Appareil Cast par défaut",
+    "editor.default_client_device": "Client Jellyfin par défaut",
+    "editor.no_client_devices_warning": "Aucun appareil client Jellyfin configuré dans l'intégration JellyHA. Veuillez configurer les appareils dans Paramètres → Appareils et services → JellyHA → Configurer.",
+    "editor.enable_browser_player": 'Activer "Lire dans le navigateur"',
+    "editor.show_now_playing_overlay": 'Superposition "En lecture"',
+    "editor.enable_custom_play_actions": "Actions de lecture personnalisées",
+    "editor.custom_play_actions_helper": "Lorsque cette option est activée, les cibles de lecture sont contrôlées par modal_play_actions en YAML. Vous pouvez configurer la lecture dans le navigateur (type: browser), des appareils Cast (type: cast), plusieurs scripts (type: script) ou des libellés personnalisés. Lorsque désactivée, les paramètres par défaut de la carte sont utilisés.",
+    "editor.custom_play_actions_none_configured": "Aucune action n'a encore été sélectionnée. Activez la lecture dans le navigateur, configurez un appareil Cast ou un script ci-dessus, ou définissez des cibles en YAML sous modal_play_actions.",
+    "modal.play_on": "Lire sur",
+    "modal.play_on_client": "Lire sur le client",
+    "modal.play_in_browser": "Lire dans le navigateur",
+    "modal.cancel": "Annuler",
+    "editor.metadata_position": "Position des métadonnées",
+    "editor.metadata_below": "Dessous",
+    "editor.metadata_above": "Dessus",
+    "editor.sort_order": "Ordre de tri",
+    "editor.sort_date_added_desc": "Date d'ajout (Plus récent)",
+    "editor.sort_date_added_asc": "Date d'ajout (Plus ancien)",
+    "editor.sort_title_asc": "Titre (A-Z)",
+    "editor.sort_title_desc": "Titre (Z-A)",
+    "editor.sort_year_desc": "Année (Plus récent)",
+    "editor.sort_year_asc": "Année (Plus ancien)",
+    "editor.sort_last_played_desc": "Dernière lecture (Plus récent)",
+    "editor.sort_last_played_asc": "Dernière lecture (Plus ancien)",
+    "editor.enable_pagination": "Activer la pagination",
+    "editor.show_pagination_dots": "Afficher les points de pagination",
+    "editor.filter_watch_status": "Filtrer le statut de visionnage",
+    "editor.filter_all": "Tous",
+    "editor.filter_unwatched": "Non vus",
+    "editor.filter_watched": "Vus",
+    "editor.filter_favorites": "Filtrer les favoris",
+    "editor.filter_new_items": "Filtrer les nouveaux éléments",
+    "editor.columns": "Colonnes",
+    "editor.rows": "Lignes",
+    "editor.media_player": "Lecteur multimédia",
+    "editor.now_playing_sensor": "Lecteur multimédia",
+    "editor.auto": "Auto",
+    "editor.show_search": "Afficher la barre de recherche",
+    "editor.show_controls": "Afficher les commandes de lecture",
+    "editor.horizontal_alignment": "Alignement du carrousel",
+    "editor.alignment_center": "Centré",
+    "editor.alignment_left": "Gauche",
+    "editor.subtitles": "Sous-titres Cast",
+    "editor.subtitles_auto": "Auto (Profil utilisateur Jellyfin)",
+    "editor.subtitles_none": "Aucun (Désactivé)",
+    "editor.subtitles_forced_only": "Forcés uniquement",
+    "editor.subtitles_custom": "Liste de langues personnalisée",
+    "editor.subtitle_languages": "Priorité des sous-titres Cast (ex. sl, en)",
+    "editor.idle_section_title": "Vitrine d’ambiance (en veille)",
+    "editor.idle_backdrop_cycle": "Faire défiler les médias en veille",
+    "editor.idle_cycle_interval": "Intervalle de défilement (secondes)",
+    "editor.idle_display_mode": "Style d’affichage",
+    "editor.idle_display_mode_backdrop": "Arrière-plan complet (Économiseur)",
+    "editor.idle_display_mode_card": "Disposition carte (Affiche + Fond)",
+    "editor.playing_display_mode": "Style d’affichage en lecture",
+    "editor.playing_display_mode_card": "Disposition carte (Affiche + Détails)",
+    "editor.playing_display_mode_full_art": "Plein écran artistique (Héros cinématographique)",
+    "editor.playing_artwork_source": "Image artistique de lecture",
+    "editor.playing_artwork_source_backdrop": "Arrière-plan Fanart",
+    "editor.playing_artwork_source_poster": "Affiche",
+    "editor.playing_artwork_fit": "Ajustement de l’image",
+    "editor.playing_artwork_fit_cover": "Couvrir (Remplir la carte)",
+    "editor.playing_artwork_fit_contain": "Contenir (Image entière)",
+    "editor.idle_media_type": "Types de médias à afficher",
+    "editor.idle_content_source": "Contenu à afficher",
+    "editor.idle_source_random": "Médias aléatoires",
+    "editor.idle_source_recent": "Récemment ajoutés",
+    "editor.idle_source_latest_movie": "Dernier film ajouté",
+    "editor.idle_source_latest_episode": "Dernier épisode ajouté",
+    "editor.idle_source_latest_both": "Alterner dernier film et épisode",
+    "editor.idle_recent_limit": "Nombre d'éléments récents",
+    "card.latest_movie_badge": "DERNIER FILM",
+    "card.latest_episode_badge": "DERNIER ÉPISODE",
+    "card.latest_series_badge": "DERNIÈRE SÉRIE",
+    "idle.spotlight": "EN VEDETTE",
+    "idle.discover": "DÉCOUVRIR",
+    "search.placeholder_title": "Rechercher un titre",
+    "search.placeholder_genre": "Genre",
+    "search.all_genres": "Tous les genres"
+  },
+  es: {
+    loading: "Cargando…",
+    no_media: "No se encontraron medios recientes",
+    error: "Error al cargar medios",
+    new: "Nuevo",
+    minutes: "min",
+    play: "Reproducir",
+    pause: "Pausa",
+    stop: "Detener",
+    previous: "Anterior",
+    next: "Siguiente",
+    nothing_playing: "Nada sonando",
+    entity_not_found: "Entidad no encontrada",
+    rewinding: "REBOBINANDO",
+    no_trailer: "No hay tráiler disponible",
+    // Editor
+    "editor.entity": "Entidad",
+    "editor.title": "Título",
+    "editor.show_title": "Mostrar título",
+    "editor.show_subtitle": "Mostrar artista / serie",
+    "editor.show_year": "Mostrar año",
+    "editor.show_runtime": "Mostrar duración",
+    "editor.show_rating": "Mostrar clasificación",
+    "editor.show_genres": "Mostrar género",
+    "editor.show_client": "Mostrar cliente Jellyfin",
+    "editor.show_device_name": "Mostrar nombre del dispositivo",
+    "editor.show_user": "Mostrar usuario",
+    "editor.show_time": "Mostrar tiempo transcurrido / restante",
+    "editor.show_background": "Mostrar fondo",
+    "editor.use_series_image": "Usar imagen de portada de serie",
+    "editor.show_media_type_badge": "Mostrar insignia de tipo de medio",
+    "editor.badge_style": "Estilo de insignia",
+    "editor.badge_style_poster": "Insignia en póster (Por defecto)",
+    "editor.badge_style_header": "Insignia en encabezado",
+    "editor.badge_style_inline": "En los metadatos",
+    "editor.badge_style_none": "Oculto",
+    "editor.show_watched_status": "Mostrar estado de visualización",
+    "editor.show_date_added": "Mostrar fecha de adición",
+    "editor.show_description": "Mostrar descripción",
+    "editor.layout": "Diseño",
+    "editor.layout_carousel": "Carrusel",
+    "editor.layout_grid": "Cuadrícula",
+    "editor.layout_list": "Lista",
+    "editor.layout_featured": "Destacado",
+    "editor.featured_columns_helper": "Número de columnas de tarjetas laterales junto al póster principal (1 a 4)",
+    "editor.featured_rows": "Filas",
+    "editor.featured_rows_helper": "Número de filas de tarjetas laterales junto al póster principal (2 o 3)",
+    "editor.featured_queue_backdrop": "Mostrar fondo de tarjetas",
+    "editor.featured_queue_backdrop_helper": "Mostrar imagen de fondo fanart en las tarjetas",
+    "editor.show_card_backdrop": "Mostrar fondo de tarjetas",
+    "editor.show_card_backdrop_helper": "Mostrar imagen de fondo fanart en las tarjetas",
+    "editor.media_type": "Tipo de medio",
+    "editor.media_type_both": "Películas y Series",
+    "editor.media_type_movies_episodes": "Películas y episodios",
+    "editor.media_type_movies": "Solo películas",
+    "editor.media_type_series": "Solo series",
+    "editor.media_type_episodes": "Solo episodios",
+    "editor.media_type_next_up": "A continuación",
+    "editor.tv_content": "Contenido de TV",
+    "editor.tv_content_series": "Programas / Series",
+    "editor.tv_content_episodes": "Episodios",
+    "editor.items_per_page": "Elementos por página",
+    "editor.max_pages": "Máx. páginas (0 = sin límite)",
+    "editor.auto_swipe": "Deslizamiento automático (seg, 0 = apagado)",
+    "editor.new_badge_days": "Días de insignia nueva (0 = apagado)",
+    "editor.click_action": "Pulsación corta (Clic)",
+    "editor.hold_action": "Pulsación larga (Mantener)",
+    "editor.double_tap_action": "Doble toque",
+    "editor.action_jellyfin": "Abrir en Jellyfin",
+    "editor.action_play_browser": "Reproducir en el navegador",
+    "editor.action_play_client": "Reproducir en cliente Jellyfin",
+    "editor.action_cast": "Cast a Chromecast",
+    "editor.action_more_info": "Más información",
+    "editor.action_trailer": "Ver tráiler",
+    "editor.action_none": "Ninguna acción",
+    "editor.action_call_service": "Ejecutar script",
+    "editor.service_to_call": "Script",
+    "editor.service_data": 'Datos del servicio (JSON opcional, ej. {"player":"tv"})',
+    "editor.default_cast_device": "Dispositivo Cast predeterminado",
+    "editor.default_client_device": "Cliente Jellyfin predeterminado",
+    "editor.no_client_devices_warning": "No hay dispositivos cliente Jellyfin configurados en la integración de JellyHA. Configure dispositivos en Configuración → Dispositivos y servicios → JellyHA → Configurar.",
+    "editor.enable_browser_player": 'Habilitar "Reproducir en el navegador"',
+    "editor.show_now_playing_overlay": 'Superposición "Reproduciendo"',
+    "editor.enable_custom_play_actions": "Acciones de reproducción personalizadas",
+    "editor.custom_play_actions_helper": "Cuando está habilitado, los destinos de reproducción se controlan mediante modal_play_actions en YAML. Puede configurar reproducción en navegador (type: browser), dispositivos Cast (type: cast), múltiples scripts (type: script) o etiquetas personalizadas. Cuando está deshabilitado, se utiliza la configuración estándar.",
+    "editor.custom_play_actions_none_configured": "Aún no se ha seleccionado ninguna acción. Habilite la reproducción en navegador, configure un dispositivo Cast o un script arriba, o defina destinos en YAML bajo modal_play_actions.",
+    "modal.play_on": "Reproducir en",
+    "modal.play_on_client": "Reproducir en cliente",
+    "modal.play_in_browser": "Reproducir en el navegador",
+    "modal.cancel": "Cancelar",
+    "editor.metadata_position": "Posición de metadatos",
+    "editor.metadata_below": "Debajo",
+    "editor.metadata_above": "Arriba",
+    "editor.sort_order": "Orden de clasificación",
+    "editor.sort_date_added_desc": "Fecha de adición (Más reciente)",
+    "editor.sort_date_added_asc": "Fecha de adición (Más antiguo)",
+    "editor.sort_title_asc": "Título (A-Z)",
+    "editor.sort_title_desc": "Título (Z-A)",
+    "editor.sort_year_desc": "Año (Más reciente)",
+    "editor.sort_year_asc": "Año (Más antiguo)",
+    "editor.sort_last_played_desc": "Última reproducción (Más reciente)",
+    "editor.sort_last_played_asc": "Última reproducción (Más antiguo)",
+    "editor.enable_pagination": "Habilitar paginación",
+    "editor.show_pagination_dots": "Mostrar puntos de paginación",
+    "editor.filter_watch_status": "Filtrar estado de visualización",
+    "editor.filter_all": "Todos",
+    "editor.filter_unwatched": "No vistos",
+    "editor.filter_watched": "Vistos",
+    "editor.filter_favorites": "Filtrar favoritos",
+    "editor.filter_new_items": "Filtrar elementos nuevos",
+    "editor.columns": "Columnas",
+    "editor.rows": "Filas",
+    "editor.media_player": "Reproductor multimedia",
+    "editor.now_playing_sensor": "Reproductor multimedia",
+    "editor.auto": "Auto",
+    "editor.show_search": "Mostrar barra de búsqueda",
+    "editor.show_controls": "Mostrar controles de reproducción",
+    "editor.horizontal_alignment": "Alineación del carrusel",
+    "editor.alignment_center": "Centrado",
+    "editor.alignment_left": "Izquierda",
+    "editor.subtitles": "Subtítulos Cast",
+    "editor.subtitles_auto": "Automático (Perfil de usuario de Jellyfin)",
+    "editor.subtitles_none": "Ninguno (Desactivado)",
+    "editor.subtitles_forced_only": "Solo forzados",
+    "editor.subtitles_custom": "Lista de idiomas personalizada",
+    "editor.subtitle_languages": "Prioridad de subtítulos Cast (p. ej. sl, en)",
+    "editor.idle_section_title": "Muestra ambiental (en reposo)",
+    "editor.idle_backdrop_cycle": "Rotar medios de biblioteca en reposo",
+    "editor.idle_cycle_interval": "Intervalo de rotación (segundos)",
+    "editor.idle_display_mode": "Estilo de visualización",
+    "editor.idle_display_mode_backdrop": "Fondo completo (Salvapantallas)",
+    "editor.idle_display_mode_card": "Diseño tarjeta (Póster + Fondo)",
+    "editor.playing_display_mode": "Estilo de visualización de reproducción",
+    "editor.playing_display_mode_card": "Diseño tarjeta (Póster + Detalles)",
+    "editor.playing_display_mode_full_art": "Ilustración completa (Héroe cinematográfico)",
+    "editor.playing_artwork_source": "Imagen de la ilustración",
+    "editor.playing_artwork_source_backdrop": "Fondo Fanart",
+    "editor.playing_artwork_source_poster": "Póster",
+    "editor.playing_artwork_fit": "Ajuste de la imagen",
+    "editor.playing_artwork_fit_cover": "Cubrir (Llenar tarjeta)",
+    "editor.playing_artwork_fit_contain": "Contener (Imagen completa)",
+    "editor.idle_media_type": "Tipos de medios a mostrar",
+    "editor.idle_content_source": "Contenido a mostrar",
+    "editor.idle_source_random": "Medios aleatorios",
+    "editor.idle_source_recent": "Añadidos recientemente",
+    "editor.idle_source_latest_movie": "Última película añadida",
+    "editor.idle_source_latest_episode": "Último episodio añadido",
+    "editor.idle_source_latest_both": "Alternar última película y episodio",
+    "editor.idle_recent_limit": "Número de elementos recientes",
+    "card.latest_movie_badge": "ÚLTIMA PELÍCULA",
+    "card.latest_episode_badge": "ÚLTIMO EPISODIO",
+    "card.latest_series_badge": "ÚLTIMA SERIE",
+    "idle.spotlight": "DESTACADO",
+    "idle.discover": "DESCUBRIR",
+    "search.placeholder_title": "Buscar título",
+    "search.placeholder_genre": "Género",
+    "search.all_genres": "Todos los géneros"
+  },
+  it: {
+    loading: "Caricamento…",
+    no_media: "Nessun media recente trovato",
+    error: "Errore nel caricamento dei media",
+    new: "Nuovo",
+    minutes: "min",
+    play: "Riproduci",
+    pause: "Pausa",
+    stop: "Stop",
+    previous: "Precedente",
+    next: "Successivo",
+    nothing_playing: "Niente in riproduzione",
+    entity_not_found: "Entità non trovata",
+    rewinding: "RIAVVOLGIMENTO",
+    no_trailer: "Nessun trailer disponibile",
+    // Editor
+    "editor.entity": "Entità",
+    "editor.title": "Titolo",
+    "editor.show_title": "Mostra titolo",
+    "editor.show_subtitle": "Mostra artista / serie",
+    "editor.show_year": "Mostra anno",
+    "editor.show_runtime": "Mostra durata",
+    "editor.show_rating": "Mostra valutazione",
+    "editor.show_genres": "Mostra genere",
+    "editor.show_client": "Mostra client Jellyfin",
+    "editor.show_device_name": "Mostra nome del dispositivo",
+    "editor.show_user": "Mostra utente",
+    "editor.show_time": "Mostra tempo trascorso / rimanente",
+    "editor.show_background": "Mostra sfondo",
+    "editor.use_series_image": "Usa immagine copertina serie",
+    "editor.show_media_type_badge": "Mostra badge tipo media",
+    "editor.badge_style": "Stile badge",
+    "editor.badge_style_poster": "Badge sulla locandina (Predefinito)",
+    "editor.badge_style_header": "Badge nell’intestazione",
+    "editor.badge_style_inline": "Nei metadati",
+    "editor.badge_style_none": "Nascosto",
+    "editor.show_watched_status": "Mostra stato guardato",
+    "editor.show_date_added": "Mostra data aggiunta",
+    "editor.show_description": "Mostra descrizione",
+    "editor.layout": "Layout",
+    "editor.layout_carousel": "Carosello",
+    "editor.layout_grid": "Griglia",
+    "editor.layout_list": "Elenco",
+    "editor.layout_featured": "In evidenza",
+    "editor.featured_columns_helper": "Numero di colonne di schede laterali accanto al poster principale (da 1 a 4)",
+    "editor.featured_rows": "Righe",
+    "editor.featured_rows_helper": "Numero di righe di schede laterali accanto al poster principale (2 o 3)",
+    "editor.featured_queue_backdrop": "Mostra sfondo schede",
+    "editor.featured_queue_backdrop_helper": "Mostra lo sfondo fanart nelle schede",
+    "editor.show_card_backdrop": "Mostra sfondo schede",
+    "editor.show_card_backdrop_helper": "Mostra lo sfondo fanart nelle schede",
+    "editor.media_type": "Tipo di media",
+    "editor.media_type_both": "Film e Serie TV",
+    "editor.media_type_movies_episodes": "Film ed episodi",
+    "editor.media_type_movies": "Solo Film",
+    "editor.media_type_series": "Solo Serie TV",
+    "editor.media_type_episodes": "Solo episodi",
+    "editor.media_type_next_up": "In coda",
+    "editor.tv_content": "Contenuto TV",
+    "editor.tv_content_series": "Programmi / Serie TV",
+    "editor.tv_content_episodes": "Episodi",
+    "editor.items_per_page": "Elementi per pagina",
+    "editor.max_pages": "Max pagine (0 = nessun limite)",
+    "editor.auto_swipe": "Scorrimento automatico (sec, 0 = spento)",
+    "editor.new_badge_days": "Giorni badge nuovo (0 = spento)",
+    "editor.click_action": "Pressione breve (Click)",
+    "editor.hold_action": "Pressione lunga (Tieni premuto)",
+    "editor.double_tap_action": "Doppio tocco",
+    "editor.action_jellyfin": "Apri in Jellyfin",
+    "editor.action_play_browser": "Riproduci nel browser",
+    "editor.action_play_client": "Riproduci su client Jellyfin",
+    "editor.action_cast": "Cast su Chromecast",
+    "editor.action_more_info": "Più informazioni",
+    "editor.action_trailer": "Guarda il trailer",
+    "editor.action_none": "Nessuna azione",
+    "editor.action_call_service": "Esegui script",
+    "editor.service_to_call": "Script",
+    "editor.service_data": 'Dati del servizio (JSON opzionale, es. {"player":"tv"})',
+    "editor.default_cast_device": "Dispositivo Cast predefinito",
+    "editor.default_client_device": "Client Jellyfin predefinito",
+    "editor.no_client_devices_warning": "Nessun dispositivo client Jellyfin configurato nell'integrazione JellyHA. Configurare i dispositivi in Impostazioni → Dispositivi e servizi → JellyHA → Configura.",
+    "editor.enable_browser_player": 'Abilita "Riproduci nel browser"',
+    "editor.show_now_playing_overlay": 'Overlay "In riproduzione"',
+    "editor.enable_custom_play_actions": "Azioni di riproduzione personalizzate",
+    "editor.custom_play_actions_helper": "Se abilitato, le destinazioni di riproduzione sono controllate da modal_play_actions in YAML. È possibile configurare riproduzione nel browser (type: browser), dispositivi Cast (type: cast), più script (type: script) o etichette personalizzate. Quando disabilitato, vengono usate le impostazioni standard.",
+    "editor.custom_play_actions_none_configured": "Nessuna azione è stata ancora selezionata. Abilita la riproduzione nel browser, configura un dispositivo Cast o uno script sopra, o definisci destinazioni in YAML sotto modal_play_actions.",
+    "modal.play_on": "Riproduci su",
+    "modal.play_on_client": "Riproduci su client",
+    "modal.play_in_browser": "Riproduci nel browser",
+    "modal.cancel": "Annulla",
+    "editor.metadata_position": "Posizione metadati",
+    "editor.metadata_below": "Sotto",
+    "editor.metadata_above": "Sopra",
+    "editor.sort_order": "Ordinamento",
+    "editor.sort_date_added_desc": "Data aggiunta (Più recente)",
+    "editor.sort_date_added_asc": "Data aggiunta (Meno recente)",
+    "editor.sort_title_asc": "Titolo (A-Z)",
+    "editor.sort_title_desc": "Titolo (Z-A)",
+    "editor.sort_year_desc": "Anno (Più recente)",
+    "editor.sort_year_asc": "Anno (Meno recente)",
+    "editor.sort_last_played_desc": "Ultima riproduzione (Più recente)",
+    "editor.sort_last_played_asc": "Ultima riproduzione (Meno recente)",
+    "editor.enable_pagination": "Abilita impaginazione",
+    "editor.show_pagination_dots": "Mostra punti impaginazione",
+    "editor.filter_watch_status": "Filtra stato guardato",
+    "editor.filter_all": "Tutti",
+    "editor.filter_unwatched": "Non guardati",
+    "editor.filter_watched": "Guardati",
+    "editor.filter_favorites": "Filtra preferiti",
+    "editor.filter_new_items": "Filtra nuovi elementi",
+    "editor.columns": "Colonne",
+    "editor.rows": "Righe",
+    "editor.media_player": "Lettore multimediale",
+    "editor.now_playing_sensor": "Lettore multimediale",
+    "editor.auto": "Auto",
+    "editor.show_search": "Mostra barra di ricerca",
+    "editor.show_controls": "Mostra controlli di riproduzione",
+    "editor.horizontal_alignment": "Allineamento carosello",
+    "editor.alignment_center": "Centro",
+    "editor.alignment_left": "Sinistra",
+    "editor.subtitles": "Sottotitoli Cast",
+    "editor.subtitles_auto": "Automatico (Profilo utente Jellyfin)",
+    "editor.subtitles_none": "Nessuno (Disabilitato)",
+    "editor.subtitles_forced_only": "Solo forzati",
+    "editor.subtitles_custom": "Elenco lingue personalizzato",
+    "editor.subtitle_languages": "Priorità sottotitoli Cast (es. sl, en)",
+    "editor.idle_section_title": "Vetrina ambientale (inattivo)",
+    "editor.idle_backdrop_cycle": "Scorri elementi libreria in inattività",
+    "editor.idle_cycle_interval": "Intervallo di rotazione (secondi)",
+    "editor.idle_display_mode": "Stile visualizzazione",
+    "editor.idle_display_mode_backdrop": "Sfondo completo (Salvaschermo)",
+    "editor.idle_display_mode_card": "Layout scheda (Locandina + Sfondo)",
+    "editor.playing_display_mode": "Stile visualizzazione riproduzione",
+    "editor.playing_display_mode_card": "Layout scheda (Locandina + Dettagli)",
+    "editor.playing_display_mode_full_art": "Opera d’arte completa (Eroe cinematografico)",
+    "editor.playing_artwork_source": "Immagine opera d’arte",
+    "editor.playing_artwork_source_backdrop": "Sfondo Fanart",
+    "editor.playing_artwork_source_poster": "Locandina",
+    "editor.playing_artwork_fit": "Adattamento immagine",
+    "editor.playing_artwork_fit_cover": "Copri (Riempi scheda)",
+    "editor.playing_artwork_fit_contain": "Contieni (Immagine intera)",
+    "editor.idle_media_type": "Tipi di media da mostrare",
+    "editor.idle_content_source": "Contenuto da mostrare",
+    "editor.idle_source_random": "Elementi casuali",
+    "editor.idle_source_recent": "Aggiunti di recente",
+    "editor.idle_source_latest_movie": "Ultimo film aggiunto",
+    "editor.idle_source_latest_episode": "Ultimo episodio aggiunto",
+    "editor.idle_source_latest_both": "Alterna ultimo film ed episodio",
+    "editor.idle_recent_limit": "Numero di elementi recenti",
+    "card.latest_movie_badge": "ULTIMO FILM",
+    "card.latest_episode_badge": "ULTIMO EPISODIO",
+    "card.latest_series_badge": "ULTIMA SERIE",
+    "idle.spotlight": "IN EVIDENZA",
+    "idle.discover": "SCOPRI",
+    "search.placeholder_title": "Cerca titolo",
+    "search.placeholder_genre": "Genere",
+    "search.all_genres": "Tutti i generi"
+  },
+  nl: {
+    loading: "Laden…",
+    no_media: "Geen recente media gevonden",
+    error: "Fout bij laden media",
+    new: "Nieuw",
+    minutes: "min",
+    play: "Afspelen",
+    pause: "Pauze",
+    stop: "Stop",
+    previous: "Vorige",
+    next: "Volgende",
+    nothing_playing: "Niets aan het spelen",
+    entity_not_found: "Entiteit niet gevonden",
+    rewinding: "TERUGSPOELEN",
+    no_trailer: "Geen trailer beschikbaar",
+    // Editor
+    "editor.entity": "Entiteit",
+    "editor.title": "Titel",
+    "editor.show_title": "Titel tonen",
+    "editor.show_subtitle": "Artiest / serie tonen",
+    "editor.show_year": "Jaar tonen",
+    "editor.show_runtime": "Duur tonen",
+    "editor.show_rating": "Beoordeling tonen",
+    "editor.show_genres": "Genre tonen",
+    "editor.show_client": "Jellyfin-client tonen",
+    "editor.show_device_name": "Apparaatnaam tonen",
+    "editor.show_user": "Gebruiker tonen",
+    "editor.show_time": "Verstreken / resterende tijd tonen",
+    "editor.show_background": "Achtergrond tonen",
+    "editor.use_series_image": "Gebruik serie-omslagafbeelding",
+    "editor.show_media_type_badge": "Mediatype-badge tonen",
+    "editor.badge_style": "Badgestijl",
+    "editor.badge_style_poster": "Badge op poster (Standaard)",
+    "editor.badge_style_header": "Badge in koptekst",
+    "editor.badge_style_inline": "In metadata opgenomen",
+    "editor.badge_style_none": "Verborgen",
+    "editor.show_watched_status": "Bekeken-status tonen",
+    "editor.show_date_added": "Datum toegevoegd tonen",
+    "editor.show_description": "Beschrijving tonen",
+    "editor.layout": "Indeling",
+    "editor.layout_carousel": "Carrousel",
+    "editor.layout_grid": "Raster",
+    "editor.layout_list": "Lijst",
+    "editor.layout_featured": "Uitgelicht",
+    "editor.featured_columns_helper": "Aantal kolommen voor zijkaarten naast de hoofdposter (1 tot 4)",
+    "editor.featured_rows": "Rijen",
+    "editor.featured_rows_helper": "Aantal rijen zijkarten naast de hoofdposter (2 of 3)",
+    "editor.featured_queue_backdrop": "Kaartachtergrond tonen",
+    "editor.featured_queue_backdrop_helper": "Toon fanart-achtergrond in de kaarten",
+    "editor.show_card_backdrop": "Kaartachtergrond tonen",
+    "editor.show_card_backdrop_helper": "Toon fanart-achtergrond in de kaarten",
+    "editor.media_type": "Mediatype",
+    "editor.media_type_both": "Films & Series",
+    "editor.media_type_movies_episodes": "Films en afleveringen",
+    "editor.media_type_movies": "Alleen films",
+    "editor.media_type_series": "Alleen series",
+    "editor.media_type_episodes": "Alleen afleveringen",
+    "editor.media_type_next_up": "Volgende",
+    "editor.tv_content": "TV-inhoud",
+    "editor.tv_content_series": "Shows / Series",
+    "editor.tv_content_episodes": "Afleveringen",
+    "editor.items_per_page": "Items per pagina",
+    "editor.max_pages": "Max. pagina's (0 = geen limiet)",
+    "editor.auto_swipe": "Auto-swipe (sec, 0 = uit)",
+    "editor.new_badge_days": "Dagen badge nieuw (0 = uit)",
+    "editor.click_action": "Kort indrukken (Klik)",
+    "editor.hold_action": "Lang indrukken (Vasthouden)",
+    "editor.double_tap_action": "Dubbel tikken",
+    "editor.action_jellyfin": "Open in Jellyfin",
+    "editor.action_play_browser": "Afspelen in browser",
+    "editor.action_play_client": "Afspelen op Jellyfin-client",
+    "editor.action_cast": "Casten naar Chromecast",
+    "editor.action_more_info": "Meer informatie",
+    "editor.action_trailer": "Bekijk trailer",
+    "editor.action_none": "Geen actie",
+    "editor.action_call_service": "Script uitvoeren",
+    "editor.service_to_call": "Script",
+    "editor.service_data": 'Servicegegevens (Optioneel JSON, bijv. {"player":"tv"})',
+    "editor.default_cast_device": "Standaard Cast-apparaat",
+    "editor.default_client_device": "Standaard Jellyfin-client",
+    "editor.no_client_devices_warning": "Geen Jellyfin-clientapparaten geconfigureerd in de JellyHA-integratie. Configureer apparaten via Instellingen → Apparaten & diensten → JellyHA → Configureren.",
+    "editor.enable_browser_player": '"Afspelen in browser" inschakelen',
+    "editor.show_now_playing_overlay": '"Nu aan het spelen"-overlay',
+    "editor.enable_custom_play_actions": "Aangepaste afspeelacties",
+    "editor.custom_play_actions_helper": "Indien ingeschakeld, worden afspeeldoelen beheerd via modal_play_actions in YAML. U kunt afspelen in de browser (type: browser), Cast-apparaten (type: cast), meerdere scripts (type: script) of aangepaste labels configureren. Indien uitgeschakeld, worden de standaardinstellingen gebruikt.",
+    "editor.custom_play_actions_none_configured": "Er zijn nog geen acties geselecteerd. Schakel afspelen in browser in, configureer hierboven een Cast-apparaat of script, of definieer doelen in YAML onder modal_play_actions.",
+    "modal.play_on": "Afspelen op",
+    "modal.play_on_client": "Afspelen op client",
+    "modal.play_in_browser": "Afspelen in browser",
+    "modal.cancel": "Annuleren",
+    "editor.metadata_position": "Positie metadata",
+    "editor.metadata_below": "Onder",
+    "editor.metadata_above": "Boven",
+    "editor.sort_order": "Sorteervolgorde",
+    "editor.sort_date_added_desc": "Datum toegevoegd (Nieuwste)",
+    "editor.sort_date_added_asc": "Datum toegevoegd (Oudste)",
+    "editor.sort_title_asc": "Titel (A-Z)",
+    "editor.sort_title_desc": "Titel (Z-A)",
+    "editor.sort_year_desc": "Jaar (Nieuwste)",
+    "editor.sort_year_asc": "Jaar (Oudste)",
+    "editor.sort_last_played_desc": "Laatst gespeeld (Nieuwste)",
+    "editor.sort_last_played_asc": "Laatst gespeeld (Oudste)",
+    "editor.enable_pagination": "Paginering inschakelen",
+    "editor.show_pagination_dots": "Paginering-stippen tonen",
+    "editor.filter_watch_status": "Kijkstatus filteren",
+    "editor.filter_all": "Alles",
+    "editor.filter_unwatched": "Onbekeken",
+    "editor.filter_watched": "Bekeken",
+    "editor.filter_favorites": "Favorieten filteren",
+    "editor.filter_new_items": "Nieuwe items filteren",
+    "editor.columns": "Kolommen",
+    "editor.rows": "Rijen",
+    "editor.media_player": "Mediaspeler",
+    "editor.now_playing_sensor": "Mediaspeler",
+    "editor.auto": "Auto",
+    "editor.show_search": "Zoekbalk tonen",
+    "editor.show_controls": "Afspeelknoppen tonen",
+    "editor.horizontal_alignment": "Carrousel uitlijning",
+    "editor.alignment_center": "Midden",
+    "editor.alignment_left": "Links",
+    "editor.subtitles": "Cast-ondertitels",
+    "editor.subtitles_auto": "Automatisch (Jellyfin-gebruikersprofiel)",
+    "editor.subtitles_none": "Geen (Uitgeschakeld)",
+    "editor.subtitles_forced_only": "Alleen geforceerd",
+    "editor.subtitles_custom": "Aangepaste talenlijst",
+    "editor.subtitle_languages": "Cast-ondertitelprioriteit (bijv. sl, en)",
+    "editor.idle_section_title": "Ambient Showcase (bij inactiviteit)",
+    "editor.idle_backdrop_cycle": "Bibliotheekmedia roteren bij inactiviteit",
+    "editor.idle_cycle_interval": "Wisselinterval (seconden)",
+    "editor.idle_display_mode": "Weergavestijl",
+    "editor.idle_display_mode_backdrop": "Volledige achtergrond (Screensaver)",
+    "editor.idle_display_mode_card": "Kaartindeling (Poster + Achtergrond)",
+    "editor.playing_display_mode": "Afspeelweergavestijl",
+    "editor.playing_display_mode_card": "Kaartindeling (Poster + Details)",
+    "editor.playing_display_mode_full_art": "Volledige illustratie (Cinematische held)",
+    "editor.playing_artwork_source": "Afspeelillustratie",
+    "editor.playing_artwork_source_backdrop": "Fanart-achtergrond",
+    "editor.playing_artwork_source_poster": "Poster",
+    "editor.playing_artwork_fit": "Afbeeldingspassing",
+    "editor.playing_artwork_fit_cover": "Vullen (Kaart vullen)",
+    "editor.playing_artwork_fit_contain": "Passend (Volledige afbeelding)",
+    "editor.idle_media_type": "Weer te geven mediatypes",
+    "editor.idle_content_source": "Te tonen inhoud",
+    "editor.idle_source_random": "Willekeurige bibliotheekmedia",
+    "editor.idle_source_recent": "Onlangs toegevoegd",
+    "editor.idle_source_latest_movie": "Laatst toegevoegde film",
+    "editor.idle_source_latest_episode": "Laatst toegevoegde aflevering",
+    "editor.idle_source_latest_both": "Laatste film en aflevering afwisselen",
+    "editor.idle_recent_limit": "Aantal recente items",
+    "card.latest_movie_badge": "LAATSTE FILM",
+    "card.latest_episode_badge": "LAATSTE AFLEVERING",
+    "card.latest_series_badge": "LAATSTE SERIE",
+    "idle.spotlight": "IN DE KIJKER",
+    "idle.discover": "ONTDEK",
+    "search.placeholder_title": "Zoek titel",
+    "search.placeholder_genre": "Genre",
+    "search.all_genres": "Alle genres"
+  },
+  sl: {
+    loading: "Nalaganje…",
+    no_media: "Ni nedavnih medijev",
+    error: "Napaka pri nalaganju medijev",
+    new: "Novo",
+    minutes: "min",
+    play: "Predvajaj",
+    pause: "Premor",
+    stop: "Stop",
+    previous: "Prejšnji",
+    next: "Naslednji",
+    nothing_playing: "Nič se ne predvaja",
+    entity_not_found: "Entiteta ni najdena",
+    rewinding: "PREVIJANJE",
+    no_trailer: "Napovednik ni na voljo",
+    // Editor
+    "editor.entity": "Entiteta",
+    "editor.title": "Naslov",
+    "editor.show_title": "Prikaži naslov",
+    "editor.show_subtitle": "Prikaži izvajalca / serijo",
+    "editor.show_year": "Prikaži leto",
+    "editor.show_runtime": "Prikaži trajanje",
+    "editor.show_rating": "Prikaži oceno",
+    "editor.show_genres": "Prikaži žanr",
+    "editor.show_client": "Prikaži Jellyfin odjemalec",
+    "editor.show_device_name": "Prikaži ime naprave",
+    "editor.show_user": "Prikaži uporabnika",
+    "editor.show_time": "Prikaži pretečen / preostali čas",
+    "editor.show_background": "Prikaži ozadje",
+    "editor.use_series_image": "Uporabi sliko naslovnice serije",
+    "editor.show_media_type_badge": "Prikaži značko tipa medija",
+    "editor.badge_style": "Slog značke",
+    "editor.badge_style_poster": "Značka na plakatu (Privzeto)",
+    "editor.badge_style_header": "Značka v glavi",
+    "editor.badge_style_inline": "V vrstici z metapodatki",
+    "editor.badge_style_none": "Skrito",
+    "editor.show_watched_status": "Prikaži status ogleda",
+    "editor.show_date_added": "Prikaži datum dodajanja",
+    "editor.show_description": "Prikaži opis",
+    "editor.layout": "Postavitev",
+    "editor.layout_carousel": "Vrtiljak",
+    "editor.layout_grid": "Mreža",
+    "editor.layout_list": "Seznam",
+    "editor.layout_featured": "Izpostavljeno",
+    "editor.featured_columns_helper": "Število stolpcev stranskih kartic poleg glavnega plakata (1 do 4)",
+    "editor.featured_rows": "Vrstice",
+    "editor.featured_rows_helper": "Število vrstic stranskih kartic poleg glavnega plakata (2 ali 3)",
+    "editor.featured_queue_backdrop": "Prikaži ozadje kartic",
+    "editor.featured_queue_backdrop_helper": "Prikaži sliko v ozadju kartic",
+    "editor.show_card_backdrop": "Prikaži ozadje kartic",
+    "editor.show_card_backdrop_helper": "Prikaži sliko v ozadju kartic",
+    "editor.media_type": "Tip medija",
+    "editor.media_type_both": "Filmi in serije",
+    "editor.media_type_movies_episodes": "Filmi in epizode",
+    "editor.media_type_movies": "Samo filmi",
+    "editor.media_type_series": "Samo serije",
+    "editor.media_type_episodes": "Samo epizode",
+    "editor.media_type_next_up": "Naslednje",
+    "editor.tv_content": "TV vsebina",
+    "editor.tv_content_series": "Oddaje / Serije",
+    "editor.tv_content_episodes": "Epizode",
+    "editor.items_per_page": "Elementov na stran",
+    "editor.max_pages": "Max strani (0 = brez omejitve)",
+    "editor.auto_swipe": "Samodejno drsenje (sek, 0 = izklopljeno)",
+    "editor.new_badge_days": "Dnevi za značko Novo (0 = izklopljeno)",
+    "editor.click_action": "Kratek pritisk (Klik)",
+    "editor.hold_action": "Dolg pritisk (Drži)",
+    "editor.double_tap_action": "Dvojni dotik",
+    "editor.action_jellyfin": "Odpri v Jellyfin",
+    "editor.action_play_browser": "Predvajaj v brskalniku",
+    "editor.action_play_client": "Predvajaj na Jellyfin odjemalcu",
+    "editor.action_cast": "Predvajaj na Chromecast",
+    "editor.action_more_info": "Več informacij",
+    "editor.action_trailer": "Poglej napovednik",
+    "editor.action_none": "Brez akcije",
+    "editor.action_call_service": "Zaženi skript",
+    "editor.service_to_call": "Skript",
+    "editor.service_data": 'Podatki servisa (Opcijski JSON, npr. {"player":"tv"})',
+    "editor.default_cast_device": "Privzeta Chromecast naprava",
+    "editor.default_client_device": "Privzeti Jellyfin odjemalec",
+    "editor.no_client_devices_warning": "V integraciji JellyHA ni konfiguriranih Jellyfin odjemalskih naprav. Naprave konfigurirajte v Nastavitve → Naprave in storitve → JellyHA → Konfiguriraj.",
+    "editor.enable_browser_player": 'Omogoči "Predvajaj v brskalniku"',
+    "editor.show_now_playing_overlay": 'Prikaži "Zdaj se predvaja" prekrivanje',
+    "editor.enable_custom_play_actions": "Predvajanje po meri",
+    "editor.custom_play_actions_helper": "Ko je omogočeno, se cilji predvajanja v oknu z več informacijami upravljajo prek modal_play_actions v YAML. Dodate lahko predvajanje v brskalniku (type: browser), naprave Cast (type: cast), več skriptov (type: script) ali oznake po meri.",
+    "editor.custom_play_actions_none_configured": "Nobeno dejanje še ni izbrano. Zgoraj omogočite predvajanje v brskalniku, izberite napravo Cast ali skript, ali pa določite cilje v YAML pod modal_play_actions.",
+    "modal.play_on": "Predvajaj na",
+    "modal.play_on_client": "Predvajaj na odjemalcu",
+    "modal.play_in_browser": "Predvajaj v brskalniku",
+    "modal.cancel": "Prekliči",
+    "editor.metadata_position": "Pozicija metapodatkov",
+    "editor.metadata_below": "Spodaj",
+    "editor.metadata_above": "Zgoraj",
+    "editor.sort_order": "Vrstni red",
+    "editor.sort_date_added_desc": "Datum dodajanja (Novejši naprej)",
+    "editor.sort_date_added_asc": "Datum dodajanja (Starejši naprej)",
+    "editor.sort_title_asc": "Naslov (A-Z)",
+    "editor.sort_title_desc": "Naslov (Z-A)",
+    "editor.sort_year_desc": "Leto (Novejši naprej)",
+    "editor.sort_year_asc": "Leto (Starejši naprej)",
+    "editor.sort_last_played_desc": "Zadnje predvajano (Novejši naprej)",
+    "editor.sort_last_played_asc": "Zadnje predvajano (Starejši naprej)",
+    "editor.enable_pagination": "Omogoči oštevilčevanje",
+    "editor.show_pagination_dots": "Prikaži pike oštevilčevanja",
+    "editor.filter_watch_status": "Filtriraj status ogleda",
+    "editor.filter_all": "Vse",
+    "editor.filter_unwatched": "Neogledano",
+    "editor.filter_watched": "Ogledano",
+    "editor.filter_favorites": "Filtriraj priljubljene",
+    "editor.filter_new_items": "Filtriraj nove elemente",
+    "editor.columns": "Stolpci",
+    "editor.rows": "Vrstice",
+    "editor.media_player": "Predvajalnik medijev",
+    "editor.now_playing_sensor": "Predvajalnik medijev",
+    "editor.auto": "Avtomatsko",
+    "editor.show_search": "Prikaži iskalno vrstico",
+    "editor.show_controls": "Prikaži kontrolnike za predvajanje",
+    "editor.horizontal_alignment": "Poravnava vrtiljaka",
+    "editor.alignment_center": "Na sredino",
+    "editor.alignment_left": "Levo",
+    "editor.subtitles": "Chromecast podnapisi",
+    "editor.subtitles_auto": "Samodejno (Uporabniški profil Jellyfin)",
+    "editor.subtitles_none": "Brez (Onemogočeno)",
+    "editor.subtitles_forced_only": "Samo vsiljeni",
+    "editor.subtitles_custom": "Prilagojen seznam jezikov",
+    "editor.subtitle_languages": "Prioriteta podnapisov (npr. sl, en)",
+    "editor.idle_section_title": "Ambientni prikaz (ko ni predvajanja)",
+    "editor.idle_backdrop_cycle": "Kroženje knjižnice v mirovanju",
+    "editor.idle_cycle_interval": "Interval kroženja (sekunde)",
+    "editor.idle_display_mode": "Slog prikaza",
+    "editor.idle_display_mode_backdrop": "Celotno ozadje (Ohranjevalnik)",
+    "editor.idle_display_mode_card": "Kartica (Plakat + Ozadje)",
+    "editor.playing_display_mode": "Slog prikaza predvajanja",
+    "editor.playing_display_mode_card": "Postavitev kartice (Plakat + Podrobnosti)",
+    "editor.playing_display_mode_full_art": "Celotna umetnost (Kinematografski junak)",
+    "editor.playing_artwork_source": "Slika umetnosti predvajanja",
+    "editor.playing_artwork_source_backdrop": "Fanart ozadje",
+    "editor.playing_artwork_source_poster": "Plakat",
+    "editor.playing_artwork_fit": "Prilagajanje slike",
+    "editor.playing_artwork_fit_cover": "Zapolni (Prekrij kartico)",
+    "editor.playing_artwork_fit_contain": "Prilagodi (Celotna slika)",
+    "editor.idle_media_type": "Vrste medijev za prikaz",
+    "editor.idle_content_source": "Vsebina za prikaz v mirovanju",
+    "editor.idle_source_random": "Naključna knjižnica",
+    "editor.idle_source_recent": "Zadnje dodano",
+    "editor.idle_source_latest_movie": "Zadnji dodani film",
+    "editor.idle_source_latest_episode": "Zadnja dodana epizoda",
+    "editor.idle_source_latest_both": "Izmenično zadnji film in epizoda",
+    "editor.idle_recent_limit": "Število zadnjih elementov",
+    "card.latest_movie_badge": "ZADNJI FILM",
+    "card.latest_episode_badge": "ZADNJA EPIZODA",
+    "card.latest_series_badge": "ZADNJA SERIJA",
+    "idle.spotlight": "V ŽARIŠČU",
+    "idle.discover": "ODKRIJTE",
+    "search.placeholder_title": "Išči naslov",
+    "search.placeholder_genre": "Žanr",
+    "search.all_genres": "Vsi žanri"
+  },
+  ru: {
+    loading: "Загрузка…",
+    no_media: "Недавние медиа не найдены",
+    error: "Ошибка загрузки медиа",
+    new: "Новое",
+    minutes: "мин",
+    play: "Воспроизвести",
+    pause: "Пауза",
+    stop: "Остановить",
+    previous: "Предыдущий",
+    next: "Следующий",
+    nothing_playing: "Ничего не воспроизводится",
+    entity_not_found: "Объект не найден",
+    rewinding: "ПЕРЕМОТКА",
+    no_trailer: "Трейлер недоступен",
+    // Editor
+    "editor.entity": "Объект",
+    "editor.title": "Название",
+    "editor.show_title": "Показывать название",
+    "editor.show_subtitle": "Показывать исполнителя / сериал",
+    "editor.show_year": "Показывать год",
+    "editor.show_runtime": "Показывать продолжительность",
+    "editor.show_rating": "Показывать рейтинг",
+    "editor.show_genres": "Показывать жанр",
+    "editor.show_client": "Показывать клиент Jellyfin",
+    "editor.show_device_name": "Показывать имя устройства",
+    "editor.show_user": "Показывать пользователя",
+    "editor.show_time": "Показывать прошедшее / оставшееся время",
+    "editor.show_background": "Показывать фон",
+    "editor.use_series_image": "Использовать обложку сериала",
+    "editor.show_media_type_badge": "Показывать значок типа медиа",
+    "editor.badge_style": "Стиль значка",
+    "editor.badge_style_poster": "Значок на постере (По умолчанию)",
+    "editor.badge_style_header": "Значок в заголовке",
+    "editor.badge_style_inline": "В метаданных",
+    "editor.badge_style_none": "Скрыто",
+    "editor.show_watched_status": "Показывать статус просмотра",
+    "editor.show_date_added": "Показывать дату добавления",
+    "editor.show_description": "Показывать описание",
+    "editor.layout": "Макет",
+    "editor.layout_carousel": "Карусель",
+    "editor.layout_grid": "Сетка",
+    "editor.layout_list": "Список",
+    "editor.layout_featured": "Витрина",
+    "editor.featured_columns_helper": "Количество столбцов боковых карточек рядом с главным постером (от 1 до 4)",
+    "editor.featured_rows": "Строки",
+    "editor.featured_rows_helper": "Количество строк боковых карточек рядом с главным постером (2 или 3)",
+    "editor.featured_queue_backdrop": "Показывать фон карточек",
+    "editor.featured_queue_backdrop_helper": "Показывать арт-фон позади карточек",
+    "editor.show_card_backdrop": "Показывать фон карточек",
+    "editor.show_card_backdrop_helper": "Показывать арт-фон позади карточек",
+    "editor.media_type": "Тип медиа",
+    "editor.media_type_both": "Фильмы и Сериалы",
+    "editor.media_type_movies_episodes": "Фильмы и серии",
+    "editor.media_type_movies": "Только фильмы",
+    "editor.media_type_series": "Только сериалы",
+    "editor.media_type_episodes": "Только серии",
+    "editor.media_type_next_up": "Далее",
+    "editor.tv_content": "ТВ-контент",
+    "editor.tv_content_series": "Шоу / Сериалы",
+    "editor.tv_content_episodes": "Эпизоды",
+    "editor.items_per_page": "Элементов на странице",
+    "editor.max_pages": "Макс. страниц (0 = без ограничений)",
+    "editor.auto_swipe": "Автопрокрутка (сек, 0 = выкл)",
+    "editor.new_badge_days": 'Дней для значка "Новое" (0 = выкл)',
+    "editor.click_action": "Короткое нажатие (Клик)",
+    "editor.hold_action": "Долгое нажатие (Удержание)",
+    "editor.double_tap_action": "Двойное нажатие",
+    "editor.action_jellyfin": "Открыть в Jellyfin",
+    "editor.action_play_browser": "Воспроизвести в браузере",
+    "editor.action_play_client": "Воспроизвести на клиенте Jellyfin",
+    "editor.action_cast": "Трансляция на Chromecast",
+    "editor.action_more_info": "Больше информации",
+    "editor.action_trailer": "Посмотреть трейлер",
+    "editor.action_none": "Нет действия",
+    "editor.action_call_service": "Запустить скрипт",
+    "editor.service_to_call": "Скрипт",
+    "editor.service_data": 'Данные сервиса (Опциональный JSON, напр. {"player":"tv"})',
+    "editor.default_cast_device": "Устройство Cast по умолчанию",
+    "editor.default_client_device": "Клиент Jellyfin по умолчанию",
+    "editor.no_client_devices_warning": "В интеграции JellyHA не настроены клиентские устройства Jellyfin. Настройте устройства в Настройки → Устройства и службы → JellyHA → Настроить.",
+    "editor.enable_browser_player": 'Включить "Воспроизвести в браузере"',
+    "editor.show_now_playing_overlay": 'Оверлей "Сейчас играет"',
+    "editor.enable_custom_play_actions": "Пользовательские действия воспроизведения",
+    "editor.custom_play_actions_helper": "Если включено, цели воспроизведения настраиваются через modal_play_actions в YAML. Можно настроить воспроизведение в браузере (type: browser), устройства Cast (type: cast), несколько скриптов (type: script) или пользовательские названия. Если выключено, используются стандартные настройки.",
+    "editor.custom_play_actions_none_configured": "Действия еще не выбраны. Включите воспроизведение в браузере, настройте устройство Cast или скрипт выше, либо укажите цели в YAML под modal_play_actions.",
+    "modal.play_on": "Воспроизвести на",
+    "modal.play_on_client": "Воспроизвести на клиенте",
+    "modal.play_in_browser": "Воспроизвести в браузере",
+    "modal.cancel": "Отмена",
+    "editor.metadata_position": "Расположение метаданных",
+    "editor.metadata_below": "Снизу",
+    "editor.metadata_above": "Сверху",
+    "editor.sort_order": "Порядок сортировки",
+    "editor.sort_date_added_desc": "Дата добавления (Сначала новые)",
+    "editor.sort_date_added_asc": "Дата добавления (Сначала старые)",
+    "editor.sort_title_asc": "Название (А-Я)",
+    "editor.sort_title_desc": "Название (Я-А)",
+    "editor.sort_year_desc": "Год (Сначала новые)",
+    "editor.sort_year_asc": "Год (Сначала старые)",
+    "editor.sort_last_played_desc": "Последний просмотр (Сначала новые)",
+    "editor.sort_last_played_asc": "Последний просмотр (Сначала старые)",
+    "editor.enable_pagination": "Включить пагинацию",
+    "editor.show_pagination_dots": "Показывать точки пагинации",
+    "editor.filter_watch_status": "Фильтр просмотра",
+    "editor.filter_all": "Все",
+    "editor.filter_unwatched": "Непросмотренное",
+    "editor.filter_watched": "Просмотренное",
+    "editor.filter_favorites": "Фильтр избранного",
+    "editor.filter_new_items": "Фильтр новых элементов",
+    "editor.columns": "Столбцы",
+    "editor.rows": "Строки",
+    "editor.media_player": "Медиаплеер",
+    "editor.now_playing_sensor": "Медиаплеер",
+    "editor.auto": "Авто",
+    "editor.show_search": "Показывать панель поиска",
+    "editor.show_controls": "Показывать управление воспроизведением",
+    "editor.horizontal_alignment": "Выравнивание карусели",
+    "editor.alignment_center": "По центру",
+    "editor.alignment_left": "Слева",
+    "editor.subtitles": "Субтитры Cast",
+    "editor.subtitles_auto": "Авто (Профиль пользователя Jellyfin)",
+    "editor.subtitles_none": "Нет (Отключено)",
+    "editor.subtitles_forced_only": "Только принудительные",
+    "editor.subtitles_custom": "Пользовательский список языков",
+    "editor.subtitle_languages": "Приоритет субтитров Cast (напр. sl, en)",
+    "editor.idle_section_title": "Заставка библиотеки (при простое)",
+    "editor.idle_backdrop_cycle": "Показывать библиотеку при простое",
+    "editor.idle_cycle_interval": "Интервал смены (секунды)",
+    "editor.idle_display_mode": "Стиль отображения",
+    "editor.idle_display_mode_backdrop": "Полноэкранный фон (Заставка)",
+    "editor.idle_display_mode_card": "Вид карточки (Постер + Фон)",
+    "editor.playing_display_mode": "Стиль отображения воспроизведения",
+    "editor.playing_display_mode_card": "Вид карточки (Постер + Детали)",
+    "editor.playing_display_mode_full_art": "Полноэкранный арт (Кинематографичный герой)",
+    "editor.playing_artwork_source": "Изображение арта воспроизведения",
+    "editor.playing_artwork_source_backdrop": "Фон фанарта",
+    "editor.playing_artwork_source_poster": "Постер",
+    "editor.playing_artwork_fit": "Масштабирование изображения",
+    "editor.playing_artwork_fit_cover": "Заполнить (По размеру карточки)",
+    "editor.playing_artwork_fit_contain": "Вместить (Все изображение)",
+    "editor.idle_media_type": "Типы медиа для показа",
+    "editor.idle_content_source": "Контент в режиме ожидания",
+    "editor.idle_source_random": "Случайные медиа",
+    "editor.idle_source_recent": "Недавно добавленные",
+    "editor.idle_source_latest_movie": "Последний добавленный фильм",
+    "editor.idle_source_latest_episode": "Последняя добавленная серия",
+    "editor.idle_source_latest_both": "Чередовать фильм и серию",
+    "editor.idle_recent_limit": "Количество недавних элементов",
+    "card.latest_movie_badge": "ПОСЛЕДНИЙ ФИЛЬМ",
+    "card.latest_episode_badge": "ПОСЛЕДНЯЯ СЕРИЯ",
+    "card.latest_series_badge": "ПОСЛЕДНИЙ СЕРИАЛ",
+    "idle.spotlight": "В ЦЕНТРЕ ВНИМАНИЯ",
+    "idle.discover": "ОБЗОР",
+    "search.placeholder_title": "Поиск по названию",
+    "search.placeholder_genre": "Жанр",
+    "search.all_genres": "Все жанры"
+  }
 };
-const Ri = {
+function d(e, t, i) {
+  if (!t) return i || "";
+  const o = (e || "en").split("-")[0].toLowerCase();
+  return lt[o]?.[t] ? lt[o][t] : lt.en?.[t] ? lt.en[t] : i !== void 0 ? i : "";
+}
+function gt(e) {
+  if (!e || typeof e != "string") return !1;
+  const t = e.trim();
+  if (/^vnd\.youtube:[a-zA-Z0-9_-]{5,20}$/i.test(t))
+    return !0;
+  try {
+    const i = new URL(t);
+    return i.protocol === "https:" || i.protocol === "http:";
+  } catch {
+    return !1;
+  }
+}
+function re(e, t = "_blank") {
+  return gt(e) ? typeof window > "u" || typeof window.open != "function" ? null : window.open(e.trim(), t, "noopener,noreferrer") : (console.warn("Blocked opening unsafe URL:", e), null);
+}
+var Li = Object.defineProperty, Ri = Object.getOwnPropertyDescriptor, ne = (e, t, i, o) => {
+  for (var s = o > 1 ? void 0 : o ? Ri(t, i) : t, a = e.length - 1, r; a >= 0; a--)
+    (r = e[a]) && (s = (o ? r(t, i, s) : r(s)) || s);
+  return o && s && Li(t, i, s), s;
+};
+function Ni(e, t) {
+  return e.filter((i) => {
+    if (t.unwatchedOnly && i.is_played === !0)
+      return !1;
+    if (t.maxRuntime > 0) {
+      const o = i.runtime_minutes ?? 0;
+      if (o <= 0 || o > t.maxRuntime)
+        return !1;
+    }
+    return !(t.minRating > 0 && (i.rating ?? i.community_rating ?? 0) < t.minRating || t.genre && (!i.genres || !i.genres.includes(t.genre)));
+  });
+}
+function Oi(e, t, i = Math.random) {
+  if (!e.length)
+    return { item: null, seenIds: /* @__PURE__ */ new Set() };
+  let o = e.filter((n) => !t.has(n.id));
+  const s = new Set(t);
+  o.length === 0 && (s.clear(), o = e);
+  const a = Math.min(o.length - 1, Math.floor(i() * o.length)), r = o[a];
+  return s.add(r.id), { item: r, seenIds: s };
+}
+let te = class extends X {
+  constructor() {
+    super(...arguments), this.lang = "en", this._open = !1, this._allItems = [], this._playTargets = [], this._filters = {
+      unwatchedOnly: !0,
+      maxRuntime: 0,
+      minRating: 0,
+      genre: ""
+    }, this._currentItem = null, this._poolSize = 0, this._spinning = !1, this._seenIds = /* @__PURE__ */ new Set(), this._spinTimer = null, this._handleKeyDown = (e) => {
+      e.key === "Escape" && this._open && this.close();
+    };
+  }
+  disconnectedCallback() {
+    super.disconnectedCallback(), window.removeEventListener("keydown", this._handleKeyDown), this._open && (document.body.style.overflow = "");
+  }
+  open(e, t = [], i) {
+    this._allItems = e, this._playTargets = t, this._onDetails = i?.onDetails, this._onPlay = i?.onPlay, this._seenIds.clear(), this._open = !0, document.body.style.overflow = "hidden", window.addEventListener("keydown", this._handleKeyDown), this._spin();
+  }
+  close() {
+    this._open = !1, document.body.style.overflow = "", window.removeEventListener("keydown", this._handleKeyDown), this._spinTimer !== null && (window.clearTimeout(this._spinTimer), this._spinTimer = null);
+  }
+  _getAvailableGenres() {
+    const e = /* @__PURE__ */ new Set();
+    for (const t of this._allItems)
+      for (const i of t.genres || [])
+        i && e.add(i);
+    return Array.from(e).sort((t, i) => t.localeCompare(i));
+  }
+  _updateFilters(e) {
+    this._filters = { ...this._filters, ...e }, this._seenIds.clear(), this._spin();
+  }
+  _spin() {
+    const e = Ni(this._allItems, this._filters);
+    this._poolSize = e.length;
+    const { item: t, seenIds: i } = Oi(e, this._seenIds);
+    this._seenIds = i, this._spinning = !0, this._currentItem = t, this._spinTimer !== null && window.clearTimeout(this._spinTimer), this._spinTimer = window.setTimeout(() => {
+      this._spinning = !1, this._spinTimer = null;
+    }, 150);
+  }
+  _handleDetails() {
+    if (!this._currentItem) return;
+    const e = this._currentItem, t = this._onDetails;
+    this.close(), t ? t(e) : this.dispatchEvent(
+      new CustomEvent("roulette-details", {
+        detail: { item: e },
+        bubbles: !0,
+        composed: !0
+      })
+    );
+  }
+  _handlePlay() {
+    if (!this._currentItem) return;
+    const e = this._currentItem, t = this._onPlay;
+    this.close(), t ? t(e) : this.dispatchEvent(
+      new CustomEvent("roulette-play", {
+        detail: { item: e },
+        bubbles: !0,
+        composed: !0
+      })
+    );
+  }
+  render() {
+    if (!this._open) return h;
+    const e = this._getAvailableGenres(), t = this._currentItem, i = t?.poster_url && (t.poster_url.startsWith("/") || gt(t.poster_url)) ? t.poster_url : "", o = t ? t.rating ?? t.community_rating : void 0, s = t && (t.description || t.overview) || "";
+    return l`
+      <div class="backdrop" @click=${(a) => {
+      a.target === a.currentTarget && this.close();
+    }}>
+        <div class="dialog" role="dialog" aria-modal="true" aria-label="${d(this.lang, "roulette.title") || "Surprise Me"}">
+          <div class="header">
+            <h3 class="title">
+              <ha-icon icon="mdi:dice-multiple"></ha-icon>
+              <span>${d(this.lang, "roulette.title") || "Surprise Me"}</span>
+            </h3>
+            <button class="close-btn" @click=${this.close} aria-label="Close">
+              <ha-icon icon="mdi:close"></ha-icon>
+            </button>
+          </div>
+
+          <div class="filters">
+            <button
+              class="chip ${this._filters.unwatchedOnly ? "active" : ""}"
+              @click=${() => this._updateFilters({ unwatchedOnly: !this._filters.unwatchedOnly })}
+            >
+              ${d(this.lang, "roulette.unwatched") || "Unwatched"}
+            </button>
+            <button
+              class="chip ${this._filters.maxRuntime === 90 ? "active" : ""}"
+              @click=${() => this._updateFilters({ maxRuntime: this._filters.maxRuntime === 90 ? 0 : 90 })}
+            >
+              &lt; 90m
+            </button>
+            <button
+              class="chip ${this._filters.maxRuntime === 120 ? "active" : ""}"
+              @click=${() => this._updateFilters({ maxRuntime: this._filters.maxRuntime === 120 ? 0 : 120 })}
+            >
+              &lt; 120m
+            </button>
+            <button
+              class="chip ${this._filters.minRating === 7 ? "active" : ""}"
+              @click=${() => this._updateFilters({ minRating: this._filters.minRating === 7 ? 0 : 7 })}
+            >
+              ★ 7+
+            </button>
+            <button
+              class="chip ${this._filters.minRating === 8 ? "active" : ""}"
+              @click=${() => this._updateFilters({ minRating: this._filters.minRating === 8 ? 0 : 8 })}
+            >
+              ★ 8+
+            </button>
+            ${e.length > 0 ? l`
+                  <select
+                    class="genre-select"
+                    .value=${this._filters.genre}
+                    @change=${(a) => this._updateFilters({ genre: a.target.value })}
+                  >
+                    <option value="">${d(this.lang, "roulette.all_genres") || "All Genres"}</option>
+                    ${e.map((a) => l`<option value=${a}>${a}</option>`)}
+                  </select>
+                ` : h}
+          </div>
+
+          <div class="pool-count">
+            ${this._poolSize > 0 ? `${this._poolSize} ${d(this.lang, "roulette.matching") || "matching items"}` : d(this.lang, "roulette.no_matches") || "No items match these filters"}
+          </div>
+
+          ${t ? l`
+                <div class="result ${this._spinning ? "spinning" : ""}">
+                  ${i ? l`<img class="poster" src=${i} alt=${t.name} />` : h}
+                  <div class="meta">
+                    <div class="item-title">${t.name}</div>
+                    <div class="badges">
+                      ${t.year ? l`<span>${t.year}</span>` : h}
+                      ${t.runtime_minutes ? l`<span>• ${t.runtime_minutes}m</span>` : h}
+                      ${o ? l`<span>• ★ ${Number(o).toFixed(1)}</span>` : h}
+                      ${t.genres?.length ? l`<span>• ${t.genres.slice(0, 2).join(", ")}</span>` : h}
+                    </div>
+                    ${s ? l`<p class="overview">${s}</p>` : h}
+                  </div>
+                </div>
+              ` : l`
+                <div class="empty">
+                  ${d(this.lang, "roulette.empty_hint") || "Try loosening one of the filters above to find something to watch."}
+                </div>
+              `}
+
+          <div class="actions">
+            <button class="btn" ?disabled=${this._poolSize === 0} @click=${this._spin}>
+              <ha-icon icon="mdi:dice-multiple"></ha-icon>
+              <span>${d(this.lang, "roulette.reroll") || "Reroll"}</span>
+            </button>
+            <button class="btn" ?disabled=${!t} @click=${this._handleDetails}>
+              <ha-icon icon="mdi:information-outline"></ha-icon>
+              <span>${d(this.lang, "roulette.details") || "Details"}</span>
+            </button>
+            ${this._playTargets.length > 0 ? l`
+                  <button class="btn primary" ?disabled=${!t} @click=${this._handlePlay}>
+                    <ha-icon icon="mdi:play"></ha-icon>
+                    <span>${d(this.lang, "roulette.play") || "Play"}</span>
+                  </button>
+                ` : h}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+};
+te.styles = xe`
+    :host {
+      display: block;
+    }
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      animation: fadeIn 0.18s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .dialog {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--ha-card-background, var(--card-background-color, #1c1c1e));
+      color: var(--primary-text-color, #fff);
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+      padding: 20px;
+      box-sizing: border-box;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin: 0;
+    }
+    .close-btn {
+      background: transparent;
+      border: none;
+      color: var(--secondary-text-color, #aaa);
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .close-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--primary-text-color, #fff);
+    }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+    .chip {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--primary-text-color, #fff);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .chip.active {
+      background: var(--primary-color, #03a9f4);
+      border-color: var(--primary-color, #03a9f4);
+      color: #fff;
+      font-weight: 600;
+    }
+    .genre-select {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--primary-text-color, #fff);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .genre-select option {
+      background: #1c1c1e;
+      color: #fff;
+    }
+    .pool-count {
+      font-size: 0.78rem;
+      color: var(--secondary-text-color, #999);
+      margin-bottom: 12px;
+    }
+    .result {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 16px;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+    .result.spinning {
+      opacity: 0.45;
+      transform: scale(0.98);
+    }
+    .poster {
+      width: 110px;
+      aspect-ratio: 2 / 3;
+      object-fit: cover;
+      border-radius: 8px;
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .meta {
+      flex: 1;
+      min-width: 0;
+    }
+    .item-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin: 0 0 6px;
+      line-height: 1.25;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--secondary-text-color, #bbb);
+      margin-bottom: 8px;
+    }
+    .overview {
+      font-size: 0.84rem;
+      line-height: 1.4;
+      color: var(--secondary-text-color, #ccc);
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin: 0;
+    }
+    .empty {
+      text-align: center;
+      padding: 28px 12px;
+      color: var(--secondary-text-color, #aaa);
+      font-size: 0.9rem;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--primary-text-color, #fff);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+    .btn.primary {
+      background: var(--primary-color, #03a9f4);
+      border-color: var(--primary-color, #03a9f4);
+      color: #fff;
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+  `;
+ne([
+  W({ type: String })
+], te.prototype, "lang", 2);
+ne([
+  f()
+], te.prototype, "_open", 2);
+ne([
+  f()
+], te.prototype, "_allItems", 2);
+ne([
+  f()
+], te.prototype, "_playTargets", 2);
+ne([
+  f()
+], te.prototype, "_filters", 2);
+ne([
+  f()
+], te.prototype, "_currentItem", 2);
+ne([
+  f()
+], te.prototype, "_poolSize", 2);
+ne([
+  f()
+], te.prototype, "_spinning", 2);
+te = ne([
+  _e("jellyha-roulette-modal")
+], te);
+let Ie = null;
+function Ui(e) {
+  (!Ie || !document.body.contains(Ie)) && (Ie = document.createElement("jellyha-roulette-modal"), document.body.appendChild(Ie)), Ie.lang = e.lang || "en", Ie.open(e.items, e.playTargets, {
+    onDetails: e.onDetails,
+    onPlay: e.onPlay
+  });
+}
+var Fi = Object.defineProperty, Bi = Object.getOwnPropertyDescriptor, U = (e, t, i, o) => {
+  for (var s = o > 1 ? void 0 : o ? Bi(t, i) : t, a = e.length - 1, r; a >= 0; a--)
+    (r = e[a]) && (s = (o ? r(t, i, s) : r(s)) || s);
+  return o && s && Fi(t, i, s), s;
+};
+const Hi = {
   eng: { name: "English", short: "ENG" },
   en: { name: "English", short: "ENG" },
   slv: { name: "Slovenian", short: "SLV" },
@@ -731,7 +2448,7 @@ const Ri = {
   nl: { name: "Dutch", short: "NLD" },
   por: { name: "Portuguese", short: "POR" },
   pt: { name: "Portuguese", short: "POR" }
-}, Ni = /* @__PURE__ */ new Set([
+}, qi = /* @__PURE__ */ new Set([
   "subrip",
   "srt",
   "vtt",
@@ -741,7 +2458,7 @@ const Ri = {
   "ssa",
   "text",
   "ttml"
-]), Oi = {
+]), Vi = {
   slv: "sl",
   eng: "en",
   deu: "de",
@@ -764,7 +2481,7 @@ const Ri = {
   zho: "zh",
   chi: "zh"
 };
-function Ui(e, t, i) {
+function Wi(e, t, i) {
   if (!i) return !1;
   const o = i.trim().toLowerCase();
   if (!o) return !1;
@@ -893,7 +2610,7 @@ let O = class extends X {
     if (!t || t.length === 0) return [];
     const i = t.find((o) => o.IsDefault) || t[0];
     return t.map((o, s) => {
-      const a = (o.Language || "").trim().toLowerCase(), r = Ri[a], n = r ? r.name : o.Title || o.DisplayTitle || (a && a !== "und" ? a.toUpperCase() : `Track ${s + 1}`), c = r ? r.short : a && a !== "und" ? a.slice(0, 3).toUpperCase() : `TR${s + 1}`;
+      const a = (o.Language || "").trim().toLowerCase(), r = Hi[a], n = r ? r.name : o.Title || o.DisplayTitle || (a && a !== "und" ? a.toUpperCase() : `Track ${s + 1}`), c = r ? r.short : a && a !== "und" ? a.slice(0, 3).toUpperCase() : `TR${s + 1}`;
       let p = "";
       o.Channels === 6 ? p = "5.1" : o.Channels === 8 ? p = "7.1" : o.Channels === 2 ? p = "Stereo" : o.Channels === 1 ? p = "Mono" : o.Channels && (p = `${o.Channels} ch`);
       const u = o.Codec ? o.Codec.toUpperCase() : "", _ = [p, u].filter(Boolean).join(" • ");
@@ -939,13 +2656,13 @@ let O = class extends X {
   _resolveSubtitles(e, t, i) {
     if (e.type === "Audio") return [];
     const o = (e.media_streams || []).filter(
-      (p) => p.Type === "Subtitle" && (p.IsExternal || !p.Codec || Ni.has(p.Codec.toLowerCase()))
+      (p) => p.Type === "Subtitle" && (p.IsExternal || !p.Codec || qi.has(p.Codec.toLowerCase()))
     );
     if (!o || o.length === 0) return [];
     const s = (i.subtitleMode || "auto").toLowerCase(), a = (i.subtitleLanguage || "").split(",").map((p) => p.trim().toLowerCase()).filter(Boolean);
     let r = -1;
     const n = (p, u = !1) => {
-      const _ = o.filter((m) => u && !m.IsForced ? !1 : Ui(m.Language, m.DisplayTitle || m.Title, p));
+      const _ = o.filter((m) => u && !m.IsForced ? !1 : Wi(m.Language, m.DisplayTitle || m.Title, p));
       return _.length === 0 ? void 0 : _.find((m) => {
         const b = (m.DisplayTitle || m.Title || "").toLowerCase();
         return !m.IsHearingImpaired && !b.includes("sdh") && !b.includes("hearing impaired");
@@ -987,7 +2704,7 @@ let O = class extends X {
     }
     const c = e.media_source_id || e.MediaSources?.[0]?.Id || e.id;
     return o.map((p) => {
-      const u = (p.Language || "en").trim().toLowerCase(), _ = u.length === 3 && Oi[u] || u, g = p.DisplayTitle || p.Title || (_ ? _.toUpperCase() : `Subtitle ${p.Index}`), m = `/api/jellyha/subtitles/${t}/${e.id}/${p.Index}/stream.vtt?media_source_id=${encodeURIComponent(c)}`;
+      const u = (p.Language || "en").trim().toLowerCase(), _ = u.length === 3 && Vi[u] || u, g = p.DisplayTitle || p.Title || (_ ? _.toUpperCase() : `Subtitle ${p.Index}`), m = `/api/jellyha/subtitles/${t}/${e.id}/${p.Index}/stream.vtt?media_source_id=${encodeURIComponent(c)}`;
       return {
         index: p.Index,
         label: g,
@@ -1500,7 +3217,7 @@ let O = class extends X {
   _renderPortal() {
     if (!this._portalContainer) return;
     if (!this._open) {
-      ut(l``, this._portalContainer);
+      _t(l``, this._portalContainer);
       return;
     }
     const e = this._item, t = e?.type === "Audio";
@@ -1612,7 +3329,7 @@ let O = class extends X {
                 </div>
             </div>
         `;
-    ut(a, this._portalContainer);
+    _t(a, this._portalContainer);
   }
   render() {
     return h;
@@ -1663,9 +3380,9 @@ U([
 O = U([
   _e("jellyha-browser-player")
 ], O);
-let Je = null;
-async function wt(e) {
-  (!Je || !document.body.contains(Je)) && (Je = document.createElement("jellyha-browser-player"), document.body.appendChild(Je)), await Je.play(e);
+let Ye = null;
+async function xt(e) {
+  (!Ye || !document.body.contains(Ye)) && (Ye = document.createElement("jellyha-browser-player"), document.body.appendChild(Ye)), await Ye.play(e);
 }
 const ai = xe`
   .list-metadata {
@@ -4453,1297 +6170,15 @@ const ai = xe`
       transition: none !important;
     }
   }
-`, nt = {
-  en: {
-    loading: "Loading…",
-    no_media: "No recent media found",
-    error: "Error loading media",
-    new: "New",
-    minutes: "min",
-    play: "Play",
-    pause: "Pause",
-    stop: "Stop",
-    previous: "Previous",
-    next: "Next",
-    nothing_playing: "Nothing is currently playing",
-    entity_not_found: "Entity not found",
-    rewinding: "REWINDING",
-    no_trailer: "No trailer available",
-    // Editor
-    "editor.entity": "Entity",
-    "editor.title": "Title",
-    "editor.show_title": "Show Title",
-    "editor.show_subtitle": "Show Artist / Series",
-    "editor.show_year": "Show Year",
-    "editor.show_runtime": "Show Runtime",
-    "editor.show_rating": "Show Rating",
-    "editor.show_genres": "Show Genre",
-    "editor.show_client": "Show Jellyfin Client",
-    "editor.show_device_name": "Show Device Name",
-    "editor.show_user": "Show User",
-    "editor.show_time": "Show Elapsed / Remaining Time",
-    "editor.show_background": "Show Background",
-    "editor.use_series_image": "Use Series Cover Image",
-    "editor.show_media_type_badge": "Show Media Type Badge",
-    "editor.badge_style": "Badge Style",
-    "editor.badge_style_poster": "Badge on Poster (Default)",
-    "editor.badge_style_header": "Badge in Header",
-    "editor.badge_style_inline": "Inline with Metadata",
-    "editor.badge_style_none": "Hidden",
-    "editor.show_watched_status": "Show Watched Status",
-    "editor.show_date_added": "Show Date Added",
-    "editor.show_description": "Show Description",
-    "editor.layout": "Layout",
-    "editor.layout_carousel": "Carousel",
-    "editor.layout_grid": "Grid",
-    "editor.layout_list": "List",
-    "editor.layout_featured": "Featured",
-    "editor.featured_columns_helper": "Number of side card columns beside the hero poster (1 to 4)",
-    "editor.featured_rows": "Rows",
-    "editor.featured_rows_helper": "Number of side card rows beside the hero poster (2 or 3)",
-    "editor.featured_queue_backdrop": "Show Card Backdrop",
-    "editor.featured_queue_backdrop_helper": "Show backdrop fanart in the background of cards",
-    "editor.show_card_backdrop": "Show Card Backdrop",
-    "editor.show_card_backdrop_helper": "Show backdrop fanart in the background of cards",
-    "editor.media_type": "Media Type",
-    "editor.media_type_both": "Movies & TV Shows",
-    "editor.media_type_movies_episodes": "Movies & Episodes",
-    "editor.media_type_movies": "Movies Only",
-    "editor.media_type_series": "TV Shows Only",
-    "editor.media_type_episodes": "Episodes Only",
-    "editor.media_type_next_up": "Next Up",
-    "editor.tv_content": "TV Content",
-    "editor.tv_content_series": "Shows / Series",
-    "editor.tv_content_episodes": "Episodes",
-    "editor.items_per_page": "Items Per Page",
-    "editor.max_pages": "Max Pages (0 = no limit)",
-    "editor.auto_swipe": "Auto Swipe (sec, 0 = off)",
-    "editor.new_badge_days": "New Badge Days (0 = off)",
-    "editor.click_action": "Single Tap (Click)",
-    "editor.hold_action": "Long Press (Hold)",
-    "editor.double_tap_action": "Double Tap",
-    "editor.action_jellyfin": "Open in Jellyfin",
-    "editor.action_play_browser": "Play in Browser",
-    "editor.action_play_client": "Play on Jellyfin Client",
-    "editor.action_cast": "Cast to Chromecast",
-    "editor.action_more_info": "More Information",
-    "editor.action_trailer": "Watch Trailer",
-    "editor.action_none": "No Action",
-    "editor.action_call_service": "Run Script",
-    "editor.service_to_call": "Script",
-    "editor.service_data": 'Service Data (Optional JSON, e.g. {"player":"tv"})',
-    "editor.default_cast_device": "Default Cast Device",
-    "editor.default_client_device": "Default Jellyfin Client",
-    "editor.no_client_devices_warning": "No Jellyfin client devices configured in the JellyHA integration. Please configure devices in Settings → Devices & services → JellyHA → Configure.",
-    "editor.enable_browser_player": 'Enable "Play in Browser"',
-    "editor.show_now_playing_overlay": 'Show "Now Playing" Overlay on Posters',
-    "editor.enable_custom_play_actions": "Custom Play Actions",
-    "editor.custom_play_actions_helper": "When enabled, play targets in the More Info dialog are controlled by modal_play_actions in YAML. You can configure browser playback (type: browser), Cast devices (type: cast), multiple scripts (type: script), or custom labels. When disabled, standard card settings are used.",
-    "editor.custom_play_actions_none_configured": "None of the actions have been selected yet. Configure a Cast device, enable browser playback, or configure a Script above, or define custom play targets in YAML under modal_play_actions.",
-    "modal.play_on": "Play On",
-    "modal.play_on_client": "Play on Client",
-    "modal.play_in_browser": "Play in Browser",
-    "modal.cancel": "Cancel",
-    "editor.metadata_position": "Metadata Position",
-    "editor.metadata_below": "Below",
-    "editor.metadata_above": "Above",
-    "editor.sort_order": "Sort Order",
-    "editor.sort_date_added_desc": "Date Added (Newest First)",
-    "editor.sort_date_added_asc": "Date Added (Oldest First)",
-    "editor.sort_title_asc": "Title (A-Z)",
-    "editor.sort_title_desc": "Title (Z-A)",
-    "editor.sort_year_desc": "Year (Newest First)",
-    "editor.sort_year_asc": "Year (Oldest First)",
-    "editor.sort_last_played_desc": "Last Played (Newest First)",
-    "editor.sort_last_played_asc": "Last Played (Oldest First)",
-    "editor.enable_pagination": "Enable Pagination",
-    "editor.show_pagination_dots": "Show Pagination Dots",
-    "editor.filter_watch_status": "Filter Watch Status",
-    "editor.filter_all": "All",
-    "editor.filter_unwatched": "Unwatched",
-    "editor.filter_watched": "Watched",
-    "editor.filter_favorites": "Filter Favorites",
-    "editor.filter_new_items": "Filter New Items",
-    "editor.columns": "Columns",
-    "editor.rows": "Rows",
-    "editor.media_player": "Media Player",
-    "editor.now_playing_sensor": "Media Player",
-    "editor.auto": "Auto",
-    "editor.show_search": "Show Search Bar",
-    "editor.show_controls": "Show Playback Controls",
-    "editor.horizontal_alignment": "Carousel Alignment",
-    "editor.alignment_center": "Center",
-    "editor.alignment_left": "Left",
-    "editor.subtitles": "Cast Subtitles",
-    "editor.subtitles_auto": "Auto (Jellyfin User Profile)",
-    "editor.subtitles_none": "None (Disabled)",
-    "editor.subtitles_forced_only": "Forced Only",
-    "editor.subtitles_custom": "Custom Language List",
-    "editor.subtitle_languages": "Cast Subtitle Priority (e.g. sl, en)",
-    "editor.idle_section_title": "Ambient Showcase (When Idle)",
-    "editor.idle_backdrop_cycle": "Cycle Library Media when Idle",
-    "editor.idle_cycle_interval": "Cycle Interval (seconds)",
-    "editor.idle_display_mode": "Display Style",
-    "editor.idle_display_mode_backdrop": "Full Fanart Backdrop (Screensaver)",
-    "editor.idle_display_mode_card": "Card Layout (Poster + Backdrop)",
-    "editor.playing_display_mode": "Playback Display Style",
-    "editor.playing_display_mode_card": "Card Layout (Poster + Details)",
-    "editor.playing_display_mode_full_art": "Full Artwork (Cinematic Hero)",
-    "editor.playing_artwork_source": "Playback Artwork Image",
-    "editor.playing_artwork_source_backdrop": "Fanart Backdrop",
-    "editor.playing_artwork_source_poster": "Poster",
-    "editor.playing_artwork_fit": "Artwork Fit",
-    "editor.playing_artwork_fit_cover": "Cover (Fill Card)",
-    "editor.playing_artwork_fit_contain": "Contain (Fit Whole Image)",
-    "editor.idle_media_type": "Media Types to Showcase",
-    "editor.idle_content_source": "Content to Showcase",
-    "editor.idle_source_random": "Random Library Media",
-    "editor.idle_source_recent": "Recently Added",
-    "editor.idle_source_latest_movie": "Latest Movie Added",
-    "editor.idle_source_latest_episode": "Latest Episode Added",
-    "editor.idle_source_latest_both": "Alternating Latest Movie & Episode",
-    "editor.idle_recent_limit": "Number of Recent Items",
-    "editor.power_section_title": "TV / Display Power",
-    "editor.power_entity": "Power Entity (TV, Switch, Script, etc.)",
-    "editor.power_entity_helper": "Optional. If not set, the default selected Media Player will be used.",
-    "editor.power_state_entity": "Power State Entity (Optional state sensor)",
-    "editor.show_power_button": "Show Power Button",
-    "editor.stop_on_power_off": "Stop Media on Power Off",
-    "editor.volume_section_title": "Volume Controls",
-    "editor.show_volume": "Show Volume Controls",
-    "editor.volume_entity": "Volume Entity (External AVR/Soundbar, Optional)",
-    "editor.volume_entity_helper": "Optional. If not set, the default selected Media Player will be used.",
-    "editor.show_volume_step_buttons": "Show Step Buttons (− / +)",
-    "editor.volume_step": "Volume Step %",
-    "card.latest_movie_badge": "LATEST MOVIE",
-    "card.latest_episode_badge": "LATEST EPISODE",
-    "card.latest_series_badge": "LATEST SERIES",
-    "idle.spotlight": "LIBRARY SPOTLIGHT",
-    "idle.discover": "DISCOVER",
-    "search.placeholder_title": "Search Title",
-    "search.placeholder_genre": "Genre",
-    "search.all_genres": "All Genres"
-  },
-  de: {
-    loading: "Laden…",
-    no_media: "Keine Medien gefunden",
-    error: "Fehler beim Laden",
-    new: "Neu",
-    minutes: "Min",
-    play: "Abspielen",
-    pause: "Pause",
-    stop: "Stopp",
-    previous: "Zurück",
-    next: "Weiter",
-    nothing_playing: "Nichts wird abgespielt",
-    entity_not_found: "Entität nicht gefunden",
-    rewinding: "SPULEN",
-    no_trailer: "Kein Trailer verfügbar",
-    // Editor
-    "editor.entity": "Entität",
-    "editor.title": "Titel",
-    "editor.show_title": "Titel anzeigen",
-    "editor.show_subtitle": "Interpret / Serie anzeigen",
-    "editor.show_year": "Jahr anzeigen",
-    "editor.show_runtime": "Laufzeit anzeigen",
-    "editor.show_rating": "Bewertung anzeigen",
-    "editor.show_genres": "Genre anzeigen",
-    "editor.show_client": "Jellyfin-Client anzeigen",
-    "editor.show_device_name": "Gerätename anzeigen",
-    "editor.show_user": "Benutzer anzeigen",
-    "editor.show_time": "Verstrichene / Restzeit anzeigen",
-    "editor.show_background": "Hintergrund anzeigen",
-    "editor.use_series_image": "Serien-Cover verwenden",
-    "editor.show_media_type_badge": "Medientyp-Abzeichen anzeigen",
-    "editor.badge_style": "Abzeichen-Stil",
-    "editor.badge_style_poster": "Abzeichen auf Poster (Standard)",
-    "editor.badge_style_header": "Abzeichen in Kopfzeile",
-    "editor.badge_style_inline": "In Metadaten eingebettet",
-    "editor.badge_style_none": "Ausgeblendet",
-    "editor.show_watched_status": "Gesehen-Status anzeigen",
-    "editor.show_date_added": "Hinzugefügt am anzeigen",
-    "editor.show_description": "Beschreibung anzeigen",
-    "editor.layout": "Layout",
-    "editor.layout_carousel": "Karussell",
-    "editor.layout_grid": "Raster",
-    "editor.layout_list": "Liste",
-    "editor.layout_featured": "Hervorgehoben",
-    "editor.featured_columns_helper": "Anzahl der Spalten für Seitenkarten neben dem Hauptposter (1 bis 4)",
-    "editor.featured_rows": "Zeilen",
-    "editor.featured_rows_helper": "Anzahl der Zeilen für Seitenkarten neben dem Hauptposter (2 oder 3)",
-    "editor.featured_queue_backdrop": "Karten-Hintergrundbild anzeigen",
-    "editor.featured_queue_backdrop_helper": "Fanart-Hintergrundbild in den Karten anzeigen",
-    "editor.show_card_backdrop": "Karten-Hintergrundbild anzeigen",
-    "editor.show_card_backdrop_helper": "Fanart-Hintergrundbild in den Karten anzeigen",
-    "editor.media_type": "Medientyp",
-    "editor.media_type_both": "Filme & Serien",
-    "editor.media_type_movies_episodes": "Filme & Episoden",
-    "editor.media_type_movies": "Nur Filme",
-    "editor.media_type_series": "Nur Serien",
-    "editor.media_type_episodes": "Nur Episoden",
-    "editor.media_type_next_up": "Als Nächstes",
-    "editor.tv_content": "TV-Inhalt",
-    "editor.tv_content_series": "Shows / Serien",
-    "editor.tv_content_episodes": "Episoden",
-    "editor.items_per_page": "Elemente pro Seite",
-    "editor.max_pages": "Max. Seiten (0 = kein Limit)",
-    "editor.auto_swipe": "Auto-Swipe (Sek., 0 = aus)",
-    "editor.new_badge_days": 'Badge "Neu" Tage (0 = aus)',
-    "editor.click_action": "Kurz drücken (Klick)",
-    "editor.hold_action": "Lang drücken (Halten)",
-    "editor.double_tap_action": "Doppeltippen",
-    "editor.action_jellyfin": "In Jellyfin öffnen",
-    "editor.action_play_browser": "Im Browser abspielen",
-    "editor.action_play_client": "Auf Jellyfin-Client abspielen",
-    "editor.action_cast": "An Chromecast senden",
-    "editor.action_more_info": "Mehr Informationen",
-    "editor.action_trailer": "Trailer ansehen",
-    "editor.action_none": "Keine Aktion",
-    "editor.action_call_service": "Skript ausführen",
-    "editor.service_to_call": "Skript",
-    "editor.service_data": 'Servicedaten (Optional JSON, z.B. {"player":"tv"})',
-    "editor.default_cast_device": "Standard-Chromecast-Gerät",
-    "editor.default_client_device": "Standard-Jellyfin-Client",
-    "editor.no_client_devices_warning": "Keine Jellyfin-Client-Geräte in der JellyHA-Integration konfiguriert. Bitte konfigurieren Sie Geräte unter Einstellungen → Geräte & Dienste → JellyHA → Konfigurieren.",
-    "editor.enable_browser_player": '"Im Browser abspielen" aktivieren',
-    "editor.show_now_playing_overlay": '"Jetzt läuft"-Overlay anzeigen',
-    "editor.enable_custom_play_actions": "Benutzerdefinierte Wiedergabeaktionen",
-    "editor.custom_play_actions_helper": "Wenn aktiviert, werden Wiedergabeziele im Dialogfeld durch modal_play_actions in YAML gesteuert. Sie können Browser-Wiedergabe (type: browser), Cast-Geräte (type: cast), mehrere Skripte (type: script) oder Beschriftungen hinzufügen. Wenn deaktiviert, gelten die Standardeinstellungen.",
-    "editor.custom_play_actions_none_configured": "Es wurden noch keine Aktionen ausgewählt. Aktivieren Sie Browser-Wiedergabe, konfigurieren Sie oben ein Cast-Gerät oder Skript oder definieren Sie Ziele in YAML unter modal_play_actions.",
-    "modal.play_on": "Abspielen auf",
-    "modal.play_on_client": "Auf Client abspielen",
-    "modal.play_in_browser": "Im Browser abspielen",
-    "modal.cancel": "Abbrechen",
-    "editor.metadata_position": "Metadaten-Position",
-    "editor.metadata_below": "Darunter",
-    "editor.metadata_above": "Darüber",
-    "editor.sort_order": "Sortierung",
-    "editor.sort_date_added_desc": "Hinzugefügt (Neueste zuerst)",
-    "editor.sort_date_added_asc": "Hinzugefügt (Älteste zuerst)",
-    "editor.sort_title_asc": "Titel (A-Z)",
-    "editor.sort_title_desc": "Titel (Z-A)",
-    "editor.sort_year_desc": "Jahr (Neueste zuerst)",
-    "editor.sort_year_asc": "Jahr (Älteste zuerst)",
-    "editor.sort_last_played_desc": "Zuletzt gespielt (Neueste zuerst)",
-    "editor.sort_last_played_asc": "Zuletzt gespielt (Älteste zuerst)",
-    "editor.enable_pagination": "Seitennummerierung aktivieren",
-    "editor.show_pagination_dots": "Paginierungspunkte anzeigen",
-    "editor.filter_watch_status": "Gesehen-Status filtern",
-    "editor.filter_all": "Alle",
-    "editor.filter_unwatched": "Ungesehen",
-    "editor.filter_watched": "Gesehen",
-    "editor.filter_favorites": "Favoriten filtern",
-    "editor.filter_new_items": "Neue Elemente filtern",
-    "editor.columns": "Spalten",
-    "editor.rows": "Zeilen",
-    "editor.media_player": "Medienplayer",
-    "editor.now_playing_sensor": "Medienplayer",
-    "editor.auto": "Automatisch",
-    "editor.show_search": "Suchleiste anzeigen",
-    "editor.show_controls": "Wiedergabesteuerung anzeigen",
-    "editor.horizontal_alignment": "Karussell-Ausrichtung",
-    "editor.alignment_center": "Zentriert",
-    "editor.alignment_left": "Links",
-    "editor.subtitles": "Cast-Untertitel",
-    "editor.subtitles_auto": "Automatisch (Jellyfin-Benutzerprofil)",
-    "editor.subtitles_none": "Keine (Deaktiviert)",
-    "editor.subtitles_forced_only": "Nur erzwungene",
-    "editor.subtitles_custom": "Benutzerdefinierte Sprachliste",
-    "editor.subtitle_languages": "Cast-Untertitelpriorität (z. B. sl, en)",
-    "editor.idle_section_title": "Ambient-Anzeige (im Ruhezustand)",
-    "editor.idle_backdrop_cycle": "Mediathek im Ruhezustand durchwechseln",
-    "editor.idle_cycle_interval": "Wechselintervall (Sekunden)",
-    "editor.idle_display_mode": "Anzeigestil",
-    "editor.idle_display_mode_backdrop": "Vollbild-Fanart (Bildschirmschoner)",
-    "editor.idle_display_mode_card": "Karten-Layout (Poster + Hintergrund)",
-    "editor.playing_display_mode": "Wiedergabe-Anzeigestil",
-    "editor.playing_display_mode_card": "Karten-Layout (Poster + Details)",
-    "editor.playing_display_mode_full_art": "Vollbild-Grafik (Kino-Held)",
-    "editor.playing_artwork_source": "Wiedergabe-Grafikbild",
-    "editor.playing_artwork_source_backdrop": "Fanart-Hintergrund",
-    "editor.playing_artwork_source_poster": "Poster",
-    "editor.playing_artwork_fit": "Grafik-Anpassung",
-    "editor.playing_artwork_fit_cover": "Ausfüllen (Karte füllen)",
-    "editor.playing_artwork_fit_contain": "Einpassen (Ganzes Bild)",
-    "editor.idle_media_type": "Medientypen für Anzeige",
-    "editor.idle_content_source": "Präsentierte Inhalte",
-    "editor.idle_source_random": "Zufällige Mediathek-Titel",
-    "editor.idle_source_recent": "Kürzlich hinzugefügt",
-    "editor.idle_source_latest_movie": "Neuester Film",
-    "editor.idle_source_latest_episode": "Neueste Serienfolge",
-    "editor.idle_source_latest_both": "Neuester Film & Folge abwechselnd",
-    "editor.idle_recent_limit": "Anzahl der kürzlich hinzugefügten Titel",
-    "card.latest_movie_badge": "NEUER FILM",
-    "card.latest_episode_badge": "NEUE FOLGE",
-    "card.latest_series_badge": "NEUE SERIE",
-    "idle.spotlight": "HIGHLIGHT",
-    "idle.discover": "ENTDECKEN",
-    "search.placeholder_title": "Titel suchen",
-    "search.placeholder_genre": "Genre",
-    "search.all_genres": "Alle Genres"
-  },
-  fr: {
-    loading: "Chargement…",
-    no_media: "Aucun média récent trouvé",
-    error: "Erreur de chargement des médias",
-    new: "Nouveau",
-    minutes: "min",
-    play: "Lire",
-    pause: "Pause",
-    stop: "Arrêt",
-    previous: "Précédent",
-    next: "Suivant",
-    nothing_playing: "Rien en lecture",
-    entity_not_found: "Entité non trouvée",
-    rewinding: "BOBINAGE",
-    no_trailer: "Aucune bande-annonce disponible",
-    // Editor
-    "editor.entity": "Entité",
-    "editor.title": "Titre",
-    "editor.show_title": "Afficher le titre",
-    "editor.show_subtitle": "Afficher l'artiste / la série",
-    "editor.show_year": "Afficher l'année",
-    "editor.show_runtime": "Afficher la durée",
-    "editor.show_rating": "Afficher la note",
-    "editor.show_genres": "Afficher le genre",
-    "editor.show_client": "Afficher le client Jellyfin",
-    "editor.show_device_name": "Afficher le nom de l'appareil",
-    "editor.show_user": "Afficher l'utilisateur",
-    "editor.show_time": "Afficher le temps écoulé / restant",
-    "editor.show_background": "Afficher l'arrière-plan",
-    "editor.use_series_image": "Utiliser l'image de couverture de la série",
-    "editor.show_media_type_badge": "Afficher le badge de type de média",
-    "editor.badge_style": "Style de badge",
-    "editor.badge_style_poster": "Badge sur l’affiche (Par défaut)",
-    "editor.badge_style_header": "Badge dans l’en-tête",
-    "editor.badge_style_inline": "Intégré aux métadonnées",
-    "editor.badge_style_none": "Masqué",
-    "editor.show_watched_status": "Afficher le statut de visionnage",
-    "editor.show_date_added": "Afficher la date d'ajout",
-    "editor.show_description": "Afficher la description",
-    "editor.layout": "Mise en page",
-    "editor.layout_carousel": "Carrousel",
-    "editor.layout_grid": "Grille",
-    "editor.layout_list": "Liste",
-    "editor.layout_featured": "En vedette",
-    "editor.featured_columns_helper": "Nombre de colonnes de cartes latérales à côté de l'affiche principale (1 à 4)",
-    "editor.featured_rows": "Lignes",
-    "editor.featured_rows_helper": "Nombre de lignes de cartes latérales à côté de l'affiche principale (2 ou 3)",
-    "editor.featured_queue_backdrop": "Afficher l'arrière-plan des cartes",
-    "editor.featured_queue_backdrop_helper": "Afficher l'arrière-plan fanart dans les cartes",
-    "editor.show_card_backdrop": "Afficher l'arrière-plan des cartes",
-    "editor.show_card_backdrop_helper": "Afficher l'arrière-plan fanart dans les cartes",
-    "editor.media_type": "Type de média",
-    "editor.media_type_both": "Films et séries",
-    "editor.media_type_movies_episodes": "Films et épisodes",
-    "editor.media_type_movies": "Films seulement",
-    "editor.media_type_series": "Séries seulement",
-    "editor.media_type_episodes": "Épisodes uniquement",
-    "editor.media_type_next_up": "À suivre",
-    "editor.tv_content": "Contenu TV",
-    "editor.tv_content_series": "Émissions / Séries",
-    "editor.tv_content_episodes": "Épisodes",
-    "editor.items_per_page": "Éléments par page",
-    "editor.max_pages": "Pages max (0 = illimité)",
-    "editor.auto_swipe": "Défilement auto (sec, 0 = désactivé)",
-    "editor.new_badge_days": "Jours badge nouveau (0 = désactivé)",
-    "editor.click_action": "Appui court (Clic)",
-    "editor.hold_action": "Appui long (Maintenir)",
-    "editor.double_tap_action": "Double appui",
-    "editor.action_jellyfin": "Ouvrir dans Jellyfin",
-    "editor.action_play_browser": "Lire dans le navigateur",
-    "editor.action_play_client": "Lire sur le client Jellyfin",
-    "editor.action_cast": "Caster sur Chromecast",
-    "editor.action_more_info": "Plus d'informations",
-    "editor.action_trailer": "Voir la bande-annonce",
-    "editor.action_none": "Aucune action",
-    "editor.action_call_service": "Exécuter un script",
-    "editor.service_to_call": "Script",
-    "editor.service_data": 'Données du service (JSON optionnel, ex: {"player":"tv"})',
-    "editor.default_cast_device": "Appareil Cast par défaut",
-    "editor.default_client_device": "Client Jellyfin par défaut",
-    "editor.no_client_devices_warning": "Aucun appareil client Jellyfin configuré dans l'intégration JellyHA. Veuillez configurer les appareils dans Paramètres → Appareils et services → JellyHA → Configurer.",
-    "editor.enable_browser_player": 'Activer "Lire dans le navigateur"',
-    "editor.show_now_playing_overlay": 'Superposition "En lecture"',
-    "editor.enable_custom_play_actions": "Actions de lecture personnalisées",
-    "editor.custom_play_actions_helper": "Lorsque cette option est activée, les cibles de lecture sont contrôlées par modal_play_actions en YAML. Vous pouvez configurer la lecture dans le navigateur (type: browser), des appareils Cast (type: cast), plusieurs scripts (type: script) ou des libellés personnalisés. Lorsque désactivée, les paramètres par défaut de la carte sont utilisés.",
-    "editor.custom_play_actions_none_configured": "Aucune action n'a encore été sélectionnée. Activez la lecture dans le navigateur, configurez un appareil Cast ou un script ci-dessus, ou définissez des cibles en YAML sous modal_play_actions.",
-    "modal.play_on": "Lire sur",
-    "modal.play_on_client": "Lire sur le client",
-    "modal.play_in_browser": "Lire dans le navigateur",
-    "modal.cancel": "Annuler",
-    "editor.metadata_position": "Position des métadonnées",
-    "editor.metadata_below": "Dessous",
-    "editor.metadata_above": "Dessus",
-    "editor.sort_order": "Ordre de tri",
-    "editor.sort_date_added_desc": "Date d'ajout (Plus récent)",
-    "editor.sort_date_added_asc": "Date d'ajout (Plus ancien)",
-    "editor.sort_title_asc": "Titre (A-Z)",
-    "editor.sort_title_desc": "Titre (Z-A)",
-    "editor.sort_year_desc": "Année (Plus récent)",
-    "editor.sort_year_asc": "Année (Plus ancien)",
-    "editor.sort_last_played_desc": "Dernière lecture (Plus récent)",
-    "editor.sort_last_played_asc": "Dernière lecture (Plus ancien)",
-    "editor.enable_pagination": "Activer la pagination",
-    "editor.show_pagination_dots": "Afficher les points de pagination",
-    "editor.filter_watch_status": "Filtrer le statut de visionnage",
-    "editor.filter_all": "Tous",
-    "editor.filter_unwatched": "Non vus",
-    "editor.filter_watched": "Vus",
-    "editor.filter_favorites": "Filtrer les favoris",
-    "editor.filter_new_items": "Filtrer les nouveaux éléments",
-    "editor.columns": "Colonnes",
-    "editor.rows": "Lignes",
-    "editor.media_player": "Lecteur multimédia",
-    "editor.now_playing_sensor": "Lecteur multimédia",
-    "editor.auto": "Auto",
-    "editor.show_search": "Afficher la barre de recherche",
-    "editor.show_controls": "Afficher les commandes de lecture",
-    "editor.horizontal_alignment": "Alignement du carrousel",
-    "editor.alignment_center": "Centré",
-    "editor.alignment_left": "Gauche",
-    "editor.subtitles": "Sous-titres Cast",
-    "editor.subtitles_auto": "Auto (Profil utilisateur Jellyfin)",
-    "editor.subtitles_none": "Aucun (Désactivé)",
-    "editor.subtitles_forced_only": "Forcés uniquement",
-    "editor.subtitles_custom": "Liste de langues personnalisée",
-    "editor.subtitle_languages": "Priorité des sous-titres Cast (ex. sl, en)",
-    "editor.idle_section_title": "Vitrine d’ambiance (en veille)",
-    "editor.idle_backdrop_cycle": "Faire défiler les médias en veille",
-    "editor.idle_cycle_interval": "Intervalle de défilement (secondes)",
-    "editor.idle_display_mode": "Style d’affichage",
-    "editor.idle_display_mode_backdrop": "Arrière-plan complet (Économiseur)",
-    "editor.idle_display_mode_card": "Disposition carte (Affiche + Fond)",
-    "editor.playing_display_mode": "Style d’affichage en lecture",
-    "editor.playing_display_mode_card": "Disposition carte (Affiche + Détails)",
-    "editor.playing_display_mode_full_art": "Plein écran artistique (Héros cinématographique)",
-    "editor.playing_artwork_source": "Image artistique de lecture",
-    "editor.playing_artwork_source_backdrop": "Arrière-plan Fanart",
-    "editor.playing_artwork_source_poster": "Affiche",
-    "editor.playing_artwork_fit": "Ajustement de l’image",
-    "editor.playing_artwork_fit_cover": "Couvrir (Remplir la carte)",
-    "editor.playing_artwork_fit_contain": "Contenir (Image entière)",
-    "editor.idle_media_type": "Types de médias à afficher",
-    "editor.idle_content_source": "Contenu à afficher",
-    "editor.idle_source_random": "Médias aléatoires",
-    "editor.idle_source_recent": "Récemment ajoutés",
-    "editor.idle_source_latest_movie": "Dernier film ajouté",
-    "editor.idle_source_latest_episode": "Dernier épisode ajouté",
-    "editor.idle_source_latest_both": "Alterner dernier film et épisode",
-    "editor.idle_recent_limit": "Nombre d'éléments récents",
-    "card.latest_movie_badge": "DERNIER FILM",
-    "card.latest_episode_badge": "DERNIER ÉPISODE",
-    "card.latest_series_badge": "DERNIÈRE SÉRIE",
-    "idle.spotlight": "EN VEDETTE",
-    "idle.discover": "DÉCOUVRIR",
-    "search.placeholder_title": "Rechercher un titre",
-    "search.placeholder_genre": "Genre",
-    "search.all_genres": "Tous les genres"
-  },
-  es: {
-    loading: "Cargando…",
-    no_media: "No se encontraron medios recientes",
-    error: "Error al cargar medios",
-    new: "Nuevo",
-    minutes: "min",
-    play: "Reproducir",
-    pause: "Pausa",
-    stop: "Detener",
-    previous: "Anterior",
-    next: "Siguiente",
-    nothing_playing: "Nada sonando",
-    entity_not_found: "Entidad no encontrada",
-    rewinding: "REBOBINANDO",
-    no_trailer: "No hay tráiler disponible",
-    // Editor
-    "editor.entity": "Entidad",
-    "editor.title": "Título",
-    "editor.show_title": "Mostrar título",
-    "editor.show_subtitle": "Mostrar artista / serie",
-    "editor.show_year": "Mostrar año",
-    "editor.show_runtime": "Mostrar duración",
-    "editor.show_rating": "Mostrar clasificación",
-    "editor.show_genres": "Mostrar género",
-    "editor.show_client": "Mostrar cliente Jellyfin",
-    "editor.show_device_name": "Mostrar nombre del dispositivo",
-    "editor.show_user": "Mostrar usuario",
-    "editor.show_time": "Mostrar tiempo transcurrido / restante",
-    "editor.show_background": "Mostrar fondo",
-    "editor.use_series_image": "Usar imagen de portada de serie",
-    "editor.show_media_type_badge": "Mostrar insignia de tipo de medio",
-    "editor.badge_style": "Estilo de insignia",
-    "editor.badge_style_poster": "Insignia en póster (Por defecto)",
-    "editor.badge_style_header": "Insignia en encabezado",
-    "editor.badge_style_inline": "En los metadatos",
-    "editor.badge_style_none": "Oculto",
-    "editor.show_watched_status": "Mostrar estado de visualización",
-    "editor.show_date_added": "Mostrar fecha de adición",
-    "editor.show_description": "Mostrar descripción",
-    "editor.layout": "Diseño",
-    "editor.layout_carousel": "Carrusel",
-    "editor.layout_grid": "Cuadrícula",
-    "editor.layout_list": "Lista",
-    "editor.layout_featured": "Destacado",
-    "editor.featured_columns_helper": "Número de columnas de tarjetas laterales junto al póster principal (1 a 4)",
-    "editor.featured_rows": "Filas",
-    "editor.featured_rows_helper": "Número de filas de tarjetas laterales junto al póster principal (2 o 3)",
-    "editor.featured_queue_backdrop": "Mostrar fondo de tarjetas",
-    "editor.featured_queue_backdrop_helper": "Mostrar imagen de fondo fanart en las tarjetas",
-    "editor.show_card_backdrop": "Mostrar fondo de tarjetas",
-    "editor.show_card_backdrop_helper": "Mostrar imagen de fondo fanart en las tarjetas",
-    "editor.media_type": "Tipo de medio",
-    "editor.media_type_both": "Películas y Series",
-    "editor.media_type_movies_episodes": "Películas y episodios",
-    "editor.media_type_movies": "Solo películas",
-    "editor.media_type_series": "Solo series",
-    "editor.media_type_episodes": "Solo episodios",
-    "editor.media_type_next_up": "A continuación",
-    "editor.tv_content": "Contenido de TV",
-    "editor.tv_content_series": "Programas / Series",
-    "editor.tv_content_episodes": "Episodios",
-    "editor.items_per_page": "Elementos por página",
-    "editor.max_pages": "Máx. páginas (0 = sin límite)",
-    "editor.auto_swipe": "Deslizamiento automático (seg, 0 = apagado)",
-    "editor.new_badge_days": "Días de insignia nueva (0 = apagado)",
-    "editor.click_action": "Pulsación corta (Clic)",
-    "editor.hold_action": "Pulsación larga (Mantener)",
-    "editor.double_tap_action": "Doble toque",
-    "editor.action_jellyfin": "Abrir en Jellyfin",
-    "editor.action_play_browser": "Reproducir en el navegador",
-    "editor.action_play_client": "Reproducir en cliente Jellyfin",
-    "editor.action_cast": "Cast a Chromecast",
-    "editor.action_more_info": "Más información",
-    "editor.action_trailer": "Ver tráiler",
-    "editor.action_none": "Ninguna acción",
-    "editor.action_call_service": "Ejecutar script",
-    "editor.service_to_call": "Script",
-    "editor.service_data": 'Datos del servicio (JSON opcional, ej. {"player":"tv"})',
-    "editor.default_cast_device": "Dispositivo Cast predeterminado",
-    "editor.default_client_device": "Cliente Jellyfin predeterminado",
-    "editor.no_client_devices_warning": "No hay dispositivos cliente Jellyfin configurados en la integración de JellyHA. Configure dispositivos en Configuración → Dispositivos y servicios → JellyHA → Configurar.",
-    "editor.enable_browser_player": 'Habilitar "Reproducir en el navegador"',
-    "editor.show_now_playing_overlay": 'Superposición "Reproduciendo"',
-    "editor.enable_custom_play_actions": "Acciones de reproducción personalizadas",
-    "editor.custom_play_actions_helper": "Cuando está habilitado, los destinos de reproducción se controlan mediante modal_play_actions en YAML. Puede configurar reproducción en navegador (type: browser), dispositivos Cast (type: cast), múltiples scripts (type: script) o etiquetas personalizadas. Cuando está deshabilitado, se utiliza la configuración estándar.",
-    "editor.custom_play_actions_none_configured": "Aún no se ha seleccionado ninguna acción. Habilite la reproducción en navegador, configure un dispositivo Cast o un script arriba, o defina destinos en YAML bajo modal_play_actions.",
-    "modal.play_on": "Reproducir en",
-    "modal.play_on_client": "Reproducir en cliente",
-    "modal.play_in_browser": "Reproducir en el navegador",
-    "modal.cancel": "Cancelar",
-    "editor.metadata_position": "Posición de metadatos",
-    "editor.metadata_below": "Debajo",
-    "editor.metadata_above": "Arriba",
-    "editor.sort_order": "Orden de clasificación",
-    "editor.sort_date_added_desc": "Fecha de adición (Más reciente)",
-    "editor.sort_date_added_asc": "Fecha de adición (Más antiguo)",
-    "editor.sort_title_asc": "Título (A-Z)",
-    "editor.sort_title_desc": "Título (Z-A)",
-    "editor.sort_year_desc": "Año (Más reciente)",
-    "editor.sort_year_asc": "Año (Más antiguo)",
-    "editor.sort_last_played_desc": "Última reproducción (Más reciente)",
-    "editor.sort_last_played_asc": "Última reproducción (Más antiguo)",
-    "editor.enable_pagination": "Habilitar paginación",
-    "editor.show_pagination_dots": "Mostrar puntos de paginación",
-    "editor.filter_watch_status": "Filtrar estado de visualización",
-    "editor.filter_all": "Todos",
-    "editor.filter_unwatched": "No vistos",
-    "editor.filter_watched": "Vistos",
-    "editor.filter_favorites": "Filtrar favoritos",
-    "editor.filter_new_items": "Filtrar elementos nuevos",
-    "editor.columns": "Columnas",
-    "editor.rows": "Filas",
-    "editor.media_player": "Reproductor multimedia",
-    "editor.now_playing_sensor": "Reproductor multimedia",
-    "editor.auto": "Auto",
-    "editor.show_search": "Mostrar barra de búsqueda",
-    "editor.show_controls": "Mostrar controles de reproducción",
-    "editor.horizontal_alignment": "Alineación del carrusel",
-    "editor.alignment_center": "Centrado",
-    "editor.alignment_left": "Izquierda",
-    "editor.subtitles": "Subtítulos Cast",
-    "editor.subtitles_auto": "Automático (Perfil de usuario de Jellyfin)",
-    "editor.subtitles_none": "Ninguno (Desactivado)",
-    "editor.subtitles_forced_only": "Solo forzados",
-    "editor.subtitles_custom": "Lista de idiomas personalizada",
-    "editor.subtitle_languages": "Prioridad de subtítulos Cast (p. ej. sl, en)",
-    "editor.idle_section_title": "Muestra ambiental (en reposo)",
-    "editor.idle_backdrop_cycle": "Rotar medios de biblioteca en reposo",
-    "editor.idle_cycle_interval": "Intervalo de rotación (segundos)",
-    "editor.idle_display_mode": "Estilo de visualización",
-    "editor.idle_display_mode_backdrop": "Fondo completo (Salvapantallas)",
-    "editor.idle_display_mode_card": "Diseño tarjeta (Póster + Fondo)",
-    "editor.playing_display_mode": "Estilo de visualización de reproducción",
-    "editor.playing_display_mode_card": "Diseño tarjeta (Póster + Detalles)",
-    "editor.playing_display_mode_full_art": "Ilustración completa (Héroe cinematográfico)",
-    "editor.playing_artwork_source": "Imagen de la ilustración",
-    "editor.playing_artwork_source_backdrop": "Fondo Fanart",
-    "editor.playing_artwork_source_poster": "Póster",
-    "editor.playing_artwork_fit": "Ajuste de la imagen",
-    "editor.playing_artwork_fit_cover": "Cubrir (Llenar tarjeta)",
-    "editor.playing_artwork_fit_contain": "Contener (Imagen completa)",
-    "editor.idle_media_type": "Tipos de medios a mostrar",
-    "editor.idle_content_source": "Contenido a mostrar",
-    "editor.idle_source_random": "Medios aleatorios",
-    "editor.idle_source_recent": "Añadidos recientemente",
-    "editor.idle_source_latest_movie": "Última película añadida",
-    "editor.idle_source_latest_episode": "Último episodio añadido",
-    "editor.idle_source_latest_both": "Alternar última película y episodio",
-    "editor.idle_recent_limit": "Número de elementos recientes",
-    "card.latest_movie_badge": "ÚLTIMA PELÍCULA",
-    "card.latest_episode_badge": "ÚLTIMO EPISODIO",
-    "card.latest_series_badge": "ÚLTIMA SERIE",
-    "idle.spotlight": "DESTACADO",
-    "idle.discover": "DESCUBRIR",
-    "search.placeholder_title": "Buscar título",
-    "search.placeholder_genre": "Género",
-    "search.all_genres": "Todos los géneros"
-  },
-  it: {
-    loading: "Caricamento…",
-    no_media: "Nessun media recente trovato",
-    error: "Errore nel caricamento dei media",
-    new: "Nuovo",
-    minutes: "min",
-    play: "Riproduci",
-    pause: "Pausa",
-    stop: "Stop",
-    previous: "Precedente",
-    next: "Successivo",
-    nothing_playing: "Niente in riproduzione",
-    entity_not_found: "Entità non trovata",
-    rewinding: "RIAVVOLGIMENTO",
-    no_trailer: "Nessun trailer disponibile",
-    // Editor
-    "editor.entity": "Entità",
-    "editor.title": "Titolo",
-    "editor.show_title": "Mostra titolo",
-    "editor.show_subtitle": "Mostra artista / serie",
-    "editor.show_year": "Mostra anno",
-    "editor.show_runtime": "Mostra durata",
-    "editor.show_rating": "Mostra valutazione",
-    "editor.show_genres": "Mostra genere",
-    "editor.show_client": "Mostra client Jellyfin",
-    "editor.show_device_name": "Mostra nome del dispositivo",
-    "editor.show_user": "Mostra utente",
-    "editor.show_time": "Mostra tempo trascorso / rimanente",
-    "editor.show_background": "Mostra sfondo",
-    "editor.use_series_image": "Usa immagine copertina serie",
-    "editor.show_media_type_badge": "Mostra badge tipo media",
-    "editor.badge_style": "Stile badge",
-    "editor.badge_style_poster": "Badge sulla locandina (Predefinito)",
-    "editor.badge_style_header": "Badge nell’intestazione",
-    "editor.badge_style_inline": "Nei metadati",
-    "editor.badge_style_none": "Nascosto",
-    "editor.show_watched_status": "Mostra stato guardato",
-    "editor.show_date_added": "Mostra data aggiunta",
-    "editor.show_description": "Mostra descrizione",
-    "editor.layout": "Layout",
-    "editor.layout_carousel": "Carosello",
-    "editor.layout_grid": "Griglia",
-    "editor.layout_list": "Elenco",
-    "editor.layout_featured": "In evidenza",
-    "editor.featured_columns_helper": "Numero di colonne di schede laterali accanto al poster principale (da 1 a 4)",
-    "editor.featured_rows": "Righe",
-    "editor.featured_rows_helper": "Numero di righe di schede laterali accanto al poster principale (2 o 3)",
-    "editor.featured_queue_backdrop": "Mostra sfondo schede",
-    "editor.featured_queue_backdrop_helper": "Mostra lo sfondo fanart nelle schede",
-    "editor.show_card_backdrop": "Mostra sfondo schede",
-    "editor.show_card_backdrop_helper": "Mostra lo sfondo fanart nelle schede",
-    "editor.media_type": "Tipo di media",
-    "editor.media_type_both": "Film e Serie TV",
-    "editor.media_type_movies_episodes": "Film ed episodi",
-    "editor.media_type_movies": "Solo Film",
-    "editor.media_type_series": "Solo Serie TV",
-    "editor.media_type_episodes": "Solo episodi",
-    "editor.media_type_next_up": "In coda",
-    "editor.tv_content": "Contenuto TV",
-    "editor.tv_content_series": "Programmi / Serie TV",
-    "editor.tv_content_episodes": "Episodi",
-    "editor.items_per_page": "Elementi per pagina",
-    "editor.max_pages": "Max pagine (0 = nessun limite)",
-    "editor.auto_swipe": "Scorrimento automatico (sec, 0 = spento)",
-    "editor.new_badge_days": "Giorni badge nuovo (0 = spento)",
-    "editor.click_action": "Pressione breve (Click)",
-    "editor.hold_action": "Pressione lunga (Tieni premuto)",
-    "editor.double_tap_action": "Doppio tocco",
-    "editor.action_jellyfin": "Apri in Jellyfin",
-    "editor.action_play_browser": "Riproduci nel browser",
-    "editor.action_play_client": "Riproduci su client Jellyfin",
-    "editor.action_cast": "Cast su Chromecast",
-    "editor.action_more_info": "Più informazioni",
-    "editor.action_trailer": "Guarda il trailer",
-    "editor.action_none": "Nessuna azione",
-    "editor.action_call_service": "Esegui script",
-    "editor.service_to_call": "Script",
-    "editor.service_data": 'Dati del servizio (JSON opzionale, es. {"player":"tv"})',
-    "editor.default_cast_device": "Dispositivo Cast predefinito",
-    "editor.default_client_device": "Client Jellyfin predefinito",
-    "editor.no_client_devices_warning": "Nessun dispositivo client Jellyfin configurato nell'integrazione JellyHA. Configurare i dispositivi in Impostazioni → Dispositivi e servizi → JellyHA → Configura.",
-    "editor.enable_browser_player": 'Abilita "Riproduci nel browser"',
-    "editor.show_now_playing_overlay": 'Overlay "In riproduzione"',
-    "editor.enable_custom_play_actions": "Azioni di riproduzione personalizzate",
-    "editor.custom_play_actions_helper": "Se abilitato, le destinazioni di riproduzione sono controllate da modal_play_actions in YAML. È possibile configurare riproduzione nel browser (type: browser), dispositivi Cast (type: cast), più script (type: script) o etichette personalizzate. Quando disabilitato, vengono usate le impostazioni standard.",
-    "editor.custom_play_actions_none_configured": "Nessuna azione è stata ancora selezionata. Abilita la riproduzione nel browser, configura un dispositivo Cast o uno script sopra, o definisci destinazioni in YAML sotto modal_play_actions.",
-    "modal.play_on": "Riproduci su",
-    "modal.play_on_client": "Riproduci su client",
-    "modal.play_in_browser": "Riproduci nel browser",
-    "modal.cancel": "Annulla",
-    "editor.metadata_position": "Posizione metadati",
-    "editor.metadata_below": "Sotto",
-    "editor.metadata_above": "Sopra",
-    "editor.sort_order": "Ordinamento",
-    "editor.sort_date_added_desc": "Data aggiunta (Più recente)",
-    "editor.sort_date_added_asc": "Data aggiunta (Meno recente)",
-    "editor.sort_title_asc": "Titolo (A-Z)",
-    "editor.sort_title_desc": "Titolo (Z-A)",
-    "editor.sort_year_desc": "Anno (Più recente)",
-    "editor.sort_year_asc": "Anno (Meno recente)",
-    "editor.sort_last_played_desc": "Ultima riproduzione (Più recente)",
-    "editor.sort_last_played_asc": "Ultima riproduzione (Meno recente)",
-    "editor.enable_pagination": "Abilita impaginazione",
-    "editor.show_pagination_dots": "Mostra punti impaginazione",
-    "editor.filter_watch_status": "Filtra stato guardato",
-    "editor.filter_all": "Tutti",
-    "editor.filter_unwatched": "Non guardati",
-    "editor.filter_watched": "Guardati",
-    "editor.filter_favorites": "Filtra preferiti",
-    "editor.filter_new_items": "Filtra nuovi elementi",
-    "editor.columns": "Colonne",
-    "editor.rows": "Righe",
-    "editor.media_player": "Lettore multimediale",
-    "editor.now_playing_sensor": "Lettore multimediale",
-    "editor.auto": "Auto",
-    "editor.show_search": "Mostra barra di ricerca",
-    "editor.show_controls": "Mostra controlli di riproduzione",
-    "editor.horizontal_alignment": "Allineamento carosello",
-    "editor.alignment_center": "Centro",
-    "editor.alignment_left": "Sinistra",
-    "editor.subtitles": "Sottotitoli Cast",
-    "editor.subtitles_auto": "Automatico (Profilo utente Jellyfin)",
-    "editor.subtitles_none": "Nessuno (Disabilitato)",
-    "editor.subtitles_forced_only": "Solo forzati",
-    "editor.subtitles_custom": "Elenco lingue personalizzato",
-    "editor.subtitle_languages": "Priorità sottotitoli Cast (es. sl, en)",
-    "editor.idle_section_title": "Vetrina ambientale (inattivo)",
-    "editor.idle_backdrop_cycle": "Scorri elementi libreria in inattività",
-    "editor.idle_cycle_interval": "Intervallo di rotazione (secondi)",
-    "editor.idle_display_mode": "Stile visualizzazione",
-    "editor.idle_display_mode_backdrop": "Sfondo completo (Salvaschermo)",
-    "editor.idle_display_mode_card": "Layout scheda (Locandina + Sfondo)",
-    "editor.playing_display_mode": "Stile visualizzazione riproduzione",
-    "editor.playing_display_mode_card": "Layout scheda (Locandina + Dettagli)",
-    "editor.playing_display_mode_full_art": "Opera d’arte completa (Eroe cinematografico)",
-    "editor.playing_artwork_source": "Immagine opera d’arte",
-    "editor.playing_artwork_source_backdrop": "Sfondo Fanart",
-    "editor.playing_artwork_source_poster": "Locandina",
-    "editor.playing_artwork_fit": "Adattamento immagine",
-    "editor.playing_artwork_fit_cover": "Copri (Riempi scheda)",
-    "editor.playing_artwork_fit_contain": "Contieni (Immagine intera)",
-    "editor.idle_media_type": "Tipi di media da mostrare",
-    "editor.idle_content_source": "Contenuto da mostrare",
-    "editor.idle_source_random": "Elementi casuali",
-    "editor.idle_source_recent": "Aggiunti di recente",
-    "editor.idle_source_latest_movie": "Ultimo film aggiunto",
-    "editor.idle_source_latest_episode": "Ultimo episodio aggiunto",
-    "editor.idle_source_latest_both": "Alterna ultimo film ed episodio",
-    "editor.idle_recent_limit": "Numero di elementi recenti",
-    "card.latest_movie_badge": "ULTIMO FILM",
-    "card.latest_episode_badge": "ULTIMO EPISODIO",
-    "card.latest_series_badge": "ULTIMA SERIE",
-    "idle.spotlight": "IN EVIDENZA",
-    "idle.discover": "SCOPRI",
-    "search.placeholder_title": "Cerca titolo",
-    "search.placeholder_genre": "Genere",
-    "search.all_genres": "Tutti i generi"
-  },
-  nl: {
-    loading: "Laden…",
-    no_media: "Geen recente media gevonden",
-    error: "Fout bij laden media",
-    new: "Nieuw",
-    minutes: "min",
-    play: "Afspelen",
-    pause: "Pauze",
-    stop: "Stop",
-    previous: "Vorige",
-    next: "Volgende",
-    nothing_playing: "Niets aan het spelen",
-    entity_not_found: "Entiteit niet gevonden",
-    rewinding: "TERUGSPOELEN",
-    no_trailer: "Geen trailer beschikbaar",
-    // Editor
-    "editor.entity": "Entiteit",
-    "editor.title": "Titel",
-    "editor.show_title": "Titel tonen",
-    "editor.show_subtitle": "Artiest / serie tonen",
-    "editor.show_year": "Jaar tonen",
-    "editor.show_runtime": "Duur tonen",
-    "editor.show_rating": "Beoordeling tonen",
-    "editor.show_genres": "Genre tonen",
-    "editor.show_client": "Jellyfin-client tonen",
-    "editor.show_device_name": "Apparaatnaam tonen",
-    "editor.show_user": "Gebruiker tonen",
-    "editor.show_time": "Verstreken / resterende tijd tonen",
-    "editor.show_background": "Achtergrond tonen",
-    "editor.use_series_image": "Gebruik serie-omslagafbeelding",
-    "editor.show_media_type_badge": "Mediatype-badge tonen",
-    "editor.badge_style": "Badgestijl",
-    "editor.badge_style_poster": "Badge op poster (Standaard)",
-    "editor.badge_style_header": "Badge in koptekst",
-    "editor.badge_style_inline": "In metadata opgenomen",
-    "editor.badge_style_none": "Verborgen",
-    "editor.show_watched_status": "Bekeken-status tonen",
-    "editor.show_date_added": "Datum toegevoegd tonen",
-    "editor.show_description": "Beschrijving tonen",
-    "editor.layout": "Indeling",
-    "editor.layout_carousel": "Carrousel",
-    "editor.layout_grid": "Raster",
-    "editor.layout_list": "Lijst",
-    "editor.layout_featured": "Uitgelicht",
-    "editor.featured_columns_helper": "Aantal kolommen voor zijkaarten naast de hoofdposter (1 tot 4)",
-    "editor.featured_rows": "Rijen",
-    "editor.featured_rows_helper": "Aantal rijen zijkarten naast de hoofdposter (2 of 3)",
-    "editor.featured_queue_backdrop": "Kaartachtergrond tonen",
-    "editor.featured_queue_backdrop_helper": "Toon fanart-achtergrond in de kaarten",
-    "editor.show_card_backdrop": "Kaartachtergrond tonen",
-    "editor.show_card_backdrop_helper": "Toon fanart-achtergrond in de kaarten",
-    "editor.media_type": "Mediatype",
-    "editor.media_type_both": "Films & Series",
-    "editor.media_type_movies_episodes": "Films en afleveringen",
-    "editor.media_type_movies": "Alleen films",
-    "editor.media_type_series": "Alleen series",
-    "editor.media_type_episodes": "Alleen afleveringen",
-    "editor.media_type_next_up": "Volgende",
-    "editor.tv_content": "TV-inhoud",
-    "editor.tv_content_series": "Shows / Series",
-    "editor.tv_content_episodes": "Afleveringen",
-    "editor.items_per_page": "Items per pagina",
-    "editor.max_pages": "Max. pagina's (0 = geen limiet)",
-    "editor.auto_swipe": "Auto-swipe (sec, 0 = uit)",
-    "editor.new_badge_days": "Dagen badge nieuw (0 = uit)",
-    "editor.click_action": "Kort indrukken (Klik)",
-    "editor.hold_action": "Lang indrukken (Vasthouden)",
-    "editor.double_tap_action": "Dubbel tikken",
-    "editor.action_jellyfin": "Open in Jellyfin",
-    "editor.action_play_browser": "Afspelen in browser",
-    "editor.action_play_client": "Afspelen op Jellyfin-client",
-    "editor.action_cast": "Casten naar Chromecast",
-    "editor.action_more_info": "Meer informatie",
-    "editor.action_trailer": "Bekijk trailer",
-    "editor.action_none": "Geen actie",
-    "editor.action_call_service": "Script uitvoeren",
-    "editor.service_to_call": "Script",
-    "editor.service_data": 'Servicegegevens (Optioneel JSON, bijv. {"player":"tv"})',
-    "editor.default_cast_device": "Standaard Cast-apparaat",
-    "editor.default_client_device": "Standaard Jellyfin-client",
-    "editor.no_client_devices_warning": "Geen Jellyfin-clientapparaten geconfigureerd in de JellyHA-integratie. Configureer apparaten via Instellingen → Apparaten & diensten → JellyHA → Configureren.",
-    "editor.enable_browser_player": '"Afspelen in browser" inschakelen',
-    "editor.show_now_playing_overlay": '"Nu aan het spelen"-overlay',
-    "editor.enable_custom_play_actions": "Aangepaste afspeelacties",
-    "editor.custom_play_actions_helper": "Indien ingeschakeld, worden afspeeldoelen beheerd via modal_play_actions in YAML. U kunt afspelen in de browser (type: browser), Cast-apparaten (type: cast), meerdere scripts (type: script) of aangepaste labels configureren. Indien uitgeschakeld, worden de standaardinstellingen gebruikt.",
-    "editor.custom_play_actions_none_configured": "Er zijn nog geen acties geselecteerd. Schakel afspelen in browser in, configureer hierboven een Cast-apparaat of script, of definieer doelen in YAML onder modal_play_actions.",
-    "modal.play_on": "Afspelen op",
-    "modal.play_on_client": "Afspelen op client",
-    "modal.play_in_browser": "Afspelen in browser",
-    "modal.cancel": "Annuleren",
-    "editor.metadata_position": "Positie metadata",
-    "editor.metadata_below": "Onder",
-    "editor.metadata_above": "Boven",
-    "editor.sort_order": "Sorteervolgorde",
-    "editor.sort_date_added_desc": "Datum toegevoegd (Nieuwste)",
-    "editor.sort_date_added_asc": "Datum toegevoegd (Oudste)",
-    "editor.sort_title_asc": "Titel (A-Z)",
-    "editor.sort_title_desc": "Titel (Z-A)",
-    "editor.sort_year_desc": "Jaar (Nieuwste)",
-    "editor.sort_year_asc": "Jaar (Oudste)",
-    "editor.sort_last_played_desc": "Laatst gespeeld (Nieuwste)",
-    "editor.sort_last_played_asc": "Laatst gespeeld (Oudste)",
-    "editor.enable_pagination": "Paginering inschakelen",
-    "editor.show_pagination_dots": "Paginering-stippen tonen",
-    "editor.filter_watch_status": "Kijkstatus filteren",
-    "editor.filter_all": "Alles",
-    "editor.filter_unwatched": "Onbekeken",
-    "editor.filter_watched": "Bekeken",
-    "editor.filter_favorites": "Favorieten filteren",
-    "editor.filter_new_items": "Nieuwe items filteren",
-    "editor.columns": "Kolommen",
-    "editor.rows": "Rijen",
-    "editor.media_player": "Mediaspeler",
-    "editor.now_playing_sensor": "Mediaspeler",
-    "editor.auto": "Auto",
-    "editor.show_search": "Zoekbalk tonen",
-    "editor.show_controls": "Afspeelknoppen tonen",
-    "editor.horizontal_alignment": "Carrousel uitlijning",
-    "editor.alignment_center": "Midden",
-    "editor.alignment_left": "Links",
-    "editor.subtitles": "Cast-ondertitels",
-    "editor.subtitles_auto": "Automatisch (Jellyfin-gebruikersprofiel)",
-    "editor.subtitles_none": "Geen (Uitgeschakeld)",
-    "editor.subtitles_forced_only": "Alleen geforceerd",
-    "editor.subtitles_custom": "Aangepaste talenlijst",
-    "editor.subtitle_languages": "Cast-ondertitelprioriteit (bijv. sl, en)",
-    "editor.idle_section_title": "Ambient Showcase (bij inactiviteit)",
-    "editor.idle_backdrop_cycle": "Bibliotheekmedia roteren bij inactiviteit",
-    "editor.idle_cycle_interval": "Wisselinterval (seconden)",
-    "editor.idle_display_mode": "Weergavestijl",
-    "editor.idle_display_mode_backdrop": "Volledige achtergrond (Screensaver)",
-    "editor.idle_display_mode_card": "Kaartindeling (Poster + Achtergrond)",
-    "editor.playing_display_mode": "Afspeelweergavestijl",
-    "editor.playing_display_mode_card": "Kaartindeling (Poster + Details)",
-    "editor.playing_display_mode_full_art": "Volledige illustratie (Cinematische held)",
-    "editor.playing_artwork_source": "Afspeelillustratie",
-    "editor.playing_artwork_source_backdrop": "Fanart-achtergrond",
-    "editor.playing_artwork_source_poster": "Poster",
-    "editor.playing_artwork_fit": "Afbeeldingspassing",
-    "editor.playing_artwork_fit_cover": "Vullen (Kaart vullen)",
-    "editor.playing_artwork_fit_contain": "Passend (Volledige afbeelding)",
-    "editor.idle_media_type": "Weer te geven mediatypes",
-    "editor.idle_content_source": "Te tonen inhoud",
-    "editor.idle_source_random": "Willekeurige bibliotheekmedia",
-    "editor.idle_source_recent": "Onlangs toegevoegd",
-    "editor.idle_source_latest_movie": "Laatst toegevoegde film",
-    "editor.idle_source_latest_episode": "Laatst toegevoegde aflevering",
-    "editor.idle_source_latest_both": "Laatste film en aflevering afwisselen",
-    "editor.idle_recent_limit": "Aantal recente items",
-    "card.latest_movie_badge": "LAATSTE FILM",
-    "card.latest_episode_badge": "LAATSTE AFLEVERING",
-    "card.latest_series_badge": "LAATSTE SERIE",
-    "idle.spotlight": "IN DE KIJKER",
-    "idle.discover": "ONTDEK",
-    "search.placeholder_title": "Zoek titel",
-    "search.placeholder_genre": "Genre",
-    "search.all_genres": "Alle genres"
-  },
-  sl: {
-    loading: "Nalaganje…",
-    no_media: "Ni nedavnih medijev",
-    error: "Napaka pri nalaganju medijev",
-    new: "Novo",
-    minutes: "min",
-    play: "Predvajaj",
-    pause: "Premor",
-    stop: "Stop",
-    previous: "Prejšnji",
-    next: "Naslednji",
-    nothing_playing: "Nič se ne predvaja",
-    entity_not_found: "Entiteta ni najdena",
-    rewinding: "PREVIJANJE",
-    no_trailer: "Napovednik ni na voljo",
-    // Editor
-    "editor.entity": "Entiteta",
-    "editor.title": "Naslov",
-    "editor.show_title": "Prikaži naslov",
-    "editor.show_subtitle": "Prikaži izvajalca / serijo",
-    "editor.show_year": "Prikaži leto",
-    "editor.show_runtime": "Prikaži trajanje",
-    "editor.show_rating": "Prikaži oceno",
-    "editor.show_genres": "Prikaži žanr",
-    "editor.show_client": "Prikaži Jellyfin odjemalec",
-    "editor.show_device_name": "Prikaži ime naprave",
-    "editor.show_user": "Prikaži uporabnika",
-    "editor.show_time": "Prikaži pretečen / preostali čas",
-    "editor.show_background": "Prikaži ozadje",
-    "editor.use_series_image": "Uporabi sliko naslovnice serije",
-    "editor.show_media_type_badge": "Prikaži značko tipa medija",
-    "editor.badge_style": "Slog značke",
-    "editor.badge_style_poster": "Značka na plakatu (Privzeto)",
-    "editor.badge_style_header": "Značka v glavi",
-    "editor.badge_style_inline": "V vrstici z metapodatki",
-    "editor.badge_style_none": "Skrito",
-    "editor.show_watched_status": "Prikaži status ogleda",
-    "editor.show_date_added": "Prikaži datum dodajanja",
-    "editor.show_description": "Prikaži opis",
-    "editor.layout": "Postavitev",
-    "editor.layout_carousel": "Vrtiljak",
-    "editor.layout_grid": "Mreža",
-    "editor.layout_list": "Seznam",
-    "editor.layout_featured": "Izpostavljeno",
-    "editor.featured_columns_helper": "Število stolpcev stranskih kartic poleg glavnega plakata (1 do 4)",
-    "editor.featured_rows": "Vrstice",
-    "editor.featured_rows_helper": "Število vrstic stranskih kartic poleg glavnega plakata (2 ali 3)",
-    "editor.featured_queue_backdrop": "Prikaži ozadje kartic",
-    "editor.featured_queue_backdrop_helper": "Prikaži sliko v ozadju kartic",
-    "editor.show_card_backdrop": "Prikaži ozadje kartic",
-    "editor.show_card_backdrop_helper": "Prikaži sliko v ozadju kartic",
-    "editor.media_type": "Tip medija",
-    "editor.media_type_both": "Filmi in serije",
-    "editor.media_type_movies_episodes": "Filmi in epizode",
-    "editor.media_type_movies": "Samo filmi",
-    "editor.media_type_series": "Samo serije",
-    "editor.media_type_episodes": "Samo epizode",
-    "editor.media_type_next_up": "Naslednje",
-    "editor.tv_content": "TV vsebina",
-    "editor.tv_content_series": "Oddaje / Serije",
-    "editor.tv_content_episodes": "Epizode",
-    "editor.items_per_page": "Elementov na stran",
-    "editor.max_pages": "Max strani (0 = brez omejitve)",
-    "editor.auto_swipe": "Samodejno drsenje (sek, 0 = izklopljeno)",
-    "editor.new_badge_days": "Dnevi za značko Novo (0 = izklopljeno)",
-    "editor.click_action": "Kratek pritisk (Klik)",
-    "editor.hold_action": "Dolg pritisk (Drži)",
-    "editor.double_tap_action": "Dvojni dotik",
-    "editor.action_jellyfin": "Odpri v Jellyfin",
-    "editor.action_play_browser": "Predvajaj v brskalniku",
-    "editor.action_play_client": "Predvajaj na Jellyfin odjemalcu",
-    "editor.action_cast": "Predvajaj na Chromecast",
-    "editor.action_more_info": "Več informacij",
-    "editor.action_trailer": "Poglej napovednik",
-    "editor.action_none": "Brez akcije",
-    "editor.action_call_service": "Zaženi skript",
-    "editor.service_to_call": "Skript",
-    "editor.service_data": 'Podatki servisa (Opcijski JSON, npr. {"player":"tv"})',
-    "editor.default_cast_device": "Privzeta Chromecast naprava",
-    "editor.default_client_device": "Privzeti Jellyfin odjemalec",
-    "editor.no_client_devices_warning": "V integraciji JellyHA ni konfiguriranih Jellyfin odjemalskih naprav. Naprave konfigurirajte v Nastavitve → Naprave in storitve → JellyHA → Konfiguriraj.",
-    "editor.enable_browser_player": 'Omogoči "Predvajaj v brskalniku"',
-    "editor.show_now_playing_overlay": 'Prikaži "Zdaj se predvaja" prekrivanje',
-    "editor.enable_custom_play_actions": "Predvajanje po meri",
-    "editor.custom_play_actions_helper": "Ko je omogočeno, se cilji predvajanja v oknu z več informacijami upravljajo prek modal_play_actions v YAML. Dodate lahko predvajanje v brskalniku (type: browser), naprave Cast (type: cast), več skriptov (type: script) ali oznake po meri.",
-    "editor.custom_play_actions_none_configured": "Nobeno dejanje še ni izbrano. Zgoraj omogočite predvajanje v brskalniku, izberite napravo Cast ali skript, ali pa določite cilje v YAML pod modal_play_actions.",
-    "modal.play_on": "Predvajaj na",
-    "modal.play_on_client": "Predvajaj na odjemalcu",
-    "modal.play_in_browser": "Predvajaj v brskalniku",
-    "modal.cancel": "Prekliči",
-    "editor.metadata_position": "Pozicija metapodatkov",
-    "editor.metadata_below": "Spodaj",
-    "editor.metadata_above": "Zgoraj",
-    "editor.sort_order": "Vrstni red",
-    "editor.sort_date_added_desc": "Datum dodajanja (Novejši naprej)",
-    "editor.sort_date_added_asc": "Datum dodajanja (Starejši naprej)",
-    "editor.sort_title_asc": "Naslov (A-Z)",
-    "editor.sort_title_desc": "Naslov (Z-A)",
-    "editor.sort_year_desc": "Leto (Novejši naprej)",
-    "editor.sort_year_asc": "Leto (Starejši naprej)",
-    "editor.sort_last_played_desc": "Zadnje predvajano (Novejši naprej)",
-    "editor.sort_last_played_asc": "Zadnje predvajano (Starejši naprej)",
-    "editor.enable_pagination": "Omogoči oštevilčevanje",
-    "editor.show_pagination_dots": "Prikaži pike oštevilčevanja",
-    "editor.filter_watch_status": "Filtriraj status ogleda",
-    "editor.filter_all": "Vse",
-    "editor.filter_unwatched": "Neogledano",
-    "editor.filter_watched": "Ogledano",
-    "editor.filter_favorites": "Filtriraj priljubljene",
-    "editor.filter_new_items": "Filtriraj nove elemente",
-    "editor.columns": "Stolpci",
-    "editor.rows": "Vrstice",
-    "editor.media_player": "Predvajalnik medijev",
-    "editor.now_playing_sensor": "Predvajalnik medijev",
-    "editor.auto": "Avtomatsko",
-    "editor.show_search": "Prikaži iskalno vrstico",
-    "editor.show_controls": "Prikaži kontrolnike za predvajanje",
-    "editor.horizontal_alignment": "Poravnava vrtiljaka",
-    "editor.alignment_center": "Na sredino",
-    "editor.alignment_left": "Levo",
-    "editor.subtitles": "Chromecast podnapisi",
-    "editor.subtitles_auto": "Samodejno (Uporabniški profil Jellyfin)",
-    "editor.subtitles_none": "Brez (Onemogočeno)",
-    "editor.subtitles_forced_only": "Samo vsiljeni",
-    "editor.subtitles_custom": "Prilagojen seznam jezikov",
-    "editor.subtitle_languages": "Prioriteta podnapisov (npr. sl, en)",
-    "editor.idle_section_title": "Ambientni prikaz (ko ni predvajanja)",
-    "editor.idle_backdrop_cycle": "Kroženje knjižnice v mirovanju",
-    "editor.idle_cycle_interval": "Interval kroženja (sekunde)",
-    "editor.idle_display_mode": "Slog prikaza",
-    "editor.idle_display_mode_backdrop": "Celotno ozadje (Ohranjevalnik)",
-    "editor.idle_display_mode_card": "Kartica (Plakat + Ozadje)",
-    "editor.playing_display_mode": "Slog prikaza predvajanja",
-    "editor.playing_display_mode_card": "Postavitev kartice (Plakat + Podrobnosti)",
-    "editor.playing_display_mode_full_art": "Celotna umetnost (Kinematografski junak)",
-    "editor.playing_artwork_source": "Slika umetnosti predvajanja",
-    "editor.playing_artwork_source_backdrop": "Fanart ozadje",
-    "editor.playing_artwork_source_poster": "Plakat",
-    "editor.playing_artwork_fit": "Prilagajanje slike",
-    "editor.playing_artwork_fit_cover": "Zapolni (Prekrij kartico)",
-    "editor.playing_artwork_fit_contain": "Prilagodi (Celotna slika)",
-    "editor.idle_media_type": "Vrste medijev za prikaz",
-    "editor.idle_content_source": "Vsebina za prikaz v mirovanju",
-    "editor.idle_source_random": "Naključna knjižnica",
-    "editor.idle_source_recent": "Zadnje dodano",
-    "editor.idle_source_latest_movie": "Zadnji dodani film",
-    "editor.idle_source_latest_episode": "Zadnja dodana epizoda",
-    "editor.idle_source_latest_both": "Izmenično zadnji film in epizoda",
-    "editor.idle_recent_limit": "Število zadnjih elementov",
-    "card.latest_movie_badge": "ZADNJI FILM",
-    "card.latest_episode_badge": "ZADNJA EPIZODA",
-    "card.latest_series_badge": "ZADNJA SERIJA",
-    "idle.spotlight": "V ŽARIŠČU",
-    "idle.discover": "ODKRIJTE",
-    "search.placeholder_title": "Išči naslov",
-    "search.placeholder_genre": "Žanr",
-    "search.all_genres": "Vsi žanri"
-  },
-  ru: {
-    loading: "Загрузка…",
-    no_media: "Недавние медиа не найдены",
-    error: "Ошибка загрузки медиа",
-    new: "Новое",
-    minutes: "мин",
-    play: "Воспроизвести",
-    pause: "Пауза",
-    stop: "Остановить",
-    previous: "Предыдущий",
-    next: "Следующий",
-    nothing_playing: "Ничего не воспроизводится",
-    entity_not_found: "Объект не найден",
-    rewinding: "ПЕРЕМОТКА",
-    no_trailer: "Трейлер недоступен",
-    // Editor
-    "editor.entity": "Объект",
-    "editor.title": "Название",
-    "editor.show_title": "Показывать название",
-    "editor.show_subtitle": "Показывать исполнителя / сериал",
-    "editor.show_year": "Показывать год",
-    "editor.show_runtime": "Показывать продолжительность",
-    "editor.show_rating": "Показывать рейтинг",
-    "editor.show_genres": "Показывать жанр",
-    "editor.show_client": "Показывать клиент Jellyfin",
-    "editor.show_device_name": "Показывать имя устройства",
-    "editor.show_user": "Показывать пользователя",
-    "editor.show_time": "Показывать прошедшее / оставшееся время",
-    "editor.show_background": "Показывать фон",
-    "editor.use_series_image": "Использовать обложку сериала",
-    "editor.show_media_type_badge": "Показывать значок типа медиа",
-    "editor.badge_style": "Стиль значка",
-    "editor.badge_style_poster": "Значок на постере (По умолчанию)",
-    "editor.badge_style_header": "Значок в заголовке",
-    "editor.badge_style_inline": "В метаданных",
-    "editor.badge_style_none": "Скрыто",
-    "editor.show_watched_status": "Показывать статус просмотра",
-    "editor.show_date_added": "Показывать дату добавления",
-    "editor.show_description": "Показывать описание",
-    "editor.layout": "Макет",
-    "editor.layout_carousel": "Карусель",
-    "editor.layout_grid": "Сетка",
-    "editor.layout_list": "Список",
-    "editor.layout_featured": "Витрина",
-    "editor.featured_columns_helper": "Количество столбцов боковых карточек рядом с главным постером (от 1 до 4)",
-    "editor.featured_rows": "Строки",
-    "editor.featured_rows_helper": "Количество строк боковых карточек рядом с главным постером (2 или 3)",
-    "editor.featured_queue_backdrop": "Показывать фон карточек",
-    "editor.featured_queue_backdrop_helper": "Показывать арт-фон позади карточек",
-    "editor.show_card_backdrop": "Показывать фон карточек",
-    "editor.show_card_backdrop_helper": "Показывать арт-фон позади карточек",
-    "editor.media_type": "Тип медиа",
-    "editor.media_type_both": "Фильмы и Сериалы",
-    "editor.media_type_movies_episodes": "Фильмы и серии",
-    "editor.media_type_movies": "Только фильмы",
-    "editor.media_type_series": "Только сериалы",
-    "editor.media_type_episodes": "Только серии",
-    "editor.media_type_next_up": "Далее",
-    "editor.tv_content": "ТВ-контент",
-    "editor.tv_content_series": "Шоу / Сериалы",
-    "editor.tv_content_episodes": "Эпизоды",
-    "editor.items_per_page": "Элементов на странице",
-    "editor.max_pages": "Макс. страниц (0 = без ограничений)",
-    "editor.auto_swipe": "Автопрокрутка (сек, 0 = выкл)",
-    "editor.new_badge_days": 'Дней для значка "Новое" (0 = выкл)',
-    "editor.click_action": "Короткое нажатие (Клик)",
-    "editor.hold_action": "Долгое нажатие (Удержание)",
-    "editor.double_tap_action": "Двойное нажатие",
-    "editor.action_jellyfin": "Открыть в Jellyfin",
-    "editor.action_play_browser": "Воспроизвести в браузере",
-    "editor.action_play_client": "Воспроизвести на клиенте Jellyfin",
-    "editor.action_cast": "Трансляция на Chromecast",
-    "editor.action_more_info": "Больше информации",
-    "editor.action_trailer": "Посмотреть трейлер",
-    "editor.action_none": "Нет действия",
-    "editor.action_call_service": "Запустить скрипт",
-    "editor.service_to_call": "Скрипт",
-    "editor.service_data": 'Данные сервиса (Опциональный JSON, напр. {"player":"tv"})',
-    "editor.default_cast_device": "Устройство Cast по умолчанию",
-    "editor.default_client_device": "Клиент Jellyfin по умолчанию",
-    "editor.no_client_devices_warning": "В интеграции JellyHA не настроены клиентские устройства Jellyfin. Настройте устройства в Настройки → Устройства и службы → JellyHA → Настроить.",
-    "editor.enable_browser_player": 'Включить "Воспроизвести в браузере"',
-    "editor.show_now_playing_overlay": 'Оверлей "Сейчас играет"',
-    "editor.enable_custom_play_actions": "Пользовательские действия воспроизведения",
-    "editor.custom_play_actions_helper": "Если включено, цели воспроизведения настраиваются через modal_play_actions в YAML. Можно настроить воспроизведение в браузере (type: browser), устройства Cast (type: cast), несколько скриптов (type: script) или пользовательские названия. Если выключено, используются стандартные настройки.",
-    "editor.custom_play_actions_none_configured": "Действия еще не выбраны. Включите воспроизведение в браузере, настройте устройство Cast или скрипт выше, либо укажите цели в YAML под modal_play_actions.",
-    "modal.play_on": "Воспроизвести на",
-    "modal.play_on_client": "Воспроизвести на клиенте",
-    "modal.play_in_browser": "Воспроизвести в браузере",
-    "modal.cancel": "Отмена",
-    "editor.metadata_position": "Расположение метаданных",
-    "editor.metadata_below": "Снизу",
-    "editor.metadata_above": "Сверху",
-    "editor.sort_order": "Порядок сортировки",
-    "editor.sort_date_added_desc": "Дата добавления (Сначала новые)",
-    "editor.sort_date_added_asc": "Дата добавления (Сначала старые)",
-    "editor.sort_title_asc": "Название (А-Я)",
-    "editor.sort_title_desc": "Название (Я-А)",
-    "editor.sort_year_desc": "Год (Сначала новые)",
-    "editor.sort_year_asc": "Год (Сначала старые)",
-    "editor.sort_last_played_desc": "Последний просмотр (Сначала новые)",
-    "editor.sort_last_played_asc": "Последний просмотр (Сначала старые)",
-    "editor.enable_pagination": "Включить пагинацию",
-    "editor.show_pagination_dots": "Показывать точки пагинации",
-    "editor.filter_watch_status": "Фильтр просмотра",
-    "editor.filter_all": "Все",
-    "editor.filter_unwatched": "Непросмотренное",
-    "editor.filter_watched": "Просмотренное",
-    "editor.filter_favorites": "Фильтр избранного",
-    "editor.filter_new_items": "Фильтр новых элементов",
-    "editor.columns": "Столбцы",
-    "editor.rows": "Строки",
-    "editor.media_player": "Медиаплеер",
-    "editor.now_playing_sensor": "Медиаплеер",
-    "editor.auto": "Авто",
-    "editor.show_search": "Показывать панель поиска",
-    "editor.show_controls": "Показывать управление воспроизведением",
-    "editor.horizontal_alignment": "Выравнивание карусели",
-    "editor.alignment_center": "По центру",
-    "editor.alignment_left": "Слева",
-    "editor.subtitles": "Субтитры Cast",
-    "editor.subtitles_auto": "Авто (Профиль пользователя Jellyfin)",
-    "editor.subtitles_none": "Нет (Отключено)",
-    "editor.subtitles_forced_only": "Только принудительные",
-    "editor.subtitles_custom": "Пользовательский список языков",
-    "editor.subtitle_languages": "Приоритет субтитров Cast (напр. sl, en)",
-    "editor.idle_section_title": "Заставка библиотеки (при простое)",
-    "editor.idle_backdrop_cycle": "Показывать библиотеку при простое",
-    "editor.idle_cycle_interval": "Интервал смены (секунды)",
-    "editor.idle_display_mode": "Стиль отображения",
-    "editor.idle_display_mode_backdrop": "Полноэкранный фон (Заставка)",
-    "editor.idle_display_mode_card": "Вид карточки (Постер + Фон)",
-    "editor.playing_display_mode": "Стиль отображения воспроизведения",
-    "editor.playing_display_mode_card": "Вид карточки (Постер + Детали)",
-    "editor.playing_display_mode_full_art": "Полноэкранный арт (Кинематографичный герой)",
-    "editor.playing_artwork_source": "Изображение арта воспроизведения",
-    "editor.playing_artwork_source_backdrop": "Фон фанарта",
-    "editor.playing_artwork_source_poster": "Постер",
-    "editor.playing_artwork_fit": "Масштабирование изображения",
-    "editor.playing_artwork_fit_cover": "Заполнить (По размеру карточки)",
-    "editor.playing_artwork_fit_contain": "Вместить (Все изображение)",
-    "editor.idle_media_type": "Типы медиа для показа",
-    "editor.idle_content_source": "Контент в режиме ожидания",
-    "editor.idle_source_random": "Случайные медиа",
-    "editor.idle_source_recent": "Недавно добавленные",
-    "editor.idle_source_latest_movie": "Последний добавленный фильм",
-    "editor.idle_source_latest_episode": "Последняя добавленная серия",
-    "editor.idle_source_latest_both": "Чередовать фильм и серию",
-    "editor.idle_recent_limit": "Количество недавних элементов",
-    "card.latest_movie_badge": "ПОСЛЕДНИЙ ФИЛЬМ",
-    "card.latest_episode_badge": "ПОСЛЕДНЯЯ СЕРИЯ",
-    "card.latest_series_badge": "ПОСЛЕДНИЙ СЕРИАЛ",
-    "idle.spotlight": "В ЦЕНТРЕ ВНИМАНИЯ",
-    "idle.discover": "ОБЗОР",
-    "search.placeholder_title": "Поиск по названию",
-    "search.placeholder_genre": "Жанр",
-    "search.all_genres": "Все жанры"
-  }
-};
-function d(e, t, i) {
-  if (!t) return i || "";
-  const o = (e || "en").split("-")[0].toLowerCase();
-  return nt[o]?.[t] ? nt[o][t] : nt.en?.[t] ? nt.en[t] : i !== void 0 ? i : "";
-}
-function Fi(e) {
+`;
+function Ji(e) {
   if (e?.power_entity)
     return e.power_entity;
   const t = e?.entity;
   if (t && !t.startsWith("sensor.") && !t.startsWith("binary_sensor."))
     return t;
 }
-function xt(e, t, i) {
+function kt(e, t, i) {
   if (!t || !e || !e.states)
     return { isAvailable: !1, isStateless: !1, isOn: !1 };
   const o = e.states[t];
@@ -5769,9 +6204,9 @@ function xt(e, t, i) {
     entityId: t
   };
 }
-async function Bi(e, t, i) {
+async function Yi(e, t, i) {
   if (!e || !t) return;
-  const o = t.split(".")[0], s = xt(e, t, i);
+  const o = t.split(".")[0], s = kt(e, t, i);
   try {
     if (o === "script")
       await e.callService("script", "turn_on", { entity_id: t });
@@ -5797,7 +6232,7 @@ async function Bi(e, t, i) {
     console.error(`[JellyHA] Failed to call power action for ${t}:`, a);
   }
 }
-function Hi(e) {
+function Gi(e) {
   try {
     if (typeof localStorage < "u") {
       const t = localStorage.getItem(`jellyha_volume_${e}`);
@@ -5816,7 +6251,7 @@ function si(e, t) {
   } catch {
   }
 }
-function kt(e, t, i, o) {
+function $t(e, t, i, o) {
   const s = t || i;
   if (!s || !e || !e.states || !e.states[s])
     return {
@@ -5838,7 +6273,7 @@ function kt(e, t, i, o) {
       isNaN(m) || (n = m > 1 ? m / 100 : m);
     }
   }
-  n === void 0 && typeof o == "number" && (n = o / 100), n === void 0 && (n = Hi(s));
+  n === void 0 && typeof o == "number" && (n = o / 100), n === void 0 && (n = Gi(s));
   const c = typeof n == "number" ? Math.max(0, Math.min(1, n)) : 0, p = Math.round(c * 100);
   n !== void 0 && si(s, c);
   const u = !!r.is_volume_muted;
@@ -5864,15 +6299,15 @@ async function ri(e, t, i) {
     console.error(`[JellyHA] Failed to set volume level for ${t}:`, a);
   }
 }
-async function qi(e, t, i, o) {
+async function Xi(e, t, i, o) {
   if (!e || !t || !e.states[t]) return 0;
   e.states[t];
   let s;
-  typeof o == "number" ? s = o : s = kt(e, t).volumeLevel;
+  typeof o == "number" ? s = o : s = $t(e, t).volumeLevel;
   const a = Math.max(0, Math.min(1, s + i));
   return await ri(e, t, a), a;
 }
-async function Vi(e, t) {
+async function Ki(e, t) {
   if (!e || !t || !e.states[t]) return;
   const o = !!e.states[t].attributes.is_volume_muted, s = t.split(".")[0];
   try {
@@ -5884,7 +6319,7 @@ async function Vi(e, t) {
     console.error(`[JellyHA] Failed to toggle mute for ${t}:`, a);
   }
 }
-function Wi(e) {
+function Zi(e) {
   if (!e || typeof e != "string") return "";
   if (e.startsWith("sensor."))
     return e.replace(/_now_playing.*$/, "");
@@ -5895,32 +6330,32 @@ function Wi(e) {
   }
   return "";
 }
-function yt(e) {
+function vt(e) {
   return e ? String(e).replace(/-/g, "").toLowerCase() : "";
 }
 function he(e, t) {
   return !e || !t ? !1 : e.trim().toLowerCase() === t.trim().toLowerCase();
 }
-function Vt(e, t) {
+function Wt(e, t) {
   if (!e || !t) return !1;
   const i = e.trim().toLowerCase(), o = t.trim().toLowerCase();
   return i === o || i.endsWith(` - ${o}`) || i.endsWith(`: ${o}`) || i.includes(` - ${o}`);
 }
-function Wt(e, t, i) {
+function Jt(e, t, i) {
   if (!e || !t?.states) return null;
   const o = [];
   i?.default_cast_device && !o.includes(i.default_cast_device) && o.push(i.default_cast_device), i?.default_client_device && !o.includes(i.default_client_device) && o.push(i.default_client_device);
   for (const u of Object.keys(t.states))
     u.startsWith("media_player.jellyha_") && !u.includes("_library_browser") && !u.endsWith("_browser") && !o.includes(u) && o.push(u);
   let s = null;
-  const a = yt(e.id), r = (e.type || "").toLowerCase(), n = r === "episode" || !!(e.series_name && e.name && e.series_name !== e.name && r !== "series"), c = r === "series", p = r === "season";
+  const a = vt(e.id), r = (e.type || "").toLowerCase(), n = r === "episode" || !!(e.series_name && e.name && e.series_name !== e.name && r !== "series"), c = r === "series", p = r === "season";
   for (const u of o) {
     const _ = t.states[u];
     if (!_) continue;
     const g = _.state;
     if (g !== "playing" && g !== "paused" && g !== "buffering")
       continue;
-    const m = _.attributes?.media_title || _.attributes?.title, b = _.attributes?.media_series_title || _.attributes?.series_title, y = _.attributes?.item_id || _.attributes?.media_content_id, x = _.attributes?.series_id || _.attributes?.media_series_id, v = _.attributes?.media_season ?? _.attributes?.season, k = _.attributes?.media_episode ?? _.attributes?.episode, $ = yt(y), T = yt(x);
+    const m = _.attributes?.media_title || _.attributes?.title, b = _.attributes?.media_series_title || _.attributes?.series_title, y = _.attributes?.item_id || _.attributes?.media_content_id, x = _.attributes?.series_id || _.attributes?.media_series_id, v = _.attributes?.media_season ?? _.attributes?.season, k = _.attributes?.media_episode ?? _.attributes?.episode, $ = vt(y), T = vt(x);
     let w = !1;
     if ($ && a && $ === a)
       w = !0;
@@ -5928,7 +6363,7 @@ function Wt(e, t, i) {
       if ($ && a && $ !== a)
         w = !1;
       else {
-        const P = !e.series_name || !b || he(e.series_name, b), S = !!(e.name && (he(m, e.name) || Vt(m, e.name))), L = e.season != null && e.episode != null && v != null && k != null && Number(e.season) === Number(v) && Number(e.episode) === Number(k);
+        const P = !e.series_name || !b || he(e.series_name, b), S = !!(e.name && (he(m, e.name) || Wt(m, e.name))), L = e.season != null && e.episode != null && v != null && k != null && Number(e.season) === Number(v) && Number(e.episode) === Number(k);
         !(e.season != null && v != null && Number(e.season) !== Number(v) || e.episode != null && k != null && Number(e.episode) !== Number(k)) && P && (S || L) && (w = !0);
       }
     else if (c) {
@@ -5938,7 +6373,7 @@ function Wt(e, t, i) {
       const P = !e.series_name || !b || he(e.series_name, b), S = e.season != null && v != null && Number(e.season) === Number(v), L = !!(e.name && he(m, e.name));
       P && (S || L) && (w = !0);
     } else
-      e.name && (m || b) && (w = !!(m && (he(m, e.name) || Vt(m, e.name)) || b && he(b, e.name)));
+      e.name && (m || b) && (w = !!(m && (he(m, e.name) || Wt(m, e.name)) || b && he(b, e.name)));
     if (w) {
       const P = {
         entityId: u,
@@ -5952,7 +6387,7 @@ function Wt(e, t, i) {
   }
   return s;
 }
-function Jt(e, t) {
+function Yt(e, t) {
   const i = [];
   if (t?.default_cast_device && i.push(t.default_cast_device), t?.default_client_device && !i.includes(t.default_client_device) && i.push(t.default_client_device), e?.states) {
     for (const o of Object.keys(e.states))
@@ -5963,30 +6398,15 @@ function Jt(e, t) {
   }
   return i;
 }
-async function Ji(e, t, i) {
+async function Qi(e, t, i) {
   if (!e || !t) return;
   const a = !!((e.states?.[t]?.attributes?.supported_features || 0) & 256);
   t.startsWith("media_player.jellyha_") || !!(i?.default_client_device && t === i.default_client_device) || !a ? await e.callService("media_player", "media_stop", { entity_id: t }) : await e.callService("media_player", "turn_off", { entity_id: t });
 }
-function _t(e) {
-  if (!e || typeof e != "string") return !1;
-  const t = e.trim();
-  if (/^vnd\.youtube:[a-zA-Z0-9_-]{5,20}$/i.test(t))
-    return !0;
-  try {
-    const i = new URL(t);
-    return i.protocol === "https:" || i.protocol === "http:";
-  } catch {
-    return !1;
-  }
-}
-function re(e, t = "_blank") {
-  return _t(e) ? typeof window > "u" || typeof window.open != "function" ? null : window.open(e.trim(), t, "noopener,noreferrer") : (console.warn("Blocked opening unsafe URL:", e), null);
-}
-var Yi = Object.defineProperty, Gi = Object.getOwnPropertyDescriptor, M = (e, t, i, o) => {
-  for (var s = o > 1 ? void 0 : o ? Gi(t, i) : t, a = e.length - 1, r; a >= 0; a--)
+var ea = Object.defineProperty, ta = Object.getOwnPropertyDescriptor, M = (e, t, i, o) => {
+  for (var s = o > 1 ? void 0 : o ? ta(t, i) : t, a = e.length - 1, r; a >= 0; a--)
     (r = e[a]) && (s = (o ? r(t, i, s) : r(s)) || s);
-  return o && s && Yi(t, i, s), s;
+  return o && s && ea(t, i, s), s;
 };
 let I = class extends X {
   constructor() {
@@ -6103,7 +6523,7 @@ let I = class extends X {
             composed: !0
           }));
         }
-      } else (e.type === "browser" || e.type === "play-browser") && (this.closeDialog(), await wt({
+      } else (e.type === "browser" || e.type === "play-browser") && (this.closeDialog(), await xt({
         hass: this.hass,
         item: t,
         configEntryId: t.config_entry_id || this._item?.config_entry_id,
@@ -6293,7 +6713,7 @@ let I = class extends X {
   }
   updated() {
     if (this._portalContainer) {
-      ut(this._renderDialogContent(), this._portalContainer);
+      _t(this._renderDialogContent(), this._portalContainer);
       const e = this._portalContainer.querySelector(".jellyha-modal-surface");
       e && (e.removeEventListener("touchstart", this._handleModalTouchStart), e.removeEventListener("touchmove", this._handleModalTouchMove), e.removeEventListener("touchend", this._handleModalTouchEnd), e.addEventListener("touchstart", this._handleModalTouchStart, { passive: !0 }), e.addEventListener("touchmove", this._handleModalTouchMove, { passive: !1 }), e.addEventListener("touchend", this._handleModalTouchEnd, { passive: !0 }));
     }
@@ -7752,7 +8172,7 @@ let I = class extends X {
       const t = this.hass?.locale?.language || this.hass?.language || "en";
       return d(t, "modal.play_in_browser") || "Play in Browser";
     }
-    return Me(this.hass, e.service);
+    return ze(this.hass, e.service);
   }
   _renderPrimaryPlayButton(e) {
     if (this._playTargets.length === 0) return h;
@@ -7873,11 +8293,11 @@ let I = class extends X {
         const r = a.pathname === "/" ? "" : a.pathname;
         r && !s.pathname.startsWith(r) && (s.pathname = r + s.pathname);
         const n = s.toString();
-        return _t(n) ? n : void 0;
+        return gt(n) ? n : void 0;
       } catch (s) {
         console.warn("JellyHA: Failed to parse URLs to inject external URL override", s);
       }
-    return _t(i) ? i : void 0;
+    return gt(i) ? i : void 0;
   }
   _openExternalUrl(e) {
     const t = e || this._getJellyfinUrl();
@@ -7974,419 +8394,12 @@ M([
 I = M([
   _e("jellyha-item-details-modal")
 ], I);
-var Xi = Object.defineProperty, Ki = Object.getOwnPropertyDescriptor, ne = (e, t, i, o) => {
-  for (var s = o > 1 ? void 0 : o ? Ki(t, i) : t, a = e.length - 1, r; a >= 0; a--)
+var ia = Object.defineProperty, aa = Object.getOwnPropertyDescriptor, At = (e, t, i, o) => {
+  for (var s = o > 1 ? void 0 : o ? aa(t, i) : t, a = e.length - 1, r; a >= 0; a--)
     (r = e[a]) && (s = (o ? r(t, i, s) : r(s)) || s);
-  return o && s && Xi(t, i, s), s;
+  return o && s && ia(t, i, s), s;
 };
-function Zi(e, t) {
-  return e.filter((i) => {
-    if (t.unwatchedOnly && i.is_played === !0)
-      return !1;
-    if (t.maxRuntime > 0) {
-      const o = i.runtime_minutes ?? 0;
-      if (o <= 0 || o > t.maxRuntime)
-        return !1;
-    }
-    return !(t.minRating > 0 && (i.rating ?? i.community_rating ?? 0) < t.minRating || t.genre && (!i.genres || !i.genres.includes(t.genre)));
-  });
-}
-function Qi(e, t, i = Math.random) {
-  if (!e.length)
-    return { item: null, seenIds: /* @__PURE__ */ new Set() };
-  let o = e.filter((n) => !t.has(n.id));
-  const s = new Set(t);
-  o.length === 0 && (s.clear(), o = e);
-  const a = Math.min(o.length - 1, Math.floor(i() * o.length)), r = o[a];
-  return s.add(r.id), { item: r, seenIds: s };
-}
-let te = class extends X {
-  constructor() {
-    super(...arguments), this.lang = "en", this._open = !1, this._allItems = [], this._playTargets = [], this._filters = {
-      unwatchedOnly: !0,
-      maxRuntime: 0,
-      minRating: 0,
-      genre: ""
-    }, this._currentItem = null, this._poolSize = 0, this._spinning = !1, this._seenIds = /* @__PURE__ */ new Set(), this._spinTimer = null;
-  }
-  open(e, t = []) {
-    this._allItems = e, this._playTargets = t, this._seenIds.clear(), this._open = !0, this._spin();
-  }
-  close() {
-    this._open = !1, this._spinTimer !== null && (window.clearTimeout(this._spinTimer), this._spinTimer = null);
-  }
-  _getAvailableGenres() {
-    const e = /* @__PURE__ */ new Set();
-    for (const t of this._allItems)
-      for (const i of t.genres || [])
-        i && e.add(i);
-    return Array.from(e).sort((t, i) => t.localeCompare(i));
-  }
-  _updateFilters(e) {
-    this._filters = { ...this._filters, ...e }, this._seenIds.clear(), this._spin();
-  }
-  _spin() {
-    const e = Zi(this._allItems, this._filters);
-    this._poolSize = e.length;
-    const { item: t, seenIds: i } = Qi(e, this._seenIds);
-    this._seenIds = i, this._spinning = !0, this._currentItem = t, this._spinTimer !== null && window.clearTimeout(this._spinTimer), this._spinTimer = window.setTimeout(() => {
-      this._spinning = !1, this._spinTimer = null;
-    }, 150);
-  }
-  _handleDetails() {
-    if (!this._currentItem) return;
-    const e = this._currentItem;
-    this.close(), this.dispatchEvent(
-      new CustomEvent("roulette-details", {
-        detail: { item: e },
-        bubbles: !0,
-        composed: !0
-      })
-    );
-  }
-  _handlePlay() {
-    if (!this._currentItem) return;
-    const e = this._currentItem;
-    this.close(), this.dispatchEvent(
-      new CustomEvent("roulette-play", {
-        detail: { item: e },
-        bubbles: !0,
-        composed: !0
-      })
-    );
-  }
-  render() {
-    if (!this._open) return h;
-    const e = this._getAvailableGenres(), t = this._currentItem, i = t?.poster_url && (t.poster_url.startsWith("/") || _t(t.poster_url)) ? t.poster_url : "", o = t ? t.rating ?? t.community_rating : void 0, s = t && (t.description || t.overview) || "";
-    return l`
-      <div class="backdrop" @click=${(a) => {
-      a.target === a.currentTarget && this.close();
-    }}>
-        <div class="dialog" role="dialog" aria-modal="true" aria-label="${d(this.lang, "roulette.title") || "Surprise Me"}">
-          <div class="header">
-            <h3 class="title">
-              <ha-icon icon="mdi:dice-multiple"></ha-icon>
-              <span>${d(this.lang, "roulette.title") || "Surprise Me"}</span>
-            </h3>
-            <button class="close-btn" @click=${this.close} aria-label="Close">
-              <ha-icon icon="mdi:close"></ha-icon>
-            </button>
-          </div>
-
-          <div class="filters">
-            <button
-              class="chip ${this._filters.unwatchedOnly ? "active" : ""}"
-              @click=${() => this._updateFilters({ unwatchedOnly: !this._filters.unwatchedOnly })}
-            >
-              ${d(this.lang, "roulette.unwatched") || "Unwatched"}
-            </button>
-            <button
-              class="chip ${this._filters.maxRuntime === 90 ? "active" : ""}"
-              @click=${() => this._updateFilters({ maxRuntime: this._filters.maxRuntime === 90 ? 0 : 90 })}
-            >
-              &lt; 90m
-            </button>
-            <button
-              class="chip ${this._filters.maxRuntime === 120 ? "active" : ""}"
-              @click=${() => this._updateFilters({ maxRuntime: this._filters.maxRuntime === 120 ? 0 : 120 })}
-            >
-              &lt; 120m
-            </button>
-            <button
-              class="chip ${this._filters.minRating === 7 ? "active" : ""}"
-              @click=${() => this._updateFilters({ minRating: this._filters.minRating === 7 ? 0 : 7 })}
-            >
-              ★ 7+
-            </button>
-            <button
-              class="chip ${this._filters.minRating === 8 ? "active" : ""}"
-              @click=${() => this._updateFilters({ minRating: this._filters.minRating === 8 ? 0 : 8 })}
-            >
-              ★ 8+
-            </button>
-            ${e.length > 0 ? l`
-                  <select
-                    class="genre-select"
-                    .value=${this._filters.genre}
-                    @change=${(a) => this._updateFilters({ genre: a.target.value })}
-                  >
-                    <option value="">${d(this.lang, "roulette.all_genres") || "All Genres"}</option>
-                    ${e.map((a) => l`<option value=${a}>${a}</option>`)}
-                  </select>
-                ` : h}
-          </div>
-
-          <div class="pool-count">
-            ${this._poolSize > 0 ? `${this._poolSize} ${d(this.lang, "roulette.matching") || "matching items"}` : d(this.lang, "roulette.no_matches") || "No items match these filters"}
-          </div>
-
-          ${t ? l`
-                <div class="result ${this._spinning ? "spinning" : ""}">
-                  ${i ? l`<img class="poster" src=${i} alt=${t.name} />` : h}
-                  <div class="meta">
-                    <div class="item-title">${t.name}</div>
-                    <div class="badges">
-                      ${t.year ? l`<span>${t.year}</span>` : h}
-                      ${t.runtime_minutes ? l`<span>• ${t.runtime_minutes}m</span>` : h}
-                      ${o ? l`<span>• ★ ${Number(o).toFixed(1)}</span>` : h}
-                      ${t.genres?.length ? l`<span>• ${t.genres.slice(0, 2).join(", ")}</span>` : h}
-                    </div>
-                    ${s ? l`<p class="overview">${s}</p>` : h}
-                  </div>
-                </div>
-              ` : l`
-                <div class="empty">
-                  ${d(this.lang, "roulette.empty_hint") || "Try loosening one of the filters above to find something to watch."}
-                </div>
-              `}
-
-          <div class="actions">
-            <button class="btn" ?disabled=${this._poolSize === 0} @click=${this._spin}>
-              <ha-icon icon="mdi:dice-multiple"></ha-icon>
-              <span>${d(this.lang, "roulette.reroll") || "Reroll"}</span>
-            </button>
-            <button class="btn" ?disabled=${!t} @click=${this._handleDetails}>
-              <ha-icon icon="mdi:information-outline"></ha-icon>
-              <span>${d(this.lang, "roulette.details") || "Details"}</span>
-            </button>
-            ${this._playTargets.length > 0 ? l`
-                  <button class="btn primary" ?disabled=${!t} @click=${this._handlePlay}>
-                    <ha-icon icon="mdi:play"></ha-icon>
-                    <span>${d(this.lang, "roulette.play") || "Play"}</span>
-                  </button>
-                ` : h}
-          </div>
-        </div>
-      </div>
-    `;
-  }
-};
-te.styles = xe`
-    :host {
-      display: block;
-    }
-    .backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 999;
-      background: rgba(0, 0, 0, 0.72);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      animation: fadeIn 0.18s ease-out;
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
-    .dialog {
-      width: 100%;
-      max-width: 520px;
-      max-height: 90vh;
-      overflow-y: auto;
-      background: var(--ha-card-background, var(--card-background-color, #1c1c1e));
-      color: var(--primary-text-color, #fff);
-      border-radius: 16px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
-      padding: 20px;
-      box-sizing: border-box;
-    }
-    .header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-    }
-    .title {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 1.15rem;
-      font-weight: 600;
-      margin: 0;
-    }
-    .close-btn {
-      background: transparent;
-      border: none;
-      color: var(--secondary-text-color, #aaa);
-      cursor: pointer;
-      padding: 6px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .close-btn:hover {
-      background: rgba(255, 255, 255, 0.1);
-      color: var(--primary-text-color, #fff);
-    }
-    .filters {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 16px;
-      align-items: center;
-    }
-    .chip {
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--primary-text-color, #fff);
-      border-radius: 999px;
-      padding: 5px 12px;
-      font-size: 0.8rem;
-      cursor: pointer;
-      transition: background 0.15s, border-color 0.15s;
-    }
-    .chip.active {
-      background: var(--primary-color, #03a9f4);
-      border-color: var(--primary-color, #03a9f4);
-      color: #fff;
-      font-weight: 600;
-    }
-    .genre-select {
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--primary-text-color, #fff);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 999px;
-      padding: 5px 12px;
-      font-size: 0.8rem;
-      cursor: pointer;
-    }
-    .genre-select option {
-      background: #1c1c1e;
-      color: #fff;
-    }
-    .pool-count {
-      font-size: 0.78rem;
-      color: var(--secondary-text-color, #999);
-      margin-bottom: 12px;
-    }
-    .result {
-      display: flex;
-      gap: 16px;
-      align-items: flex-start;
-      padding: 12px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      margin-bottom: 16px;
-      transition: opacity 0.15s ease, transform 0.15s ease;
-    }
-    .result.spinning {
-      opacity: 0.45;
-      transform: scale(0.98);
-    }
-    .poster {
-      width: 110px;
-      aspect-ratio: 2 / 3;
-      object-fit: cover;
-      border-radius: 8px;
-      flex-shrink: 0;
-      background: rgba(255, 255, 255, 0.08);
-    }
-    .meta {
-      flex: 1;
-      min-width: 0;
-    }
-    .item-title {
-      font-size: 1.05rem;
-      font-weight: 600;
-      margin: 0 0 6px;
-      line-height: 1.25;
-    }
-    .badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      font-size: 0.78rem;
-      color: var(--secondary-text-color, #bbb);
-      margin-bottom: 8px;
-    }
-    .overview {
-      font-size: 0.84rem;
-      line-height: 1.4;
-      color: var(--secondary-text-color, #ccc);
-      display: -webkit-box;
-      -webkit-line-clamp: 4;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-      margin: 0;
-    }
-    .empty {
-      text-align: center;
-      padding: 28px 12px;
-      color: var(--secondary-text-color, #aaa);
-      font-size: 0.9rem;
-    }
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: flex-end;
-    }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--primary-text-color, #fff);
-      border-radius: 10px;
-      padding: 9px 14px;
-      font-size: 0.86rem;
-      font-weight: 500;
-      cursor: pointer;
-    }
-    .btn:hover {
-      background: rgba(255, 255, 255, 0.14);
-    }
-    .btn.primary {
-      background: var(--primary-color, #03a9f4);
-      border-color: var(--primary-color, #03a9f4);
-      color: #fff;
-    }
-    .btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-  `;
-ne([
-  W({ type: String })
-], te.prototype, "lang", 2);
-ne([
-  f()
-], te.prototype, "_open", 2);
-ne([
-  f()
-], te.prototype, "_allItems", 2);
-ne([
-  f()
-], te.prototype, "_playTargets", 2);
-ne([
-  f()
-], te.prototype, "_filters", 2);
-ne([
-  f()
-], te.prototype, "_currentItem", 2);
-ne([
-  f()
-], te.prototype, "_poolSize", 2);
-ne([
-  f()
-], te.prototype, "_spinning", 2);
-te = ne([
-  _e("jellyha-roulette-modal")
-], te);
-var ea = Object.defineProperty, ta = Object.getOwnPropertyDescriptor, It = (e, t, i, o) => {
-  for (var s = o > 1 ? void 0 : o ? ta(t, i) : t, a = e.length - 1, r; a >= 0; a--)
-    (r = e[a]) && (s = (o ? r(t, i, s) : r(s)) || s);
-  return o && s && ea(t, i, s), s;
-};
-function vt(e, t, i) {
+function wt(e, t, i) {
   const o = new CustomEvent(t, {
     bubbles: !0,
     composed: !0,
@@ -8394,7 +8407,7 @@ function vt(e, t, i) {
   });
   e.dispatchEvent(o);
 }
-let Ze = class extends X {
+let Qe = class extends X {
   constructor() {
     super(...arguments), this._filterCastDevices = (e) => {
       const t = e?.entity_id;
@@ -9292,7 +9305,7 @@ let Ze = class extends X {
         o.modal_play_actions = o.modal_play_actions.filter(
           (s) => s.type !== "browser" && s.type !== "play-browser"
         );
-    this._config = o, vt(this, "config-changed", { config: o });
+    this._config = o, wt(this, "config-changed", { config: o });
   }
   _showTitleChanged(e) {
     const t = e.target;
@@ -9399,7 +9412,7 @@ let Ze = class extends X {
         const a = this._config.modal_service || (this._config.click_action === "call-service" ? this._config.click_service || this._config.service : void 0) || (this._config.hold_action === "call-service" ? this._config.hold_service : void 0) || (this._config.double_tap_action === "call-service" ? this._config.double_tap_service : void 0) || this._config.click_service || this._config.service;
         a && s.push({
           type: "script",
-          name: Me(this.hass, a),
+          name: ze(this.hass, a),
           service: a,
           icon: "mdi:play"
         }), s.length > 0 && (o.modal_play_actions = s);
@@ -9416,16 +9429,16 @@ let Ze = class extends X {
         ];
       }
     }
-    this._config = o, vt(this, "config-changed", { config: o });
+    this._config = o, wt(this, "config-changed", { config: o });
   }
   _updateConfig(e, t) {
     if (!this._config)
       return;
     const i = { ...this._config, [e]: t };
-    this._config = i, vt(this, "config-changed", { config: i });
+    this._config = i, wt(this, "config-changed", { config: i });
   }
 };
-Ze.styles = xe`
+Qe.styles = xe`
     .form-row {
       margin-bottom: 16px;
     }
@@ -9527,22 +9540,22 @@ Ze.styles = xe`
       margin: 14px 0;
     }
   `;
-It([
+At([
   W({ attribute: !1 })
-], Ze.prototype, "hass", 2);
-It([
+], Qe.prototype, "hass", 2);
+At([
   f()
-], Ze.prototype, "_config", 2);
-Ze = It([
+], Qe.prototype, "_config", 2);
+Qe = At([
   _e("jellyha-library-editor")
-], Ze);
-const ze = /* @__PURE__ */ new Map(), ia = 100;
+], Qe);
+const De = /* @__PURE__ */ new Map(), oa = 100;
 function ni(e, t) {
-  if (ze.size >= ia) {
-    const i = ze.keys().next().value;
-    i && ze.delete(i);
+  if (De.size >= oa) {
+    const i = De.keys().next().value;
+    i && De.delete(i);
   }
-  ze.set(e, t);
+  De.set(e, t);
 }
 function li(e, t) {
   if (typeof document > "u") return null;
@@ -9572,9 +9585,9 @@ function li(e, t) {
     return null;
   }
 }
-function aa(e, t, i = "var(--primary-color)") {
+function sa(e, t, i = "var(--primary-color)") {
   if (!t) return null;
-  const o = ze.get(t);
+  const o = De.get(t);
   if (o) return o;
   if (!e || !e.complete || !e.naturalWidth) return null;
   const s = li(e, i);
@@ -9582,7 +9595,7 @@ function aa(e, t, i = "var(--primary-color)") {
 }
 function di(e, t, i = "var(--primary-color)") {
   if (!e) return null;
-  const o = ze.get(e);
+  const o = De.get(e);
   if (o)
     return o;
   if (typeof Image > "u" || typeof document > "u")
@@ -9595,10 +9608,10 @@ function di(e, t, i = "var(--primary-color)") {
     t(i);
   }, s.src = e, null;
 }
-var oa = Object.defineProperty, sa = Object.getOwnPropertyDescriptor, K = (e, t, i, o) => {
-  for (var s = o > 1 ? void 0 : o ? sa(t, i) : t, a = e.length - 1, r; a >= 0; a--)
+var ra = Object.defineProperty, na = Object.getOwnPropertyDescriptor, K = (e, t, i, o) => {
+  for (var s = o > 1 ? void 0 : o ? na(t, i) : t, a = e.length - 1, r; a >= 0; a--)
     (r = e[a]) && (s = (o ? r(t, i, s) : r(s)) || s);
-  return o && s && oa(t, i, s), s;
+  return o && s && ra(t, i, s), s;
 };
 let V = class extends X {
   constructor() {
@@ -9636,7 +9649,7 @@ let V = class extends X {
     const t = this._getPosterThumbUrl(e);
     if (!t || t === this._playingColorUrl) return;
     this._playingColorUrl = t, this._playingAccentColor = null;
-    const i = this.shadowRoot?.querySelector("img.poster"), o = aa(i, t);
+    const i = this.shadowRoot?.querySelector("img.poster"), o = sa(i, t);
     if (o) {
       this._playingAccentColor = o;
       return;
@@ -9653,7 +9666,7 @@ let V = class extends X {
     return !this.item || !this.config || !this.hass ? l`` : this.layout === "list" || this.layout === "featured-queue" ? this._renderListItem() : this.layout === "featured-hero" ? this._renderFeaturedHero() : this._renderMediaItem();
   }
   _renderListItem() {
-    const e = this.item, t = ct(e, this.config.new_badge_days || 0), i = this._getRating(e), o = this.config.show_media_type_badge !== !1, s = this._isItemPlaying(e), r = this.config.show_ratings !== !1 && this.config.show_rating !== !1 && i ? i.toFixed(1) : "", n = e.year ?? (e.date_added ? new Date(e.date_added).getFullYear() : void 0), c = this.config.show_year !== !1 && n ? String(n) : "", p = this._isRuntimeVisible() && e.runtime_minutes ? ve(e.runtime_minutes) : "", _ = this.config.show_date_added === !0 && e.date_added ? bt(e.date_added, this.hass?.locale?.language || this.hass?.language) : "", g = e.series_name && e.season != null && e.episode != null && !isNaN(Number(e.season)) && !isNaN(Number(e.episode)) ? `S${String(Number(e.season)).padStart(2, "0")}E${String(Number(e.episode)).padStart(2, "0")}` : e.type === "Movie" ? "MOVIE" : "SERIES", m = e.series_name ? "series" : e.type === "Movie" ? "movie" : "series", b = this.config.show_subtitle !== !1, y = e.type === "Episode" || !!(e.series_name && e.name !== e.series_name), x = b && y && e.series_name && e.name !== e.series_name ? e.series_name : "", v = this.config.show_genres !== !1 && e.genres && e.genres.length > 0 ? e.genres.slice(0, 3) : [], k = v.length > 0, $ = this.config.show_card_backdrop !== void 0 ? !!this.config.show_card_backdrop : this.config.featured_queue_backdrop !== !1, T = $ ? R(
+    const e = this.item, t = pt(e, this.config.new_badge_days || 0), i = this._getRating(e), o = this.config.show_media_type_badge !== !1, s = this._isItemPlaying(e), r = this.config.show_ratings !== !1 && this.config.show_rating !== !1 && i ? i.toFixed(1) : "", n = e.year ?? (e.date_added ? new Date(e.date_added).getFullYear() : void 0), c = this.config.show_year !== !1 && n ? String(n) : "", p = this._isRuntimeVisible() && e.runtime_minutes ? ve(e.runtime_minutes) : "", _ = this.config.show_date_added === !0 && e.date_added ? yt(e.date_added, this.hass?.locale?.language || this.hass?.language) : "", g = e.series_name && e.season != null && e.episode != null && !isNaN(Number(e.season)) && !isNaN(Number(e.episode)) ? `S${String(Number(e.season)).padStart(2, "0")}E${String(Number(e.episode)).padStart(2, "0")}` : e.type === "Movie" ? "MOVIE" : "SERIES", m = e.series_name ? "series" : e.type === "Movie" ? "movie" : "series", b = this.config.show_subtitle !== !1, y = e.type === "Episode" || !!(e.series_name && e.name !== e.series_name), x = b && y && e.series_name && e.name !== e.series_name ? e.series_name : "", v = this.config.show_genres !== !1 && e.genres && e.genres.length > 0 ? e.genres.slice(0, 3) : [], k = v.length > 0, $ = this.config.show_card_backdrop !== void 0 ? !!this.config.show_card_backdrop : this.config.featured_queue_backdrop !== !1, T = $ ? R(
       e.backdrop_url || (this.config.use_series_image && e.series_poster_url ? e.series_poster_url : e.poster_url),
       600
     ) : "", w = this.config.show_watched_status !== !1, P = w && e.is_played, S = w && e.type === "Series" && (e.unplayed_count || 0) > 0, G = (o || (t || P || S)) && !s, F = this.layout === "featured-queue" && (this.isCramped !== void 0 ? this.isCramped : !!this.classList?.contains("cramped") || (this.config.columns || 1) >= 3);
@@ -9766,7 +9779,7 @@ let V = class extends X {
     `;
   }
   _renderMediaItem() {
-    const e = this.item, t = ct(e, this.config.new_badge_days || 0), i = this._getRating(e), o = this.config.show_media_type_badge !== !1, s = this._isItemPlaying(e), a = this.config.show_year !== !1 && !!(e.year ?? (e.date_added ? new Date(e.date_added).getFullYear() : void 0)), r = !!(this.config.show_date_added && e.date_added), n = this.config.show_title !== !1, c = n || a || r;
+    const e = this.item, t = pt(e, this.config.new_badge_days || 0), i = this._getRating(e), o = this.config.show_media_type_badge !== !1, s = this._isItemPlaying(e), a = this.config.show_year !== !1 && !!(e.year ?? (e.date_added ? new Date(e.date_added).getFullYear() : void 0)), r = !!(this.config.show_date_added && e.date_added), n = this.config.show_title !== !1, c = n || a || r;
     return l`
       <div
         class="media-item ${s ? "playing" : ""}"
@@ -9848,7 +9861,7 @@ let V = class extends X {
           <div class="media-info-below">
             ${n ? l`<p class="media-title" title="${e.name}">${e.name}</p>` : h}
             ${a ? l`<p class="media-year">${e.year ?? new Date(e.date_added).getFullYear()}</p>` : h}
-            ${r ? l`<p class="media-date-added">${bt(e.date_added, this.hass?.locale?.language || this.hass?.language)}</p>` : h}
+            ${r ? l`<p class="media-date-added">${yt(e.date_added, this.hass?.locale?.language || this.hass?.language)}</p>` : h}
           </div>
         ` : h}
       </div>
@@ -9869,7 +9882,7 @@ let V = class extends X {
   _renderNowPlayingOverlay(e) {
     if (!this.config.show_now_playing)
       return h;
-    const t = Wt(e, this.hass, this.config);
+    const t = Jt(e, this.hass, this.config);
     if (!t)
       return h;
     const i = t.state === "paused", s = 2 * Math.PI * 18, a = s * (1 - this._longPressProgress);
@@ -9955,7 +9968,7 @@ let V = class extends X {
   }
   /* --- Helpers --- */
   _isItemPlaying(e) {
-    return !!Wt(e, this.hass, this.config);
+    return !!Jt(e, this.hass, this.config);
   }
   _getRating(e) {
     if (this.config.rating_source === "imdb" && e.rating_imdb) {
@@ -10066,7 +10079,7 @@ let V = class extends X {
     this.hass && (this._dispatchHaptic(), this.hass.callService("media_player", "media_play_pause", { entity_id: e }));
   }
   _handleStop(e) {
-    this.hass && (this._dispatchHaptic(), Ji(this.hass, e, this.config));
+    this.hass && (this._dispatchHaptic(), Qi(this.hass, e, this.config));
   }
   _startLongPress(e) {
     this._longPressRaf && (cancelAnimationFrame(this._longPressRaf), this._longPressRaf = null), this._longPressConsumed = !1;
@@ -10121,7 +10134,7 @@ let V = class extends X {
       const v = new Date(e.date_added);
       isNaN(v.getFullYear()) || (n = v.getFullYear());
     }
-    const c = i && n ? String(n) : "", p = o && e.runtime_minutes ? ve(e.runtime_minutes) : "", u = s && e.date_added ? bt(e.date_added, this.hass?.locale?.language || this.hass?.language) : "", _ = a && t && !this._isItemPlaying(e) ? t.toFixed(1) : "", g = r && e.genres && e.genres.length > 0 ? e.genres.slice(0, 2) : [], m = g.length > 0, b = [];
+    const c = i && n ? String(n) : "", p = o && e.runtime_minutes ? ve(e.runtime_minutes) : "", u = s && e.date_added ? yt(e.date_added, this.hass?.locale?.language || this.hass?.language) : "", _ = a && t && !this._isItemPlaying(e) ? t.toFixed(1) : "", g = r && e.genres && e.genres.length > 0 ? e.genres.slice(0, 2) : [], m = g.length > 0, b = [];
     c && b.push({ text: c, className: "meta-year" }), p && b.push({ text: p, className: "meta-runtime" }), u && b.push({ text: u, className: "meta-date-added" });
     const y = b.length > 0, x = !!_ || m;
     return !y && !x ? h : l`
@@ -10153,7 +10166,7 @@ let V = class extends X {
     return e === "series" && t === "series" ? !1 : this.config?.show_runtime !== !1;
   }
   _renderFeaturedHero() {
-    const e = this.item, t = ct(e, this.config.new_badge_days || 0), i = this._getRating(e), o = this.config.show_media_type_badge !== !1, s = this._isItemPlaying(e), a = this.config.show_title !== !1;
+    const e = this.item, t = pt(e, this.config.new_badge_days || 0), i = this._getRating(e), o = this.config.show_media_type_badge !== !1, s = this._isItemPlaying(e), a = this.config.show_title !== !1;
     return l`
       <div
         class="media-item featured-hero ${s ? "playing" : ""}"
@@ -10261,14 +10274,14 @@ K([
 V = K([
   _e("jellyha-media-item")
 ], V);
-var ra = Object.defineProperty, na = Object.getOwnPropertyDescriptor, z = (e, t, i, o) => {
-  for (var s = o > 1 ? void 0 : o ? na(t, i) : t, a = e.length - 1, r; a >= 0; a--)
+var la = Object.defineProperty, da = Object.getOwnPropertyDescriptor, z = (e, t, i, o) => {
+  for (var s = o > 1 ? void 0 : o ? da(t, i) : t, a = e.length - 1, r; a >= 0; a--)
     (r = e[a]) && (s = (o ? r(t, i, s) : r(s)) || s);
-  return o && s && ra(t, i, s), s;
+  return o && s && la(t, i, s), s;
 };
-const la = "1.8.6";
+const ca = "1.8.6";
 console.info(
-  `%c JELLYHA-LIBRARY-CARD %c v${la} `,
+  `%c JELLYHA-LIBRARY-CARD %c v${ca} `,
   "color: white; background: #00a4dc; font-weight: bold;",
   "color: #00a4dc; background: white; font-weight: bold;"
 );
@@ -10278,7 +10291,7 @@ typeof window < "u" && (window.customCards = window.customCards || [], window.cu
   description: "Display media from Jellyfin",
   preview: !0
 }));
-const Yt = {
+const Gt = {
   title: "",
   layout: "carousel",
   media_type: "both",
@@ -10319,7 +10332,7 @@ const Yt = {
   filter_newly_added: !1,
   sort_option: "date_added_desc"
 };
-function Ie(e, t, i) {
+function Ae(e, t, i) {
   const o = new CustomEvent(t, {
     bubbles: !0,
     composed: !0,
@@ -10327,7 +10340,7 @@ function Ie(e, t, i) {
   });
   e.dispatchEvent(o);
 }
-let A = class extends X {
+let E = class extends X {
   constructor() {
     super(), this._currentPage = 0, this._itemsPerPage = 5, this._pressStartTime = 0, this._isHoldActive = !1, this._rewindActive = !1, this._items = [], this._lastUpdate = "", this._searchQuery = "", this._searchGenre = "", this._touchStartX = 0, this._touchStartY = 0, this._isOverscrolling = !1, this._elasticAnchorX = 0, this._itemTouchStartX = 0, this._itemTouchStartY = 0, this._containerWidth = 0, this.LIST_ITEM_MIN_WIDTH = 300, this.FEATURED_QUEUE_ITEM_MIN_WIDTH = 200, this._effectiveListColumns = 1, this._isFeaturedCramped = !1, this._isSwiping = !1, this._autoSwipePaused = !1, this._lastFrameTime = 0, this._scrollAccumulator = 0, this._scrollProgress = 0, this._hasScrollableContent = !1, this.SCROLL_INDICATOR_DOTS = 5, this._handleMouseEnter = () => {
       this._autoSwipePaused = !0;
@@ -10339,37 +10352,6 @@ let A = class extends X {
       setTimeout(() => {
         this._autoSwipePaused = !1;
       }, 2e3);
-    }, this._handleRouletteDetails = (e) => {
-      const t = e.detail?.item;
-      t && this._showItemDetails(t);
-    }, this._handleRoulettePlay = (e) => {
-      const t = e.detail?.item;
-      if (!t) return;
-      const i = this._getEffectivePlayTargets();
-      if (i.length === 1) {
-        const o = i[0];
-        if (o.type === "cast" && o.device) {
-          this.hass.callService("jellyha", "play_on_chromecast", {
-            entity_id: o.device,
-            media_id: t.id,
-            ...this._config.entity ? { server_entity_id: this._config.entity } : {}
-          });
-          return;
-        }
-        if (o.type === "client" && o.device) {
-          this.hass.callService("jellyha", "play_on_client", {
-            entity_id: o.device,
-            media_id: t.id,
-            ...this._config.entity ? { server_entity_id: this._config.entity } : {}
-          });
-          return;
-        }
-        if (o.type === "browser" || o.type === "play-browser") {
-          wt(this.hass, t, this._config.entity);
-          return;
-        }
-      }
-      this._showItemDetails(t);
     }, this._handleItemDeleted = (e) => {
       const i = e.detail?.itemId;
       if (i && this._items && this._items.length > 0) {
@@ -10658,7 +10640,7 @@ let A = class extends X {
   setConfig(e) {
     if (!e.entity)
       throw new Error("Please define an entity");
-    this._config = { ...Yt, ...e }, this._containerWidth > 0 ? this._updateEffectiveListColumns(this._containerWidth) : this._effectiveListColumns = this._config.columns || 1;
+    this._config = { ...Gt, ...e }, this._containerWidth > 0 ? this._updateEffectiveListColumns(this._containerWidth) : this._effectiveListColumns = this._config.columns || 1;
   }
   /**
    * Return the card editor element
@@ -10672,7 +10654,7 @@ let A = class extends X {
   static getStubConfig() {
     return {
       entity: "sensor.jellyha_library",
-      ...Yt
+      ...Gt
     };
   }
   /**
@@ -10707,8 +10689,8 @@ let A = class extends X {
       const t = e.get("hass");
       if (t) {
         const i = t.states[this._config.entity], o = this.hass.states[this._config.entity], s = /* @__PURE__ */ new Set([
-          ...Jt(this.hass, this._config),
-          ...Jt(t, this._config)
+          ...Yt(this.hass, this._config),
+          ...Yt(t, this._config)
         ]);
         for (const a of s)
           if (t.states[a] !== this.hass.states[a])
@@ -10821,11 +10803,6 @@ let A = class extends X {
             </div>
         </div>
         <jellyha-item-details-modal .hass=${this.hass}></jellyha-item-details-modal>
-        <jellyha-roulette-modal
-          .lang=${this.hass?.locale?.language || this.hass?.language || "en"}
-          @roulette-details=${this._handleRouletteDetails}
-          @roulette-play=${this._handleRoulettePlay}
-        ></jellyha-roulette-modal>
       </ha-card>
     `;
   }
@@ -10840,7 +10817,7 @@ let A = class extends X {
     }
     this._searchGenre && (t = t.filter((a) => a.genres && a.genres.includes(this._searchGenre))), this._config.media_type === "movies" ? t = t.filter((a) => a.type === "Movie") : this._config.media_type === "series" ? this._config.tv_content === "episodes" ? t = t.filter((a) => a.type === "Episode") : t = t.filter((a) => a.type === "Series") : this._config.media_type === "both" || !this._config.media_type ? this._config.tv_content === "episodes" ? t = t.filter((a) => a.type === "Movie" || a.type === "Episode") : t = t.filter((a) => a.type !== "Episode") : this._config.media_type, this._config.filter_favorites && (t = t.filter((a) => a.is_favorite === !0));
     const i = this._config.status_filter || "all";
-    if (i === "unwatched" ? t = t.filter((a) => !a.is_played) : i === "watched" && (t = t.filter((a) => a.is_played === !0)), this._config.filter_newly_added && (t = t.filter((a) => ct(a, this._config.new_badge_days || 0))), this._config.media_type === "next_up") {
+    if (i === "unwatched" ? t = t.filter((a) => !a.is_played) : i === "watched" && (t = t.filter((a) => a.is_played === !0)), this._config.filter_newly_added && (t = t.filter((a) => pt(a, this._config.new_badge_days || 0))), this._config.media_type === "next_up") {
       const a = this._config.max_pages;
       if (a != null && a > 0) {
         const r = this._getEffectiveItemsPerPage() * a;
@@ -11139,7 +11116,7 @@ let A = class extends X {
         this._showItemDetails(e);
         break;
       case "trailer":
-        e.trailer_url ? re(e.trailer_url, "_blank") : Ie(this, "hass-notification", {
+        e.trailer_url ? re(e.trailer_url, "_blank") : Ae(this, "hass-notification", {
           message: d(this.hass.locale?.language || this.hass.language, "no_trailer")
         });
         break;
@@ -11153,7 +11130,7 @@ let A = class extends X {
   }
   _playInBrowser(e, t = "click") {
     let i = this._config.subtitle_mode, o = this._config.subtitle_language;
-    t === "click" ? (this._config.click_subtitle_mode && (i = this._config.click_subtitle_mode), this._config.click_subtitle_language && (o = this._config.click_subtitle_language)) : t === "hold" ? (this._config.hold_subtitle_mode && (i = this._config.hold_subtitle_mode), this._config.hold_subtitle_language && (o = this._config.hold_subtitle_language)) : t === "double_tap" && (this._config.double_tap_subtitle_mode && (i = this._config.double_tap_subtitle_mode), this._config.double_tap_subtitle_language && (o = this._config.double_tap_subtitle_language)), wt({
+    t === "click" ? (this._config.click_subtitle_mode && (i = this._config.click_subtitle_mode), this._config.click_subtitle_language && (o = this._config.click_subtitle_language)) : t === "hold" ? (this._config.hold_subtitle_mode && (i = this._config.hold_subtitle_mode), this._config.hold_subtitle_language && (o = this._config.hold_subtitle_language)) : t === "double_tap" && (this._config.double_tap_subtitle_mode && (i = this._config.double_tap_subtitle_mode), this._config.double_tap_subtitle_language && (o = this._config.double_tap_subtitle_language)), xt({
       hass: this.hass,
       item: e,
       configEntryId: e.config_entry_id || e.entry_id,
@@ -11206,15 +11183,15 @@ let A = class extends X {
       config_entry_id: e.config_entry_id || e.entry_id || null,
       action_type: t
     };
-    if (Ie(this, "jellyha_item_clicked", s), !i) {
-      console.warn('JellyHA: "call-service" action selected but no action/service configured.'), Ie(this, "hass-notification", {
+    if (Ae(this, "jellyha_item_clicked", s), !i) {
+      console.warn('JellyHA: "call-service" action selected but no action/service configured.'), Ae(this, "hass-notification", {
         message: 'No script configured for "Run Script" action. Please select a script in the card editor.'
       });
       return;
     }
     const a = i.trim().split("."), r = a[0], n = a.slice(1).join(".");
     if (!r || !n) {
-      console.error(`JellyHA: Invalid service name "${i}". Expected format: domain.service (e.g. script.my_script)`), Ie(this, "hass-notification", {
+      console.error(`JellyHA: Invalid service name "${i}". Expected format: domain.service (e.g. script.my_script)`), Ae(this, "hass-notification", {
         message: `Invalid script/service name: "${i}". Expected format: script.your_script_name`
       });
       return;
@@ -11222,7 +11199,7 @@ let A = class extends X {
     try {
       await this.hass.callService(r, n, s);
     } catch (c) {
-      console.error(`JellyHA: Failed to call service ${i}`, c), Ie(this, "hass-notification", {
+      console.error(`JellyHA: Failed to call service ${i}`, c), Ae(this, "hass-notification", {
         message: `Failed to call ${i}: ${c?.message || c}`
       });
     }
@@ -11251,7 +11228,7 @@ let A = class extends X {
   async _playOnClient(e, t) {
     const i = this._config.default_client_device;
     if (!i) {
-      console.warn("JellyHA: No default Jellyfin client device configured"), Ie(this, "hass-notification", {
+      console.warn("JellyHA: No default Jellyfin client device configured"), Ae(this, "hass-notification", {
         message: "No Jellyfin client device configured. Please select a client in the card editor."
       });
       return;
@@ -11348,7 +11325,7 @@ let A = class extends X {
     if (this._config.modal_service)
       e.push({
         type: "script",
-        name: Me(this.hass, this._config.modal_service),
+        name: ze(this.hass, this._config.modal_service),
         service: this._config.modal_service,
         service_data: this._config.modal_service_data,
         icon: "mdi:play"
@@ -11358,7 +11335,7 @@ let A = class extends X {
         const t = this._config.click_service || this._config.service;
         e.push({
           type: "script",
-          name: Me(this.hass, t),
+          name: ze(this.hass, t),
           service: t,
           service_data: this._config.click_service_data || this._config.service_data,
           icon: "mdi:play"
@@ -11366,13 +11343,13 @@ let A = class extends X {
       }
       this._config.hold_action === "call-service" && this._config.hold_service && (e.some((t) => t.type === "script" && t.service === this._config.hold_service) || e.push({
         type: "script",
-        name: Me(this.hass, this._config.hold_service),
+        name: ze(this.hass, this._config.hold_service),
         service: this._config.hold_service,
         service_data: this._config.hold_service_data,
         icon: "mdi:play"
       })), this._config.double_tap_action === "call-service" && this._config.double_tap_service && (e.some((t) => t.type === "script" && t.service === this._config.double_tap_service) || e.push({
         type: "script",
-        name: Me(this.hass, this._config.double_tap_service),
+        name: ze(this.hass, this._config.double_tap_service),
         service: this._config.double_tap_service,
         service_data: this._config.double_tap_service_data,
         icon: "mdi:play"
@@ -11381,7 +11358,40 @@ let A = class extends X {
     return e;
   }
   _openRoulette() {
-    this._rouletteModal && this._rouletteModal.open(this._items || [], this._getEffectivePlayTargets());
+    Ui({
+      items: this._items || [],
+      playTargets: this._getEffectivePlayTargets(),
+      lang: this.hass?.locale?.language || this.hass?.language || "en",
+      onDetails: (e) => this._showItemDetails(e),
+      onPlay: (e) => this._playRouletteItem(e)
+    });
+  }
+  _playRouletteItem(e) {
+    const t = this._getEffectivePlayTargets();
+    if (t.length === 1) {
+      const i = t[0];
+      if (i.type === "cast" && i.device) {
+        this.hass.callService("jellyha", "play_on_chromecast", {
+          entity_id: i.device,
+          media_id: e.id,
+          ...this._config.entity ? { server_entity_id: this._config.entity } : {}
+        });
+        return;
+      }
+      if (i.type === "client" && i.device) {
+        this.hass.callService("jellyha", "play_on_client", {
+          entity_id: i.device,
+          media_id: e.id,
+          ...this._config.entity ? { server_entity_id: this._config.entity } : {}
+        });
+        return;
+      }
+      if (i.type === "browser" || i.type === "play-browser") {
+        xt(this.hass, e, this._config.entity);
+        return;
+      }
+    }
+    this._showItemDetails(e);
   }
   _showItemDetails(e) {
     if (this._modal) {
@@ -11446,76 +11456,73 @@ let A = class extends X {
     `;
   }
 };
-A.styles = oi;
+E.styles = oi;
 z([
   W({ attribute: !1 })
-], A.prototype, "hass", 2);
+], E.prototype, "hass", 2);
 z([
   f()
-], A.prototype, "_config", 2);
+], E.prototype, "_config", 2);
 z([
   f()
-], A.prototype, "_currentPage", 2);
+], E.prototype, "_currentPage", 2);
 z([
   f()
-], A.prototype, "_itemsPerPage", 2);
+], E.prototype, "_itemsPerPage", 2);
 z([
   f()
-], A.prototype, "_pressStartTime", 2);
+], E.prototype, "_pressStartTime", 2);
 z([
   f()
-], A.prototype, "_holdTimer", 2);
+], E.prototype, "_holdTimer", 2);
 z([
   f()
-], A.prototype, "_isHoldActive", 2);
+], E.prototype, "_isHoldActive", 2);
 z([
   f()
-], A.prototype, "_rewindActive", 2);
+], E.prototype, "_rewindActive", 2);
 z([
   f()
-], A.prototype, "_items", 2);
+], E.prototype, "_items", 2);
 z([
   f()
-], A.prototype, "_error", 2);
+], E.prototype, "_error", 2);
 z([
   f()
-], A.prototype, "_lastUpdate", 2);
+], E.prototype, "_lastUpdate", 2);
 z([
   f()
-], A.prototype, "_mostRecentNextUpItemId", 2);
+], E.prototype, "_mostRecentNextUpItemId", 2);
 z([
   f()
-], A.prototype, "_searchQuery", 2);
+], E.prototype, "_searchQuery", 2);
 z([
   f()
-], A.prototype, "_searchGenre", 2);
+], E.prototype, "_searchGenre", 2);
 z([
-  ii("jellyha-item-details-modal")
-], A.prototype, "_modal", 2);
-z([
-  ii("jellyha-roulette-modal")
-], A.prototype, "_rouletteModal", 2);
+  Di("jellyha-item-details-modal")
+], E.prototype, "_modal", 2);
 z([
   f()
-], A.prototype, "_effectiveListColumns", 2);
+], E.prototype, "_effectiveListColumns", 2);
 z([
   f()
-], A.prototype, "_isFeaturedCramped", 2);
+], E.prototype, "_isFeaturedCramped", 2);
 z([
   f()
-], A.prototype, "_scrollProgress", 2);
+], E.prototype, "_scrollProgress", 2);
 z([
   f()
-], A.prototype, "_hasScrollableContent", 2);
-A = z([
+], E.prototype, "_hasScrollableContent", 2);
+E = z([
   _e("jellyha-library-card")
-], A);
-var da = Object.defineProperty, ca = Object.getOwnPropertyDescriptor, At = (e, t, i, o) => {
-  for (var s = o > 1 ? void 0 : o ? ca(t, i) : t, a = e.length - 1, r; a >= 0; a--)
+], E);
+var pa = Object.defineProperty, ha = Object.getOwnPropertyDescriptor, Et = (e, t, i, o) => {
+  for (var s = o > 1 ? void 0 : o ? ha(t, i) : t, a = e.length - 1, r; a >= 0; a--)
     (r = e[a]) && (s = (o ? r(t, i, s) : r(s)) || s);
-  return o && s && da(t, i, s), s;
+  return o && s && pa(t, i, s), s;
 };
-function pa(e, t, i) {
+function ua(e, t, i) {
   const o = new CustomEvent(t, {
     bubbles: !0,
     composed: !0,
@@ -11523,7 +11530,7 @@ function pa(e, t, i) {
   });
   e.dispatchEvent(o);
 }
-let Qe = class extends X {
+let et = class extends X {
   setConfig(e) {
     this._config = e;
   }
@@ -12248,10 +12255,10 @@ let Qe = class extends X {
     if (!this._config)
       return;
     const i = { ...this._config };
-    t === void 0 || t === "" ? delete i[e] : i[e] = t, this._config = i, pa(this, "config-changed", { config: i });
+    t === void 0 || t === "" ? delete i[e] : i[e] = t, this._config = i, ua(this, "config-changed", { config: i });
   }
 };
-Qe.styles = xe`
+et.styles = xe`
     .form-row {
       margin-bottom: 16px;
     }
@@ -12341,19 +12348,19 @@ Qe.styles = xe`
       color: var(--primary-text-color);
     }
   `;
-At([
+Et([
   W({ attribute: !1 })
-], Qe.prototype, "hass", 2);
-At([
+], et.prototype, "hass", 2);
+Et([
   f()
-], Qe.prototype, "_config", 2);
-Qe = At([
+], et.prototype, "_config", 2);
+et = Et([
   _e("jellyha-now-playing-editor")
-], Qe);
-var ha = Object.defineProperty, ua = Object.getOwnPropertyDescriptor, j = (e, t, i, o) => {
-  for (var s = o > 1 ? void 0 : o ? ua(t, i) : t, a = e.length - 1, r; a >= 0; a--)
+], et);
+var _a = Object.defineProperty, ga = Object.getOwnPropertyDescriptor, j = (e, t, i, o) => {
+  for (var s = o > 1 ? void 0 : o ? ga(t, i) : t, a = e.length - 1, r; a >= 0; a--)
     (r = e[a]) && (s = (o ? r(t, i, s) : r(s)) || s);
-  return o && s && ha(t, i, s), s;
+  return o && s && _a(t, i, s), s;
 };
 typeof window < "u" && (window.customCards = window.customCards || [], window.customCards.some((e) => e.type === "jellyha-now-playing-card") || window.customCards.push({
   type: "jellyha-now-playing-card",
@@ -12464,14 +12471,14 @@ let C = class extends X {
     (F !== this._cachedItemId || G && G !== this._cachedBackdropUrl) && (this._cachedItemId = F, this._cachedBackdropUrl = G);
     const B = `${F}_${P || ""}`;
     B !== this._cachedColorItemId && P && (this._cachedColorItemId = B, this._extractDominantColor(R(P, 80)));
-    const N = this._cachedBackdropUrl, J = this._config.show_background !== !1 && N, Z = i ? r.state === "paused" : !!n.is_paused, D = this._optimisticPaused !== null ? this._optimisticPaused : Z, E = (n.media_type || (_?.type ? _.type : null) || r.attributes.media_content_type || "").toLowerCase(), H = E === "audio" || E === "music";
+    const N = this._cachedBackdropUrl, J = this._config.show_background !== !1 && N, Z = i ? r.state === "paused" : !!n.is_paused, D = this._optimisticPaused !== null ? this._optimisticPaused : Z, A = (n.media_type || (_?.type ? _.type : null) || r.attributes.media_content_type || "").toLowerCase(), H = A === "audio" || A === "music";
     let Q = n.title || r.attributes.media_title || _?.name || "";
-    const Y = this._config.show_subtitle !== !1, tt = n.series_title || r.attributes.media_series_title || _?.series_name || "", $e = Y && (n.artist_name || r.attributes.media_artist || tt || _?.artist_name) || "", Re = n.year ?? _?.year, le = this._config.show_year !== !1 && Re ? String(Re) : "", it = n.season !== void 0 && n.season !== null ? n.season : r.attributes.media_season !== void 0 && r.attributes.media_season !== null ? r.attributes.media_season : _?.season, ge = n.episode !== void 0 && n.episode !== null ? n.episode : r.attributes.media_episode !== void 0 && r.attributes.media_episode !== null ? r.attributes.media_episode : _?.episode, Ne = Number(it), Se = Number(ge), at = it != null && ge != null && !isNaN(Ne) && !isNaN(Se) && Ne >= 0 && Se >= 0, de = (E === "episode" || E === "tvshow") && at ? `S${String(Ne).padStart(2, "0")}E${String(Se).padStart(2, "0")}` : E === "movie" ? "MOVIE" : E === "episode" ? "EPISODE" : E === "tvshow" ? "SERIES" : n.media_type || _?.type || "", q = this._config.badge_style || this._config.media_type_badge_style || "poster", me = this._config.show_media_type_badge !== !1 && !!de, ae = q === "inline", Oe = me && ae && !!de;
-    let ot = !1, Ue = !1;
-    me && q !== "none" && (q === "poster" ? ot = !0 : q === "header" && (Ue = !0));
-    const st = n.runtime_minutes || (g > 0 ? Math.round(g / 60) : _?.runtime_minutes || 0), rt = E === "audio" && g > 0 ? `${Math.floor(g / 60)}m ${Math.floor(g % 60)}s` : st > 0 ? ve(st) : "", Pe = this._config.show_runtime !== !1 && rt ? rt : "", Fe = n.community_rating ?? _?.community_rating ?? _?.rating, Ce = Number(Fe), Be = !isNaN(Ce) && Ce > 0 ? Ce.toFixed(1) : Fe ? String(Fe) : "", ce = this._config.show_ratings !== !1 && Be ? Be : "", He = n.genres && n.genres.length > 0 ? n.genres : _?.genres || [], qe = this._config.show_genres !== !1 && He?.length ? He.slice(0, 3) : [];
-    ae ? Oe || le || Pe || ce || qe.length > 0 : le || qe.length > 0;
-    const je = n.user_name || this.hass?.user?.name || "", ie = this._config.show_user !== !1 ? je : "", oe = n.client || r.attributes.app_name || r.attributes.friendly_name || "", fe = this._config.show_client !== !1 ? oe : "", Ve = this._config.show_device_name === !0 && n.device_name || "", se = [...new Set([Ve, fe].filter(Boolean))].join(" · "), pe = S && this._optimisticFavorites[S] !== void 0 ? this._optimisticFavorites[S] : n.is_favorite || _?.is_favorite || !1, Te = 125.66, Mt = Te * (1 - this._longPressProgress), ee = this._supportsRemote(r);
+    const Y = this._config.show_subtitle !== !1, it = n.series_title || r.attributes.media_series_title || _?.series_name || "", $e = Y && (n.artist_name || r.attributes.media_artist || it || _?.artist_name) || "", Ne = n.year ?? _?.year, le = this._config.show_year !== !1 && Ne ? String(Ne) : "", at = n.season !== void 0 && n.season !== null ? n.season : r.attributes.media_season !== void 0 && r.attributes.media_season !== null ? r.attributes.media_season : _?.season, ge = n.episode !== void 0 && n.episode !== null ? n.episode : r.attributes.media_episode !== void 0 && r.attributes.media_episode !== null ? r.attributes.media_episode : _?.episode, Oe = Number(at), Se = Number(ge), ot = at != null && ge != null && !isNaN(Oe) && !isNaN(Se) && Oe >= 0 && Se >= 0, de = (A === "episode" || A === "tvshow") && ot ? `S${String(Oe).padStart(2, "0")}E${String(Se).padStart(2, "0")}` : A === "movie" ? "MOVIE" : A === "episode" ? "EPISODE" : A === "tvshow" ? "SERIES" : n.media_type || _?.type || "", q = this._config.badge_style || this._config.media_type_badge_style || "poster", me = this._config.show_media_type_badge !== !1 && !!de, ae = q === "inline", Ue = me && ae && !!de;
+    let st = !1, Fe = !1;
+    me && q !== "none" && (q === "poster" ? st = !0 : q === "header" && (Fe = !0));
+    const rt = n.runtime_minutes || (g > 0 ? Math.round(g / 60) : _?.runtime_minutes || 0), nt = A === "audio" && g > 0 ? `${Math.floor(g / 60)}m ${Math.floor(g % 60)}s` : rt > 0 ? ve(rt) : "", Pe = this._config.show_runtime !== !1 && nt ? nt : "", Be = n.community_rating ?? _?.community_rating ?? _?.rating, Ce = Number(Be), He = !isNaN(Ce) && Ce > 0 ? Ce.toFixed(1) : Be ? String(Be) : "", ce = this._config.show_ratings !== !1 && He ? He : "", qe = n.genres && n.genres.length > 0 ? n.genres : _?.genres || [], Ve = this._config.show_genres !== !1 && qe?.length ? qe.slice(0, 3) : [];
+    ae ? Ue || le || Pe || ce || Ve.length > 0 : le || Ve.length > 0;
+    const je = n.user_name || this.hass?.user?.name || "", ie = this._config.show_user !== !1 ? je : "", oe = n.client || r.attributes.app_name || r.attributes.friendly_name || "", fe = this._config.show_client !== !1 ? oe : "", We = this._config.show_device_name === !0 && n.device_name || "", se = [...new Set([We, fe].filter(Boolean))].join(" · "), pe = S && this._optimisticFavorites[S] !== void 0 ? this._optimisticFavorites[S] : n.is_favorite || _?.is_favorite || !1, Te = 125.66, zt = Te * (1 - this._longPressProgress), ee = this._supportsRemote(r);
     return this._config.playing_display_mode === "full_art" ? this._renderFullArtPlayingMode({
       stateObj: r,
       rawStateObj: t,
@@ -12481,16 +12488,16 @@ let C = class extends X {
       backdropUrl: N,
       displayTitle: Q,
       subtitle: $e,
-      mediaType: E,
+      mediaType: A,
       badgeText: de,
       showBadge: me,
       badgeStyle: q,
-      showInlineBadge: Oe,
-      showHeaderBadge: Ue,
+      showInlineBadge: Ue,
+      showHeaderBadge: Fe,
       yearStr: le,
       runtimeStr: Pe,
       ratingStr: ce,
-      genres: qe,
+      genres: Ve,
       userName: ie,
       sourceInfo: se,
       isFavorite: pe,
@@ -12502,7 +12509,7 @@ let C = class extends X {
       curProgress: x,
       handleLeft: k,
       ringCircumference: Te,
-      ringOffset: Mt
+      ringOffset: zt
     }) : l`
             <ha-card class="jellyha-now-playing ${J ? "has-background" : ""} ${this._config.title ? "has-title" : ""}" style="--card-dominant-color: ${this._dominantColor};">
                 ${J ? l`
@@ -12520,8 +12527,8 @@ let C = class extends X {
                             <div class="poster-container ${ee ? "" : "no-rewind"}" @click=${ee ? this._handlePosterRewind : void 0}>
                                 <img src="${R(P, 160)}" alt="${Q}" loading="eager" fetchpriority="high" />
                                 
-                                ${ot ? l`
-                                    <span class="poster-badge media-type-badge ${E}">${de}</span>
+                                ${st ? l`
+                                    <span class="poster-badge media-type-badge ${A}">${de}</span>
                                 ` : h}
                                 ${!ae && ce ? l`
                                     <span class="poster-badge rating-badge rating-pill">
@@ -12547,8 +12554,8 @@ let C = class extends X {
                             <div class="title-row">
                                 ${this._config.show_title !== !1 ? l`<div class="title">${Q}</div>` : h}
                                 <div class="header-actions">
-                                    ${Ue ? l`
-                                        <span class="media-type-badge header-badge ${E}">${de}</span>
+                                    ${Fe ? l`
+                                        <span class="media-type-badge header-badge ${A}">${de}</span>
                                     ` : h}
                                     ${this._renderTransferButton(r)}
                                     ${this._renderPowerButton()}
@@ -12558,11 +12565,11 @@ let C = class extends X {
                             <div class="info-top info-middle">
                                 ${this._overflowState < 4 && $e ? l`<div class="subtitle">${$e}</div>` : h}
                                 ${this._overflowState < 3 ? this._renderMetaRow({
-      badge: Oe ? l`<span class="media-type-badge inline-badge ${E}">${de}</span>` : h,
+      badge: Ue ? l`<span class="media-type-badge inline-badge ${A}">${de}</span>` : h,
       year: le,
       runtime: ae ? Pe : void 0,
       rating: ae ? ce : void 0,
-      genres: this._overflowState < 2 ? qe : [],
+      genres: this._overflowState < 2 ? Ve : [],
       isInline: ae
     }) : h}
                                 ${this._overflowState < 1 && (ie || se) ? l`<div class="client-line">${ie ? l`<strong>${ie}</strong>` : h}${ie && se ? " · " : ""}${se || h}</div>` : h}
@@ -12620,7 +12627,7 @@ let C = class extends X {
                                                     <circle cx="22" cy="22" r="20"
                                                         stroke="#ef4444" stroke-width="3" fill="none"
                                                         stroke-dasharray="${Te}"
-                                                        stroke-dashoffset="${Mt}"
+                                                        stroke-dashoffset="${zt}"
                                                         stroke-linecap="round"
                                                         transform="rotate(-90 22 22)" />
                                                 </svg>
@@ -12847,7 +12854,7 @@ let C = class extends X {
     if (this._phrases.length > 0) {
       const a = Math.floor(Date.now() / 864e5) % this._phrases.length;
       o = this._phrases[a];
-      const r = this._config?.entity || "", n = Wi(r), c = n ? `${n}_unwatched` : "";
+      const r = this._config?.entity || "", n = Zi(r), c = n ? `${n}_unwatched` : "";
       let p = c && this.hass.states[c] ? c : "";
       p || (p = Object.keys(this.hass.states).find((_) => _.startsWith("sensor.") && _.endsWith("_unwatched")) || "");
       const u = p ? this.hass.states[p].state : "0";
@@ -12980,7 +12987,7 @@ let C = class extends X {
     const w = e.season, P = e.episode, S = Number(w), L = Number(P), G = w != null && P != null && !isNaN(S) && !isNaN(L) && S >= 0 && L >= 0, B = T && G ? `S${String(S).padStart(2, "0")}E${String(L).padStart(2, "0")}` : "";
     let N = "", J = "";
     T ? (N = e.name || e.series_name || "", J = this._config.show_subtitle !== !1 && (e.series_name || e.tagline) || "") : (N = e.name || "", J = this._config.show_subtitle !== !1 && e.tagline || "");
-    const Z = this._idleItems.findIndex((Y) => $ ? Y.type === "Movie" : T ? Y.type === "Episode" : Y.type === "Series" || Y.type !== "Movie" && Y.type !== "Episode") === this._currentIdleIndex, D = this._config.idle_content_source === "latest_movie" || this._config.idle_content_source === "latest_episode" || this._config.idle_content_source === "latest_both" || this._config.idle_content_source === "recent" && Z, ke = T && !!B, E = D && ke ? B : null, H = $ ? "movie" : T ? "episode" : "series", Q = D ? $ ? d(i, "card.latest_movie_badge") || "LATEST MOVIE" : T ? d(i, "card.latest_episode_badge") || "LATEST EPISODE" : d(i, "card.latest_series_badge") || "LATEST SERIES" : $ ? d(i, "movie") || "Movie" : ke ? B : d(i, "episode") || "Episode";
+    const Z = this._idleItems.findIndex((Y) => $ ? Y.type === "Movie" : T ? Y.type === "Episode" : Y.type === "Series" || Y.type !== "Movie" && Y.type !== "Episode") === this._currentIdleIndex, D = this._config.idle_content_source === "latest_movie" || this._config.idle_content_source === "latest_episode" || this._config.idle_content_source === "latest_both" || this._config.idle_content_source === "recent" && Z, ke = T && !!B, A = D && ke ? B : null, H = $ ? "movie" : T ? "episode" : "series", Q = D ? $ ? d(i, "card.latest_movie_badge") || "LATEST MOVIE" : T ? d(i, "card.latest_episode_badge") || "LATEST EPISODE" : d(i, "card.latest_series_badge") || "LATEST SERIES" : $ ? d(i, "movie") || "Movie" : ke ? B : d(i, "episode") || "Episode";
     return l`
             <ha-card class="jellyha-now-playing has-background idle-card-mode">
                 <div class="idle-card-bg-container">
@@ -13003,8 +13010,8 @@ let C = class extends X {
                             ${v && x === "poster" ? l`
                                 <div class="poster-badge-group">
                                     <span class="poster-badge media-type-badge ${D ? "latest-badge" : ""} ${H}">${Q}</span>
-                                    ${E ? l`
-                                        <span class="poster-badge media-type-badge ${H}">${E}</span>
+                                    ${A ? l`
+                                        <span class="poster-badge media-type-badge ${H}">${A}</span>
                                     ` : h}
                                 </div>
                             ` : h}
@@ -13030,8 +13037,8 @@ let C = class extends X {
                                     <div class="header-actions">
                                         ${v && x === "header" ? l`
                                             <span class="media-type-badge header-badge ${D ? "latest-badge" : ""} ${H}">${Q}</span>
-                                            ${E ? l`
-                                                <span class="media-type-badge header-badge ${H}">${E}</span>
+                                            ${A ? l`
+                                                <span class="media-type-badge header-badge ${H}">${A}</span>
                                             ` : h}
                                         ` : h}
                                         ${this._renderPowerButton()}
@@ -13045,8 +13052,8 @@ let C = class extends X {
                                 ${this._renderMetaRow({
       badge: v && k ? l`
                                         <span class="media-type-badge inline-badge ${D ? "latest-badge" : ""} ${H}">${Q}</span>
-                                        ${E ? l`
-                                            <span class="media-type-badge inline-badge ${H}">${E}</span>
+                                        ${A ? l`
+                                            <span class="media-type-badge inline-badge ${H}">${A}</span>
                                         ` : h}
                                     ` : h,
       year: this._config.show_year !== !1 && e.year ? e.year : void 0,
@@ -13414,7 +13421,7 @@ let C = class extends X {
     });
   }
   get _targetPowerEntity() {
-    return Fi(this._config);
+    return Ji(this._config);
   }
   _getActiveSegment(e, t, i) {
     const o = e.attributes, s = {
@@ -13561,14 +13568,14 @@ let C = class extends X {
     e.stopPropagation(), this._haptic("light");
     const t = this._targetPowerEntity;
     if (!t || !this.hass) return;
-    const i = xt(this.hass, t, this._config?.power_state_entity);
+    const i = kt(this.hass, t, this._config?.power_state_entity);
     if ((i.isOn || !i.isStateless) && this._config.stop_on_power_off !== !1) {
       const o = this._config.entity, s = this.hass.states[o];
       s && (s.state === "playing" || s.state === "paused") && await this._handleControl("Stop");
     }
     this._powerActivating = !0, this.requestUpdate(), setTimeout(() => {
       this._powerActivating = !1, this.requestUpdate();
-    }, 200), await Bi(this.hass, t, this._config?.power_state_entity);
+    }, 200), await Yi(this.hass, t, this._config?.power_state_entity);
   }
   _handlePowerKeydown(e) {
     (e.key === "Enter" || e.key === " ") && (e.preventDefault(), this._handlePowerClick(e));
@@ -13576,7 +13583,7 @@ let C = class extends X {
   _renderPowerButton() {
     const e = this._targetPowerEntity, t = this._config?.show_power_button !== !1 && this._config?.show_power !== !1;
     if (!e || !t || !this.hass) return h;
-    const i = xt(this.hass, e, this._config?.power_state_entity), o = i.isStateless ? "stateless-ready" : i.isOn ? "is-on" : "is-off", s = this._powerActivating ? "activating" : "", a = i.isOn ? "Power Off" : "Power On";
+    const i = kt(this.hass, e, this._config?.power_state_entity), o = i.isStateless ? "stateless-ready" : i.isOn ? "is-on" : "is-off", s = this._powerActivating ? "activating" : "", a = i.isOn ? "Power Off" : "Power On";
     return l`
             <div
                 class="power-btn-hit-area"
@@ -13600,7 +13607,7 @@ let C = class extends X {
   async _handleToggleMute() {
     this._haptic("light");
     const e = this._config?.volume_entity || this._config?.entity;
-    !e || !this.hass || await Vi(this.hass, e);
+    !e || !this.hass || await Ki(this.hass, e);
   }
   _setOptimisticVolume(e, t) {
     if (this._optimisticVolumeTimers[e] && (clearTimeout(this._optimisticVolumeTimers[e]), delete this._optimisticVolumeTimers[e]), this._optimisticBaseVolume[e] === void 0 && this.hass?.states[e]) {
@@ -13621,8 +13628,8 @@ let C = class extends X {
     this._haptic("light");
     const t = this._config?.volume_entity || this._config?.entity;
     if (!t || !this.hass) return;
-    const i = this._optimisticVolume[t], o = kt(this.hass, this._config?.volume_entity, this._config?.entity, i), s = this._optimisticVolume[t] ?? o.volumePercent, a = Math.max(0, Math.min(100, Math.round(s + e)));
-    this._setOptimisticVolume(t, a), await qi(this.hass, t, e / 100, s / 100);
+    const i = this._optimisticVolume[t], o = $t(this.hass, this._config?.volume_entity, this._config?.entity, i), s = this._optimisticVolume[t] ?? o.volumePercent, a = Math.max(0, Math.min(100, Math.round(s + e)));
+    this._setOptimisticVolume(t, a), await Xi(this.hass, t, e / 100, s / 100);
   }
   _startVolumeDrag(e) {
     e.stopPropagation(), e.preventDefault();
@@ -13665,7 +13672,7 @@ let C = class extends X {
   }
   _renderVolumeControls() {
     if (!(this._config?.show_volume === !0 || this._config?.show_volume !== !1 && !!this._config?.volume_entity) || !this.hass) return h;
-    const t = this._config?.volume_entity || this._config?.entity, i = t ? this._optimisticVolume[t] : void 0, o = kt(this.hass, this._config?.volume_entity, this._config?.entity, i), s = o.isMuted;
+    const t = this._config?.volume_entity || this._config?.entity, i = t ? this._optimisticVolume[t] : void 0, o = $t(this.hass, this._config?.volume_entity, this._config?.entity, i), s = o.isMuted;
     let a;
     this._isVolumeDragging && this._dragVolumePercent !== null ? a = this._dragVolumePercent : t && this._optimisticVolume[t] !== void 0 ? a = this._optimisticVolume[t] : a = o.volumePercent;
     const r = this._config?.show_volume_step_buttons !== !1, n = typeof this._config?.volume_step == "number" && this._config.volume_step > 0 ? this._config.volume_step : 5, c = s ? "mdi:volume-mute" : a === 0 ? "mdi:volume-off" : a < 50 ? "mdi:volume-medium" : "mdi:volume-high";
@@ -13962,24 +13969,24 @@ let C = class extends X {
     t.classList.toggle("compact-width", c);
     const p = this.shadowRoot?.querySelector(".title-row") || this.shadowRoot?.querySelector(".title"), u = this.shadowRoot?.querySelector(".info-middle") || this.shadowRoot?.querySelector(".info-top"), _ = this.shadowRoot?.querySelector(".info-bottom"), g = this.shadowRoot?.querySelector(".info-container");
     if (!_) return;
-    const m = _.getBoundingClientRect(), b = p ? p.getBoundingClientRect() : null, y = g ? g.getBoundingClientRect() : null, x = b ? b.bottom : y ? y.top + 32 : e.top + 32, v = m.top - x, k = m.bottom - (e.bottom - 2), $ = k > 0 ? Math.max(0, v - k) : v, T = this._config?.entity ? this.hass?.states[this._config.entity] : null, w = T?.attributes, P = T ? this._extractItemId(T) : null, S = P ? this._resolvedMetadata[P] : null, L = this._config?.show_subtitle !== !1, G = w?.series_title || w?.media_series_title || S?.series_name || "", B = !!(L && (w?.artist_name || w?.media_artist || G || S?.artist_name) || ""), N = this._config?.badge_style || this._config?.media_type_badge_style || "poster", Z = this._config?.show_media_type_badge !== !1 && N !== "none" && N === "inline", D = this._config?.show_year !== !1 ? w?.release_year || w?.year || S?.year : "", ke = w?.runtime_minutes || S?.runtime_minutes || 0, E = ke > 0 ? ve(ke) : "", H = this._config?.show_runtime !== !1 && Z && E ? E : "", Q = w?.community_rating ?? S?.community_rating ?? S?.rating, Y = Number(Q), tt = !isNaN(Y) && Y > 0 ? Y.toFixed(1) : Q ? String(Q) : "", $e = this._config?.show_ratings !== !1 && Z && tt ? tt : "", Re = w?.genres && w.genres.length > 0 ? w.genres : S?.genres || [], le = this._config?.show_genres !== !1 && Re?.length ? Re.slice(0, 3) : [], it = le.length > 0, ge = Z || !!D || !!H || !!$e, Ne = B ? s ? 20 : 22 : 0, Se = s ? 26 : 29, at = s ? 25 : 27, Et = ge ? Se : 0, de = Math.max(
+    const m = _.getBoundingClientRect(), b = p ? p.getBoundingClientRect() : null, y = g ? g.getBoundingClientRect() : null, x = b ? b.bottom : y ? y.top + 32 : e.top + 32, v = m.top - x, k = m.bottom - (e.bottom - 2), $ = k > 0 ? Math.max(0, v - k) : v, T = this._config?.entity ? this.hass?.states[this._config.entity] : null, w = T?.attributes, P = T ? this._extractItemId(T) : null, S = P ? this._resolvedMetadata[P] : null, L = this._config?.show_subtitle !== !1, G = w?.series_title || w?.media_series_title || S?.series_name || "", B = !!(L && (w?.artist_name || w?.media_artist || G || S?.artist_name) || ""), N = this._config?.badge_style || this._config?.media_type_badge_style || "poster", Z = this._config?.show_media_type_badge !== !1 && N !== "none" && N === "inline", D = this._config?.show_year !== !1 ? w?.release_year || w?.year || S?.year : "", ke = w?.runtime_minutes || S?.runtime_minutes || 0, A = ke > 0 ? ve(ke) : "", H = this._config?.show_runtime !== !1 && Z && A ? A : "", Q = w?.community_rating ?? S?.community_rating ?? S?.rating, Y = Number(Q), it = !isNaN(Y) && Y > 0 ? Y.toFixed(1) : Q ? String(Q) : "", $e = this._config?.show_ratings !== !1 && Z && it ? it : "", Ne = w?.genres && w.genres.length > 0 ? w.genres : S?.genres || [], le = this._config?.show_genres !== !1 && Ne?.length ? Ne.slice(0, 3) : [], at = le.length > 0, ge = Z || !!D || !!H || !!$e, Oe = B ? s ? 20 : 22 : 0, Se = s ? 26 : 29, ot = s ? 25 : 27, Mt = ge ? Se : 0, de = Math.max(
       120,
       y && y.width > 0 ? y.width : m.width > 0 ? m.width : e.width - 140
     );
     let q = 0;
     Z && (q += 60), D && (q += (q > 0 ? 18 : 0) + 36), H && (q += (q > 0 ? 18 : 0) + 48), $e && (q += (q > 0 ? 18 : 0) + 48);
     let me = 0;
-    if (it) {
-      let fe = q, Ve = ge ? 0 : 1;
+    if (at) {
+      let fe = q, We = ge ? 0 : 1;
       for (let se = 0; se < le.length; se++) {
         const pe = Math.max(36, String(le[se]).length * 7.2 + 16), Te = fe > 0 ? se === 0 && ge ? 18 : 8 : 0;
-        fe > 0 && fe + Te + pe > de ? (Ve++, fe = pe) : fe += Te + pe;
+        fe > 0 && fe + Te + pe > de ? (We++, fe = pe) : fe += Te + pe;
       }
-      ge ? me = Ve * at : me = Se + Math.max(0, Ve - 1) * at;
+      ge ? me = We * ot : me = Se + Math.max(0, We - 1) * ot;
     }
-    const ae = w?.user_name || this.hass?.user?.name || "", Oe = this._config?.show_user !== !1 ? ae : "", ot = w?.client || T?.attributes?.app_name || T?.attributes?.friendly_name || "", Ue = this._config?.show_client !== !1 ? ot : "", st = this._config?.show_device_name === !0 && w?.device_name || "", rt = [...new Set([st, Ue].filter(Boolean))].join(" · "), Fe = !!(Oe || rt) ? s ? 18 : 22 : 0, Ce = Ne, Be = Ce + Et, ce = Be + me, He = ce + Fe, je = this._overflowState === 0 && k <= 0 && u && u.clientHeight > 0 && u.scrollHeight <= u.clientHeight + 1 ? Math.max($, He) : $ - 2, ie = this._overflowState;
+    const ae = w?.user_name || this.hass?.user?.name || "", Ue = this._config?.show_user !== !1 ? ae : "", st = w?.client || T?.attributes?.app_name || T?.attributes?.friendly_name || "", Fe = this._config?.show_client !== !1 ? st : "", rt = this._config?.show_device_name === !0 && w?.device_name || "", nt = [...new Set([rt, Fe].filter(Boolean))].join(" · "), Be = !!(Ue || nt) ? s ? 18 : 22 : 0, Ce = Oe, He = Ce + Mt, ce = He + me, qe = ce + Be, je = this._overflowState === 0 && k <= 0 && u && u.clientHeight > 0 && u.scrollHeight <= u.clientHeight + 1 ? Math.max($, qe) : $ - 2, ie = this._overflowState;
     let oe = 4;
-    He + (ie > 0 ? 4 : 0) <= je ? oe = 0 : ce + (ie > 1 ? 4 : 0) <= je ? oe = 1 : Be + (ie > 2 ? 4 : 0) <= je ? oe = 2 : Ce + (ie > 3 ? 4 : 0) <= je ? oe = 3 : oe = 4, this._overflowState !== oe && (this._overflowState = oe);
+    qe + (ie > 0 ? 4 : 0) <= je ? oe = 0 : ce + (ie > 1 ? 4 : 0) <= je ? oe = 1 : He + (ie > 2 ? 4 : 0) <= je ? oe = 2 : Ce + (ie > 3 ? 4 : 0) <= je ? oe = 3 : oe = 4, this._overflowState !== oe && (this._overflowState = oe);
   }
   _formatSeconds(e) {
     const t = e < 0, i = Math.floor(Math.abs(e)), o = Math.floor(i / 3600), s = Math.floor(i % 3600 / 60), a = i % 60, r = t ? "-" : "";
@@ -16572,7 +16579,7 @@ j([
 C = j([
   _e("jellyha-now-playing-card")
 ], C);
-function Ee(e) {
+function Me(e) {
   const t = e.shadowRoot;
   if (!t) return;
   const i = t.querySelector(".progress-slider");
@@ -16633,7 +16640,7 @@ function Ee(e) {
     });
   }
 }
-function lt(e) {
+function dt(e) {
   if (!e || e._jellyhaSeekPatched) return;
   e._jellyhaSeekPatched = !0;
   const t = e.prototype._handleMediaSeekChanged;
@@ -16663,16 +16670,16 @@ function lt(e) {
   const o = e.prototype._updateProgressBar;
   e.prototype._updateProgressBar = function() {
     const n = this._progressBar;
-    n?._isJellyHaDragging && n._isJellyHaDragging() || (o && o.call(this), this.entityId === "browser" && Ee(this));
+    n?._isJellyHaDragging && n._isJellyHaDragging() || (o && o.call(this), this.entityId === "browser" && Me(this));
   };
   const s = e.prototype.updated;
   e.prototype.updated = function(n) {
-    s && s.call(this, n), this.entityId === "browser" && Ee(this);
+    s && s.call(this, n), this.entityId === "browser" && Me(this);
   };
   const a = e.prototype.render;
   a && (e.prototype.render = function() {
     const n = a.call(this);
-    return this.entityId === "browser" && (queueMicrotask(() => Ee(this)), requestAnimationFrame(() => Ee(this))), n;
+    return this.entityId === "browser" && (queueMicrotask(() => Me(this)), requestAnimationFrame(() => Me(this))), n;
   });
   const r = Object.getOwnPropertyDescriptor(e.prototype, "_progressBar");
   if (r && r.get) {
@@ -16680,7 +16687,7 @@ function lt(e) {
     Object.defineProperty(e.prototype, "_progressBar", {
       get() {
         const c = n.call(this);
-        return this.entityId === "browser" && c && Ee(this), c;
+        return this.entityId === "browser" && c && Me(this), c;
       },
       configurable: !0,
       enumerable: !0
@@ -16688,29 +16695,29 @@ function lt(e) {
   }
   console.info("JellyHA: Successfully installed ha-bar-media-player seek polyfill.");
 }
-const Gt = customElements.get("ha-bar-media-player");
-if (Gt)
-  lt(Gt);
+const Xt = customElements.get("ha-bar-media-player");
+if (Xt)
+  dt(Xt);
 else if (typeof customElements.whenDefined == "function" && customElements.whenDefined("ha-bar-media-player").then(() => {
   const e = customElements.get("ha-bar-media-player");
-  e && lt(e);
+  e && dt(e);
 }).catch(() => {
 }), !customElements.define.__jellyha_bar_patched) {
   const e = customElements, t = e.define.bind(e), i = e.get.bind(e), o = function(s, a, r) {
     if (s !== "ha-bar-media-player")
       return t(s, a, r);
     if (i(s)) {
-      lt(a);
+      dt(a);
       return;
     }
-    t(s, a, r), lt(a);
+    t(s, a, r), dt(a);
   };
   o.__jellyha_bar_patched = !0, customElements.define = o;
 }
-function Xt() {
+function Kt() {
   document.querySelectorAll("ha-bar-media-player").forEach((t) => {
-    t.entityId === "browser" && Ee(t);
+    t.entityId === "browser" && Me(t);
   });
 }
-typeof window < "u" && (window.addEventListener("location-changed", () => setTimeout(Xt, 150)), window.addEventListener("popstate", () => setTimeout(Xt, 150)));
+typeof window < "u" && (window.addEventListener("location-changed", () => setTimeout(Kt, 150)), window.addEventListener("popstate", () => setTimeout(Kt, 150)));
 //# sourceMappingURL=jellyha-cards.js.map

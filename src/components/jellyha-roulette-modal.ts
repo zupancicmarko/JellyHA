@@ -89,6 +89,22 @@ export class JellyHARouletteModal extends LitElement {
 
   private _seenIds = new Set<string>();
   private _spinTimer: number | null = null;
+  private _onDetails?: (item: MediaItem) => void;
+  private _onPlay?: (item: MediaItem) => void;
+
+  private _handleKeyDown = (e: KeyboardEvent): void => {
+    if (e.key === 'Escape' && this._open) {
+      this.close();
+    }
+  };
+
+  public disconnectedCallback(): void {
+    super.disconnectedCallback();
+    window.removeEventListener('keydown', this._handleKeyDown);
+    if (this._open) {
+      document.body.style.overflow = '';
+    }
+  }
 
   static styles = css`
     :host {
@@ -97,7 +113,7 @@ export class JellyHARouletteModal extends LitElement {
     .backdrop {
       position: fixed;
       inset: 0;
-      z-index: 999;
+      z-index: 99999;
       background: rgba(0, 0, 0, 0.72);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
@@ -284,16 +300,26 @@ export class JellyHARouletteModal extends LitElement {
     }
   `;
 
-  public open(items: MediaItem[], playTargets: PlayTarget[] = []): void {
+  public open(
+    items: MediaItem[],
+    playTargets: PlayTarget[] = [],
+    callbacks?: { onDetails?: (item: MediaItem) => void; onPlay?: (item: MediaItem) => void }
+  ): void {
     this._allItems = items;
     this._playTargets = playTargets;
+    this._onDetails = callbacks?.onDetails;
+    this._onPlay = callbacks?.onPlay;
     this._seenIds.clear();
     this._open = true;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', this._handleKeyDown);
     this._spin();
   }
 
   public close(): void {
     this._open = false;
+    document.body.style.overflow = '';
+    window.removeEventListener('keydown', this._handleKeyDown);
     if (this._spinTimer !== null) {
       window.clearTimeout(this._spinTimer);
       this._spinTimer = null;
@@ -335,27 +361,37 @@ export class JellyHARouletteModal extends LitElement {
   private _handleDetails(): void {
     if (!this._currentItem) return;
     const picked = this._currentItem;
+    const cb = this._onDetails;
     this.close();
-    this.dispatchEvent(
-      new CustomEvent('roulette-details', {
-        detail: { item: picked },
-        bubbles: true,
-        composed: true,
-      })
-    );
+    if (cb) {
+      cb(picked);
+    } else {
+      this.dispatchEvent(
+        new CustomEvent('roulette-details', {
+          detail: { item: picked },
+          bubbles: true,
+          composed: true,
+        })
+      );
+    }
   }
 
   private _handlePlay(): void {
     if (!this._currentItem) return;
     const picked = this._currentItem;
+    const cb = this._onPlay;
     this.close();
-    this.dispatchEvent(
-      new CustomEvent('roulette-play', {
-        detail: { item: picked },
-        bubbles: true,
-        composed: true,
-      })
-    );
+    if (cb) {
+      cb(picked);
+    } else {
+      this.dispatchEvent(
+        new CustomEvent('roulette-play', {
+          detail: { item: picked },
+          bubbles: true,
+          composed: true,
+        })
+      );
+    }
   }
 
   protected render(): TemplateResult | typeof nothing {
@@ -487,4 +523,28 @@ declare global {
   interface HTMLElementTagNameMap {
     'jellyha-roulette-modal': JellyHARouletteModal;
   }
+}
+
+let _globalRouletteModal: JellyHARouletteModal | null = null;
+
+/**
+ * Open the Surprise Me roulette modal portaled directly on document.body
+ * so it sits above all Home Assistant cards and stacking contexts.
+ */
+export function showJellyHARouletteModal(params: {
+  items: MediaItem[];
+  playTargets: PlayTarget[];
+  lang?: string;
+  onDetails?: (item: MediaItem) => void;
+  onPlay?: (item: MediaItem) => void;
+}): void {
+  if (!_globalRouletteModal || !document.body.contains(_globalRouletteModal)) {
+    _globalRouletteModal = document.createElement('jellyha-roulette-modal') as JellyHARouletteModal;
+    document.body.appendChild(_globalRouletteModal);
+  }
+  _globalRouletteModal.lang = params.lang || 'en';
+  _globalRouletteModal.open(params.items, params.playTargets, {
+    onDetails: params.onDetails,
+    onPlay: params.onPlay,
+  });
 }

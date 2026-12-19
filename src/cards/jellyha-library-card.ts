@@ -10,7 +10,7 @@ import { customElement, property, state, query } from 'lit/decorators.js';
 import { HomeAssistant, LovelaceCard, MediaItem, SensorData, JellyHALibraryCardConfig, PlayTarget } from '../shared/types';
 import { isNewItem, getScriptDefaultName } from '../shared/utils';
 import { JellyHAItemDetailsModal } from '../components/jellyha-item-details-modal';
-import { JellyHARouletteModal } from '../components/jellyha-roulette-modal';
+import { showJellyHARouletteModal } from '../components/jellyha-roulette-modal';
 import { showJellyHABrowserPlayer } from '../components/jellyha-browser-player';
 import { cardStyles } from '../styles/jellyha-library-styles';
 import { localize } from '../shared/localize';
@@ -122,7 +122,6 @@ export class JellyHALibraryCard extends LitElement {
   @state() private _searchQuery = '';
   @state() private _searchGenre = '';
   @query('jellyha-item-details-modal') private _modal!: JellyHAItemDetailsModal;
-  @query('jellyha-roulette-modal') private _rouletteModal!: JellyHARouletteModal;
 
   private _touchStartX: number = 0;
   private _touchStartY: number = 0;
@@ -1105,11 +1104,6 @@ export class JellyHALibraryCard extends LitElement {
             </div>
         </div>
         <jellyha-item-details-modal .hass=${this.hass}></jellyha-item-details-modal>
-        <jellyha-roulette-modal
-          .lang=${this.hass?.locale?.language || this.hass?.language || 'en'}
-          @roulette-details=${this._handleRouletteDetails}
-          @roulette-play=${this._handleRoulettePlay}
-        ></jellyha-roulette-modal>
       </ha-card>
     `;
   }
@@ -1976,20 +1970,16 @@ export class JellyHALibraryCard extends LitElement {
   }
 
   private _openRoulette(): void {
-    if (!this._rouletteModal) return;
-    this._rouletteModal.open(this._items || [], this._getEffectivePlayTargets());
+    showJellyHARouletteModal({
+      items: this._items || [],
+      playTargets: this._getEffectivePlayTargets(),
+      lang: this.hass?.locale?.language || this.hass?.language || 'en',
+      onDetails: (item) => this._showItemDetails(item),
+      onPlay: (item) => this._playRouletteItem(item),
+    });
   }
 
-  private _handleRouletteDetails = (e: Event): void => {
-    const item = (e as CustomEvent<{ item: MediaItem }>).detail?.item;
-    if (item) {
-      this._showItemDetails(item);
-    }
-  };
-
-  private _handleRoulettePlay = (e: Event): void => {
-    const item = (e as CustomEvent<{ item: MediaItem }>).detail?.item;
-    if (!item) return;
+  private _playRouletteItem(item: MediaItem): void {
     const targets = this._getEffectivePlayTargets();
     if (targets.length === 1) {
       const target = targets[0];
@@ -2015,7 +2005,7 @@ export class JellyHALibraryCard extends LitElement {
       }
     }
     this._showItemDetails(item);
-  };
+  }
 
   private _showItemDetails(item: MediaItem): void {
     if (this._modal) {
