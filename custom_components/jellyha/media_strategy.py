@@ -512,20 +512,24 @@ class MediaStrategy:
         if host in cls._gen1_cache:
             return cls._gen1_cache[host]
 
+        import contextlib
+        import http.client
         import ipaddress
         import json
-        import urllib.request
 
         try:
             ip_obj = ipaddress.ip_address(host)
-            host_str = f"[{ip_obj}]" if ip_obj.version == 6 else str(ip_obj)
         except ValueError:
             return False
 
+        conn: http.client.HTTPConnection | None = None
         try:
-            url = f"http://{host_str}:8008/setup/eureka_info?params=build_info"
-            with urllib.request.urlopen(url, timeout=2.0) as resp:  # noqa: S310
-                data = json.loads(resp.read().decode("utf-8", errors="ignore"))
+            conn = http.client.HTTPConnection(str(ip_obj), 8008, timeout=2.0)
+            conn.request("GET", "/setup/eureka_info?params=build_info")
+            resp = conn.getresponse()
+            if resp.status != 200:
+                return False
+            data = json.loads(resp.read().decode("utf-8", errors="ignore"))
             revision = str(data.get("cast_build_revision") or "")
             parts = revision.split(".")
             if len(parts) >= 2 and parts[0].isdigit() and parts[1].isdigit():
@@ -540,6 +544,10 @@ class MediaStrategy:
                 return is_gen1
         except Exception as err:
             _LOGGER.debug("Could not query Cast eureka_info on %s: %s", host, err)
+        finally:
+            if conn is not None:
+                with contextlib.suppress(Exception):
+                    conn.close()
 
         return False
 

@@ -18,17 +18,27 @@ from custom_components.jellyha.views import JellyHAHlsView
 
 
 class _FakeHttpResp:
+    status = 200
+
     def __init__(self, payload: dict):
         self._bytes = json.dumps(payload).encode("utf-8")
 
     def read(self):
         return self._bytes
 
-    def __enter__(self):
-        return self
 
-    def __exit__(self, *args):
-        return False
+class _FakeHttpConn:
+    def __init__(self, payload: dict):
+        self._payload = payload
+
+    def request(self, method, path):
+        pass
+
+    def getresponse(self):
+        return _FakeHttpResp(self._payload)
+
+    def close(self):
+        pass
 
 
 class TestChromecastGen1AutoDetectAndProgressiveMp4(unittest.IsolatedAsyncioTestCase):
@@ -40,25 +50,25 @@ class TestChromecastGen1AutoDetectAndProgressiveMp4(unittest.IsolatedAsyncioTest
     def test_detect_chromecast_gen1_by_firmware_revision(self):
         """Firmware < 1.40 (e.g. 1.36.159268) is Gen 1; 1.56+ is Gen 2/3."""
         with patch(
-            "urllib.request.urlopen",
-            return_value=_FakeHttpResp({"cast_build_revision": "1.36.159268"}),
-        ) as mock_open:
+            "http.client.HTTPConnection",
+            return_value=_FakeHttpConn({"cast_build_revision": "1.36.159268"}),
+        ) as mock_conn:
             self.assertTrue(MediaStrategy._detect_chromecast_gen1("192.168.1.50"))
             # Cached on second call
             self.assertTrue(MediaStrategy._detect_chromecast_gen1("192.168.1.50"))
-            self.assertEqual(mock_open.call_count, 1)
+            self.assertEqual(mock_conn.call_count, 1)
 
         with patch(
-            "urllib.request.urlopen",
-            return_value=_FakeHttpResp({"cast_build_revision": "1.56.467165"}),
+            "http.client.HTTPConnection",
+            return_value=_FakeHttpConn({"cast_build_revision": "1.56.467165"}),
         ):
             self.assertFalse(MediaStrategy._detect_chromecast_gen1("10.10.20.53"))
 
     def test_detect_chromecast_gen1_rejects_non_ip_host(self):
         """Non-IP host strings must be rejected without issuing any HTTP request."""
-        with patch("urllib.request.urlopen") as mock_open:
+        with patch("http.client.HTTPConnection") as mock_conn:
             self.assertFalse(MediaStrategy._detect_chromecast_gen1("evil.example.com"))
-            mock_open.assert_not_called()
+            mock_conn.assert_not_called()
 
     def test_playback_info_uses_progressive_mp4_for_gen1_hevc_and_hls_for_gen2(self):
         """Gen 1 gets progressive stream.mp4?Static=false; Gen 2/3 keeps HLS master.m3u8."""
