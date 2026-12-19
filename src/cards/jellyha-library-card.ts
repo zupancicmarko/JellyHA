@@ -118,6 +118,7 @@ export class JellyHALibraryCard extends LitElement {
   @state() private _items: MediaItem[] = [];
   @state() private _error?: string;
   @state() private _lastUpdate: string = '';
+  private _rouletteItemsCache: { lastUpdate: string; items: MediaItem[] } | null = null;
   @state() private _mostRecentNextUpItemId?: string;
   @state() private _searchQuery = '';
   @state() private _searchGenre = '';
@@ -1972,19 +1973,24 @@ export class JellyHALibraryCard extends LitElement {
   private async _openRoulette(): Promise<void> {
     let allItems = this._items || [];
     // If this card is displaying episodes/latest_items, fetch the full synced library
-    // so Movie Night Roulette always draws from every movie in the library.
+    // (cached per library refresh) so Movie Night Roulette draws from every movie.
     if (this._config.tv_content === 'episodes' && this.hass && this._config.entity) {
-      try {
-        const res = await this.hass.callWS<{ items: MediaItem[] }>({
-          type: 'jellyha/get_items',
-          entity_id: this._config.entity,
-          server_entity_id: this._config.entity,
-        });
-        if (res?.items?.length) {
-          allItems = res.items;
+      if (this._rouletteItemsCache && this._rouletteItemsCache.lastUpdate === this._lastUpdate) {
+        allItems = this._rouletteItemsCache.items;
+      } else {
+        try {
+          const res = await this.hass.callWS<{ items: MediaItem[] }>({
+            type: 'jellyha/get_items',
+            entity_id: this._config.entity,
+            server_entity_id: this._config.entity,
+          });
+          if (res?.items?.length) {
+            allItems = res.items;
+            this._rouletteItemsCache = { lastUpdate: this._lastUpdate, items: res.items };
+          }
+        } catch {
+          // Fallback to currently loaded items
         }
-      } catch {
-        // Fallback to currently loaded items
       }
     }
 
