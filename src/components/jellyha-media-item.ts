@@ -2,7 +2,7 @@ import { LitElement, html, nothing, TemplateResult, PropertyValues } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { HomeAssistant, MediaItem, JellyHALibraryCardConfig } from '../shared/types';
 import { isNewItem, formatDate, formatRuntime, addImageParams } from '../shared/utils';
-import { extractDominantColor } from '../shared/color-utils';
+import { extractDominantColor, extractDominantColorFromElement } from '../shared/color-utils';
 import { localize } from '../shared/localize';
 import { cardStyles } from '../styles/jellyha-library-styles';
 import { findActiveMediaItemPlayer, stopMediaPlayback } from '../shared/power-volume-helpers';
@@ -28,6 +28,7 @@ export class JellyHAMediaItem extends LitElement {
   @state() private _longPressProgress: number = 0;
   @state() private _stopPulse: boolean = false;
   @state() private _playingAccentColor: string | null = null;
+  @state() private _isHovered: boolean = false;
   private _playingColorUrl: string | null = null;
   private _longPressRaf: number | null = null;
   private _longPressConsumed: boolean = false;
@@ -80,23 +81,40 @@ export class JellyHAMediaItem extends LitElement {
     }
   }
 
-  private _getPlayingAccentStyle(item: MediaItem, isPlaying: boolean): string {
-    if (!isPlaying) return '';
+  private _getPosterThumbUrl(item: MediaItem): string {
     const rawUrl = this.config.use_series_image && item.series_poster_url
       ? item.series_poster_url
       : item.poster_url;
-    const thumbUrl = rawUrl ? addImageParams(rawUrl, 80) : '';
-    if (thumbUrl && thumbUrl !== this._playingColorUrl) {
-      this._playingColorUrl = thumbUrl;
-      const cached = extractDominantColor(thumbUrl, (color) => {
-        if (this._playingColorUrl === thumbUrl) {
-          this._playingAccentColor = color;
-        }
-      });
-      if (cached) {
-        this._playingAccentColor = cached;
-      }
+    return rawUrl ? addImageParams(rawUrl, 80) : '';
+  }
+
+  private _ensurePosterAccentColor(item: MediaItem): void {
+    const thumbUrl = this._getPosterThumbUrl(item);
+    if (!thumbUrl || thumbUrl === this._playingColorUrl) return;
+    this._playingColorUrl = thumbUrl;
+    this._playingAccentColor = null;
+
+    // Try synchronous extraction from already-rendered poster <img> first to prevent hover flash
+    const posterImg = this.shadowRoot?.querySelector('img.poster') as HTMLImageElement | null;
+    const syncColor = extractDominantColorFromElement(posterImg, thumbUrl);
+    if (syncColor) {
+      this._playingAccentColor = syncColor;
+      return;
     }
+
+    const cached = extractDominantColor(thumbUrl, (color) => {
+      if (this._playingColorUrl === thumbUrl) {
+        this._playingAccentColor = color;
+      }
+    });
+    if (cached) {
+      this._playingAccentColor = cached;
+    }
+  }
+
+  private _getPlayingAccentStyle(item: MediaItem, isPlaying: boolean): string {
+    if (!isPlaying && !this._isHovered) return '';
+    this._ensurePosterAccentColor(item);
     return this._playingAccentColor ? `--jf-primary: ${this._playingAccentColor};` : '';
   }
 
@@ -171,9 +189,12 @@ export class JellyHAMediaItem extends LitElement {
         tabindex="0"
         role="button"
         aria-label="${item.name}"
+        @mouseenter="${this._handleMouseEnter}"
         @mousedown="${this._handleMouseDown}"
         @mouseup="${this._handleMouseUp}"
         @mouseleave="${this._handleMouseLeave}"
+        @focusin="${this._handleMouseEnter}"
+        @focusout="${this._handleFocusOut}"
         @touchstart="${this._handleTouchStart}"
         @touchmove="${this._handleTouchMove}"
         @touchend="${this._handleTouchEnd}"
@@ -318,9 +339,12 @@ export class JellyHAMediaItem extends LitElement {
         tabindex="0"
         role="button"
         aria-label="${item.name}"
+        @mouseenter="${this._handleMouseEnter}"
         @mousedown="${this._handleMouseDown}"
         @mouseup="${this._handleMouseUp}"
         @mouseleave="${this._handleMouseLeave}"
+        @focusin="${this._handleMouseEnter}"
+        @focusout="${this._handleFocusOut}"
         @touchstart="${this._handleTouchStart}"
         @touchmove="${this._handleTouchMove}"
         @touchend="${this._handleTouchEnd}"
@@ -613,9 +637,21 @@ export class JellyHAMediaItem extends LitElement {
     this._clearHoldTimer();
   }
 
+  private _handleMouseEnter(): void {
+    this._isHovered = true;
+    if (this.item && this.config) {
+      this._ensurePosterAccentColor(this.item);
+    }
+  }
+
+  private _handleFocusOut(): void {
+    this._isHovered = false;
+  }
+
   private _handleMouseLeave(e: MouseEvent): void {
     const target = e.currentTarget as HTMLElement;
     target.classList.remove('active-press');
+    this._isHovered = false;
     this._clearHoldTimer();
   }
 
@@ -914,9 +950,12 @@ export class JellyHAMediaItem extends LitElement {
         tabindex="0"
         role="button"
         aria-label="${item.name}"
+        @mouseenter="${this._handleMouseEnter}"
         @mousedown="${this._handleMouseDown}"
         @mouseup="${this._handleMouseUp}"
         @mouseleave="${this._handleMouseLeave}"
+        @focusin="${this._handleMouseEnter}"
+        @focusout="${this._handleFocusOut}"
         @touchstart="${this._handleTouchStart}"
         @touchmove="${this._handleTouchMove}"
         @touchend="${this._handleTouchEnd}"

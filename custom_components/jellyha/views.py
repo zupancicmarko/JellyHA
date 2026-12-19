@@ -557,6 +557,8 @@ class JellyHAHlsView(HomeAssistantView):
             content_type = "application/vnd.apple.mpegurl"
         elif ext in (".m4s", ".mp4"):
             content_type = "video/mp4"
+        elif ext == ".mp3":
+            content_type = "audio/mpeg"
         elif ext in (".vtt", ".webvtt"):
             content_type = "text/vtt"
         else:
@@ -692,11 +694,15 @@ class JellyHAHlsView(HomeAssistantView):
                 _LOGGER.error("Error proxying HLS playlist %s: %s", path, err)
                 return web.Response(status=500, text="HLS proxy error")
 
-        # Media segments (.ts / .m4s / .mp4 / .key)
+        # Media segments (.ts / .m4s / .mp4 / .key) and progressive transcodes (stream.mp4 / stream.mp3)
+        is_progressive_transcode = (
+            params.get("Static", "").lower() == "false"
+            or params.get("static", "").lower() == "false"
+        )
         prepared = False
         try:
             req_headers = dict(session.api._headers)
-            if "Range" in request.headers:
+            if "Range" in request.headers and not is_progressive_transcode:
                 req_headers["Range"] = request.headers["Range"]
 
             async with client_session.get(
@@ -709,9 +715,16 @@ class JellyHAHlsView(HomeAssistantView):
                     return web.Response(status=resp.status, text=resp.reason)
 
                 response = web.StreamResponse(status=resp.status, reason=resp.reason)
-                response.headers["Content-Type"] = resp.headers.get("Content-Type", "video/mp2t")
+                fallback_ct = (
+                    "video/mp4"
+                    if ext in (".m4s", ".mp4")
+                    else "audio/mpeg"
+                    if ext == ".mp3"
+                    else "video/mp2t"
+                )
+                response.headers["Content-Type"] = resp.headers.get("Content-Type", fallback_ct)
                 response.headers["Access-Control-Allow-Origin"] = "*"
-                if "Accept-Ranges" in resp.headers:
+                if "Accept-Ranges" in resp.headers and not is_progressive_transcode:
                     response.headers["Accept-Ranges"] = resp.headers["Accept-Ranges"]
                 if "Content-Length" in resp.headers:
                     response.headers["Content-Length"] = resp.headers["Content-Length"]
@@ -722,6 +735,7 @@ class JellyHAHlsView(HomeAssistantView):
                 prepared = True
 
                 async for chunk in resp.content.iter_chunked(65536):
+                    session.touch()
                     await response.write(chunk)
                 return response
         except (asyncio.CancelledError, ConnectionResetError, BrokenPipeError):
