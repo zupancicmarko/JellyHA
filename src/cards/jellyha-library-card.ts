@@ -1077,11 +1077,11 @@ export class JellyHALibraryCard extends LitElement {
     return html`
       <ha-card>
         <div class="card-inner">
-            ${this._config.title || this._config.show_roulette
+            ${this._config.title || (this._config.show_roulette && this._config.media_type !== 'series' && this._config.media_type !== 'next_up')
         ? html`
                   <div class="card-header">
                     ${this._config.title ? html`<h2>${this._config.title}</h2>` : nothing}
-                    ${this._config.show_roulette
+                    ${this._config.show_roulette && this._config.media_type !== 'series' && this._config.media_type !== 'next_up'
                       ? html`
                           <button
                             class="roulette-trigger-btn"
