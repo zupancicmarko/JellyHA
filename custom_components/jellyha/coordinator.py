@@ -1,6 +1,7 @@
 """DataUpdateCoordinator for JellyHA Library."""
 from __future__ import annotations
 
+from collections import OrderedDict
 from datetime import datetime, timedelta
 import logging
 import hashlib
@@ -65,6 +66,8 @@ _LOGGER = logging.getLogger(__name__)
 # JWTs expire after 24h; re-sign 1h early to avoid serving near-expiry tokens.
 # Temporarily lower this value (e.g. 60) for quick manual testing.
 _URL_CACHE_TTL = 23 * 3600  # 23 hours
+_URL_CACHE_MAX_SIZE = 10_000  # Max entries for library signed URL cache
+_SESSION_URL_CACHE_MAX_SIZE = 500  # Max entries for active session signed URL cache
 
 
 def _sign_path(hass: HomeAssistant, path: str, expiration: timedelta) -> str:
@@ -73,6 +76,28 @@ def _sign_path(hass: HomeAssistant, path: str, expiration: timedelta) -> str:
         return async_sign_path(hass, path, expiration, use_content_user=True)
     except TypeError:
         return async_sign_path(hass, path, expiration)
+
+
+def _get_or_sign_cached_url(
+    cache: OrderedDict[tuple[str, str, str], tuple[str, float]],
+    cache_key: tuple[str, str, str],
+    hass: HomeAssistant,
+    path: str,
+    now: float,
+    expiration: timedelta,
+    max_size: int = _URL_CACHE_MAX_SIZE,
+) -> str:
+    """Return a valid cached signed URL or sign, cache (LRU-bounded), and return a new one."""
+    cached = cache.get(cache_key)
+    if cached and (now - cached[1]) < _URL_CACHE_TTL:
+        cache.move_to_end(cache_key)
+        return cached[0]
+    url = _sign_path(hass, path, expiration)
+    cache[cache_key] = (url, now)
+    cache.move_to_end(cache_key)
+    while len(cache) > max_size:
+        cache.popitem(last=False)
+    return url
 
 
 class JellyHALibraryCoordinator(DataUpdateCoordinator[dict[str, Any]]):
@@ -100,7 +125,7 @@ class JellyHALibraryCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._live_tv_channels: list[dict[str, Any]] = []
         self.item_counts: dict[str, int] = {}
         # Cache signed URLs by (item_id, image_type, tag) -> (url, monotonic timestamp)
-        self._url_cache: dict[tuple[str, str, str], tuple[str, float]] = {}
+        self._url_cache: OrderedDict[tuple[str, str, str], tuple[str, float]] = OrderedDict()
 
         raw_interval = entry.options.get(
             CONF_REFRESH_INTERVAL,
@@ -368,10 +393,10 @@ class JellyHALibraryCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
             # Evict expired entries from the URL cache
             now_mono = time.monotonic()
-            self._url_cache = {
-                k: v for k, v in self._url_cache.items()
+            self._url_cache = OrderedDict(
+                (k, v) for k, v in self._url_cache.items()
                 if (now_mono - v[1]) < _URL_CACHE_TTL
-            }
+            )
 
             # Check if data actually changed
             current_item_ids = {item["id"] for item in items}
@@ -460,10 +485,10 @@ class JellyHALibraryCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             await self.storage.async_remove_item(item_id)
 
         # 2. Evict signed URLs for this item from memory cache
-        self._url_cache = {
-            k: v for k, v in self._url_cache.items()
+        self._url_cache = OrderedDict(
+            (k, v) for k, v in self._url_cache.items()
             if k[0] != item_id
-        }
+        )
 
         # 3. Update coordinator data in-place if available
         if self.data and isinstance(self.data, dict):
@@ -523,13 +548,10 @@ class JellyHALibraryCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         
         poster_tag = item.get('ImageTags', {}).get('Primary', '')
         poster_cache_key = (item_id, "Primary", poster_tag)
-        cached = self._url_cache.get(poster_cache_key)
-        if cached and (now - cached[1]) < _URL_CACHE_TTL:
-            poster_url = cached[0]
-        else:
-            poster_path = f"/api/jellyha/image/{self.entry.entry_id}/{item_id}/Primary?tag={poster_tag}"
-            poster_url = _sign_path(self.hass, poster_path, expiration)
-            self._url_cache[poster_cache_key] = (poster_url, now)
+        poster_path = f"/api/jellyha/image/{self.entry.entry_id}/{item_id}/Primary?tag={poster_tag}"
+        poster_url = _get_or_sign_cached_url(
+            self._url_cache, poster_cache_key, self.hass, poster_path, now, expiration, _URL_CACHE_MAX_SIZE
+        )
 
         backdrop_url = None
         backdrop_tags = item.get('BackdropImageTags', [])
@@ -541,13 +563,10 @@ class JellyHALibraryCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         if backdrop_tags and backdrop_item_id:
             backdrop_tag = backdrop_tags[0]
             backdrop_cache_key = (backdrop_item_id, "Backdrop", backdrop_tag)
-            cached = self._url_cache.get(backdrop_cache_key)
-            if cached and (now - cached[1]) < _URL_CACHE_TTL:
-                backdrop_url = cached[0]
-            else:
-                backdrop_path = f"/api/jellyha/image/{self.entry.entry_id}/{backdrop_item_id}/Backdrop?tag={backdrop_tag}"
-                backdrop_url = _sign_path(self.hass, backdrop_path, expiration)
-                self._url_cache[backdrop_cache_key] = (backdrop_url, now)
+            backdrop_path = f"/api/jellyha/image/{self.entry.entry_id}/{backdrop_item_id}/Backdrop?tag={backdrop_tag}"
+            backdrop_url = _get_or_sign_cached_url(
+                self._url_cache, backdrop_cache_key, self.hass, backdrop_path, now, expiration, _URL_CACHE_MAX_SIZE
+            )
 
         # Cache series poster URL for episodes
         series_poster_url = None
@@ -556,13 +575,10 @@ class JellyHALibraryCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             series_tag = item.get("SeriesPrimaryImageTag") or ""
             if series_id:
                 series_cache_key = (series_id, "Primary", series_tag)
-                cached = self._url_cache.get(series_cache_key)
-                if cached and (now - cached[1]) < _URL_CACHE_TTL:
-                    series_poster_url = cached[0]
-                else:
-                    series_path = f"/api/jellyha/image/{self.entry.entry_id}/{series_id}/Primary?tag={series_tag}"
-                    series_poster_url = _sign_path(self.hass, series_path, expiration)
-                    self._url_cache[series_cache_key] = (series_poster_url, now)
+                series_path = f"/api/jellyha/image/{self.entry.entry_id}/{series_id}/Primary?tag={series_tag}"
+                series_poster_url = _get_or_sign_cached_url(
+                    self._url_cache, series_cache_key, self.hass, series_path, now, expiration, _URL_CACHE_MAX_SIZE
+                )
 
         # Extract media streams if present
         media_streams = []
@@ -715,7 +731,7 @@ class JellyHASessionCoordinator(DataUpdateCoordinator[list[dict[str, Any]]]):
         self._previous_sessions: dict[str, dict[str, Any]] = {}  # Map session_id to session data
         self._device_id: str | None = None
         # Cache signed URLs by (item_id, image_type, tag) -> (url, monotonic timestamp)
-        self._url_cache: dict[tuple[str, str, str], tuple[str, float]] = {}
+        self._url_cache: OrderedDict[tuple[str, str, str], tuple[str, float]] = OrderedDict()
 
         self._session_segments: dict[str, list[dict]] = {}
         self._session_typed_segments: dict[str, list[dict]] = {}
@@ -829,10 +845,10 @@ class JellyHASessionCoordinator(DataUpdateCoordinator[list[dict[str, Any]]]):
         now = time.monotonic()
 
         # Evict expired entries from the URL cache
-        self._url_cache = {
-            k: v for k, v in self._url_cache.items()
+        self._url_cache = OrderedDict(
+            (k, v) for k, v in self._url_cache.items()
             if (now - v[1]) < _URL_CACHE_TTL
-        }
+        )
         
         for s in sessions:
             item = s.get("NowPlayingItem")
@@ -843,13 +859,10 @@ class JellyHASessionCoordinator(DataUpdateCoordinator[list[dict[str, Any]]]):
                     # Cache poster URL
                     poster_tag = item.get('ImageTags', {}).get('Primary', '')
                     poster_cache_key = (item_id, "Primary", poster_tag)
-                    cached = self._url_cache.get(poster_cache_key)
-                    if cached and (now - cached[1]) < _URL_CACHE_TTL:
-                        s["jellyha_poster_url"] = cached[0]
-                    else:
-                        poster_path = f"/api/jellyha/image/{self.entry.entry_id}/{item_id}/Primary?tag={poster_tag}"
-                        s["jellyha_poster_url"] = _sign_path(self.hass, poster_path, expiration)
-                        self._url_cache[poster_cache_key] = (s["jellyha_poster_url"], now)
+                    poster_path = f"/api/jellyha/image/{self.entry.entry_id}/{item_id}/Primary?tag={poster_tag}"
+                    s["jellyha_poster_url"] = _get_or_sign_cached_url(
+                        self._url_cache, poster_cache_key, self.hass, poster_path, now, expiration, _SESSION_URL_CACHE_MAX_SIZE
+                    )
                     
                     # Cache backdrop URL
                     backdrop_tags = item.get("BackdropImageTags", [])
@@ -861,13 +874,10 @@ class JellyHASessionCoordinator(DataUpdateCoordinator[list[dict[str, Any]]]):
                     if backdrop_tags and backdrop_item_id:
                         backdrop_tag = backdrop_tags[0]
                         backdrop_cache_key = (backdrop_item_id, "Backdrop", backdrop_tag)
-                        cached = self._url_cache.get(backdrop_cache_key)
-                        if cached and (now - cached[1]) < _URL_CACHE_TTL:
-                            s["jellyha_backdrop_url"] = cached[0]
-                        else:
-                            backdrop_path = f"/api/jellyha/image/{self.entry.entry_id}/{backdrop_item_id}/Backdrop?tag={backdrop_tag}"
-                            s["jellyha_backdrop_url"] = _sign_path(self.hass, backdrop_path, expiration)
-                            self._url_cache[backdrop_cache_key] = (s["jellyha_backdrop_url"], now)
+                        backdrop_path = f"/api/jellyha/image/{self.entry.entry_id}/{backdrop_item_id}/Backdrop?tag={backdrop_tag}"
+                        s["jellyha_backdrop_url"] = _get_or_sign_cached_url(
+                            self._url_cache, backdrop_cache_key, self.hass, backdrop_path, now, expiration, _SESSION_URL_CACHE_MAX_SIZE
+                        )
                     
                     # Cache series poster URL for episodes
                     if item.get("Type") == "Episode":
@@ -875,13 +885,10 @@ class JellyHASessionCoordinator(DataUpdateCoordinator[list[dict[str, Any]]]):
                         series_tag = item.get("SeriesPrimaryImageTag") or ""
                         if series_id:
                             series_cache_key = (series_id, "Primary", series_tag)
-                            cached = self._url_cache.get(series_cache_key)
-                            if cached and (now - cached[1]) < _URL_CACHE_TTL:
-                                s["jellyha_series_poster_url"] = cached[0]
-                            else:
-                                series_path = f"/api/jellyha/image/{self.entry.entry_id}/{series_id}/Primary?tag={series_tag}"
-                                s["jellyha_series_poster_url"] = _sign_path(self.hass, series_path, expiration)
-                                self._url_cache[series_cache_key] = (s["jellyha_series_poster_url"], now)
+                            series_path = f"/api/jellyha/image/{self.entry.entry_id}/{series_id}/Primary?tag={series_tag}"
+                            s["jellyha_series_poster_url"] = _get_or_sign_cached_url(
+                                self._url_cache, series_cache_key, self.hass, series_path, now, expiration, _SESSION_URL_CACHE_MAX_SIZE
+                            )
 
     async def _handle_ws_session_update(self, sessions: list[dict[str, Any]]) -> None:
         """Handle session updates from WebSocket."""
