@@ -572,3 +572,38 @@ describe('Immediate item deletion and local cache eviction', () => {
         expect(items.length).toBe(2);
     });
 });
+
+describe('Poster-matched hover title accent color', () => {
+    it('applies extracted poster color as --jf-primary on hover and clears on mouseleave', async () => {
+        const { JellyHAMediaItem } = await import('../src/components/jellyha-media-item');
+        const mediaElem = new JellyHAMediaItem();
+        mediaElem.item = {
+            id: 'hover-movie-1',
+            name: 'How to Train Your Dragon',
+            type: 'Movie',
+            poster_url: '/api/jellyha/image/entry1/hover-movie-1/Primary',
+        };
+        mediaElem.config = {
+            type: 'custom:jellyha-library-card',
+            entity: 'sensor.jellyha_library',
+        };
+        mediaElem.hass = { states: {} } as unknown as HomeAssistant;
+
+        // Pre-populate extracted color as if image sampling succeeded
+        (mediaElem as any)._playingColorUrl = (mediaElem as any)._getPosterThumbUrl(mediaElem.item);
+        (mediaElem as any)._playingAccentColor = 'hsl(28, 72%, 70%)';
+
+        // Idle (not playing, not hovered): no inline --jf-primary override
+        expect((mediaElem as any)._getPlayingAccentStyle(mediaElem.item, false)).toBe('');
+
+        // Hover enters: inline --jf-primary uses poster accent color
+        (mediaElem as any)._handleMouseEnter();
+        expect((mediaElem as any)._getPlayingAccentStyle(mediaElem.item, false)).toBe(
+            '--jf-primary: hsl(28, 72%, 70%);'
+        );
+
+        // Hover leaves: clears inline override when not playing
+        (mediaElem as any)._handleMouseLeave({ currentTarget: { classList: { remove: vi.fn() } } });
+        expect((mediaElem as any)._getPlayingAccentStyle(mediaElem.item, false)).toBe('');
+    });
+});

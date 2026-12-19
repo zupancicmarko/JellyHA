@@ -24,7 +24,7 @@ ALLOWED_IMAGE_TYPES: frozenset[str] = frozenset({
 
 ALLOWED_IMAGE_FORMATS: frozenset[str] = frozenset({"webp", "jpg", "jpeg", "png", "gif"})
 ALLOWED_MEDIA_TYPES: frozenset[str] = frozenset({"Audio", "Videos"})
-ALLOWED_HLS_EXTENSIONS: frozenset[str] = frozenset({".m3u8", ".ts", ".m4s", ".mp4", ".key", ".vtt", ".webvtt"})
+ALLOWED_HLS_EXTENSIONS: frozenset[str] = frozenset({".m3u8", ".ts", ".m4s", ".mp4", ".mp3", ".key", ".vtt", ".webvtt"})
 
 SESSION_ID_RE = re.compile(r"^[0-9a-zA-Z_-]{1,64}$")
 

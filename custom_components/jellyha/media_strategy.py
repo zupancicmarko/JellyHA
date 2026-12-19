@@ -479,9 +479,12 @@ class MediaStrategy:
                     if chromecasts:
                         cast_device = chromecasts[0]
                         model_name = cast_device.model_name
-                        # Gen 1, 2, 3 are "Chromecast". Ultra/TV are different.
+                        # Gen 1, 2, 3 all report "Chromecast". Ultra/TV are different.
                         if model_name == "Chromecast":
                             is_legacy = True
+                            cast_host = getattr(getattr(cast_device, "cast_info", None), "host", None)
+                            if cast_host and MediaStrategy._detect_chromecast_gen1(cast_host):
+                                model_name = "Chromecast Gen 1"
                     if browser:
                         browser.stop_discovery()
                     for cc in chromecasts:
@@ -493,6 +496,60 @@ class MediaStrategy:
             _LOGGER.warning("Could not detect Chromecast model: %s", e)
             
         return model_name, is_legacy
+
+    _gen1_cache: dict[str, bool] = {}
+
+    @classmethod
+    def _detect_chromecast_gen1(cls, host: str) -> bool:
+        """Auto-detect Chromecast 1st Generation via local Cast eureka_info firmware revision.
+
+        Chromecast Gen 1 (2013, EOL May 2023) is frozen on firmware 1.36.x (< 1.40),
+        whereas Gen 2/3 run 1.56+. Gen 1's frozen Chrome 69 Default Media Receiver
+        fails on HLS streams but plays progressive fragmented MP4 reliably.
+        """
+        if not host:
+            return False
+        if host in cls._gen1_cache:
+            return cls._gen1_cache[host]
+
+        import contextlib
+        import http.client
+        import ipaddress
+        import json
+
+        try:
+            ip_obj = ipaddress.ip_address(host)
+        except ValueError:
+            return False
+
+        conn: http.client.HTTPConnection | None = None
+        try:
+            conn = http.client.HTTPConnection(str(ip_obj), 8008, timeout=2.0)
+            conn.request("GET", "/setup/eureka_info?params=build_info")
+            resp = conn.getresponse()
+            if resp.status != 200:
+                return False
+            data = json.loads(resp.read().decode("utf-8", errors="ignore"))
+            revision = str(data.get("cast_build_revision") or "")
+            parts = revision.split(".")
+            if len(parts) >= 2 and parts[0].isdigit() and parts[1].isdigit():
+                is_gen1 = (int(parts[0]), int(parts[1])) < (1, 40)
+                cls._gen1_cache[host] = is_gen1
+                _LOGGER.info(
+                    "Detected Chromecast at %s: cast_build_revision=%s (gen1=%s)",
+                    host,
+                    revision,
+                    is_gen1,
+                )
+                return is_gen1
+        except Exception as err:
+            _LOGGER.debug("Could not query Cast eureka_info on %s: %s", host, err)
+        finally:
+            if conn is not None:
+                with contextlib.suppress(Exception):
+                    conn.close()
+
+        return False
 
     @staticmethod
     def get_playback_info(
@@ -508,7 +565,8 @@ class MediaStrategy:
     ) -> dict[str, Any]:
         """Determine playback strategy and return URL/Type."""
         
-        is_legacy_device = device_model == "Chromecast"
+        is_gen1_device = device_model == "Chromecast Gen 1"
+        is_legacy_device = device_model in ("Chromecast", "Chromecast Gen 1")
         
         auth_query = f"api_key={api_key}&ApiKey={api_key}&token={api_key}&Token={api_key}"
         if user_id:
@@ -549,6 +607,25 @@ class MediaStrategy:
                 return {
                     "media_url": f"{server_url}/Audio/{item_id}/stream?static=true&{auth_query}",
                     "content_type": content_type
+                }
+            elif is_gen1_device:
+                # Chromecast Gen 1: use progressive MP3 stream instead of HLS
+                play_session_id = uuid.uuid4().hex
+                _LOGGER.info("Strategy Selected: TRANSCODE (Chromecast Gen 1 Progressive MP3)")
+                media_url = (
+                    f"{server_url}/Audio/{item_id}/stream.mp3"
+                    f"?Static=false"
+                    f"&{auth_query}"
+                    f"&PlaySessionId={play_session_id}"
+                    f"&DeviceId=jellyha"
+                    f"&MediaSourceId={media_source_id or item_id}"
+                    f"&AudioCodec=mp3"
+                    f"&AudioBitrate=320000"
+                    f"&TranscodingMaxAudioChannels=2"
+                )
+                return {
+                    "media_url": media_url,
+                    "content_type": "audio/mpeg",
                 }
             else:
                 # Force an HLS transcode for incompatible audio limits
@@ -644,8 +721,43 @@ class MediaStrategy:
             )
             content_type = "video/mp4"
             
+        elif is_gen1_device:
+            # [B1] CHROMECAST GEN 1 TRANSCODE (Progressive Fragmented MP4)
+            # Gen 1 firmware (1.36.x, Chrome 69 EOL) fails on HLS in CC1AD845,
+            # but plays progressive fragmented MP4 (video/mp4) natively.
+            log_mode = "TRANSCODE (Chromecast Gen 1 - Progressive MP4 720p/Stereo)"
+            if force_burn_in:
+                log_mode += f" + Burn-in Subtitles ({sub_lang})"
+            elif vtt_url:
+                log_mode += f" + WebVTT Sidecar ({sub_lang})"
+
+            play_session_id = uuid.uuid4().hex
+            media_url = (
+                f"{server_url}/Videos/{item_id}/stream.mp4"
+                f"?Static=false"
+                f"&{auth_query}"
+                f"&PlaySessionId={play_session_id}"
+                f"&DeviceId=jellyha"
+                f"&MediaSourceId={media_source_id or item_id}"
+                f"&MaxWidth=1280"
+                f"&MaxHeight=720"
+                f"&VideoBitrate=8000000"
+                f"&MaxStreamingBitrate=8000000"
+                f"&VideoCodec=h264"
+                f"&Profile=high"
+                f"&Level=41"
+                f"&VideoBitDepth=8"
+                f"&AudioCodec=aac"
+                f"&AudioBitrate=256000"
+                f"&AudioSampleRate=48000"
+                f"&TranscodingMaxAudioChannels=2"
+                f"&CopyTimestamps=true"
+                f"{sub_params}"
+            )
+            content_type = "video/mp4"
+
         elif is_legacy_device:
-            # [B] LEGACY TRANSCODE (Gen 1)
+            # [B2] LEGACY TRANSCODE (Gen 2/3 - HLS 720p/Stereo)
             log_mode = "TRANSCODE (Legacy Gen 1 - Force 720p/Stereo)"
             if force_burn_in:
                 log_mode += f" + Burn-in Subtitles ({sub_lang})"
@@ -860,8 +972,9 @@ async def async_resolve_cast_playback(
     parsed_media = urlparse(raw_media_url)
     parsed_path = parsed_media.path.lstrip("/")
 
-    if parsed_path.lower().endswith(".m3u8"):
-        # Route HLS transcode through tokenized JellyHAHlsView
+    is_progressive_transcode = "static=false" in parsed_media.query.lower()
+    if parsed_path.lower().endswith(".m3u8") or is_progressive_transcode:
+        # Route HLS and progressive transcodes through tokenized JellyHAHlsView
         hls_manager = hass.data.get(DOMAIN, {}).get("hls_manager")
         if not hls_manager:
             hass.data.setdefault(DOMAIN, {})

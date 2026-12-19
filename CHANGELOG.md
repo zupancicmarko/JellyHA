@@ -5,6 +5,17 @@ All notable changes to JellyHA will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.6] - 2026-12-19
+
+### Fixed
+- **Chromecast 1st Generation Transcoded Playback** ([#78](https://github.com/zupancicmarko/JellyHA/issues/78)):
+  - Automatically detects Chromecast 1st Generation devices (EOL `1.36.x` firmware) and streams transcoded movies as progressive fragmented MP4 (`video/mp4`) — and incompatible audio as progressive MP3 — instead of HLS, resolving black screens on Gen 1 receivers with zero configuration required.
+  - Keeps HLS transcoding (with full seeking) unchanged for Chromecast Gen 2/3 (`1.56+`) and modern Google Cast devices, and keeps long progressive streams alive through the session proxy without mid-movie timeouts.
+
+### Improved
+- **Poster-Matched Title Hover Colors on Library Card:**
+  - Hovering or focusing any poster in the Library Card (Grid, Carousel, List, Featured Hero, and Featured Queue) now tints the title text using the poster's dominant color instead of the default Home Assistant theme accent color, matching the currently-playing highlight style.
+
 ## [1.8.5] - 2026-12-09
 
 ### Improved
