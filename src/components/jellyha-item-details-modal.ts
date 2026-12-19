@@ -4,6 +4,14 @@ import { customElement, property, state, query } from 'lit/decorators.js';
 import { HomeAssistant, MediaItem, PlayTarget } from '../shared/types';
 import { getScriptDefaultName } from '../shared/utils';
 import { localize } from '../shared/localize';
+import {
+    MODAL_SCRIM_BACKGROUND,
+    MODAL_SCRIM_BLUR,
+    MODAL_SURFACE_BACKGROUND,
+    MODAL_SURFACE_RADIUS,
+    MODAL_SURFACE_BORDER,
+    MODAL_SURFACE_SHADOW,
+} from '../styles/modal-tokens';
 import { showJellyHABrowserPlayer } from './jellyha-browser-player';
 import { isSafeExternalUrl, safeOpenWindow } from '../shared/safe-url';
 
@@ -280,9 +288,9 @@ export class JellyHAItemDetailsModal extends LitElement {
                 right: 0;
                 bottom: 0;
                 z-index: 99999;
-                background: rgba(0, 0, 0, 0.45);
-                backdrop-filter: blur(3px);
-                -webkit-backdrop-filter: blur(3px);
+                background: ${MODAL_SCRIM_BACKGROUND};
+                backdrop-filter: ${MODAL_SCRIM_BLUR};
+                -webkit-backdrop-filter: ${MODAL_SCRIM_BLUR};
                 display: flex;
                 align-items: center;
                 justify-content: center;
@@ -307,12 +315,12 @@ export class JellyHAItemDetailsModal extends LitElement {
                 flex-direction: column;
                 transform-origin: center center;
                 will-change: transform;
-                background: #14161f;
+                background: ${MODAL_SURFACE_BACKGROUND};
                 color: #ffffff;
                 box-sizing: border-box;
-                border-radius: 24px;
-                border: var(--ha-card-border, var(--ha-card-border-width, 1px) solid var(--ha-card-border-color, var(--divider-color, rgba(255, 255, 255, 0.14))));
-                box-shadow: 0 24px 72px rgba(0, 0, 0, 0.8);
+                border-radius: ${MODAL_SURFACE_RADIUS};
+                border: ${MODAL_SURFACE_BORDER};
+                box-shadow: ${MODAL_SURFACE_SHADOW};
                 width: min(840px, 94vw);
                 max-height: min(90vh, 880px);
                 overscroll-behavior-y: contain;
