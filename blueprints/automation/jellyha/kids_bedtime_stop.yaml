@@ -1,0 +1,84 @@
+blueprint:
+  name: "JellyHA — Kids Bedtime Stop"
+  description: >
+    Stops Jellyfin playback on a chosen user or device at bedtime, with an optional
+    warning notification before stopping.
+  domain: automation
+  source_url: https://github.com/zupancicmarko/JellyHA/blob/main/blueprints/automation/jellyha/kids_bedtime_stop.yaml
+  input:
+    media_player_entity:
+      name: JellyHA Media Player
+      description: The JellyHA media_player entity to stop at bedtime.
+      selector:
+        entity:
+          domain: media_player
+    bedtime:
+      name: Bedtime
+      description: Time to stop playback.
+      default: "20:30:00"
+      selector:
+        time: {}
+    warning_minutes:
+      name: Warning Delay (minutes)
+      description: Optional minutes to wait after sending a warning before stopping (0 for immediate stop).
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 30
+          unit_of_measurement: "min"
+    notify_service:
+      name: Optional Warning Notification Service
+      description: Optional notify service (e.g. notify.mobile_app_tablet) to send a bedtime warning.
+      default: ""
+      selector:
+        text: {}
+    warning_message:
+      name: Warning Message
+      default: "Bedtime soon — Jellyfin will stop in a few minutes."
+      selector:
+        text: {}
+
+mode: single
+
+variables:
+  warning_minutes: !input warning_minutes
+  notify_service: !input notify_service
+  warning_message: !input warning_message
+
+triggers:
+  - trigger: time
+    at: !input bedtime
+
+conditions:
+  - condition: state
+    entity_id: !input media_player_entity
+    state:
+      - "playing"
+      - "paused"
+
+actions:
+  - if:
+      - condition: template
+        value_template: "{{ notify_service | length > 0 }}"
+    then:
+      - action: "{{ notify_service }}"
+        data:
+          title: "Bedtime"
+          message: "{{ warning_message }}"
+  - if:
+      - condition: template
+        value_template: "{{ warning_minutes | int > 0 }}"
+    then:
+      - delay:
+          minutes: "{{ warning_minutes }}"
+  - if:
+      - condition: state
+        entity_id: !input media_player_entity
+        state:
+          - "playing"
+          - "paused"
+    then:
+      - action: media_player.media_stop
+        target:
+          entity_id: !input media_player_entity

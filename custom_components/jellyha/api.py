@@ -872,6 +872,35 @@ class JellyfinApiClient:
             f"?maxHeight={max_height}&quality={quality}&api_key={self._api_key}"
         )
 
+    async def get_image_bytes(
+        self,
+        item_id: str,
+        image_type: str = "Primary",
+        max_width: int = 64,
+        quality: int = 70,
+    ) -> bytes | None:
+        """Fetch raw image bytes from Jellyfin using header auth (no API key in URL)."""
+        from .security import is_valid_item_id
+
+        if not is_valid_item_id(item_id) or image_type not in ("Primary", "Backdrop", "Thumb", "Logo"):
+            return None
+
+        url = f"{self._server_url}/Items/{item_id}/Images/{image_type}"
+        params = {"maxWidth": str(max_width), "quality": str(quality)}
+        try:
+            async with self._session.get(
+                url,
+                headers=self._get_headers(),
+                params=params,
+                timeout=aiohttp.ClientTimeout(total=5),
+            ) as response:
+                if response.status == 200:
+                    return await response.read()
+                return None
+        except Exception as err:
+            _LOGGER.debug("Failed to fetch image bytes for %s: %s", item_id, err)
+            return None
+
     def get_jellyfin_url(self, item_id: str) -> str:
         """Build deep link URL to open item in Jellyfin web UI."""
         return f"{self._server_url}/web/index.html#!/details?id={item_id}"

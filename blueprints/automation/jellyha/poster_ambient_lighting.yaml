@@ -1,0 +1,114 @@
+blueprint:
+  name: "JellyHA — Poster Ambient Lighting Sync"
+  description: >
+    Smoothly tints RGB / WLED / Hue lights to match the dominant vibrant color
+    of the currently playing Jellyfin poster (poster_dominant_rgb), and optionally
+    turns them off or resets them to warm white when playback stops.
+  domain: automation
+  source_url: https://github.com/zupancicmarko/JellyHA/blob/main/blueprints/automation/jellyha/poster_ambient_lighting.yaml
+  input:
+    media_player_entity:
+      name: JellyHA Media Player
+      description: The JellyHA media_player entity providing poster_dominant_rgb.
+      selector:
+        entity:
+          domain: media_player
+    ambient_lights:
+      name: Ambient / Bias Lights
+      description: RGB lights (e.g., WLED, Hue, TV bias strip) to sync with the poster color.
+      selector:
+        target:
+          entity:
+            domain: light
+    brightness_pct:
+      name: Ambient Brightness (%)
+      default: 45
+      selector:
+        number:
+          min: 5
+          max: 100
+          unit_of_measurement: "%"
+    transition_seconds:
+      name: Color Transition (seconds)
+      default: 2
+      selector:
+        number:
+          min: 0
+          max: 15
+          unit_of_measurement: "s"
+    turn_off_on_stop:
+      name: Turn Off Lights When Playback Stops
+      default: true
+      selector:
+        boolean: {}
+    only_after_sunset:
+      name: Only After Sunset
+      default: true
+      selector:
+        boolean: {}
+
+mode: restart
+
+variables:
+  media_player_entity: !input media_player_entity
+  brightness_pct: !input brightness_pct
+  transition_seconds: !input transition_seconds
+  turn_off_on_stop: !input turn_off_on_stop
+  only_after_sunset: !input only_after_sunset
+
+triggers:
+  - trigger: state
+    entity_id: !input media_player_entity
+    attribute: poster_dominant_rgb
+    id: color_change
+  - trigger: state
+    entity_id: !input media_player_entity
+    to: "playing"
+    id: play
+  - trigger: state
+    entity_id: !input media_player_entity
+    from:
+      - "playing"
+      - "paused"
+    to:
+      - "idle"
+      - "off"
+    id: stop
+
+conditions:
+  - condition: template
+    value_template: >
+      {{ not only_after_sunset or is_state('sun.sun', 'below_horizon') }}
+
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id:
+              - color_change
+              - play
+          - condition: state
+            entity_id: !input media_player_entity
+            state: "playing"
+          - condition: template
+            value_template: >
+              {% set rgb = state_attr(media_player_entity, 'poster_dominant_rgb') %}
+              {{ rgb is sequence and rgb | length == 3 }}
+        sequence:
+          - action: light.turn_on
+            target: !input ambient_lights
+            data:
+              rgb_color: "{{ state_attr(media_player_entity, 'poster_dominant_rgb') }}"
+              brightness_pct: "{{ brightness_pct }}"
+              transition: "{{ transition_seconds }}"
+
+      - conditions:
+          - condition: trigger
+            id: stop
+          - condition: template
+            value_template: "{{ turn_off_on_stop }}"
+        sequence:
+          - action: light.turn_off
+            target: !input ambient_lights
+            data:
+              transition: "{{ transition_seconds }}"

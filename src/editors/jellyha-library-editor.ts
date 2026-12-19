@@ -84,6 +84,50 @@ export class JellyHALibraryEditor extends LitElement {
       color: #ff9800;
       flex-shrink: 0;
     }
+    ha-expansion-panel {
+      margin-bottom: 12px;
+      --expansion-panel-summary-padding: 0 16px;
+      --expansion-panel-content-padding: 0;
+      border-radius: var(--ha-card-border-radius, 12px);
+    }
+    .panel-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      min-width: 0;
+    }
+    .panel-header ha-icon {
+      color: var(--secondary-text-color, #888);
+      flex-shrink: 0;
+    }
+    .panel-header-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .panel-title {
+      font-weight: 500;
+      font-size: 0.95rem;
+      color: var(--primary-text-color);
+      line-height: 1.25;
+    }
+    .panel-summary {
+      font-size: 0.78rem;
+      color: var(--secondary-text-color, #888);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+    .panel-content {
+      padding: 12px 16px 16px;
+    }
+    .section-divider {
+      height: 1px;
+      background: var(--divider-color, rgba(127, 127, 127, 0.2));
+      margin: 14px 0;
+    }
   `;
 
   public setConfig(config: JellyHALibraryCardConfig): void {
@@ -120,8 +164,36 @@ export class JellyHALibraryEditor extends LitElement {
       (this._config.auto_swipe_interval || 0) > 0;
     const columnsLabel = isHorizontalGrid ? localize(lang, 'editor.rows') : localize(lang, 'editor.columns');
 
+    // Live 1-line summaries for native HA expansion panels
+    const mediaTypeLabel = localize(lang, `editor.media_type_${this._config.media_type || 'both'}`) || (this._config.media_type || 'both');
+    const contentSummaryParts = [mediaTypeLabel];
+    if (this._config.status_filter && this._config.status_filter !== 'all') {
+      contentSummaryParts.push(localize(lang, `editor.filter_${this._config.status_filter}`) || this._config.status_filter);
+    }
+    if (this._config.filter_favorites) {
+      contentSummaryParts.push(localize(lang, 'editor.filter_favorites') || 'Favorites');
+    }
+    if (this._config.filter_newly_added) {
+      contentSummaryParts.push(localize(lang, 'editor.filter_new_items') || 'New');
+    }
+    const contentSummary = contentSummaryParts.join(' · ');
+
+    const appearanceSummaryParts = [
+      `${this._config.items_per_page ?? 5}/page`,
+      this._config.enable_pagination !== false ? 'Pagination' : 'Continuous',
+    ];
+    if (this._config.show_search) appearanceSummaryParts.push('Search');
+    if (this._config.show_roulette) appearanceSummaryParts.push('Roulette');
+    const appearanceSummary = appearanceSummaryParts.join(' · ');
+
+    const interactionsSummary = [
+      `Tap: ${localize(lang, `editor.action_${clickAction.replace('-', '_')}`) || clickAction}`,
+      `Hold: ${localize(lang, `editor.action_${holdAction.replace('-', '_')}`) || holdAction}`,
+    ].join(' · ');
+
     return html`
       <div class="card-config">
+        <!-- Essentials (always visible) -->
         <div class="form-row">
           <ha-selector
             .hass=${this.hass}
@@ -148,76 +220,37 @@ export class JellyHALibraryEditor extends LitElement {
           ></ha-selector>
         </div>
 
-        <div class="side-by-side">
-          <div class="form-row">
-            <ha-selector
-              .hass=${this.hass}
-              .selector=${{
-                select: {
-                  mode: 'dropdown',
-                  options: [
-                    { value: 'carousel', label: localize(lang, 'editor.layout_carousel') },
-                    { value: 'grid', label: localize(lang, 'editor.layout_grid') },
-                    { value: 'list', label: localize(lang, 'editor.layout_list') },
-                    { value: 'featured', label: localize(lang, 'editor.layout_featured') },
-                  ],
-                },
-              }}
-              .value=${this._config.layout || 'carousel'}
-              .label=${localize(lang, 'editor.layout')}
-              label="${localize(lang, 'editor.layout')}"
-              @value-changed=${this._layoutChanged}
-            ></ha-selector>
-          </div>
-
-          <div class="form-row">
-            <ha-selector
-              .hass=${this.hass}
-              .selector=${{
-                select: {
-                  mode: 'dropdown',
-                  options: [
-                    { value: 'both', label: localize(lang, 'editor.media_type_both') },
-                    { value: 'movies', label: localize(lang, 'editor.media_type_movies') },
-                    { value: 'series', label: localize(lang, 'editor.media_type_series') },
-                    { value: 'next_up', label: localize(lang, 'editor.media_type_next_up') },
-                  ],
-                },
-              }}
-              .value=${this._config.media_type || 'both'}
-              .label=${localize(lang, 'editor.media_type')}
-              label="${localize(lang, 'editor.media_type')}"
-              @value-changed=${this._mediaTypeChanged}
-            ></ha-selector>
-          </div>
+        <div class="form-row">
+          <ha-selector
+            .hass=${this.hass}
+            .selector=${{
+              select: {
+                mode: 'box',
+                options: [
+                  { value: 'carousel', label: localize(lang, 'editor.layout_carousel') },
+                  { value: 'grid', label: localize(lang, 'editor.layout_grid') },
+                  { value: 'list', label: localize(lang, 'editor.layout_list') },
+                  { value: 'featured', label: localize(lang, 'editor.layout_featured') },
+                ],
+              },
+            }}
+            .value=${this._config.layout || 'carousel'}
+            .label=${localize(lang, 'editor.layout')}
+            label="${localize(lang, 'editor.layout')}"
+            @value-changed=${this._layoutChanged}
+          ></ha-selector>
         </div>
 
-        ${(!this._config.layout || this._config.layout === 'carousel')
-        ? html`
-          <div class="form-row">
-            <ha-selector
-              .hass=${this.hass}
-              .selector=${{
-                select: {
-                  mode: 'dropdown',
-                  options: [
-                    { value: 'center', label: localize(lang, 'editor.alignment_center') || 'Center' },
-                    { value: 'left', label: localize(lang, 'editor.alignment_left') || 'Left' },
-                  ],
-                },
-              }}
-              .value=${this._config.horizontal_alignment || 'center'}
-              .label=${localize(lang, 'editor.horizontal_alignment') || 'Carousel Alignment'}
-              label="${localize(lang, 'editor.horizontal_alignment') || 'Carousel Alignment'}"
-              @value-changed=${this._horizontalAlignmentChanged}
-            ></ha-selector>
+        <!-- Section 1: Content & Filters -->
+        <ha-expansion-panel outlined>
+          <div slot="header" class="panel-header">
+            <ha-icon icon="mdi:filter-variant"></ha-icon>
+            <div class="panel-header-text">
+              <span class="panel-title">${localize(lang, 'editor.section_content') || 'Content & Filters'}</span>
+              <span class="panel-summary">${contentSummary}</span>
+            </div>
           </div>
-        `
-        : ''}
-
-        ${(this._config.media_type === 'series' || this._config.media_type === 'both' || !this._config.media_type)
-        ? html`
-          <div class="side-by-side">
+          <div class="panel-content">
             <div class="form-row">
               <ha-selector
                 .hass=${this.hass}
@@ -225,20 +258,59 @@ export class JellyHALibraryEditor extends LitElement {
                   select: {
                     mode: 'dropdown',
                     options: [
-                      { value: 'series', label: localize(lang, 'editor.tv_content_series') },
-                      { value: 'episodes', label: localize(lang, 'editor.tv_content_episodes') },
+                      { value: 'both', label: localize(lang, 'editor.media_type_both') },
+                      { value: 'movies', label: localize(lang, 'editor.media_type_movies') },
+                      { value: 'series', label: localize(lang, 'editor.media_type_series') },
+                      { value: 'next_up', label: localize(lang, 'editor.media_type_next_up') },
                     ],
                   },
                 }}
-                .value=${this._config.tv_content || 'series'}
-                .label=${localize(lang, 'editor.tv_content')}
-                label="${localize(lang, 'editor.tv_content')}"
-                @value-changed=${this._tvContentChanged}
+                .value=${this._config.media_type || 'both'}
+                .label=${localize(lang, 'editor.media_type')}
+                label="${localize(lang, 'editor.media_type')}"
+                @value-changed=${this._mediaTypeChanged}
               ></ha-selector>
             </div>
-            ${this._config.tv_content === 'episodes'
+
+            ${(this._config.media_type === 'series' || this._config.media_type === 'both' || !this._config.media_type)
             ? html`
-              <div class="checkbox-row">
+              <div class="side-by-side">
+                <div class="form-row">
+                  <ha-selector
+                    .hass=${this.hass}
+                    .selector=${{
+                      select: {
+                        mode: 'dropdown',
+                        options: [
+                          { value: 'series', label: localize(lang, 'editor.tv_content_series') },
+                          { value: 'episodes', label: localize(lang, 'editor.tv_content_episodes') },
+                        ],
+                      },
+                    }}
+                    .value=${this._config.tv_content || 'series'}
+                    .label=${localize(lang, 'editor.tv_content')}
+                    label="${localize(lang, 'editor.tv_content')}"
+                    @value-changed=${this._tvContentChanged}
+                  ></ha-selector>
+                </div>
+                ${this._config.tv_content === 'episodes'
+                ? html`
+                  <div class="checkbox-row">
+                    <ha-switch
+                      .checked=${this._config.use_series_image === true}
+                      @change=${this._useSeriesImageChanged}
+                    ></ha-switch>
+                    <span>${localize(lang, 'editor.use_series_image')}</span>
+                  </div>
+                `
+                : nothing}
+              </div>
+            `
+            : ''}
+
+            ${this._config.media_type === 'next_up'
+            ? html`
+              <div class="checkbox-row" style="margin-bottom: 16px;">
                 <ha-switch
                   .checked=${this._config.use_series_image === true}
                   @change=${this._useSeriesImageChanged}
@@ -246,108 +318,55 @@ export class JellyHALibraryEditor extends LitElement {
                 <span>${localize(lang, 'editor.use_series_image')}</span>
               </div>
             `
-            : nothing}
-          </div>
-        `
-        : ''}
+            : ''}
 
-        ${this._config.media_type === 'next_up'
-        ? html`
-          <div class="checkbox-row" style="margin-bottom: 16px;">
-            <ha-switch
-              .checked=${this._config.use_series_image === true}
-              @change=${this._useSeriesImageChanged}
-            ></ha-switch>
-            <span>${localize(lang, 'editor.use_series_image')}</span>
-          </div>
-        `
-        : ''}
-
-        ${this._config.layout === 'grid' || this._config.layout === 'list' || this._config.layout === 'featured'
-        ? html`
-              <div class="form-row">
-                <ha-selector
-                  .hass=${this.hass}
-                  .selector=${{
-                    number: {
-                      min: 1,
-                      max: this._config.layout === 'featured' ? 4 : (this._config.layout === 'list' ? 8 : 12),
-                      mode: 'slider',
-                    },
-                  }}
-                  .value=${this._config.columns || 1}
-                  .label=${this._config.layout === 'featured'
-                    ? `${localize(lang, 'editor.columns')}: ${this._config.columns || 1}`
-                    : `${columnsLabel}: ${(this._config.columns || 1) === 1 ? localize(lang, 'editor.auto') : this._config.columns}`}
-                  label="${this._config.layout === 'featured'
-                    ? `${localize(lang, 'editor.columns')}: ${this._config.columns || 1}`
-                    : `${columnsLabel}: ${(this._config.columns || 1) === 1 ? localize(lang, 'editor.auto') : this._config.columns}`}"
-                  @value-changed=${this._columnsChanged}
-                ></ha-selector>
-              </div>
-              ${this._config.layout === 'featured' ? html`
-                <div class="helper-text" style="margin-top: -8px; margin-bottom: 12px;">
-                  ${localize(lang, 'editor.featured_columns_helper')}
-                </div>
+            ${this._config.media_type !== 'next_up'
+            ? html`
                 <div class="form-row">
                   <ha-selector
                     .hass=${this.hass}
                     .selector=${{
-                      number: {
-                        min: 2,
-                        max: 3,
-                        mode: 'slider',
+                      select: {
+                        mode: 'dropdown',
+                        options: [
+                          { value: 'date_added_desc', label: localize(lang, 'editor.sort_date_added_desc') },
+                          { value: 'date_added_asc', label: localize(lang, 'editor.sort_date_added_asc') },
+                          { value: 'title_asc', label: localize(lang, 'editor.sort_title_asc') },
+                          { value: 'title_desc', label: localize(lang, 'editor.sort_title_desc') },
+                          { value: 'year_desc', label: localize(lang, 'editor.sort_year_desc') },
+                          { value: 'year_asc', label: localize(lang, 'editor.sort_year_asc') },
+                          { value: 'last_played_desc', label: localize(lang, 'editor.sort_last_played_desc') },
+                          { value: 'last_played_asc', label: localize(lang, 'editor.sort_last_played_asc') },
+                        ],
                       },
                     }}
-                    .value=${this._config.rows || 3}
-                    .label=${`${localize(lang, 'editor.featured_rows') || 'Rows'}: ${this._config.rows || 3}`}
-                    label="${`${localize(lang, 'editor.featured_rows') || 'Rows'}: ${this._config.rows || 3}`}"
-                    @value-changed=${this._rowsChanged}
+                    .value=${this._config.sort_option || 'date_added_desc'}
+                    .label=${localize(lang, 'editor.sort_order')}
+                    label="${localize(lang, 'editor.sort_order')}"
+                    @value-changed=${this._sortOptionChanged}
                   ></ha-selector>
                 </div>
-                <div class="helper-text" style="margin-top: -8px; margin-bottom: 12px;">
-                  ${localize(lang, 'editor.featured_rows_helper')}
-                </div>
-              ` : ''}
-            `
-          : ''}
+              `
+            : ''}
 
-
-        ${this._config.layout === 'featured'
-        ? html`
-            <div class="form-row">
-              <ha-selector
-                .hass=${this.hass}
-                .selector=${{
-                  number: {
-                    min: 0,
-                    max: 20,
-                    mode: 'box',
-                  },
-                }}
-                .value=${this._config.max_pages !== undefined && this._config.max_pages !== null ? this._config.max_pages : 5}
-                .label=${localize(lang, 'editor.max_pages')}
-                label="${localize(lang, 'editor.max_pages')}"
-                @value-changed=${this._maxPagesChanged}
-              ></ha-selector>
-            </div>
-          `
-        : html`
             <div class="side-by-side">
               <div class="form-row">
                 <ha-selector
                   .hass=${this.hass}
                   .selector=${{
-                    number: {
-                      min: 1,
-                      max: 50,
-                      mode: 'box',
+                    select: {
+                      mode: 'dropdown',
+                      options: [
+                        { value: 'all', label: localize(lang, 'editor.filter_all') },
+                        { value: 'unwatched', label: localize(lang, 'editor.filter_unwatched') },
+                        { value: 'watched', label: localize(lang, 'editor.filter_watched') },
+                      ],
                     },
                   }}
-                  .value=${this._config.items_per_page !== undefined && this._config.items_per_page !== null ? this._config.items_per_page : 5}
-                  .label=${localize(lang, 'editor.items_per_page')}
-                  label="${localize(lang, 'editor.items_per_page')}"
-                  @value-changed=${this._itemsPerPageChanged}
+                  .value=${this._config.status_filter || 'all'}
+                  .label=${localize(lang, 'editor.filter_watch_status')}
+                  label="${localize(lang, 'editor.filter_watch_status')}"
+                  @value-changed=${this._statusFilterChanged}
                 ></ha-selector>
               </div>
 
@@ -357,497 +376,602 @@ export class JellyHALibraryEditor extends LitElement {
                   .selector=${{
                     number: {
                       min: 0,
-                      max: 20,
+                      max: 30,
                       mode: 'box',
+                      unit_of_measurement: 'days',
                     },
                   }}
-                  .value=${this._config.max_pages !== undefined && this._config.max_pages !== null ? this._config.max_pages : 5}
-                  .label=${localize(lang, 'editor.max_pages')}
-                  label="${localize(lang, 'editor.max_pages')}"
-                  @value-changed=${this._maxPagesChanged}
+                  .value=${this._config.new_badge_days !== undefined && this._config.new_badge_days !== null ? this._config.new_badge_days : 3}
+                  .label=${localize(lang, 'editor.new_badge_days')}
+                  label="${localize(lang, 'editor.new_badge_days')}"
+                  @value-changed=${this._newBadgeDaysChanged}
                 ></ha-selector>
               </div>
             </div>
-          `}
 
-        <div class="side-by-side">
-          <div class="form-row">
-            <ha-selector
-              .hass=${this.hass}
-              .selector=${{
-                number: {
-                  min: 0,
-                  max: 60,
-                  mode: 'box',
-                  unit_of_measurement: 's',
-                },
-              }}
-              .value=${this._config.auto_swipe_interval !== undefined && this._config.auto_swipe_interval !== null ? this._config.auto_swipe_interval : 0}
-              .label=${localize(lang, 'editor.auto_swipe')}
-              label="${localize(lang, 'editor.auto_swipe')}"
-              @value-changed=${this._autoSwipeIntervalChanged}
-            ></ha-selector>
+            <div class="side-by-side">
+              <div class="checkbox-row">
+                <ha-switch
+                  .checked=${this._config.filter_favorites === true}
+                  @change=${this._filterFavoritesChanged}
+                ></ha-switch>
+                <span>${localize(lang, 'editor.filter_favorites')}</span>
+              </div>
+
+              <div class="checkbox-row">
+                <ha-switch
+                  .checked=${this._config.filter_newly_added === true}
+                  @change=${this._filterNewlyAddedChanged}
+                ></ha-switch>
+                <span>${localize(lang, 'editor.filter_new_items')}</span>
+              </div>
+            </div>
           </div>
+        </ha-expansion-panel>
 
-          <div class="form-row">
-            <ha-selector
-              .hass=${this.hass}
-              .selector=${{
-                number: {
-                  min: 0,
-                  max: 30,
-                  mode: 'box',
-                  unit_of_measurement: 'days',
-                },
-              }}
-              .value=${this._config.new_badge_days !== undefined && this._config.new_badge_days !== null ? this._config.new_badge_days : 3}
-              .label=${localize(lang, 'editor.new_badge_days')}
-              label="${localize(lang, 'editor.new_badge_days')}"
-              @value-changed=${this._newBadgeDaysChanged}
-            ></ha-selector>
+        <!-- Section 2: Appearance & Display -->
+        <ha-expansion-panel outlined>
+          <div slot="header" class="panel-header">
+            <ha-icon icon="mdi:palette"></ha-icon>
+            <div class="panel-header-text">
+              <span class="panel-title">${localize(lang, 'editor.section_appearance') || 'Appearance & Display'}</span>
+              <span class="panel-summary">${appearanceSummary}</span>
+            </div>
           </div>
-        </div>
+          <div class="panel-content">
+            ${(!this._config.layout || this._config.layout === 'carousel')
+            ? html`
+              <div class="form-row">
+                <ha-selector
+                  .hass=${this.hass}
+                  .selector=${{
+                    select: {
+                      mode: 'dropdown',
+                      options: [
+                        { value: 'center', label: localize(lang, 'editor.alignment_center') || 'Center' },
+                        { value: 'left', label: localize(lang, 'editor.alignment_left') || 'Left' },
+                      ],
+                    },
+                  }}
+                  .value=${this._config.horizontal_alignment || 'center'}
+                  .label=${localize(lang, 'editor.horizontal_alignment') || 'Carousel Alignment'}
+                  label="${localize(lang, 'editor.horizontal_alignment') || 'Carousel Alignment'}"
+                  @value-changed=${this._horizontalAlignmentChanged}
+                ></ha-selector>
+              </div>
+            `
+            : ''}
 
-    <div class="checkbox-row">
-      <ha-switch
-        .checked=${this._config.show_title !== false}
-        @change=${this._showTitleChanged}
-      ></ha-switch>
-      <span>${localize(lang, 'editor.show_title')}</span>
-    </div>
+            ${this._config.layout === 'grid' || this._config.layout === 'list' || this._config.layout === 'featured'
+            ? html`
+                  <div class="form-row">
+                    <ha-selector
+                      .hass=${this.hass}
+                      .selector=${{
+                        number: {
+                          min: 1,
+                          max: this._config.layout === 'featured' ? 4 : (this._config.layout === 'list' ? 8 : 12),
+                          mode: 'slider',
+                        },
+                      }}
+                      .value=${this._config.columns || 1}
+                      .label=${this._config.layout === 'featured'
+                        ? `${localize(lang, 'editor.columns')}: ${this._config.columns || 1}`
+                        : `${columnsLabel}: ${(this._config.columns || 1) === 1 ? localize(lang, 'editor.auto') : this._config.columns}`}
+                      label="${this._config.layout === 'featured'
+                        ? `${localize(lang, 'editor.columns')}: ${this._config.columns || 1}`
+                        : `${columnsLabel}: ${(this._config.columns || 1) === 1 ? localize(lang, 'editor.auto') : this._config.columns}`}"
+                      @value-changed=${this._columnsChanged}
+                    ></ha-selector>
+                  </div>
+                  ${this._config.layout === 'featured' ? html`
+                    <div class="helper-text" style="margin-top: -8px; margin-bottom: 12px;">
+                      ${localize(lang, 'editor.featured_columns_helper')}
+                    </div>
+                    <div class="form-row">
+                      <ha-selector
+                        .hass=${this.hass}
+                        .selector=${{
+                          number: {
+                            min: 2,
+                            max: 3,
+                            mode: 'slider',
+                          },
+                        }}
+                        .value=${this._config.rows || 3}
+                        .label=${`${localize(lang, 'editor.featured_rows') || 'Rows'}: ${this._config.rows || 3}`}
+                        label="${`${localize(lang, 'editor.featured_rows') || 'Rows'}: ${this._config.rows || 3}`}"
+                        @value-changed=${this._rowsChanged}
+                      ></ha-selector>
+                    </div>
+                    <div class="helper-text" style="margin-top: -8px; margin-bottom: 12px;">
+                      ${localize(lang, 'editor.featured_rows_helper')}
+                    </div>
+                  ` : ''}
+                `
+              : ''}
 
-    <div class="checkbox-row">
-      <ha-switch
-        .checked=${this._config.show_year !== false}
-        @change=${this._showYearChanged}
-      ></ha-switch>
-      <span>${localize(lang, 'editor.show_year')}</span>
-    </div>
-
-    <div class="checkbox-row">
-      <ha-switch
-        .checked=${this._config.show_ratings !== false}
-        @change=${this._showRatingsChanged}
-      ></ha-switch>
-      <span>${localize(lang, 'editor.show_rating')}</span>
-    </div>
-
-    ${this._isRuntimeOptionVisible()
-      ? html`
-        <div class="checkbox-row">
-          <ha-switch
-            .checked=${this._config.show_runtime !== false}
-            @change=${this._showRuntimeChanged}
-          ></ha-switch>
-          <span>${localize(lang, 'editor.show_runtime')}</span>
-        </div>
-      `
-      : nothing}
-
-    <div class="checkbox-row">
-      <ha-switch
-        .checked=${this._config.show_date_added === true}
-        @change=${this._showDateAddedChanged}
-      ></ha-switch>
-      <span>${localize(lang, 'editor.show_date_added')}</span>
-    </div>
-
-    <div class="checkbox-row">
-      <ha-switch
-        .checked=${this._config.show_genres !== false}
-        @change=${this._showGenresChanged}
-      ></ha-switch>
-      <span>${localize(lang, 'editor.show_genres')}</span>
-    </div>
-
-    <div class="checkbox-row">
-      <ha-switch
-        .checked=${this._config.show_description_on_hover !== false}
-        @change=${this._showDescriptionOnHoverChanged}
-      ></ha-switch>
-      <span>${localize(lang, 'editor.show_description')}</span>
-    </div>
-
-    <div class="checkbox-row">
-      <ha-switch
-        .checked=${this._config.show_media_type_badge !== false}
-        @change=${this._showMediaTypeBadgeChanged}
-      ></ha-switch>
-      <span>${localize(lang, 'editor.show_media_type_badge')}</span>
-    </div>
-
-    <div class="checkbox-row">
-      <ha-switch
-        .checked=${this._config.show_watched_status !== false}
-        @change=${this._showWatchedStatusChanged}
-      ></ha-switch>
-      <span>${localize(lang, 'editor.show_watched_status')}</span>
-    </div>
-
-    <div class="checkbox-row">
-      <ha-switch
-        .checked=${this._config.show_search === true}
-        @change=${this._showSearchChanged}
-      ></ha-switch>
-      <span>${localize(lang, 'editor.show_search')}</span>
-    </div>
-
-    ${(this._config.layout === 'list' || this._config.layout === 'featured')
-    ? html`
-        <div class="checkbox-row" style="margin-bottom: 4px;">
-          <ha-switch
-            .checked=${this._config.show_card_backdrop !== undefined
-              ? this._config.show_card_backdrop !== false
-              : (this._config.layout === 'featured' ? this._config.featured_queue_backdrop !== false : true)}
-            @change=${this._showCardBackdropChanged}
-          ></ha-switch>
-          <span>${localize(lang, 'editor.show_card_backdrop')}</span>
-        </div>
-        <div class="helper-text" style="margin-bottom: 12px;">
-          ${localize(lang, 'editor.show_card_backdrop_helper')}
-        </div>
-      `
-    : ''}
-
-    ${this._config.media_type !== 'next_up'
-    ? html`
-        <div class="form-row">
-          <ha-selector
-            .hass=${this.hass}
-            .selector=${{
-              select: {
-                mode: 'dropdown',
-                options: [
-                  { value: 'date_added_desc', label: localize(lang, 'editor.sort_date_added_desc') },
-                  { value: 'date_added_asc', label: localize(lang, 'editor.sort_date_added_asc') },
-                  { value: 'title_asc', label: localize(lang, 'editor.sort_title_asc') },
-                  { value: 'title_desc', label: localize(lang, 'editor.sort_title_desc') },
-                  { value: 'year_desc', label: localize(lang, 'editor.sort_year_desc') },
-                  { value: 'year_asc', label: localize(lang, 'editor.sort_year_asc') },
-                  { value: 'last_played_desc', label: localize(lang, 'editor.sort_last_played_desc') },
-                  { value: 'last_played_asc', label: localize(lang, 'editor.sort_last_played_asc') },
-                ],
-              },
-            }}
-            .value=${this._config.sort_option || 'date_added_desc'}
-            .label=${localize(lang, 'editor.sort_order')}
-            label="${localize(lang, 'editor.sort_order')}"
-            @value-changed=${this._sortOptionChanged}
-          ></ha-selector>
-        </div>
-      `
-    : ''}
-
-    <div class="side-by-side">
-      <div class="checkbox-row">
-        <ha-switch
-          .checked=${this._config.enable_pagination !== false}
-          @change=${this._enablePaginationChanged}
-        ></ha-switch>
-        <span>${localize(lang, 'editor.enable_pagination')}</span>
-      </div>
-
-      <div class="checkbox-row">
-        <ha-switch
-          .checked=${this._config.show_pagination_dots !== false}
-          @change=${this._showPaginationDotsChanged}
-        ></ha-switch>
-        <span>${localize(lang, 'editor.show_pagination_dots')}</span>
-      </div>
-    </div>
-
-    <div class="form-row">
-      <ha-selector
-        .hass=${this.hass}
-        .selector=${{
-          select: {
-            mode: 'dropdown',
-            options: [
-              { value: 'all', label: localize(lang, 'editor.filter_all') },
-              { value: 'unwatched', label: localize(lang, 'editor.filter_unwatched') },
-              { value: 'watched', label: localize(lang, 'editor.filter_watched') },
-            ],
-          },
-        }}
-        .value=${this._config.status_filter || 'all'}
-        .label=${localize(lang, 'editor.filter_watch_status')}
-        label="${localize(lang, 'editor.filter_watch_status')}"
-        @value-changed=${this._statusFilterChanged}
-      ></ha-selector>
-    </div>
-
-    <div class="side-by-side">
-      <div class="checkbox-row">
-        <ha-switch
-          .checked=${this._config.filter_favorites === true}
-          @change=${this._filterFavoritesChanged}
-        ></ha-switch>
-        <span>${localize(lang, 'editor.filter_favorites')}</span>
-      </div>
-
-      <div class="checkbox-row">
-        <ha-switch
-          .checked=${this._config.filter_newly_added === true}
-          @change=${this._filterNewlyAddedChanged}
-        ></ha-switch>
-        <span>${localize(lang, 'editor.filter_new_items')}</span>
-      </div>
-    </div>
-
-        <div class="side-by-side">
-          <div class="form-row">
-            <ha-selector
-              .hass=${this.hass}
-              .selector=${{
-                select: {
-                  mode: 'dropdown',
-                  options: [
-                    { value: 'jellyfin', label: localize(lang, 'editor.action_jellyfin') },
-                    { value: 'play-browser', label: localize(lang, 'editor.action_play_browser') },
-                    { value: 'play-client', label: localize(lang, 'editor.action_play_client') },
-                    { value: 'cast', label: localize(lang, 'editor.action_cast') },
-                    { value: 'more-info', label: localize(lang, 'editor.action_more_info') },
-                    { value: 'trailer', label: localize(lang, 'editor.action_trailer') },
-                    { value: 'call-service', label: localize(lang, 'editor.action_call_service') },
-                    { value: 'none', label: localize(lang, 'editor.action_none') },
-                  ],
-                },
-              }}
-              .value=${clickAction}
-              .label=${localize(lang, 'editor.click_action')}
-              label="${localize(lang, 'editor.click_action')}"
-              @value-changed=${this._clickActionChanged}
-            ></ha-selector>
-          </div>
-
-          <div class="form-row">
-            <ha-selector
-              .hass=${this.hass}
-              .selector=${{
-                select: {
-                  mode: 'dropdown',
-                  options: [
-                    { value: 'jellyfin', label: localize(lang, 'editor.action_jellyfin') },
-                    { value: 'play-browser', label: localize(lang, 'editor.action_play_browser') },
-                    { value: 'play-client', label: localize(lang, 'editor.action_play_client') },
-                    { value: 'cast', label: localize(lang, 'editor.action_cast') },
-                    { value: 'more-info', label: localize(lang, 'editor.action_more_info') },
-                    { value: 'trailer', label: localize(lang, 'editor.action_trailer') },
-                    { value: 'call-service', label: localize(lang, 'editor.action_call_service') },
-                    { value: 'none', label: localize(lang, 'editor.action_none') },
-                  ],
-                },
-              }}
-              .value=${holdAction}
-              .label=${localize(lang, 'editor.hold_action')}
-              label="${localize(lang, 'editor.hold_action')}"
-              @value-changed=${this._holdActionChanged}
-            ></ha-selector>
-          </div>
-        </div>
-
-        <div class="side-by-side">
-          <div class="form-row ${isCastActive ? 'double-tap-aligned' : ''}">
-            <ha-selector
-              .hass=${this.hass}
-              .selector=${{
-                select: {
-                  mode: 'dropdown',
-                  options: [
-                    { value: 'jellyfin', label: localize(lang, 'editor.action_jellyfin') },
-                    { value: 'play-browser', label: localize(lang, 'editor.action_play_browser') },
-                    { value: 'play-client', label: localize(lang, 'editor.action_play_client') },
-                    { value: 'cast', label: localize(lang, 'editor.action_cast') },
-                    { value: 'more-info', label: localize(lang, 'editor.action_more_info') },
-                    { value: 'trailer', label: localize(lang, 'editor.action_trailer') },
-                    { value: 'call-service', label: localize(lang, 'editor.action_call_service') },
-                    { value: 'none', label: localize(lang, 'editor.action_none') },
-                  ],
-                },
-              }}
-              .value=${doubleTapAction}
-              .label=${localize(lang, 'editor.double_tap_action')}
-              label="${localize(lang, 'editor.double_tap_action')}"
-              @value-changed=${this._doubleTapActionChanged}
-            ></ha-selector>
-          </div>
-
-          ${isCastActive
-        ? html`
-                <div class="form-row">
-                  <ha-entity-picker
-                    .hass=${this.hass}
-                    .value=${this._config.default_cast_device}
-                    .includeDomains=${['media_player']}
-                    .entityFilter=${this._filterCastDevices}
-                    .label=${localize(lang, 'editor.default_cast_device') || 'Default Cast Device'}
-                    label="${localize(lang, 'editor.default_cast_device') || 'Default Cast Device'}"
-                    @value-changed=${this._defaultCastDeviceChanged}
-                  ></ha-entity-picker>
-                </div>
-
+            ${this._config.layout === 'featured'
+            ? html`
                 <div class="form-row">
                   <ha-selector
                     .hass=${this.hass}
                     .selector=${{
-                      select: {
-                        mode: 'dropdown',
-                        options: [
-                          { value: 'auto', label: localize(lang, 'editor.subtitles_auto') || 'Auto (Jellyfin User Profile)' },
-                          { value: 'none', label: localize(lang, 'editor.subtitles_none') || 'None (Disabled)' },
-                          { value: 'forced_only', label: localize(lang, 'editor.subtitles_forced_only') || 'Forced Only' },
-                          { value: 'custom', label: localize(lang, 'editor.subtitles_custom') || 'Custom Language List' },
-                        ],
+                      number: {
+                        min: 0,
+                        max: 20,
+                        mode: 'box',
                       },
                     }}
-                    .value=${this._config.subtitle_mode || 'auto'}
-                    .label=${localize(lang, 'editor.subtitles') || 'Cast Subtitles'}
-                    label="${localize(lang, 'editor.subtitles') || 'Cast Subtitles'}"
-                    @value-changed=${this._subtitleModeChanged}
+                    .value=${this._config.max_pages !== undefined && this._config.max_pages !== null ? this._config.max_pages : 5}
+                    .label=${localize(lang, 'editor.max_pages')}
+                    label="${localize(lang, 'editor.max_pages')}"
+                    @value-changed=${this._maxPagesChanged}
                   ></ha-selector>
                 </div>
+              `
+            : html`
+                <div class="side-by-side">
+                  <div class="form-row">
+                    <ha-selector
+                      .hass=${this.hass}
+                      .selector=${{
+                        number: {
+                          min: 1,
+                          max: 50,
+                          mode: 'box',
+                        },
+                      }}
+                      .value=${this._config.items_per_page !== undefined && this._config.items_per_page !== null ? this._config.items_per_page : 5}
+                      .label=${localize(lang, 'editor.items_per_page')}
+                      label="${localize(lang, 'editor.items_per_page')}"
+                      @value-changed=${this._itemsPerPageChanged}
+                    ></ha-selector>
+                  </div>
 
-                ${(this._config.subtitle_mode === 'custom')
-                  ? html`
+                  <div class="form-row">
+                    <ha-selector
+                      .hass=${this.hass}
+                      .selector=${{
+                        number: {
+                          min: 0,
+                          max: 20,
+                          mode: 'box',
+                        },
+                      }}
+                      .value=${this._config.max_pages !== undefined && this._config.max_pages !== null ? this._config.max_pages : 5}
+                      .label=${localize(lang, 'editor.max_pages')}
+                      label="${localize(lang, 'editor.max_pages')}"
+                      @value-changed=${this._maxPagesChanged}
+                    ></ha-selector>
+                  </div>
+                </div>
+              `}
+
+            <div class="form-row">
+              <ha-selector
+                .hass=${this.hass}
+                .selector=${{
+                  number: {
+                    min: 0,
+                    max: 60,
+                    mode: 'box',
+                    unit_of_measurement: 's',
+                  },
+                }}
+                .value=${this._config.auto_swipe_interval !== undefined && this._config.auto_swipe_interval !== null ? this._config.auto_swipe_interval : 0}
+                .label=${localize(lang, 'editor.auto_swipe')}
+                label="${localize(lang, 'editor.auto_swipe')}"
+                @value-changed=${this._autoSwipeIntervalChanged}
+              ></ha-selector>
+            </div>
+
+            <div class="side-by-side">
+              <div class="checkbox-row">
+                <ha-switch
+                  .checked=${this._config.enable_pagination !== false}
+                  @change=${this._enablePaginationChanged}
+                ></ha-switch>
+                <span>${localize(lang, 'editor.enable_pagination')}</span>
+              </div>
+
+              <div class="checkbox-row">
+                <ha-switch
+                  .checked=${this._config.show_pagination_dots !== false}
+                  @change=${this._showPaginationDotsChanged}
+                ></ha-switch>
+                <span>${localize(lang, 'editor.show_pagination_dots')}</span>
+              </div>
+            </div>
+
+            <div class="section-divider"></div>
+
+            <div class="side-by-side">
+              <div class="checkbox-row">
+                <ha-switch
+                  .checked=${this._config.show_title !== false}
+                  @change=${this._showTitleChanged}
+                ></ha-switch>
+                <span>${localize(lang, 'editor.show_title')}</span>
+              </div>
+              <div class="checkbox-row">
+                <ha-switch
+                  .checked=${this._config.show_year !== false}
+                  @change=${this._showYearChanged}
+                ></ha-switch>
+                <span>${localize(lang, 'editor.show_year')}</span>
+              </div>
+            </div>
+
+            <div class="side-by-side">
+              <div class="checkbox-row">
+                <ha-switch
+                  .checked=${this._config.show_ratings !== false}
+                  @change=${this._showRatingsChanged}
+                ></ha-switch>
+                <span>${localize(lang, 'editor.show_rating')}</span>
+              </div>
+              ${this._isRuntimeOptionVisible()
+                ? html`
+                  <div class="checkbox-row">
+                    <ha-switch
+                      .checked=${this._config.show_runtime !== false}
+                      @change=${this._showRuntimeChanged}
+                    ></ha-switch>
+                    <span>${localize(lang, 'editor.show_runtime')}</span>
+                  </div>
+                `
+                : html`<div></div>`}
+            </div>
+
+            <div class="side-by-side">
+              <div class="checkbox-row">
+                <ha-switch
+                  .checked=${this._config.show_date_added === true}
+                  @change=${this._showDateAddedChanged}
+                ></ha-switch>
+                <span>${localize(lang, 'editor.show_date_added')}</span>
+              </div>
+              <div class="checkbox-row">
+                <ha-switch
+                  .checked=${this._config.show_genres !== false}
+                  @change=${this._showGenresChanged}
+                ></ha-switch>
+                <span>${localize(lang, 'editor.show_genres')}</span>
+              </div>
+            </div>
+
+            <div class="side-by-side">
+              <div class="checkbox-row">
+                <ha-switch
+                  .checked=${this._config.show_description_on_hover !== false}
+                  @change=${this._showDescriptionOnHoverChanged}
+                ></ha-switch>
+                <span>${localize(lang, 'editor.show_description')}</span>
+              </div>
+              <div class="checkbox-row">
+                <ha-switch
+                  .checked=${this._config.show_media_type_badge !== false}
+                  @change=${this._showMediaTypeBadgeChanged}
+                ></ha-switch>
+                <span>${localize(lang, 'editor.show_media_type_badge')}</span>
+              </div>
+            </div>
+
+            <div class="side-by-side">
+              <div class="checkbox-row">
+                <ha-switch
+                  .checked=${this._config.show_watched_status !== false}
+                  @change=${this._showWatchedStatusChanged}
+                ></ha-switch>
+                <span>${localize(lang, 'editor.show_watched_status')}</span>
+              </div>
+              <div class="checkbox-row">
+                <ha-switch
+                  .checked=${this._config.show_search === true}
+                  @change=${this._showSearchChanged}
+                ></ha-switch>
+                <span>${localize(lang, 'editor.show_search')}</span>
+              </div>
+            </div>
+
+            <div class="checkbox-row">
+              <ha-switch
+                .checked=${this._config.show_roulette === true}
+                @change=${this._showRouletteChanged}
+              ></ha-switch>
+              <span>${localize(lang, 'editor.show_roulette') || 'Show Movie Roulette ("Surprise Me")'}</span>
+            </div>
+
+            ${(this._config.layout === 'list' || this._config.layout === 'featured')
+            ? html`
+                <div class="checkbox-row" style="margin-bottom: 4px;">
+                  <ha-switch
+                    .checked=${this._config.show_card_backdrop !== undefined
+                      ? this._config.show_card_backdrop !== false
+                      : (this._config.layout === 'featured' ? this._config.featured_queue_backdrop !== false : true)}
+                    @change=${this._showCardBackdropChanged}
+                  ></ha-switch>
+                  <span>${localize(lang, 'editor.show_card_backdrop')}</span>
+                </div>
+                <div class="helper-text" style="margin-bottom: 12px;">
+                  ${localize(lang, 'editor.show_card_backdrop_helper')}
+                </div>
+              `
+            : ''}
+          </div>
+        </ha-expansion-panel>
+
+        <!-- Section 3: Interactions & Playback -->
+        <ha-expansion-panel outlined>
+          <div slot="header" class="panel-header">
+            <ha-icon icon="mdi:gesture-tap"></ha-icon>
+            <div class="panel-header-text">
+              <span class="panel-title">${localize(lang, 'editor.section_interactions') || 'Interactions & Playback'}</span>
+              <span class="panel-summary">${interactionsSummary}</span>
+            </div>
+          </div>
+          <div class="panel-content">
+            <div class="side-by-side">
+              <div class="form-row">
+                <ha-selector
+                  .hass=${this.hass}
+                  .selector=${{
+                    select: {
+                      mode: 'dropdown',
+                      options: [
+                        { value: 'jellyfin', label: localize(lang, 'editor.action_jellyfin') },
+                        { value: 'play-browser', label: localize(lang, 'editor.action_play_browser') },
+                        { value: 'play-client', label: localize(lang, 'editor.action_play_client') },
+                        { value: 'cast', label: localize(lang, 'editor.action_cast') },
+                        { value: 'more-info', label: localize(lang, 'editor.action_more_info') },
+                        { value: 'trailer', label: localize(lang, 'editor.action_trailer') },
+                        { value: 'call-service', label: localize(lang, 'editor.action_call_service') },
+                        { value: 'none', label: localize(lang, 'editor.action_none') },
+                      ],
+                    },
+                  }}
+                  .value=${clickAction}
+                  .label=${localize(lang, 'editor.click_action')}
+                  label="${localize(lang, 'editor.click_action')}"
+                  @value-changed=${this._clickActionChanged}
+                ></ha-selector>
+              </div>
+
+              <div class="form-row">
+                <ha-selector
+                  .hass=${this.hass}
+                  .selector=${{
+                    select: {
+                      mode: 'dropdown',
+                      options: [
+                        { value: 'jellyfin', label: localize(lang, 'editor.action_jellyfin') },
+                        { value: 'play-browser', label: localize(lang, 'editor.action_play_browser') },
+                        { value: 'play-client', label: localize(lang, 'editor.action_play_client') },
+                        { value: 'cast', label: localize(lang, 'editor.action_cast') },
+                        { value: 'more-info', label: localize(lang, 'editor.action_more_info') },
+                        { value: 'trailer', label: localize(lang, 'editor.action_trailer') },
+                        { value: 'call-service', label: localize(lang, 'editor.action_call_service') },
+                        { value: 'none', label: localize(lang, 'editor.action_none') },
+                      ],
+                    },
+                  }}
+                  .value=${holdAction}
+                  .label=${localize(lang, 'editor.hold_action')}
+                  label="${localize(lang, 'editor.hold_action')}"
+                  @value-changed=${this._holdActionChanged}
+                ></ha-selector>
+              </div>
+            </div>
+
+            <div class="side-by-side">
+              <div class="form-row ${isCastActive ? 'double-tap-aligned' : ''}">
+                <ha-selector
+                  .hass=${this.hass}
+                  .selector=${{
+                    select: {
+                      mode: 'dropdown',
+                      options: [
+                        { value: 'jellyfin', label: localize(lang, 'editor.action_jellyfin') },
+                        { value: 'play-browser', label: localize(lang, 'editor.action_play_browser') },
+                        { value: 'play-client', label: localize(lang, 'editor.action_play_client') },
+                        { value: 'cast', label: localize(lang, 'editor.action_cast') },
+                        { value: 'more-info', label: localize(lang, 'editor.action_more_info') },
+                        { value: 'trailer', label: localize(lang, 'editor.action_trailer') },
+                        { value: 'call-service', label: localize(lang, 'editor.action_call_service') },
+                        { value: 'none', label: localize(lang, 'editor.action_none') },
+                      ],
+                    },
+                  }}
+                  .value=${doubleTapAction}
+                  .label=${localize(lang, 'editor.double_tap_action')}
+                  label="${localize(lang, 'editor.double_tap_action')}"
+                  @value-changed=${this._doubleTapActionChanged}
+                ></ha-selector>
+              </div>
+
+              ${isCastActive
+            ? html`
+                    <div class="form-row">
+                      <ha-entity-picker
+                        .hass=${this.hass}
+                        .value=${this._config.default_cast_device}
+                        .includeDomains=${['media_player']}
+                        .entityFilter=${this._filterCastDevices}
+                        .label=${localize(lang, 'editor.default_cast_device') || 'Default Cast Device'}
+                        label="${localize(lang, 'editor.default_cast_device') || 'Default Cast Device'}"
+                        @value-changed=${this._defaultCastDeviceChanged}
+                      ></ha-entity-picker>
+                    </div>
+
                     <div class="form-row">
                       <ha-selector
                         .hass=${this.hass}
-                        .selector=${{ text: {} }}
-                        .value=${this._config.subtitle_language || ''}
-                        .label=${localize(lang, 'editor.subtitle_languages') || 'Cast Subtitle Priority (e.g. sl, en)'}
-                        label="${localize(lang, 'editor.subtitle_languages') || 'Cast Subtitle Priority (e.g. sl, en)'}"
-                        @value-changed=${this._subtitleLanguageChanged}
+                        .selector=${{
+                          select: {
+                            mode: 'dropdown',
+                            options: [
+                              { value: 'auto', label: localize(lang, 'editor.subtitles_auto') || 'Auto (Jellyfin User Profile)' },
+                              { value: 'none', label: localize(lang, 'editor.subtitles_none') || 'None (Disabled)' },
+                              { value: 'forced_only', label: localize(lang, 'editor.subtitles_forced_only') || 'Forced Only' },
+                              { value: 'custom', label: localize(lang, 'editor.subtitles_custom') || 'Custom Language List' },
+                            ],
+                          },
+                        }}
+                        .value=${this._config.subtitle_mode || 'auto'}
+                        .label=${localize(lang, 'editor.subtitles') || 'Cast Subtitles'}
+                        label="${localize(lang, 'editor.subtitles') || 'Cast Subtitles'}"
+                        @value-changed=${this._subtitleModeChanged}
                       ></ha-selector>
                     </div>
+
+                    ${(this._config.subtitle_mode === 'custom')
+                      ? html`
+                        <div class="form-row">
+                          <ha-selector
+                            .hass=${this.hass}
+                            .selector=${{ text: {} }}
+                            .value=${this._config.subtitle_language || ''}
+                            .label=${localize(lang, 'editor.subtitle_languages') || 'Cast Subtitle Priority (e.g. sl, en)'}
+                            label="${localize(lang, 'editor.subtitle_languages') || 'Cast Subtitle Priority (e.g. sl, en)'}"
+                            @value-changed=${this._subtitleLanguageChanged}
+                          ></ha-selector>
+                        </div>
+                      `
+                      : ''}
                   `
-                  : ''}
+            : html`<div></div>`}
+            </div>
+
+            ${isClientActive
+            ? html`
+                <div class="form-row">
+                  <ha-entity-picker
+                    .hass=${this.hass}
+                    .value=${this._config.default_client_device}
+                    .includeDomains=${['media_player']}
+                    .entityFilter=${this._filterClientDevices}
+                    .label=${localize(lang, 'editor.default_client_device') || 'Default Jellyfin Client'}
+                    label="${localize(lang, 'editor.default_client_device') || 'Default Jellyfin Client'}"
+                    @value-changed=${this._defaultClientDeviceChanged}
+                  ></ha-entity-picker>
+                  ${!this._hasConfiguredClientDevices()
+                    ? html`
+                        <div class="warning-banner">
+                          <ha-icon icon="mdi:alert-circle-outline"></ha-icon>
+                          <span>${localize(lang, 'editor.no_client_devices_warning') || 'No Jellyfin client devices configured in the JellyHA integration. Please configure devices in Settings → Devices & services → JellyHA → Configure.'}</span>
+                        </div>
+                      `
+                    : ''}
+                </div>
               `
-        : html`<div></div>`}
-        </div>
+            : ''}
 
-        ${isClientActive
-        ? html`
-            <div class="form-row">
-              <ha-entity-picker
-                .hass=${this.hass}
-                .value=${this._config.default_client_device}
-                .includeDomains=${['media_player']}
-                .entityFilter=${this._filterClientDevices}
-                .label=${localize(lang, 'editor.default_client_device') || 'Default Jellyfin Client'}
-                label="${localize(lang, 'editor.default_client_device') || 'Default Jellyfin Client'}"
-                @value-changed=${this._defaultClientDeviceChanged}
-              ></ha-entity-picker>
-              ${!this._hasConfiguredClientDevices()
-                ? html`
-                    <div class="warning-banner">
-                      <ha-icon icon="mdi:alert-circle-outline"></ha-icon>
-                      <span>${localize(lang, 'editor.no_client_devices_warning') || 'No Jellyfin client devices configured in the JellyHA integration. Please configure devices in Settings → Devices & services → JellyHA → Configure.'}</span>
-                    </div>
-                  `
-                : ''}
+            ${clickAction === 'call-service'
+            ? html`
+                <div class="form-row">
+                  <ha-selector
+                    .hass=${this.hass}
+                    .selector=${{
+                      entity: {
+                        domain: 'script',
+                      },
+                    }}
+                    .value=${this._config.click_service || this._config.service || ''}
+                    .label=${`${localize(lang, 'editor.click_action')}: ${localize(lang, 'editor.service_to_call')}`}
+                    label="${localize(lang, 'editor.click_action')}: ${localize(lang, 'editor.service_to_call')}"
+                    @value-changed=${this._clickServiceChanged}
+                  ></ha-selector>
+                </div>
+              `
+            : ''}
+
+            ${holdAction === 'call-service'
+            ? html`
+                <div class="form-row">
+                  <ha-selector
+                    .hass=${this.hass}
+                    .selector=${{
+                      entity: {
+                        domain: 'script',
+                      },
+                    }}
+                    .value=${this._config.hold_service || this._config.service || ''}
+                    .label=${`${localize(lang, 'editor.hold_action')}: ${localize(lang, 'editor.service_to_call')}`}
+                    label="${localize(lang, 'editor.hold_action')}: ${localize(lang, 'editor.service_to_call')}"
+                    @value-changed=${this._holdServiceChanged}
+                  ></ha-selector>
+                </div>
+              `
+            : ''}
+
+            ${doubleTapAction === 'call-service'
+            ? html`
+                <div class="form-row">
+                  <ha-selector
+                    .hass=${this.hass}
+                    .selector=${{
+                      entity: {
+                        domain: 'script',
+                      },
+                    }}
+                    .value=${this._config.double_tap_service || this._config.service || ''}
+                    .label=${`${localize(lang, 'editor.double_tap_action')}: ${localize(lang, 'editor.service_to_call')}`}
+                    label="${localize(lang, 'editor.double_tap_action')}: ${localize(lang, 'editor.service_to_call')}"
+                    @value-changed=${this._doubleTapServiceChanged}
+                  ></ha-selector>
+                </div>
+              `
+            : ''}
+
+            <div class="section-divider"></div>
+
+            <div class="checkbox-row">
+              <ha-switch
+                .checked=${this._config.enable_browser_player !== false}
+                @change=${this._enableBrowserPlayerChanged}
+              ></ha-switch>
+              <span>${localize(lang, 'editor.enable_browser_player')}</span>
             </div>
-          `
-        : ''}
 
-        ${clickAction === 'call-service'
-        ? html`
-            <div class="form-row">
-              <ha-selector
-                .hass=${this.hass}
-                .selector=${{
-                  entity: {
-                    domain: 'script',
-                  },
-                }}
-                .value=${this._config.click_service || this._config.service || ''}
-                .label=${`${localize(lang, 'editor.click_action')}: ${localize(lang, 'editor.service_to_call')}`}
-                label="${localize(lang, 'editor.click_action')}: ${localize(lang, 'editor.service_to_call')}"
-                @value-changed=${this._clickServiceChanged}
-              ></ha-selector>
+            <div class="checkbox-row">
+              <ha-switch
+                .checked=${this._config.show_now_playing !== false}
+                @change=${this._showNowPlayingChanged}
+              ></ha-switch>
+              <span>${localize(lang, 'editor.show_now_playing_overlay')}</span>
             </div>
-          `
-        : ''}
 
-        ${holdAction === 'call-service'
-        ? html`
-            <div class="form-row">
-              <ha-selector
-                .hass=${this.hass}
-                .selector=${{
-                  entity: {
-                    domain: 'script',
-                  },
-                }}
-                .value=${this._config.hold_service || this._config.service || ''}
-                .label=${`${localize(lang, 'editor.hold_action')}: ${localize(lang, 'editor.service_to_call')}`}
-                label="${localize(lang, 'editor.hold_action')}: ${localize(lang, 'editor.service_to_call')}"
-                @value-changed=${this._holdServiceChanged}
-              ></ha-selector>
+            <div class="checkbox-row" style="margin-top: 12px; margin-bottom: 4px;">
+              <ha-switch
+                .checked=${this._config.enable_custom_play_actions === true}
+                @change=${this._enableCustomPlayActionsChanged}
+              ></ha-switch>
+              <span>${localize(lang, 'editor.enable_custom_play_actions') || 'Custom Play Actions'}</span>
             </div>
-          `
-        : ''}
-
-        ${doubleTapAction === 'call-service'
-        ? html`
-            <div class="form-row">
-              <ha-selector
-                .hass=${this.hass}
-                .selector=${{
-                  entity: {
-                    domain: 'script',
-                  },
-                }}
-                .value=${this._config.double_tap_service || this._config.service || ''}
-                .label=${`${localize(lang, 'editor.double_tap_action')}: ${localize(lang, 'editor.service_to_call')}`}
-                label="${localize(lang, 'editor.double_tap_action')}: ${localize(lang, 'editor.service_to_call')}"
-                @value-changed=${this._doubleTapServiceChanged}
-              ></ha-selector>
+            <div class="helper-text">
+              ${localize(lang, 'editor.custom_play_actions_helper') || 'When enabled, play targets in the More Info dialog are controlled by modal_play_actions in YAML. You can add multiple scripts, cast devices, or custom labels. When disabled, standard card settings are used.'}
             </div>
-          `
-        : ''}
-
-    <div class="checkbox-row" style="margin-top: 16px;">
-      <ha-switch
-        .checked=${this._config.enable_browser_player !== false}
-        @change=${this._enableBrowserPlayerChanged}
-      ></ha-switch>
-      <span>${localize(lang, 'editor.enable_browser_player')}</span>
-    </div>
-
-    <div class="checkbox-row">
-      <ha-switch
-        .checked=${this._config.show_now_playing !== false}
-        @change=${this._showNowPlayingChanged}
-      ></ha-switch>
-      <span>${localize(lang, 'editor.show_now_playing_overlay')}</span>
-    </div>
-
-    <div class="checkbox-row" style="margin-top: 16px; margin-bottom: 4px;">
-      <ha-switch
-        .checked=${this._config.enable_custom_play_actions === true}
-        @change=${this._enableCustomPlayActionsChanged}
-      ></ha-switch>
-      <span>${localize(lang, 'editor.enable_custom_play_actions') || 'Custom Play Actions'}</span>
-    </div>
-    <div class="helper-text">
-      ${localize(lang, 'editor.custom_play_actions_helper') || 'When enabled, play targets in the More Info dialog are controlled by modal_play_actions in YAML. You can add multiple scripts, cast devices, or custom labels. When disabled, standard card settings are used.'}
-    </div>
-    ${this._config.enable_custom_play_actions && (!this._config.modal_play_actions || this._config.modal_play_actions.length === 0)
-      ? html`
-        <div class="warning-banner">
-          <ha-icon icon="mdi:alert-outline"></ha-icon>
-          <span>${localize(lang, 'editor.custom_play_actions_none_configured') || 'None of the actions have been selected yet. Configure a Cast device or Script above, or define custom play targets in YAML under modal_play_actions.'}</span>
-        </div>
-      `
-      : ''}
-
-
-  </div>
-`;
+            ${this._config.enable_custom_play_actions && (!this._config.modal_play_actions || this._config.modal_play_actions.length === 0)
+              ? html`
+                <div class="warning-banner">
+                  <ha-icon icon="mdi:alert-outline"></ha-icon>
+                  <span>${localize(lang, 'editor.custom_play_actions_none_configured') || 'None of the actions have been selected yet. Configure a Cast device or Script above, or define custom play targets in YAML under modal_play_actions.'}</span>
+                </div>
+              `
+              : ''}
+          </div>
+        </ha-expansion-panel>
+      </div>
+    `;
   }
 
   private _entityChanged(e: CustomEvent): void {
     this._updateConfig('entity', e.detail.value);
+  }
+
+  private _showRouletteChanged(e: Event): void {
+    this._updateConfig('show_roulette', (e.target as HTMLInputElement).checked);
   }
 
   private _titleChanged(e: CustomEvent): void {

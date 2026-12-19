@@ -62,6 +62,31 @@ export const cardStyles = css`
     color: var(--jf-text);
   }
 
+  .roulette-trigger-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--jf-text);
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.15s ease;
+    margin-left: auto;
+  }
+
+  .roulette-trigger-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+    transform: translateY(-1px);
+  }
+
+  .roulette-trigger-btn ha-icon {
+    --mdc-icon-size: 16px;
+  }
+
   /* Search Bar Styles */
   .search-container {
     padding: 16px 16px 8px 16px; /* Increased top padding */

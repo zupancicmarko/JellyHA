@@ -68,6 +68,7 @@ _LOGGER = logging.getLogger(__name__)
 _URL_CACHE_TTL = 23 * 3600  # 23 hours
 _URL_CACHE_MAX_SIZE = 10_000  # Max entries for library signed URL cache
 _SESSION_URL_CACHE_MAX_SIZE = 500  # Max entries for active session signed URL cache
+_PALETTE_CACHE_MAX_SIZE = 200  # Max entries for extracted poster color palettes
 
 
 def _sign_path(hass: HomeAssistant, path: str, expiration: timedelta) -> str:
@@ -732,6 +733,9 @@ class JellyHASessionCoordinator(DataUpdateCoordinator[list[dict[str, Any]]]):
         self._device_id: str | None = None
         # Cache signed URLs by (item_id, image_type, tag) -> (url, monotonic timestamp)
         self._url_cache: OrderedDict[tuple[str, str, str], tuple[str, float]] = OrderedDict()
+        # Cache extracted poster palettes by (item_id, tag) -> {"rgb", "hex", "palette"} (or {})
+        self._palette_cache: OrderedDict[tuple[str, str], dict[str, Any]] = OrderedDict()
+        self._palette_pending: set[tuple[str, str]] = set()
 
         self._session_segments: dict[str, list[dict]] = {}
         self._session_typed_segments: dict[str, list[dict]] = {}
@@ -889,6 +893,72 @@ class JellyHASessionCoordinator(DataUpdateCoordinator[list[dict[str, Any]]]):
                             s["jellyha_series_poster_url"] = _get_or_sign_cached_url(
                                 self._url_cache, series_cache_key, self.hass, series_path, now, expiration, _SESSION_URL_CACHE_MAX_SIZE
                             )
+
+                    # Attach cached poster palette (or schedule non-blocking extraction)
+                    palette_item_id = item_id
+                    palette_tag = poster_tag
+                    if item.get("Type") == "Episode" and item.get("SeriesId"):
+                        palette_item_id = item["SeriesId"]
+                        palette_tag = item.get("SeriesPrimaryImageTag") or ""
+
+                    palette_key = (palette_item_id, palette_tag)
+                    cached_palette = self._palette_cache.get(palette_key)
+                    if cached_palette is not None:
+                        self._palette_cache.move_to_end(palette_key)
+                        if cached_palette:
+                            s["jellyha_poster_rgb"] = cached_palette.get("rgb")
+                            s["jellyha_poster_hex"] = cached_palette.get("hex")
+                            s["jellyha_poster_palette"] = cached_palette.get("palette")
+                    elif palette_key not in self._palette_pending and self._api:
+                        self._palette_pending.add(palette_key)
+                        coro = self._async_fetch_poster_palette(palette_item_id, palette_tag)
+                        task = self.hass.async_create_task(coro)
+                        if not isinstance(task, asyncio.Future):
+                            coro.close()
+                            self._palette_pending.discard(palette_key)
+
+    async def _async_fetch_poster_palette(self, item_id: str, tag: str) -> None:
+        """Fetch thumbnail and extract dominant poster RGB palette in the background."""
+        from .color_extractor import extract_poster_palette
+
+        palette_key = (item_id, tag)
+        try:
+            img_bytes = await self._api.get_image_bytes(
+                item_id, image_type="Primary", max_width=64, quality=70
+            )
+            palette = (
+                await self.hass.async_add_executor_job(extract_poster_palette, img_bytes)
+                if img_bytes
+                else None
+            )
+            self._palette_cache[palette_key] = palette or {}
+            self._palette_cache.move_to_end(palette_key)
+            while len(self._palette_cache) > _PALETTE_CACHE_MAX_SIZE:
+                self._palette_cache.popitem(last=False)
+
+            if palette and self.data:
+                updated = False
+                for s in self.data:
+                    np_item = s.get("NowPlayingItem")
+                    if not isinstance(np_item, dict):
+                        continue
+                    target_id = (
+                        np_item.get("SeriesId")
+                        if np_item.get("Type") == "Episode" and np_item.get("SeriesId")
+                        else np_item.get("Id")
+                    )
+                    if target_id == item_id:
+                        s["jellyha_poster_rgb"] = palette["rgb"]
+                        s["jellyha_poster_hex"] = palette["hex"]
+                        s["jellyha_poster_palette"] = palette["palette"]
+                        updated = True
+                if updated:
+                    self.async_set_updated_data(self.data)
+        except Exception as err:
+            _LOGGER.debug("Poster palette extraction failed for %s: %s", item_id, err)
+            self._palette_cache[palette_key] = {}
+        finally:
+            self._palette_pending.discard(palette_key)
 
     async def _handle_ws_session_update(self, sessions: list[dict[str, Any]]) -> None:
         """Handle session updates from WebSocket."""

@@ -65,6 +65,56 @@ export class JellyHANowPlayingEditor extends LitElement {
       margin-bottom: 0;
       flex: 1;
     }
+    ha-expansion-panel {
+      margin-bottom: 12px;
+      --expansion-panel-summary-padding: 0 16px;
+      --expansion-panel-content-padding: 0;
+      border-radius: var(--ha-card-border-radius, 12px);
+    }
+    .panel-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      min-width: 0;
+    }
+    .panel-header ha-icon {
+      color: var(--secondary-text-color, #888);
+      flex-shrink: 0;
+    }
+    .panel-header-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .panel-title {
+      font-weight: 500;
+      font-size: 0.95rem;
+      color: var(--primary-text-color);
+      line-height: 1.25;
+    }
+    .panel-summary {
+      font-size: 0.78rem;
+      color: var(--secondary-text-color, #888);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+    .panel-content {
+      padding: 12px 16px 16px;
+    }
+    .section-divider {
+      height: 1px;
+      background: var(--divider-color, rgba(127, 127, 127, 0.2));
+      margin: 14px 0 12px 0;
+    }
+    .subsection-title {
+      font-weight: 500;
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+      color: var(--primary-text-color);
+    }
   `;
 
   public setConfig(config: JellyHANowPlayingCardConfig): void {
@@ -130,8 +180,36 @@ export class JellyHANowPlayingEditor extends LitElement {
     const lang = this.hass.locale?.language || this.hass.language;
     const labelText = localize(lang, 'editor.media_player') || 'Media Player';
 
+    // Live 1-line summaries for native HA expansion panels
+    const displayModeLabel = this._config.playing_display_mode === 'full_art'
+      ? (localize(lang, 'editor.playing_display_mode_full_art') || 'Full Artwork')
+      : (localize(lang, 'editor.playing_display_mode_card') || 'Card Layout');
+    const appearanceSummary = [
+      displayModeLabel,
+      this._config.show_background !== false ? 'Backdrop' : 'No backdrop',
+      this._config.show_media_type_badge !== false ? `Badge: ${this._config.badge_style || this._config.media_type_badge_style || 'poster'}` : 'No badge',
+    ].join(' · ');
+
+    const controlsParts: string[] = [];
+    if (this._config.show_controls !== false) controlsParts.push('Playback');
+    if (this._config.show_skip_segment !== false) controlsParts.push('Skip Intro');
+    if (this._config.show_power_button !== false && this._config.show_power !== false) controlsParts.push('Power');
+    if (this._config.show_volume === true || (this._config.show_volume !== false && Boolean(this._config.volume_entity))) controlsParts.push('Volume');
+    const controlsSummary = controlsParts.length > 0 ? controlsParts.join(' · ') : 'Minimal';
+
+    const idleSummary = this._config.idle_backdrop_cycle === true
+      ? [
+          this._config.idle_content_source || 'random',
+          this._config.idle_display_mode || 'backdrop',
+          ...(this._config.idle_content_source !== 'latest_movie' && this._config.idle_content_source !== 'latest_episode'
+            ? [`${this._config.idle_cycle_interval || 20}s`]
+            : []),
+        ].join(' · ')
+      : (localize(lang, 'editor.idle_off') || 'Off');
+
     return html`
       <div class="card-config">
+        <!-- Essentials (always visible) -->
         <div class="form-row">
           <ha-selector
             .hass=${this.hass}
@@ -163,473 +241,507 @@ export class JellyHANowPlayingEditor extends LitElement {
           ></ha-selector>
         </div>
 
-        <div class="checkbox-pair">
-          <div class="checkbox-row">
-            <ha-switch
-              .checked=${this._config.show_title !== false}
-              @change=${this._showTitleChanged}
-            ></ha-switch>
-            <span>${localize(lang, 'editor.show_title')}</span>
+        <!-- Section 1: Appearance & Display -->
+        <ha-expansion-panel outlined>
+          <div slot="header" class="panel-header">
+            <ha-icon icon="mdi:palette"></ha-icon>
+            <div class="panel-header-text">
+              <span class="panel-title">${localize(lang, 'editor.section_appearance') || 'Appearance & Display'}</span>
+              <span class="panel-summary">${appearanceSummary}</span>
+            </div>
           </div>
-          <div class="checkbox-row">
-            <ha-switch
-              .checked=${this._config.show_subtitle !== false}
-              @change=${this._showSubtitleChanged}
-            ></ha-switch>
-            <span>${localize(lang, 'editor.show_subtitle')}</span>
-          </div>
-        </div>
-
-        <div class="checkbox-row">
-          <ha-switch
-            .checked=${this._config.show_media_type_badge !== false}
-            @change=${this._showMediaTypeBadgeChanged}
-          ></ha-switch>
-          <span>${localize(lang, 'editor.show_media_type_badge')}</span>
-        </div>
-
-        ${this._config.show_media_type_badge !== false ? html`
-          <div class="form-row" style="margin-left: 16px; margin-top: 4px; margin-bottom: 12px;">
-            <ha-selector
-              .hass=${this.hass}
-              .selector=${{
-                select: {
-                  mode: 'dropdown',
-                  options: [
-                    { value: 'poster', label: localize(lang, 'editor.badge_style_poster') },
-                    { value: 'header', label: localize(lang, 'editor.badge_style_header') },
-                    { value: 'inline', label: localize(lang, 'editor.badge_style_inline') },
-                    { value: 'none', label: localize(lang, 'editor.badge_style_none') },
-                  ],
-                },
-              }}
-              .value=${this._config.badge_style || this._config.media_type_badge_style || 'poster'}
-              .label="${localize(lang, 'editor.badge_style')}"
-              label="${localize(lang, 'editor.badge_style')}"
-              @value-changed=${this._badgeStyleChanged}
-            ></ha-selector>
-          </div>
-        ` : ''}
-
-        <div class="checkbox-pair">
-          <div class="checkbox-row">
-            <ha-switch
-              .checked=${this._config.show_year !== false}
-              @change=${this._showYearChanged}
-            ></ha-switch>
-            <span>${localize(lang, 'editor.show_year')}</span>
-          </div>
-          <div class="checkbox-row">
-            <ha-switch
-              .checked=${this._config.show_genres !== false}
-              @change=${this._showGenresChanged}
-            ></ha-switch>
-            <span>${localize(lang, 'editor.show_genres')}</span>
-          </div>
-        </div>
-
-        <div class="checkbox-pair">
-          <div class="checkbox-row">
-            <ha-switch
-              .checked=${this._config.show_runtime !== false}
-              @change=${this._showRuntimeChanged}
-            ></ha-switch>
-            <span>${localize(lang, 'editor.show_runtime')}</span>
-          </div>
-          <div class="checkbox-row">
-            <ha-switch
-              .checked=${this._config.show_ratings !== false}
-              @change=${this._showRatingsChanged}
-            ></ha-switch>
-            <span>${localize(lang, 'editor.show_rating')}</span>
-          </div>
-        </div>
-
-        <div class="checkbox-row">
-          <ha-switch
-            .checked=${this._config.show_description !== false}
-            @change=${this._showDescriptionChanged}
-          ></ha-switch>
-          <span>${localize(lang, 'editor.show_description') || 'Show Description'}</span>
-        </div>
-
-        <div class="checkbox-pair">
-          <div class="checkbox-row">
-            <ha-switch
-              .checked=${this._config.show_user !== false}
-              @change=${this._showUserChanged}
-            ></ha-switch>
-            <span>${localize(lang, 'editor.show_user')}</span>
-          </div>
-          <div class="checkbox-row">
-            <ha-switch
-              .checked=${this._config.show_client !== false}
-              @change=${this._showClientChanged}
-            ></ha-switch>
-            <span>${localize(lang, 'editor.show_client')}</span>
-          </div>
-          <div class="checkbox-row">
-            <ha-switch
-              .checked=${this._config.show_device_name === true}
-              @change=${this._showDeviceNameChanged}
-            ></ha-switch>
-            <span>${localize(lang, 'editor.show_device_name')}</span>
-          </div>
-        </div>
-
-        <div class="checkbox-row">
-          <ha-switch
-            .checked=${this._config.show_time === true}
-            @change=${this._showTimeChanged}
-          ></ha-switch>
-          <span>${localize(lang, 'editor.show_time')}</span>
-        </div>
-
-        <div class="checkbox-row">
-          <ha-switch
-            .checked=${this._config.show_background !== false}
-            @change=${this._showBackgroundChanged}
-          ></ha-switch>
-          <span>${localize(lang, 'editor.show_background')}</span>
-        </div>
-
-        <div class="checkbox-row">
-          <ha-switch
-            .checked=${this._config.use_series_image === true}
-            @change=${this._useSeriesImageChanged}
-          ></ha-switch>
-          <span>${localize(lang, 'editor.use_series_image')}</span>
-        </div>
-
-        <div class="checkbox-row">
-          <ha-switch
-            .checked=${this._config.show_controls !== false}
-            @change=${this._showControlsChanged}
-          ></ha-switch>
-          <span>${localize(lang, 'editor.show_controls') || 'Show Playback Controls'}</span>
-        </div>
-
-        <div class="checkbox-pair">
-          <div class="checkbox-row">
-            <ha-switch
-              .checked=${this._config.show_skip_segment !== false}
-              @change=${(e: Event) => this._updateConfig('show_skip_segment', (e.target as HTMLInputElement).checked)}
-            ></ha-switch>
-            <span>${localize(lang, 'editor.show_skip_segment') || 'Show Skip Intro Button'}</span>
-          </div>
-          <div class="checkbox-row">
-            <ha-switch
-              .checked=${this._config.show_transfer_button !== false}
-              @change=${(e: Event) => this._updateConfig('show_transfer_button', (e.target as HTMLInputElement).checked)}
-            ></ha-switch>
-            <span>${localize(lang, 'editor.show_transfer_button') || 'Show Transfer Playback'}</span>
-          </div>
-        </div>
-
-        <div class="form-row" style="margin-top: 10px;">
-          <ha-selector
-            .hass=${this.hass}
-            .selector=${{
-              select: {
-                mode: 'dropdown',
-                options: [
-                  { value: 'card', label: localize(lang, 'editor.playing_display_mode_card') || 'Card Layout (Poster + Details)' },
-                  { value: 'full_art', label: localize(lang, 'editor.playing_display_mode_full_art') || 'Full Artwork (Cinematic Hero)' },
-                ],
-              },
-            }}
-            .value=${this._config.playing_display_mode || 'card'}
-            .label="${localize(lang, 'editor.playing_display_mode') || 'Playback Display Style'}"
-            label="${localize(lang, 'editor.playing_display_mode') || 'Playback Display Style'}"
-            @value-changed=${this._playingDisplayModeChanged}
-          ></ha-selector>
-        </div>
-
-        ${(this._config.playing_display_mode === 'full_art') ? html`
-          <div class="form-pair" style="margin-left: 16px; margin-top: 10px;">
-            <div>
+          <div class="panel-content">
+            <div class="form-row">
               <ha-selector
                 .hass=${this.hass}
                 .selector=${{
                   select: {
-                    mode: 'dropdown',
+                    mode: 'box',
                     options: [
-                      { value: 'backdrop', label: localize(lang, 'editor.playing_artwork_source_backdrop') || 'Fanart Backdrop' },
-                      { value: 'poster', label: localize(lang, 'editor.playing_artwork_source_poster') || 'Poster' },
+                      { value: 'card', label: localize(lang, 'editor.playing_display_mode_card') || 'Card Layout (Poster + Details)' },
+                      { value: 'full_art', label: localize(lang, 'editor.playing_display_mode_full_art') || 'Full Artwork (Cinematic Hero)' },
                     ],
                   },
                 }}
-                .value=${this._config.playing_artwork_source || 'backdrop'}
-                .label="${localize(lang, 'editor.playing_artwork_source') || 'Playback Artwork Image'}"
-                label="${localize(lang, 'editor.playing_artwork_source') || 'Playback Artwork Image'}"
-                @value-changed=${this._playingArtworkSourceChanged}
+                .value=${this._config.playing_display_mode || 'card'}
+                .label="${localize(lang, 'editor.playing_display_mode') || 'Playback Display Style'}"
+                label="${localize(lang, 'editor.playing_display_mode') || 'Playback Display Style'}"
+                @value-changed=${this._playingDisplayModeChanged}
               ></ha-selector>
             </div>
-            <div>
+
+            ${(this._config.playing_display_mode === 'full_art') ? html`
+              <div class="form-pair" style="margin-top: 8px;">
+                <div>
+                  <ha-selector
+                    .hass=${this.hass}
+                    .selector=${{
+                      select: {
+                        mode: 'dropdown',
+                        options: [
+                          { value: 'backdrop', label: localize(lang, 'editor.playing_artwork_source_backdrop') || 'Fanart Backdrop' },
+                          { value: 'poster', label: localize(lang, 'editor.playing_artwork_source_poster') || 'Poster' },
+                        ],
+                      },
+                    }}
+                    .value=${this._config.playing_artwork_source || 'backdrop'}
+                    .label="${localize(lang, 'editor.playing_artwork_source') || 'Playback Artwork Image'}"
+                    label="${localize(lang, 'editor.playing_artwork_source') || 'Playback Artwork Image'}"
+                    @value-changed=${this._playingArtworkSourceChanged}
+                  ></ha-selector>
+                </div>
+                <div>
+                  <ha-selector
+                    .hass=${this.hass}
+                    .selector=${{
+                      select: {
+                        mode: 'dropdown',
+                        options: [
+                          { value: 'cover', label: localize(lang, 'editor.playing_artwork_fit_cover') || 'Cover (Fill Card)' },
+                          { value: 'contain', label: localize(lang, 'editor.playing_artwork_fit_contain') || 'Contain (Fit Whole Image)' },
+                        ],
+                      },
+                    }}
+                    .value=${this._config.playing_artwork_fit || 'cover'}
+                    .label="${localize(lang, 'editor.playing_artwork_fit') || 'Artwork Fit'}"
+                    label="${localize(lang, 'editor.playing_artwork_fit') || 'Artwork Fit'}"
+                    @value-changed=${this._playingArtworkFitChanged}
+                  ></ha-selector>
+                </div>
+              </div>
+            ` : ''}
+
+            <div class="section-divider"></div>
+
+            <div class="checkbox-pair">
+              <div class="checkbox-row">
+                <ha-switch
+                  .checked=${this._config.show_title !== false}
+                  @change=${this._showTitleChanged}
+                ></ha-switch>
+                <span>${localize(lang, 'editor.show_title')}</span>
+              </div>
+              <div class="checkbox-row">
+                <ha-switch
+                  .checked=${this._config.show_subtitle !== false}
+                  @change=${this._showSubtitleChanged}
+                ></ha-switch>
+                <span>${localize(lang, 'editor.show_subtitle')}</span>
+              </div>
+            </div>
+
+            <div class="checkbox-row">
+              <ha-switch
+                .checked=${this._config.show_media_type_badge !== false}
+                @change=${this._showMediaTypeBadgeChanged}
+              ></ha-switch>
+              <span>${localize(lang, 'editor.show_media_type_badge')}</span>
+            </div>
+
+            ${this._config.show_media_type_badge !== false ? html`
+              <div class="form-row" style="margin-left: 16px; margin-top: 4px; margin-bottom: 12px;">
+                <ha-selector
+                  .hass=${this.hass}
+                  .selector=${{
+                    select: {
+                      mode: 'dropdown',
+                      options: [
+                        { value: 'poster', label: localize(lang, 'editor.badge_style_poster') },
+                        { value: 'header', label: localize(lang, 'editor.badge_style_header') },
+                        { value: 'inline', label: localize(lang, 'editor.badge_style_inline') },
+                        { value: 'none', label: localize(lang, 'editor.badge_style_none') },
+                      ],
+                    },
+                  }}
+                  .value=${this._config.badge_style || this._config.media_type_badge_style || 'poster'}
+                  .label="${localize(lang, 'editor.badge_style')}"
+                  label="${localize(lang, 'editor.badge_style')}"
+                  @value-changed=${this._badgeStyleChanged}
+                ></ha-selector>
+              </div>
+            ` : ''}
+
+            <div class="checkbox-pair">
+              <div class="checkbox-row">
+                <ha-switch
+                  .checked=${this._config.show_year !== false}
+                  @change=${this._showYearChanged}
+                ></ha-switch>
+                <span>${localize(lang, 'editor.show_year')}</span>
+              </div>
+              <div class="checkbox-row">
+                <ha-switch
+                  .checked=${this._config.show_genres !== false}
+                  @change=${this._showGenresChanged}
+                ></ha-switch>
+                <span>${localize(lang, 'editor.show_genres')}</span>
+              </div>
+            </div>
+
+            <div class="checkbox-pair">
+              <div class="checkbox-row">
+                <ha-switch
+                  .checked=${this._config.show_runtime !== false}
+                  @change=${this._showRuntimeChanged}
+                ></ha-switch>
+                <span>${localize(lang, 'editor.show_runtime')}</span>
+              </div>
+              <div class="checkbox-row">
+                <ha-switch
+                  .checked=${this._config.show_ratings !== false}
+                  @change=${this._showRatingsChanged}
+                ></ha-switch>
+                <span>${localize(lang, 'editor.show_rating')}</span>
+              </div>
+            </div>
+
+            <div class="checkbox-row">
+              <ha-switch
+                .checked=${this._config.show_description !== false}
+                @change=${this._showDescriptionChanged}
+              ></ha-switch>
+              <span>${localize(lang, 'editor.show_description') || 'Show Description'}</span>
+            </div>
+
+            <div class="checkbox-pair">
+              <div class="checkbox-row">
+                <ha-switch
+                  .checked=${this._config.show_user !== false}
+                  @change=${this._showUserChanged}
+                ></ha-switch>
+                <span>${localize(lang, 'editor.show_user')}</span>
+              </div>
+              <div class="checkbox-row">
+                <ha-switch
+                  .checked=${this._config.show_client !== false}
+                  @change=${this._showClientChanged}
+                ></ha-switch>
+                <span>${localize(lang, 'editor.show_client')}</span>
+              </div>
+              <div class="checkbox-row">
+                <ha-switch
+                  .checked=${this._config.show_device_name === true}
+                  @change=${this._showDeviceNameChanged}
+                ></ha-switch>
+                <span>${localize(lang, 'editor.show_device_name')}</span>
+              </div>
+            </div>
+
+            <div class="checkbox-pair">
+              <div class="checkbox-row">
+                <ha-switch
+                  .checked=${this._config.show_time === true}
+                  @change=${this._showTimeChanged}
+                ></ha-switch>
+                <span>${localize(lang, 'editor.show_time')}</span>
+              </div>
+              <div class="checkbox-row">
+                <ha-switch
+                  .checked=${this._config.show_background !== false}
+                  @change=${this._showBackgroundChanged}
+                ></ha-switch>
+                <span>${localize(lang, 'editor.show_background')}</span>
+              </div>
+            </div>
+
+            <div class="checkbox-row">
+              <ha-switch
+                .checked=${this._config.use_series_image === true}
+                @change=${this._useSeriesImageChanged}
+              ></ha-switch>
+              <span>${localize(lang, 'editor.use_series_image')}</span>
+            </div>
+          </div>
+        </ha-expansion-panel>
+
+        <!-- Section 2: Controls, Power & Volume -->
+        <ha-expansion-panel outlined>
+          <div slot="header" class="panel-header">
+            <ha-icon icon="mdi:remote"></ha-icon>
+            <div class="panel-header-text">
+              <span class="panel-title">${localize(lang, 'editor.section_controls') || 'Controls, Power & Volume'}</span>
+              <span class="panel-summary">${controlsSummary}</span>
+            </div>
+          </div>
+          <div class="panel-content">
+            <div class="checkbox-row">
+              <ha-switch
+                .checked=${this._config.show_controls !== false}
+                @change=${this._showControlsChanged}
+              ></ha-switch>
+              <span>${localize(lang, 'editor.show_controls') || 'Show Playback Controls'}</span>
+            </div>
+
+            <div class="checkbox-pair">
+              <div class="checkbox-row">
+                <ha-switch
+                  .checked=${this._config.show_skip_segment !== false}
+                  @change=${(e: Event) => this._updateConfig('show_skip_segment', (e.target as HTMLInputElement).checked)}
+                ></ha-switch>
+                <span>${localize(lang, 'editor.show_skip_segment') || 'Show Skip Intro Button'}</span>
+              </div>
+              <div class="checkbox-row">
+                <ha-switch
+                  .checked=${this._config.show_transfer_button !== false}
+                  @change=${(e: Event) => this._updateConfig('show_transfer_button', (e.target as HTMLInputElement).checked)}
+                ></ha-switch>
+                <span>${localize(lang, 'editor.show_transfer_button') || 'Show Transfer Playback'}</span>
+              </div>
+            </div>
+
+            <div class="section-divider"></div>
+            <div class="subsection-title">
+              ${localize(lang, 'editor.power_section_title') || 'TV / Display Power'}
+            </div>
+
+            <div class="form-row">
               <ha-selector
                 .hass=${this.hass}
                 .selector=${{
-                  select: {
-                    mode: 'dropdown',
-                    options: [
-                      { value: 'cover', label: localize(lang, 'editor.playing_artwork_fit_cover') || 'Cover (Fill Card)' },
-                      { value: 'contain', label: localize(lang, 'editor.playing_artwork_fit_contain') || 'Contain (Fit Whole Image)' },
-                    ],
+                  entity: {
+                    domain: ['media_player', 'switch', 'script', 'button', 'scene', 'input_boolean'],
                   },
                 }}
-                .value=${this._config.playing_artwork_fit || 'cover'}
-                .label="${localize(lang, 'editor.playing_artwork_fit') || 'Artwork Fit'}"
-                label="${localize(lang, 'editor.playing_artwork_fit') || 'Artwork Fit'}"
-                @value-changed=${this._playingArtworkFitChanged}
+                .value=${this._config.power_entity || ''}
+                .label="${localize(lang, 'editor.power_entity') || 'Power Entity (TV, Switch, Script, etc.)'}"
+                label="${localize(lang, 'editor.power_entity') || 'Power Entity (TV, Switch, Script, etc.)'}"
+                .helper="${localize(lang, 'editor.power_entity_helper') || 'Optional. If not set, the default selected Media Player will be used.'}"
+                helper="${localize(lang, 'editor.power_entity_helper') || 'Optional. If not set, the default selected Media Player will be used.'}"
+                .placeholder=${this._defaultEntityPlaceholder}
+                placeholder=${this._defaultEntityPlaceholder}
+                .required=${false}
+                @value-changed=${this._powerEntityChanged}
               ></ha-selector>
             </div>
-          </div>
-        ` : ''}
 
-        <div style="height: 1px; background: var(--divider-color, rgba(127,127,127,0.2)); margin: 16px 0 12px 0;"></div>
-        <div style="font-weight: 500; font-size: 0.95rem; margin-bottom: 12px; color: var(--primary-text-color);">
-          ${localize(lang, 'editor.power_section_title') || 'TV / Display Power'}
-        </div>
+            <div class="form-row">
+              <ha-selector
+                .hass=${this.hass}
+                .selector=${{
+                  entity: {},
+                }}
+                .value=${this._config.power_state_entity || ''}
+                .label="${localize(lang, 'editor.power_state_entity') || 'Power State Entity (Optional state sensor)'}"
+                label="${localize(lang, 'editor.power_state_entity') || 'Power State Entity (Optional state sensor)'}"
+                .required=${false}
+                @value-changed=${this._powerStateEntityChanged}
+              ></ha-selector>
+            </div>
 
-        <div class="form-row">
-          <ha-selector
-            .hass=${this.hass}
-            .selector=${{
-              entity: {
-                domain: ['media_player', 'switch', 'script', 'button', 'scene', 'input_boolean'],
-              },
-            }}
-            .value=${this._config.power_entity || ''}
-            .label="${localize(lang, 'editor.power_entity') || 'Power Entity (TV, Switch, Script, etc.)'}"
-            label="${localize(lang, 'editor.power_entity') || 'Power Entity (TV, Switch, Script, etc.)'}"
-            .helper="${localize(lang, 'editor.power_entity_helper') || 'Optional. If not set, the default selected Media Player will be used.'}"
-            helper="${localize(lang, 'editor.power_entity_helper') || 'Optional. If not set, the default selected Media Player will be used.'}"
-            .placeholder=${this._defaultEntityPlaceholder}
-            placeholder=${this._defaultEntityPlaceholder}
-            .required=${false}
-            @value-changed=${this._powerEntityChanged}
-          ></ha-selector>
-        </div>
+            <div class="checkbox-pair">
+              <div class="checkbox-row">
+                <ha-switch
+                  .checked=${this._config.show_power_button !== false && this._config.show_power !== false}
+                  @change=${this._showPowerButtonChanged}
+                ></ha-switch>
+                <span>${localize(lang, 'editor.show_power_button') || 'Show Power Button'}</span>
+              </div>
+              <div class="checkbox-row">
+                <ha-switch
+                  .checked=${this._config.stop_on_power_off !== false}
+                  @change=${this._stopOnPowerOffChanged}
+                ></ha-switch>
+                <span>${localize(lang, 'editor.stop_on_power_off') || 'Stop Media on Power Off'}</span>
+              </div>
+            </div>
 
-        <div class="form-row">
-          <ha-selector
-            .hass=${this.hass}
-            .selector=${{
-              entity: {},
-            }}
-            .value=${this._config.power_state_entity || ''}
-            .label="${localize(lang, 'editor.power_state_entity') || 'Power State Entity (Optional state sensor)'}"
-            label="${localize(lang, 'editor.power_state_entity') || 'Power State Entity (Optional state sensor)'}"
-            .required=${false}
-            @value-changed=${this._powerStateEntityChanged}
-          ></ha-selector>
-        </div>
+            <div class="section-divider"></div>
+            <div class="subsection-title">
+              ${localize(lang, 'editor.volume_section_title') || 'Volume Controls'}
+            </div>
 
-        <div class="checkbox-pair">
-          <div class="checkbox-row">
-            <ha-switch
-              .checked=${this._config.show_power_button !== false && this._config.show_power !== false}
-              @change=${this._showPowerButtonChanged}
-            ></ha-switch>
-            <span>${localize(lang, 'editor.show_power_button') || 'Show Power Button'}</span>
-          </div>
-          <div class="checkbox-row">
-            <ha-switch
-              .checked=${this._config.stop_on_power_off !== false}
-              @change=${this._stopOnPowerOffChanged}
-            ></ha-switch>
-            <span>${localize(lang, 'editor.stop_on_power_off') || 'Stop Media on Power Off'}</span>
-          </div>
-        </div>
+            <div class="checkbox-pair">
+              <div class="checkbox-row">
+                <ha-switch
+                  .checked=${this._config.show_volume === true || (this._config.show_volume !== false && Boolean(this._config.volume_entity))}
+                  @change=${this._showVolumeChanged}
+                ></ha-switch>
+                <span>${localize(lang, 'editor.show_volume') || 'Show Volume Controls'}</span>
+              </div>
 
-        <div style="height: 1px; background: var(--divider-color, rgba(127,127,127,0.2)); margin: 16px 0 12px 0;"></div>
-        <div style="font-weight: 500; font-size: 0.95rem; margin-bottom: 12px; color: var(--primary-text-color);">
-          ${localize(lang, 'editor.volume_section_title') || 'Volume Controls'}
-        </div>
+              <div class="checkbox-row">
+                <ha-switch
+                  .checked=${this._config.show_volume_step_buttons !== false}
+                  @change=${this._showVolumeStepButtonsChanged}
+                ></ha-switch>
+                <span>${localize(lang, 'editor.show_volume_step_buttons') || 'Show Step Buttons (− / +)'}</span>
+              </div>
+            </div>
 
-        <div class="checkbox-pair">
-          <div class="checkbox-row">
-            <ha-switch
-              .checked=${this._config.show_volume === true || (this._config.show_volume !== false && Boolean(this._config.volume_entity))}
-              @change=${this._showVolumeChanged}
-            ></ha-switch>
-            <span>${localize(lang, 'editor.show_volume') || 'Show Volume Controls'}</span>
-          </div>
+            <div class="form-row" style="margin-top: 10px;">
+              <ha-selector
+                .hass=${this.hass}
+                .selector=${{
+                  entity: {
+                    domain: 'media_player',
+                  },
+                }}
+                .value=${this._config.volume_entity || ''}
+                .label="${localize(lang, 'editor.volume_entity') || 'Volume Entity (External AVR/Soundbar, Optional)'}"
+                label="${localize(lang, 'editor.volume_entity') || 'Volume Entity (External AVR/Soundbar, Optional)'}"
+                .helper="${localize(lang, 'editor.volume_entity_helper') || 'Optional. If not set, the default selected Media Player will be used.'}"
+                helper="${localize(lang, 'editor.volume_entity_helper') || 'Optional. If not set, the default selected Media Player will be used.'}"
+                .placeholder=${this._defaultEntityPlaceholder}
+                placeholder=${this._defaultEntityPlaceholder}
+                .required=${false}
+                @value-changed=${this._volumeEntityChanged}
+              ></ha-selector>
+            </div>
 
-          <div class="checkbox-row">
-            <ha-switch
-              .checked=${this._config.show_volume_step_buttons !== false}
-              @change=${this._showVolumeStepButtonsChanged}
-            ></ha-switch>
-            <span>${localize(lang, 'editor.show_volume_step_buttons') || 'Show Step Buttons (− / +)'}</span>
-          </div>
-        </div>
-
-        <div class="form-row" style="margin-top: 10px;">
-          <ha-selector
-            .hass=${this.hass}
-            .selector=${{
-              entity: {
-                domain: 'media_player',
-              },
-            }}
-            .value=${this._config.volume_entity || ''}
-            .label="${localize(lang, 'editor.volume_entity') || 'Volume Entity (External AVR/Soundbar, Optional)'}"
-            label="${localize(lang, 'editor.volume_entity') || 'Volume Entity (External AVR/Soundbar, Optional)'}"
-            .helper="${localize(lang, 'editor.volume_entity_helper') || 'Optional. If not set, the default selected Media Player will be used.'}"
-            helper="${localize(lang, 'editor.volume_entity_helper') || 'Optional. If not set, the default selected Media Player will be used.'}"
-            .placeholder=${this._defaultEntityPlaceholder}
-            placeholder=${this._defaultEntityPlaceholder}
-            .required=${false}
-            @value-changed=${this._volumeEntityChanged}
-          ></ha-selector>
-        </div>
-
-        <div class="form-row" style="margin-top: 10px;">
-          <ha-selector
-            .hass=${this.hass}
-            .selector=${{
-              number: {
-                min: 1,
-                max: 20,
-                step: 1,
-                mode: 'box',
-              },
-            }}
-            .value=${this._config.volume_step ?? 5}
-            .label="${localize(lang, 'editor.volume_step') || 'Volume Step %'}"
-            label="${localize(lang, 'editor.volume_step') || 'Volume Step %'}"
-            @value-changed=${this._volumeStepChanged}
-          ></ha-selector>
-        </div>
-
-        <div style="height: 1px; background: var(--divider-color, rgba(127,127,127,0.2)); margin: 16px 0 12px 0;"></div>
-        <div style="font-weight: 500; font-size: 0.95rem; margin-bottom: 12px; color: var(--primary-text-color);">
-          ${localize(lang, 'editor.idle_section_title') || 'Ambient Showcase (When Idle)'}
-        </div>
-
-        <div class="checkbox-row">
-          <ha-switch
-            .checked=${this._config.idle_backdrop_cycle === true}
-            @change=${this._idleBackdropCycleChanged}
-          ></ha-switch>
-          <span>${localize(lang, 'editor.idle_backdrop_cycle') || 'Cycle Library Media when Idle'}</span>
-        </div>
-
-        ${this._config.idle_backdrop_cycle === true ? html`
-          <div class="form-row" style="margin-left: 16px; margin-top: 10px;">
-            <ha-selector
-              .hass=${this.hass}
-              .selector=${{
-                select: {
-                  mode: 'dropdown',
-                  options: [
-                    { value: 'random', label: localize(lang, 'editor.idle_source_random') || 'Random Library Media' },
-                    { value: 'movies', label: localize(lang, 'editor.media_type_movies') || 'Movies Only' },
-                    { value: 'series', label: localize(lang, 'editor.media_type_series') || 'TV Shows Only' },
-                    { value: 'recent', label: localize(lang, 'editor.idle_source_recent') || 'Recently Added' },
-                    { value: 'latest_movie', label: localize(lang, 'editor.idle_source_latest_movie') || 'Latest Movie Added' },
-                    { value: 'latest_episode', label: localize(lang, 'editor.idle_source_latest_episode') || 'Latest Episode Added' },
-                    { value: 'latest_both', label: localize(lang, 'editor.idle_source_latest_both') || 'Alternating Latest Movie & Episode' },
-                  ],
-                },
-              }}
-              .value=${
-                this._config.idle_content_source === 'movies' || (!this._config.idle_content_source && this._config.idle_media_type === 'movies')
-                  ? 'movies'
-                  : (this._config.idle_content_source === 'series' || (!this._config.idle_content_source && this._config.idle_media_type === 'series')
-                    ? 'series'
-                    : (this._config.idle_content_source || 'random'))
-              }
-              .label="${localize(lang, 'editor.idle_content_source') || 'Content to Showcase'}"
-              label="${localize(lang, 'editor.idle_content_source') || 'Content to Showcase'}"
-              @value-changed=${this._idleContentSourceChanged}
-            ></ha-selector>
-          </div>
-
-          ${(this._config.idle_content_source === 'recent') ? html`
-            <div class="form-row" style="margin-left: 16px; margin-top: 10px;">
+            <div class="form-row" style="margin-top: 10px;">
               <ha-selector
                 .hass=${this.hass}
                 .selector=${{
                   number: {
                     min: 1,
-                    max: 50,
+                    max: 20,
                     step: 1,
                     mode: 'box',
                   },
                 }}
-                .value=${this._config.idle_recent_limit || 15}
-                .label="${localize(lang, 'editor.idle_recent_limit') || 'Number of Recent Items'}"
-                label="${localize(lang, 'editor.idle_recent_limit') || 'Number of Recent Items'}"
-                @value-changed=${this._idleRecentLimitChanged}
+                .value=${this._config.volume_step ?? 5}
+                .label="${localize(lang, 'editor.volume_step') || 'Volume Step %'}"
+                label="${localize(lang, 'editor.volume_step') || 'Volume Step %'}"
+                @value-changed=${this._volumeStepChanged}
               ></ha-selector>
             </div>
-          ` : ''}
-
-          <div class="form-row" style="margin-left: 16px; margin-top: 10px;">
-            <ha-selector
-              .hass=${this.hass}
-              .selector=${{
-                select: {
-                  mode: 'dropdown',
-                  options: [
-                    { value: 'backdrop', label: localize(lang, 'editor.idle_display_mode_backdrop') || 'Full Fanart Backdrop (Screensaver)' },
-                    { value: 'card', label: localize(lang, 'editor.idle_display_mode_card') || 'Card Layout (Poster + Backdrop)' },
-                  ],
-                },
-              }}
-              .value=${this._config.idle_display_mode || 'backdrop'}
-              .label="${localize(lang, 'editor.idle_display_mode') || 'Display Style'}"
-              label="${localize(lang, 'editor.idle_display_mode') || 'Display Style'}"
-              @value-changed=${this._idleDisplayModeChanged}
-            ></ha-selector>
           </div>
+        </ha-expansion-panel>
 
-          ${(this._config.idle_content_source === 'recent') ? html`
-            <div class="form-row" style="margin-left: 16px; margin-top: 10px;">
-              <ha-selector
-                .hass=${this.hass}
-                .selector=${{
-                  select: {
-                    mode: 'dropdown',
-                    options: [
-                      { value: 'both', label: localize(lang, 'editor.media_type_both') || 'Movies & TV Shows' },
-                      { value: 'movies_episodes', label: localize(lang, 'editor.media_type_movies_episodes') || 'Movies & Episodes' },
-                      { value: 'movies', label: localize(lang, 'editor.media_type_movies') || 'Movies Only' },
-                      { value: 'series', label: localize(lang, 'editor.media_type_series') || 'TV Shows Only' },
-                      { value: 'episodes', label: localize(lang, 'editor.media_type_episodes') || 'Episodes Only' },
-                    ],
-                  },
-                }}
-                .value=${this._config.idle_media_type || 'both'}
-                .label="${localize(lang, 'editor.idle_media_type') || 'Media Types to Showcase'}"
-                label="${localize(lang, 'editor.idle_media_type') || 'Media Types to Showcase'}"
-                @value-changed=${this._idleMediaTypeChanged}
-              ></ha-selector>
+        <!-- Section 3: Ambient Showcase (When Idle) -->
+        <ha-expansion-panel outlined>
+          <div slot="header" class="panel-header">
+            <ha-icon icon="mdi:image-multiple"></ha-icon>
+            <div class="panel-header-text">
+              <span class="panel-title">${localize(lang, 'editor.idle_section_title') || 'Ambient Showcase (When Idle)'}</span>
+              <span class="panel-summary">${idleSummary}</span>
             </div>
-          ` : ''}
+          </div>
+          <div class="panel-content">
+            <div class="checkbox-row">
+              <ha-switch
+                .checked=${this._config.idle_backdrop_cycle === true}
+                @change=${this._idleBackdropCycleChanged}
+              ></ha-switch>
+              <span>${localize(lang, 'editor.idle_backdrop_cycle') || 'Cycle Library Media when Idle'}</span>
+            </div>
 
-          ${(this._config.idle_content_source !== 'latest_movie' && this._config.idle_content_source !== 'latest_episode') ? html`
-            <div class="form-row" style="margin-left: 16px; margin-top: 10px;">
-              <ha-selector
-                .hass=${this.hass}
-                .selector=${{
-                  number: {
-                    min: 5,
-                    max: 120,
-                    step: 5,
-                    mode: 'box',
-                  },
-                }}
-                .value=${this._config.idle_cycle_interval || 20}
-                .label="${localize(lang, 'editor.idle_cycle_interval') || 'Cycle Interval (seconds)'}"
-                label="${localize(lang, 'editor.idle_cycle_interval') || 'Cycle Interval (seconds)'}"
-                @value-changed=${this._idleCycleIntervalChanged}
-              ></ha-selector>
-            </div>
-          ` : ''}
-        ` : ''}
+            ${this._config.idle_backdrop_cycle === true ? html`
+              <div class="form-row" style="margin-top: 10px;">
+                <ha-selector
+                  .hass=${this.hass}
+                  .selector=${{
+                    select: {
+                      mode: 'dropdown',
+                      options: [
+                        { value: 'random', label: localize(lang, 'editor.idle_source_random') || 'Random Library Media' },
+                        { value: 'movies', label: localize(lang, 'editor.media_type_movies') || 'Movies Only' },
+                        { value: 'series', label: localize(lang, 'editor.media_type_series') || 'TV Shows Only' },
+                        { value: 'recent', label: localize(lang, 'editor.idle_source_recent') || 'Recently Added' },
+                        { value: 'latest_movie', label: localize(lang, 'editor.idle_source_latest_movie') || 'Latest Movie Added' },
+                        { value: 'latest_episode', label: localize(lang, 'editor.idle_source_latest_episode') || 'Latest Episode Added' },
+                        { value: 'latest_both', label: localize(lang, 'editor.idle_source_latest_both') || 'Alternating Latest Movie & Episode' },
+                      ],
+                    },
+                  }}
+                  .value=${
+                    this._config.idle_content_source === 'movies' || (!this._config.idle_content_source && this._config.idle_media_type === 'movies')
+                      ? 'movies'
+                      : (this._config.idle_content_source === 'series' || (!this._config.idle_content_source && this._config.idle_media_type === 'series')
+                        ? 'series'
+                        : (this._config.idle_content_source || 'random'))
+                  }
+                  .label="${localize(lang, 'editor.idle_content_source') || 'Content to Showcase'}"
+                  label="${localize(lang, 'editor.idle_content_source') || 'Content to Showcase'}"
+                  @value-changed=${this._idleContentSourceChanged}
+                ></ha-selector>
+              </div>
+
+              ${(this._config.idle_content_source === 'recent') ? html`
+                <div class="form-row" style="margin-top: 10px;">
+                  <ha-selector
+                    .hass=${this.hass}
+                    .selector=${{
+                      number: {
+                        min: 1,
+                        max: 50,
+                        step: 1,
+                        mode: 'box',
+                      },
+                    }}
+                    .value=${this._config.idle_recent_limit || 15}
+                    .label="${localize(lang, 'editor.idle_recent_limit') || 'Number of Recent Items'}"
+                    label="${localize(lang, 'editor.idle_recent_limit') || 'Number of Recent Items'}"
+                    @value-changed=${this._idleRecentLimitChanged}
+                  ></ha-selector>
+                </div>
+              ` : ''}
+
+              <div class="form-row" style="margin-top: 10px;">
+                <ha-selector
+                  .hass=${this.hass}
+                  .selector=${{
+                    select: {
+                      mode: 'box',
+                      options: [
+                        { value: 'backdrop', label: localize(lang, 'editor.idle_display_mode_backdrop') || 'Full Fanart Backdrop (Screensaver)' },
+                        { value: 'card', label: localize(lang, 'editor.idle_display_mode_card') || 'Card Layout (Poster + Backdrop)' },
+                      ],
+                    },
+                  }}
+                  .value=${this._config.idle_display_mode || 'backdrop'}
+                  .label="${localize(lang, 'editor.idle_display_mode') || 'Display Style'}"
+                  label="${localize(lang, 'editor.idle_display_mode') || 'Display Style'}"
+                  @value-changed=${this._idleDisplayModeChanged}
+                ></ha-selector>
+              </div>
+
+              ${(this._config.idle_content_source === 'recent') ? html`
+                <div class="form-row" style="margin-top: 10px;">
+                  <ha-selector
+                    .hass=${this.hass}
+                    .selector=${{
+                      select: {
+                        mode: 'dropdown',
+                        options: [
+                          { value: 'both', label: localize(lang, 'editor.media_type_both') || 'Movies & TV Shows' },
+                          { value: 'movies_episodes', label: localize(lang, 'editor.media_type_movies_episodes') || 'Movies & Episodes' },
+                          { value: 'movies', label: localize(lang, 'editor.media_type_movies') || 'Movies Only' },
+                          { value: 'series', label: localize(lang, 'editor.media_type_series') || 'TV Shows Only' },
+                          { value: 'episodes', label: localize(lang, 'editor.media_type_episodes') || 'Episodes Only' },
+                        ],
+                      },
+                    }}
+                    .value=${this._config.idle_media_type || 'both'}
+                    .label="${localize(lang, 'editor.idle_media_type') || 'Media Types to Showcase'}"
+                    label="${localize(lang, 'editor.idle_media_type') || 'Media Types to Showcase'}"
+                    @value-changed=${this._idleMediaTypeChanged}
+                  ></ha-selector>
+                </div>
+              ` : ''}
+
+              ${(this._config.idle_content_source !== 'latest_movie' && this._config.idle_content_source !== 'latest_episode') ? html`
+                <div class="form-row" style="margin-top: 10px;">
+                  <ha-selector
+                    .hass=${this.hass}
+                    .selector=${{
+                      number: {
+                        min: 5,
+                        max: 120,
+                        step: 5,
+                        mode: 'box',
+                      },
+                    }}
+                    .value=${this._config.idle_cycle_interval || 20}
+                    .label="${localize(lang, 'editor.idle_cycle_interval') || 'Cycle Interval (seconds)'}"
+                    label="${localize(lang, 'editor.idle_cycle_interval') || 'Cycle Interval (seconds)'}"
+                    @value-changed=${this._idleCycleIntervalChanged}
+                  ></ha-selector>
+                </div>
+              ` : ''}
+            ` : ''}
+          </div>
+        </ha-expansion-panel>
       </div>
     `;
   }

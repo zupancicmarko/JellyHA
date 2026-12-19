@@ -876,6 +876,9 @@ class JellyHABasePlaybackMediaPlayer(
             "dv_profile": None,
             "color_transfer": None,
             "color_primaries": None,
+            "poster_dominant_rgb": None,
+            "poster_dominant_hex": None,
+            "poster_palette_rgb": None,
         }
 
         if not session or not isinstance(session.get("NowPlayingItem"), dict):
@@ -889,6 +892,9 @@ class JellyHABasePlaybackMediaPlayer(
         attrs["item_id"] = item_id
         attrs["media_type"] = item_type
         attrs["title"] = self.media_title or item.get("Name")
+        attrs["poster_dominant_rgb"] = session.get("jellyha_poster_rgb")
+        attrs["poster_dominant_hex"] = session.get("jellyha_poster_hex")
+        attrs["poster_palette_rgb"] = session.get("jellyha_poster_palette")
 
         # Video stream and dynamic range attributes (SDR, HDR10, Dolby Vision, HLG)
         if item_type in ("Movie", "Episode", "Video", "MusicVideo"):

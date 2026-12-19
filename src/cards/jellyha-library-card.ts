@@ -10,6 +10,7 @@ import { customElement, property, state, query } from 'lit/decorators.js';
 import { HomeAssistant, LovelaceCard, MediaItem, SensorData, JellyHALibraryCardConfig, PlayTarget } from '../shared/types';
 import { isNewItem, getScriptDefaultName } from '../shared/utils';
 import { JellyHAItemDetailsModal } from '../components/jellyha-item-details-modal';
+import { JellyHARouletteModal } from '../components/jellyha-roulette-modal';
 import { showJellyHABrowserPlayer } from '../components/jellyha-browser-player';
 import { cardStyles } from '../styles/jellyha-library-styles';
 import { localize } from '../shared/localize';
@@ -18,6 +19,7 @@ import { safeOpenWindow } from '../shared/safe-url';
 
 // Import modal for side effects (registration)
 import '../components/jellyha-item-details-modal';
+import '../components/jellyha-roulette-modal';
 import '../components/jellyha-browser-player';
 
 // Import editor for side effects
@@ -80,6 +82,7 @@ const DEFAULT_CONFIG: Partial<JellyHALibraryCardConfig> = {
   show_now_playing: true,
   use_series_image: false,
   show_search: false,
+  show_roulette: false,
   show_card_backdrop: true,
   featured_queue_backdrop: true,
   filter_favorites: false,
@@ -119,6 +122,7 @@ export class JellyHALibraryCard extends LitElement {
   @state() private _searchQuery = '';
   @state() private _searchGenre = '';
   @query('jellyha-item-details-modal') private _modal!: JellyHAItemDetailsModal;
+  @query('jellyha-roulette-modal') private _rouletteModal!: JellyHARouletteModal;
 
   private _touchStartX: number = 0;
   private _touchStartY: number = 0;
@@ -1074,10 +1078,22 @@ export class JellyHALibraryCard extends LitElement {
     return html`
       <ha-card>
         <div class="card-inner">
-            ${this._config.title
+            ${this._config.title || this._config.show_roulette
         ? html`
                   <div class="card-header">
-                    <h2>${this._config.title}</h2>
+                    ${this._config.title ? html`<h2>${this._config.title}</h2>` : nothing}
+                    ${this._config.show_roulette
+                      ? html`
+                          <button
+                            class="roulette-trigger-btn"
+                            @click=${() => this._openRoulette()}
+                            title="${localize(this.hass?.locale?.language || this.hass?.language, 'roulette.title') || 'Surprise Me'}"
+                          >
+                            <ha-icon icon="mdi:dice-multiple"></ha-icon>
+                            <span>${localize(this.hass?.locale?.language || this.hass?.language, 'roulette.title') || 'Surprise Me'}</span>
+                          </button>
+                        `
+                      : nothing}
                   </div>
                 `
         : nothing}
@@ -1089,6 +1105,11 @@ export class JellyHALibraryCard extends LitElement {
             </div>
         </div>
         <jellyha-item-details-modal .hass=${this.hass}></jellyha-item-details-modal>
+        <jellyha-roulette-modal
+          .lang=${this.hass?.locale?.language || this.hass?.language || 'en'}
+          @roulette-details=${this._handleRouletteDetails}
+          @roulette-play=${this._handleRoulettePlay}
+        ></jellyha-roulette-modal>
       </ha-card>
     `;
   }
@@ -1953,6 +1974,48 @@ export class JellyHALibraryCard extends LitElement {
     }
     return targets;
   }
+
+  private _openRoulette(): void {
+    if (!this._rouletteModal) return;
+    this._rouletteModal.open(this._items || [], this._getEffectivePlayTargets());
+  }
+
+  private _handleRouletteDetails = (e: Event): void => {
+    const item = (e as CustomEvent<{ item: MediaItem }>).detail?.item;
+    if (item) {
+      this._showItemDetails(item);
+    }
+  };
+
+  private _handleRoulettePlay = (e: Event): void => {
+    const item = (e as CustomEvent<{ item: MediaItem }>).detail?.item;
+    if (!item) return;
+    const targets = this._getEffectivePlayTargets();
+    if (targets.length === 1) {
+      const target = targets[0];
+      if (target.type === 'cast' && target.device) {
+        this.hass.callService('jellyha', 'play_on_chromecast', {
+          entity_id: target.device,
+          media_id: item.id,
+          ...(this._config.entity ? { server_entity_id: this._config.entity } : {}),
+        });
+        return;
+      }
+      if (target.type === 'client' && target.device) {
+        this.hass.callService('jellyha', 'play_on_client', {
+          entity_id: target.device,
+          media_id: item.id,
+          ...(this._config.entity ? { server_entity_id: this._config.entity } : {}),
+        });
+        return;
+      }
+      if (target.type === 'browser' || target.type === 'play-browser') {
+        showJellyHABrowserPlayer(this.hass, item, this._config.entity);
+        return;
+      }
+    }
+    this._showItemDetails(item);
+  };
 
   private _showItemDetails(item: MediaItem): void {
     if (this._modal) {

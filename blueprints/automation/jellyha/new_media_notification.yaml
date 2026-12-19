@@ -1,0 +1,55 @@
+blueprint:
+  name: "JellyHA — New Movie / Episode Notification"
+  description: >
+    Sends a rich mobile push notification (with title and poster artwork) whenever
+    a new movie or episode is added to Jellyfin.
+  domain: automation
+  source_url: https://github.com/zupancicmarko/JellyHA/blob/main/blueprints/automation/jellyha/new_media_notification.yaml
+  input:
+    latest_sensor:
+      name: JellyHA Latest Media Sensor
+      description: Select sensor.jellyha_latest_movie or sensor.jellyha_latest_episode.
+      selector:
+        entity:
+          domain: sensor
+    notify_device:
+      name: Mobile App Notification Service
+      description: e.g. notify.mobile_app_my_phone
+      selector:
+        text: {}
+    notification_title:
+      name: Notification Title
+      default: "New on Jellyfin"
+      selector:
+        text: {}
+
+mode: queued
+max: 10
+
+variables:
+  latest_sensor: !input latest_sensor
+  notify_service: !input notify_device
+  notification_title: !input notification_title
+
+triggers:
+  - trigger: state
+    entity_id: !input latest_sensor
+
+conditions:
+  - condition: template
+    value_template: >
+      {{ trigger.to_state is not none
+         and trigger.to_state.state not in ['unknown', 'unavailable', 'none', '']
+         and trigger.from_state is not none
+         and trigger.from_state.state not in ['unknown', 'unavailable']
+         and trigger.to_state.state != trigger.from_state.state }}
+
+actions:
+  - action: "{{ notify_service }}"
+    data:
+      title: "{{ notification_title }}"
+      message: >
+        {% set year = state_attr(latest_sensor, 'year') %}
+        {{ trigger.to_state.state }}{% if year %} ({{ year }}){% endif %}
+      data:
+        image: "{{ state_attr(latest_sensor, 'poster_url') | default('', true) }}"
