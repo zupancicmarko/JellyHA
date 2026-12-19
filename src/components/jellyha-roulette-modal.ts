@@ -449,24 +449,35 @@ export class JellyHARouletteModal extends LitElement {
       background: rgba(255, 82, 82, 0.2);
     }
 
-    /* Compact Filter Bar */
+    /* Compact Filter Bar — edge-to-edge aligned */
     .filters {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      justify-content: space-between;
+      width: 100%;
       gap: 6px;
       margin-bottom: 8px;
       align-items: center;
     }
     .chip {
+      flex: 1;
+      min-width: 0;
+      text-align: center;
+      white-space: nowrap;
       border: 1px solid rgba(255, 255, 255, 0.16);
       background: rgba(255, 255, 255, 0.07);
       color: rgba(255, 255, 255, 0.88);
       border-radius: 999px;
-      padding: 5px 10px;
-      font-size: 0.76rem;
+      padding: 6px 4px;
+      font-size: 0.74rem;
       font-weight: 500;
       cursor: pointer;
       transition: all 0.15s ease;
+    }
+    .filters .favorite-btn {
+      flex: 0 0 32px;
+      width: 32px;
+      height: 32px;
     }
     .chip:active {
       transform: scale(0.94);
@@ -697,7 +708,7 @@ export class JellyHARouletteModal extends LitElement {
     }
 
     .result-title-area {
-      margin-top: 12px;
+      margin-top: 16px;
       text-align: center;
       min-height: 44px;
       display: flex;
@@ -947,7 +958,6 @@ export class JellyHARouletteModal extends LitElement {
     fireHaptic('medium', 16);
     this._spinning = true;
     this._justLanded = false;
-    this._hasSpun = true;
     this._reelSlots = slots;
     this._reelOffset = 0;
     this._reelBlurPx = 0;
@@ -984,12 +994,12 @@ export class JellyHARouletteModal extends LitElement {
       const velocity = Math.pow(1 - t, 2.8);
       this._reelBlurPx = velocity > 0.12 ? Math.min(2.2, velocity * 2.5) : 0;
 
-      // Fire tick every time a poster slot crosses the center line (excluding final landing beat)
-      const currentSlot = Math.floor((offset + REEL_ITEM_HEIGHT * 0.5) / REEL_ITEM_HEIGHT);
-      if (currentSlot > lastSlotIndex && currentSlot < slots.length - 1) {
+      // Fire a beat on EVERY single poster crossing, including the final winning poster entering center
+      const currentSlot = Math.floor((offset + REEL_ITEM_HEIGHT * 0.45) / REEL_ITEM_HEIGHT);
+      if (currentSlot > lastSlotIndex && currentSlot <= slots.length - 1) {
         lastSlotIndex = currentSlot;
         this._playTickSound(t);
-        fireHaptic('selection', 8);
+        fireHaptic('selection', 10);
       }
 
       if (t < 1) {
@@ -999,13 +1009,15 @@ export class JellyHARouletteModal extends LitElement {
         this._reelOffset = totalDistance;
         this._reelBlurPx = 0;
         this._spinning = false;
+        this._hasSpun = true;
         this._revealedItem = winner;
         this._justLanded = true;
 
-        // Final crisp landing "beat" right when the winning poster locks in,
-        // followed 140ms later by the celebratory casino jackpot chime!
-        this._playTickSound(1.0);
-        fireHaptic('medium', 18);
+        // Ensure final poster beat always fired, then play celebratory jackpot chime 140ms later
+        if (lastSlotIndex < slots.length - 1) {
+          this._playTickSound(1.0);
+          fireHaptic('medium', 16);
+        }
         this._chimeTimer = window.setTimeout(() => {
           this._chimeTimer = null;
           if (seq !== this._spinSeq || !this._open) return;

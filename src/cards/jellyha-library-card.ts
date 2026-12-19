@@ -1969,9 +1969,27 @@ export class JellyHALibraryCard extends LitElement {
     return targets;
   }
 
-  private _openRoulette(): void {
+  private async _openRoulette(): Promise<void> {
+    let allItems = this._items || [];
+    // If this card is displaying episodes/latest_items, fetch the full synced library
+    // so Movie Night Roulette always draws from every movie in the library.
+    if (this._config.tv_content === 'episodes' && this.hass && this._config.entity) {
+      try {
+        const res = await this.hass.callWS<{ items: MediaItem[] }>({
+          type: 'jellyha/get_items',
+          entity_id: this._config.entity,
+          server_entity_id: this._config.entity,
+        });
+        if (res?.items?.length) {
+          allItems = res.items;
+        }
+      } catch {
+        // Fallback to currently loaded items
+      }
+    }
+
     showJellyHARouletteModal({
-      items: this._items || [],
+      items: allItems,
       playTargets: this._getEffectivePlayTargets(),
       lang: this.hass?.locale?.language || this.hass?.language || 'en',
       onDetails: (item) => {

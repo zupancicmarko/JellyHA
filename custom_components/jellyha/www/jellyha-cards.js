@@ -2159,7 +2159,7 @@ let O = class extends Z {
       ...c.map((y) => ({ kind: "movie", item: y })),
       { kind: "movie", item: i }
     ];
-    ve("medium", 16), this._spinning = !0, this._justLanded = !1, this._hasSpun = !0, this._reelSlots = p, this._reelOffset = 0, this._reelBlurPx = 0;
+    ve("medium", 16), this._spinning = !0, this._justLanded = !1, this._reelSlots = p, this._reelOffset = 0, this._reelBlurPx = 0;
     const u = Array.from(
       new Set(c.map((y) => Xe(y.poster_url)).filter(Boolean))
     ).slice(0, 8);
@@ -2177,8 +2177,8 @@ let O = class extends Z {
       this._reelOffset = k;
       const P = Math.pow(1 - v, 2.8);
       this._reelBlurPx = P > 0.12 ? Math.min(2.2, P * 2.5) : 0;
-      const w = Math.floor((k + St * 0.5) / St);
-      w > m && w < p.length - 1 && (m = w, this._playTickSound(v), ve("selection", 8)), v < 1 ? this._rafId = window.requestAnimationFrame(b) : (this._rafId = null, this._reelOffset = _, this._reelBlurPx = 0, this._spinning = !1, this._revealedItem = i, this._justLanded = !0, this._playTickSound(1), ve("medium", 18), this._chimeTimer = window.setTimeout(() => {
+      const w = Math.floor((k + St * 0.45) / St);
+      w > m && w <= p.length - 1 && (m = w, this._playTickSound(v), ve("selection", 10)), v < 1 ? this._rafId = window.requestAnimationFrame(b) : (this._rafId = null, this._reelOffset = _, this._reelBlurPx = 0, this._spinning = !1, this._hasSpun = !0, this._revealedItem = i, this._justLanded = !0, m < p.length - 1 && (this._playTickSound(1), ve("medium", 16)), this._chimeTimer = window.setTimeout(() => {
         this._chimeTimer = null, !(e !== this._spinSeq || !this._open) && (this._playJackpotSound(), ve("success", [25, 35, 55]));
       }, 140));
     };
@@ -2575,24 +2575,35 @@ O.styles = Se`
       background: rgba(255, 82, 82, 0.2);
     }
 
-    /* Compact Filter Bar */
+    /* Compact Filter Bar — edge-to-edge aligned */
     .filters {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      justify-content: space-between;
+      width: 100%;
       gap: 6px;
       margin-bottom: 8px;
       align-items: center;
     }
     .chip {
+      flex: 1;
+      min-width: 0;
+      text-align: center;
+      white-space: nowrap;
       border: 1px solid rgba(255, 255, 255, 0.16);
       background: rgba(255, 255, 255, 0.07);
       color: rgba(255, 255, 255, 0.88);
       border-radius: 999px;
-      padding: 5px 10px;
-      font-size: 0.76rem;
+      padding: 6px 4px;
+      font-size: 0.74rem;
       font-weight: 500;
       cursor: pointer;
       transition: all 0.15s ease;
+    }
+    .filters .favorite-btn {
+      flex: 0 0 32px;
+      width: 32px;
+      height: 32px;
     }
     .chip:active {
       transform: scale(0.94);
@@ -2823,7 +2834,7 @@ O.styles = Se`
     }
 
     .result-title-area {
-      margin-top: 12px;
+      margin-top: 16px;
       text-align: center;
       min-height: 44px;
       display: flex;
@@ -11963,17 +11974,28 @@ let E = class extends Z {
     }
     return e;
   }
-  _openRoulette() {
+  async _openRoulette() {
+    let e = this._items || [];
+    if (this._config.tv_content === "episodes" && this.hass && this._config.entity)
+      try {
+        const t = await this.hass.callWS({
+          type: "jellyha/get_items",
+          entity_id: this._config.entity,
+          server_entity_id: this._config.entity
+        });
+        t?.items?.length && (e = t.items);
+      } catch {
+      }
     Zi({
-      items: this._items || [],
+      items: e,
       playTargets: this._getEffectivePlayTargets(),
       lang: this.hass?.locale?.language || this.hass?.language || "en",
-      onDetails: (e) => {
+      onDetails: (t) => {
         this._modal && this._modal.addEventListener(
           "closed",
           () => Qi(),
           { once: !0 }
-        ), this._showItemDetails(e);
+        ), this._showItemDetails(t);
       }
     });
   }
