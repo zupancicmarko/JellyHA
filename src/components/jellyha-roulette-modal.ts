@@ -596,16 +596,44 @@ export class JellyHARouletteModal extends LitElement {
       padding: 20px 12px 14px;
       margin-bottom: 14px;
       border-radius: 18px;
-      background:
-        radial-gradient(circle at 18% 24%, rgba(255, 213, 79, 0.11) 0%, transparent 24%),
-        radial-gradient(circle at 84% 28%, rgba(245, 190, 75, 0.1) 0%, transparent 26%),
-        radial-gradient(circle at 14% 76%, rgba(255, 200, 80, 0.09) 0%, transparent 28%),
-        radial-gradient(circle at 86% 74%, rgba(245, 185, 65, 0.11) 0%, transparent 25%),
-        radial-gradient(circle at 50% 48%, rgba(245, 200, 92, 0.11) 0%, rgba(18, 16, 14, 0.44) 76%);
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 48%, rgba(245, 200, 92, 0.09) 0%, rgba(18, 16, 14, 0.44) 76%);
       border: 1px solid rgba(212, 175, 55, 0.24);
       box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.5);
       transition: border-color 0.35s ease, box-shadow 0.35s ease;
       box-sizing: border-box;
+    }
+    .casino-stage::before {
+      content: '';
+      position: absolute;
+      inset: -30px;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 18% 24%, rgba(255, 213, 79, 0.11) 0%, transparent 24%),
+        radial-gradient(circle at 84% 28%, rgba(245, 190, 75, 0.1) 0%, transparent 26%),
+        radial-gradient(circle at 14% 76%, rgba(255, 200, 80, 0.09) 0%, transparent 28%),
+        radial-gradient(circle at 86% 74%, rgba(245, 185, 65, 0.11) 0%, transparent 25%);
+      animation: bokehDrift 14s ease-in-out infinite alternate;
+      will-change: transform, opacity;
+    }
+    .casino-stage > * {
+      position: relative;
+      z-index: 1;
+    }
+    @keyframes bokehDrift {
+      0% {
+        transform: translate3d(-10px, -8px, 0) scale(1);
+        opacity: 0.78;
+      }
+      50% {
+        transform: translate3d(8px, 6px, 0) scale(1.06);
+        opacity: 1;
+      }
+      100% {
+        transform: translate3d(12px, -6px, 0) scale(0.98);
+        opacity: 0.82;
+      }
     }
     .casino-stage.landed {
       border-color: rgba(245, 200, 92, 0.72);
@@ -915,21 +943,18 @@ export class JellyHARouletteModal extends LitElement {
     }
     .spin-char {
       display: inline-block;
-      color: rgba(255, 213, 79, 0.55);
-      text-shadow: 0 0 6px rgba(245, 200, 92, 0.35);
-      animation: neonChase 0.9s ease-in-out infinite;
+      color: rgba(245, 200, 92, 0.52);
+      text-shadow: 0 0 4px rgba(245, 200, 92, 0.2);
+      animation: neonChase 2.2s ease-in-out infinite;
     }
     @keyframes neonChase {
       0%, 100% {
-        color: rgba(255, 213, 79, 0.55);
-        text-shadow: 0 0 6px rgba(245, 200, 92, 0.35);
+        color: rgba(245, 200, 92, 0.52);
+        text-shadow: 0 0 4px rgba(245, 200, 92, 0.2);
       }
-      35% {
-        color: #fffbe6;
-        text-shadow:
-          0 0 8px #ffd54f,
-          0 0 18px rgba(255, 213, 79, 0.85),
-          0 0 28px rgba(245, 185, 65, 0.45);
+      40% {
+        color: #ffe8a3;
+        text-shadow: 0 0 10px rgba(245, 200, 92, 0.55);
       }
     }
     @keyframes revealUp {
@@ -1590,7 +1615,7 @@ export class JellyHARouletteModal extends LitElement {
                                 (ch, i) => html`
                                   <span
                                     class="spin-char"
-                                    style="animation-delay: ${(i * 0.08).toFixed(2)}s"
+                                    style="animation-delay: ${(i * 0.16).toFixed(2)}s"
                                     >${ch === ' ' ? '\u00A0' : ch}</span
                                   >
                                 `
