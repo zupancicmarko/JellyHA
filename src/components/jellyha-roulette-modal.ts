@@ -1006,12 +1006,22 @@ export class JellyHARouletteModal extends LitElement {
       : { kind: 'mystery' };
     const startItemId = this._revealedItem ? this._revealedItem.id : null;
 
-    // Casino anticipation spin: 4.5s to 6.5s with 24–36 posters for fast rush + tense slowdown
+    // Casino anticipation spin: 4.5s to 6.5s with 24–36 slots drawn from a shuffled 10-movie deck
+    // so 100% of posters are preloaded & GPU-decoded before frame 1 (zero blank frames or decode stutter)
     const durationMs = 4500 + Math.random() * 2000;
     const decoyCount = Math.round(24 + ((durationMs - 4500) / 2000) * 12);
-    const decoys = this._buildDecoys(pool, winner, startItemId, decoyCount);
-    // Append 1 continuous trailer poster below winner so the 10px overshoot never reveals an empty gap
-    const trailerPick = pool.find((i) => i.id !== winner.id) || winner;
+    const nonWinners = pool.filter((i) => i.id !== winner.id);
+    const shuffledNonWinners = [...nonWinners].sort(() => Math.random() - 0.5);
+    const deck = pool.length <= 3 ? pool : shuffledNonWinners.slice(0, Math.min(10, shuffledNonWinners.length));
+    const decoys = this._buildDecoys(deck, winner, startItemId, decoyCount);
+
+    // Random trailer poster below winner so the 10px overshoot bounce always peeks a random real movie
+    const trailerCandidates = deck.filter((i) => i.id !== winner.id);
+    const trailerPick =
+      trailerCandidates.length > 0
+        ? trailerCandidates[Math.floor(Math.random() * trailerCandidates.length)]
+        : winner;
+
     const slots: ReelSlot[] = [
       startSlot,
       ...decoys.map((item): ReelSlot => ({ kind: 'movie', item })),
@@ -1029,15 +1039,18 @@ export class JellyHARouletteModal extends LitElement {
     await this.updateComplete;
     this._applyStripTransform(0);
 
-    const uniqueDecoyUrls = Array.from(
-      new Set(decoys.map((d) => safeMediaUrl(d.poster_url)).filter(Boolean))
-    ).slice(0, 12);
+    // Preload & decode EVERY unique poster in the reel (≤12 images) + winner backdrop before starting spin
+    const allReelUrls = Array.from(
+      new Set(
+        [winner, trailerPick, ...deck]
+          .map((d) => safeMediaUrl(d.poster_url))
+          .filter(Boolean)
+      )
+    );
 
     await Promise.all([
-      preloadImage(safeMediaUrl(winner.poster_url), 750),
-      preloadImage(safeMediaUrl(winner.backdrop_url), 550),
-      preloadImage(safeMediaUrl(trailerPick.poster_url), 350),
-      ...uniqueDecoyUrls.map((u) => preloadImage(u, 300)),
+      preloadImage(safeMediaUrl(winner.backdrop_url), 900),
+      ...allReelUrls.map((u) => preloadImage(u, 1200)),
     ]);
 
     if (seq !== this._spinSeq || !this._open) return;
@@ -1324,7 +1337,7 @@ export class JellyHARouletteModal extends LitElement {
                               return html`
                                 <div class="reel-slot">
                                   ${src
-                                    ? html`<img src=${src} alt=${slot.item.name} decoding="async" />`
+                                    ? html`<img src=${src} alt=${slot.item.name} decoding="sync" />`
                                     : nothing}
                                 </div>
                               `;
