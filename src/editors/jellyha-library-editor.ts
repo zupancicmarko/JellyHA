@@ -680,7 +680,7 @@ export class JellyHALibraryEditor extends LitElement {
                 .checked=${this._config.show_roulette === true}
                 @change=${this._showRouletteChanged}
               ></ha-switch>
-              <span>${localize(lang, 'editor.show_roulette') || 'Show Movie Roulette ("Surprise Me")'}</span>
+              <span>${localize(lang, 'editor.show_roulette') || 'Show Movie Roulette Button'}</span>
             </div>
 
             ${(this._config.layout === 'list' || this._config.layout === 'featured')

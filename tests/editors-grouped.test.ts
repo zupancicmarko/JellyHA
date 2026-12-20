@@ -50,7 +50,7 @@ describe('Grouped native HA card editors', () => {
     expect(rendered).toContain('mdi:gesture-tap');
   });
 
-  it('Now Playing editor renders 3 outlined ha-expansion-panel sections with live summaries', () => {
+  it('Now Playing editor renders 4 outlined ha-expansion-panel sections with live summaries', () => {
     const el = new JellyHANowPlayingEditor() as any;
     el.hass = {
       language: 'en',
@@ -70,11 +70,13 @@ describe('Grouped native HA card editors', () => {
 
     const rendered = flattenTemplate(el.render());
     const panelMatches = rendered.match(/<ha-expansion-panel outlined>/g) || [];
-    expect(panelMatches.length).toBe(3);
+    expect(panelMatches.length).toBe(4);
     expect(rendered).toContain('recent');
     expect(rendered).toContain('30s');
     expect(rendered).toContain('mdi:palette');
     expect(rendered).toContain('mdi:remote');
     expect(rendered).toContain('mdi:image-multiple');
+    expect(rendered).toContain('mdi:dice-multiple');
+    expect(rendered).toContain('Movie Roulette');
   });
 });

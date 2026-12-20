@@ -1468,7 +1468,7 @@ export class JellyHARouletteModal extends LitElement {
           class="dialog"
           role="dialog"
           aria-modal="true"
-          aria-label="${localize(this.lang, 'roulette.title') || 'Surprise Me'}"
+          aria-label="${localize(this.lang, 'roulette.title') || 'Movie Roulette'}"
         >
           <div
             class="fanart-bg ${backdropUrl && !this._spinning ? 'visible' : ''}"
@@ -1483,7 +1483,7 @@ export class JellyHARouletteModal extends LitElement {
                   icon="mdi:dice-multiple"
                   class=${this._spinning ? 'spinning-dice' : ''}
                 ></ha-icon>
-                <span>${localize(this.lang, 'roulette.title') || 'Surprise Me'}</span>
+                <span>${localize(this.lang, 'roulette.title') || 'Movie Roulette'}</span>
               </h3>
               <div class="header-actions">
                 <button

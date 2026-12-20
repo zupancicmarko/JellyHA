@@ -1087,10 +1087,10 @@ export class JellyHALibraryCard extends LitElement {
                           <button
                             class="roulette-trigger-btn"
                             @click=${() => this._openRoulette()}
-                            title="${localize(this.hass?.locale?.language || this.hass?.language, 'roulette.title') || 'Surprise Me'}"
+                            title="${localize(this.hass?.locale?.language || this.hass?.language, 'roulette.title') || 'Movie Roulette'}"
                           >
                             <ha-icon icon="mdi:dice-multiple"></ha-icon>
-                            <span>${localize(this.hass?.locale?.language || this.hass?.language, 'roulette.title') || 'Surprise Me'}</span>
+                            <span>${localize(this.hass?.locale?.language || this.hass?.language, 'roulette.button') || 'Roulette'}</span>
                           </button>
                         `
                       : nothing}

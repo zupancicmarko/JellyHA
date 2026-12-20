@@ -115,6 +115,31 @@ export class JellyHANowPlayingEditor extends LitElement {
       margin-bottom: 10px;
       color: var(--primary-text-color);
     }
+    .helper-text {
+      font-size: 0.8rem;
+      color: var(--secondary-text-color, #888);
+      line-height: 1.4;
+      margin-top: 2px;
+      margin-bottom: 12px;
+    }
+    .warning-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      border-radius: 8px;
+      background: rgba(255, 167, 38, 0.12);
+      border: 1px solid rgba(255, 167, 38, 0.35);
+      color: var(--warning-color, #ffb74d);
+      font-size: 0.82rem;
+      line-height: 1.4;
+    }
+    .warning-banner ha-icon {
+      flex-shrink: 0;
+      --mdc-icon-size: 18px;
+      margin-top: 1px;
+    }
   `;
 
   public setConfig(config: JellyHANowPlayingCardConfig): void {
@@ -206,6 +231,19 @@ export class JellyHANowPlayingEditor extends LitElement {
             : []),
         ].join(' · ')
       : (localize(lang, 'editor.idle_off') || 'Off');
+
+    const rouletteTargets: string[] = [];
+    if (this._config.enable_custom_play_actions) {
+      rouletteTargets.push(`Custom (${this._config.modal_play_actions?.length || 0})`);
+    } else {
+      if (this._config.default_cast_device) rouletteTargets.push('Cast');
+      if (this._config.default_client_device) rouletteTargets.push('Client');
+      if (this._config.enable_browser_player !== false) rouletteTargets.push('Browser');
+      if (this._config.modal_service) rouletteTargets.push('Script');
+    }
+    const rouletteSummary = this._config.show_roulette === false
+      ? (localize(lang, 'editor.idle_off') || 'Off')
+      : ['Idle', ...rouletteTargets].join(' · ');
 
     return html`
       <div class="card-config">
@@ -742,6 +780,163 @@ export class JellyHANowPlayingEditor extends LitElement {
             ` : ''}
           </div>
         </ha-expansion-panel>
+
+        <!-- Section 4: Movie Roulette & Details Modal -->
+        <ha-expansion-panel outlined>
+          <div slot="header" class="panel-header">
+            <ha-icon icon="mdi:dice-multiple"></ha-icon>
+            <div class="panel-header-text">
+              <span class="panel-title">${localize(lang, 'editor.section_roulette') || 'Movie Roulette & Details'}</span>
+              <span class="panel-summary">${rouletteSummary}</span>
+            </div>
+          </div>
+          <div class="panel-content">
+            <div class="checkbox-row">
+              <ha-switch
+                .checked=${this._config.show_roulette !== false}
+                @change=${this._showRouletteChanged}
+              ></ha-switch>
+              <span>${localize(lang, 'editor.show_roulette_idle') || 'Show Roulette Button (When Idle)'}</span>
+            </div>
+
+            ${this._config.show_roulette !== false ? html`
+              <div class="form-row" style="margin-top: 10px;">
+                <ha-entity-picker
+                  .hass=${this.hass}
+                  .value=${this._config.roulette_entity || ''}
+                  .includeDomains=${['sensor']}
+                  .entityFilter=${this._filterLibrarySensors}
+                  .label=${localize(lang, 'editor.roulette_library_entity') || 'Library Sensor (Optional)'}
+                  label="${localize(lang, 'editor.roulette_library_entity') || 'Library Sensor (Optional)'}"
+                  @value-changed=${this._rouletteEntityChanged}
+                ></ha-entity-picker>
+                <div class="helper-text">
+                  ${localize(lang, 'editor.roulette_library_entity_helper') || 'Optional. Automatically detects your JellyHA library if left blank.'}
+                </div>
+              </div>
+
+              <div class="section-divider"></div>
+              <div class="subsection-title">
+                ${localize(lang, 'editor.more_info_playback_title') || 'More Information Playback'}
+              </div>
+
+              <div class="form-row">
+                <ha-entity-picker
+                  .hass=${this.hass}
+                  .value=${this._config.default_cast_device || ''}
+                  .includeDomains=${['media_player']}
+                  .entityFilter=${this._filterCastDevices}
+                  .label=${localize(lang, 'editor.default_cast_device') || 'Default Cast Device'}
+                  label="${localize(lang, 'editor.default_cast_device') || 'Default Cast Device'}"
+                  @value-changed=${this._defaultCastDeviceChanged}
+                ></ha-entity-picker>
+              </div>
+
+              ${this._config.default_cast_device ? html`
+                <div class="form-row">
+                  <ha-selector
+                    .hass=${this.hass}
+                    .selector=${{
+                      select: {
+                        mode: 'dropdown',
+                        options: [
+                          { value: 'auto', label: localize(lang, 'editor.subtitles_auto') || 'Auto (Jellyfin User Profile)' },
+                          { value: 'none', label: localize(lang, 'editor.subtitles_none') || 'None (Disabled)' },
+                          { value: 'forced_only', label: localize(lang, 'editor.subtitles_forced_only') || 'Forced Only' },
+                          { value: 'custom', label: localize(lang, 'editor.subtitles_custom') || 'Custom Language List' },
+                        ],
+                      },
+                    }}
+                    .value=${this._config.subtitle_mode || 'auto'}
+                    .label=${localize(lang, 'editor.subtitles') || 'Cast Subtitles'}
+                    label="${localize(lang, 'editor.subtitles') || 'Cast Subtitles'}"
+                    @value-changed=${this._subtitleModeChanged}
+                  ></ha-selector>
+                </div>
+
+                ${this._config.subtitle_mode === 'custom' ? html`
+                  <div class="form-row">
+                    <ha-selector
+                      .hass=${this.hass}
+                      .selector=${{ text: {} }}
+                      .value=${this._config.subtitle_language || ''}
+                      .label=${localize(lang, 'editor.subtitle_languages') || 'Cast Subtitle Priority (e.g. sl, en)'}
+                      label="${localize(lang, 'editor.subtitle_languages') || 'Cast Subtitle Priority (e.g. sl, en)'}"
+                      @value-changed=${this._subtitleLanguageChanged}
+                    ></ha-selector>
+                  </div>
+                ` : ''}
+              ` : ''}
+
+              <div class="form-row">
+                <ha-entity-picker
+                  .hass=${this.hass}
+                  .value=${this._config.default_client_device || ''}
+                  .includeDomains=${['media_player']}
+                  .entityFilter=${this._filterClientDevices}
+                  .label=${localize(lang, 'editor.default_client_device') || 'Default Jellyfin Client'}
+                  label="${localize(lang, 'editor.default_client_device') || 'Default Jellyfin Client'}"
+                  @value-changed=${this._defaultClientDeviceChanged}
+                ></ha-entity-picker>
+              </div>
+
+              <div class="form-row">
+                <ha-selector
+                  .hass=${this.hass}
+                  .selector=${{
+                    entity: {
+                      domain: 'script',
+                    },
+                  }}
+                  .value=${this._config.modal_service || ''}
+                  .label=${localize(lang, 'editor.service_to_call') || 'Play Script / Service'}
+                  label="${localize(lang, 'editor.service_to_call') || 'Play Script / Service'}"
+                  @value-changed=${this._modalServiceChanged}
+                ></ha-selector>
+              </div>
+
+              <div class="checkbox-row">
+                <ha-switch
+                  .checked=${this._config.enable_browser_player !== false}
+                  @change=${this._enableBrowserPlayerChanged}
+                ></ha-switch>
+                <span>${localize(lang, 'editor.enable_browser_player') || 'Enable Browser Player'}</span>
+              </div>
+
+              <div class="section-divider"></div>
+              <div class="subsection-title">
+                ${localize(lang, 'editor.more_info_advanced_title') || 'Advanced More Information Options'}
+              </div>
+
+              <div class="checkbox-row">
+                <ha-switch
+                  .checked=${this._config.show_modal_entity_name !== false && this._config.show_entity_name !== false}
+                  @change=${this._showModalEntityNameChanged}
+                ></ha-switch>
+                <span>${localize(lang, 'editor.show_modal_entity_name') || 'Show Entity ID in Play Menu'}</span>
+              </div>
+
+              <div class="checkbox-row" style="margin-top: 10px; margin-bottom: 4px;">
+                <ha-switch
+                  .checked=${this._config.enable_custom_play_actions === true}
+                  @change=${this._enableCustomPlayActionsChanged}
+                ></ha-switch>
+                <span>${localize(lang, 'editor.enable_custom_play_actions') || 'Custom Play Actions'}</span>
+              </div>
+              <div class="helper-text">
+                ${localize(lang, 'editor.custom_play_actions_helper') || 'When enabled, play targets in the More Info dialog are controlled by modal_play_actions in YAML. You can add multiple scripts, cast devices, or custom labels. When disabled, standard card settings are used.'}
+              </div>
+              ${this._config.enable_custom_play_actions && (!this._config.modal_play_actions || this._config.modal_play_actions.length === 0)
+                ? html`
+                  <div class="warning-banner">
+                    <ha-icon icon="mdi:alert-outline"></ha-icon>
+                    <span>${localize(lang, 'editor.custom_play_actions_none_configured') || 'None of the actions have been selected yet. Configure a Cast device or Script above, or define custom play targets in YAML under modal_play_actions.'}</span>
+                  </div>
+                `
+                : ''}
+            ` : ''}
+          </div>
+        </ha-expansion-panel>
       </div>
     `;
   }
@@ -956,6 +1151,88 @@ export class JellyHANowPlayingEditor extends LitElement {
     const target = e.target as HTMLInputElement;
     this._updateConfig('use_series_image', target.checked);
   }
+
+  private _showRouletteChanged(e: Event): void {
+    this._updateConfig('show_roulette', (e.target as HTMLInputElement).checked);
+  }
+
+  private _rouletteEntityChanged(e: CustomEvent): void {
+    const value = e.detail && 'value' in e.detail ? e.detail.value : (e.target as any)?.value;
+    this._updateConfig('roulette_entity', value || undefined);
+  }
+
+  private _defaultCastDeviceChanged(e: CustomEvent): void {
+    const value = e.detail && 'value' in e.detail ? e.detail.value : (e.target as any)?.value;
+    this._updateConfig('default_cast_device', value || undefined);
+  }
+
+  private _defaultClientDeviceChanged(e: CustomEvent): void {
+    const value = e.detail && 'value' in e.detail ? e.detail.value : (e.target as any)?.value;
+    this._updateConfig('default_client_device', value || undefined);
+  }
+
+  private _subtitleModeChanged(e: CustomEvent): void {
+    const value = e.detail && 'value' in e.detail ? e.detail.value : (e.target as any)?.value;
+    if (value !== undefined) {
+      this._updateConfig('subtitle_mode', value);
+    }
+  }
+
+  private _subtitleLanguageChanged(e: CustomEvent): void {
+    const value = e.detail && 'value' in e.detail ? e.detail.value : (e.target as any)?.value;
+    this._updateConfig('subtitle_language', value || undefined);
+  }
+
+  private _modalServiceChanged(e: CustomEvent): void {
+    const value = e.detail && 'value' in e.detail ? e.detail.value : (e.target as any)?.value;
+    this._updateConfig('modal_service', value || undefined);
+  }
+
+  private _enableBrowserPlayerChanged(e: Event): void {
+    this._updateConfig('enable_browser_player', (e.target as HTMLInputElement).checked);
+  }
+
+  private _showModalEntityNameChanged(e: Event): void {
+    this._updateConfig('show_modal_entity_name', (e.target as HTMLInputElement).checked);
+  }
+
+  private _enableCustomPlayActionsChanged(e: Event): void {
+    this._updateConfig('enable_custom_play_actions', (e.target as HTMLInputElement).checked);
+  }
+
+  private _filterLibrarySensors = (stateObj: any): boolean => {
+    const eid = stateObj?.entity_id;
+    if (!eid || !eid.startsWith('sensor.')) return false;
+    if (eid === this._config?.roulette_entity) return true;
+    return Boolean(stateObj?.attributes?.entry_id) && (eid.endsWith('_library') || eid.endsWith('_movies'));
+  };
+
+  private _filterCastDevices = (stateObj: any): boolean => {
+    const eid = stateObj?.entity_id;
+    if (!eid || !eid.startsWith('media_player.')) return false;
+    if (eid === this._config?.default_cast_device) return true;
+    const platform = (this.hass as any)?.entities?.[eid]?.platform;
+    if (platform) return platform === 'cast';
+    return !eid.startsWith('media_player.jellyha_');
+  };
+
+  private _filterClientDevices = (stateObj: any): boolean => {
+    const eid = stateObj?.entity_id;
+    if (!eid || !eid.startsWith('media_player.')) return false;
+    if (eid === this._config?.default_client_device) return true;
+    const liveState = this.hass?.states?.[eid] || stateObj;
+    if (!liveState || liveState.state === 'unavailable' || liveState.state === 'unknown') return false;
+    const entityEntry = (this.hass as any)?.entities?.[eid];
+    if (entityEntry?.disabled_by) return false;
+    const uniqueId: string = entityEntry?.unique_id || '';
+    if (uniqueId.includes('_media_browser') || eid.includes('library_browser') || eid.includes('media_browser')) {
+      return false;
+    }
+    if (uniqueId.includes('_media_player_') && !uniqueId.includes('_device_player_')) {
+      return false;
+    }
+    return entityEntry?.platform === 'jellyha' || eid.startsWith('media_player.jellyha_');
+  };
 
   private get _defaultEntityPlaceholder(): string {
     const entity = this._config?.entity;
