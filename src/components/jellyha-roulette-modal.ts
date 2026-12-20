@@ -1597,8 +1597,12 @@ export class JellyHARouletteModal extends LitElement {
                       @change=${(e: Event) =>
                         this._updateFilters({ genre: (e.target as HTMLSelectElement).value })}
                     >
-                      <option value="">${localize(this.lang, 'roulette.all_genres') || 'All Genres'}</option>
-                      ${genres.map((g) => html`<option value=${g}>${g}</option>`)}
+                      <option value="" ?selected=${this._filters.genre === ''}>
+                        ${localize(this.lang, 'roulette.all_genres') || 'All Genres'}
+                      </option>
+                      ${genres.map(
+                        (g) => html`<option value=${g} ?selected=${this._filters.genre === g}>${g}</option>`
+                      )}
                     </select>
                   `
                 : nothing}
@@ -1608,11 +1612,13 @@ export class JellyHARouletteModal extends LitElement {
                 @change=${(e: Event) =>
                   this._updateFilters({ decade: (e.target as HTMLSelectElement).value as RouletteDecade })}
               >
-                <option value="">${localize(this.lang, 'roulette.all_decades') || 'All Decades'}</option>
-                <option value="2020s">2020s</option>
-                <option value="2010s">2010s</option>
-                <option value="2000s">2000s</option>
-                <option value="1990s_older">90s &amp; Older</option>
+                <option value="" ?selected=${this._filters.decade === ''}>
+                  ${localize(this.lang, 'roulette.all_decades') || 'All Decades'}
+                </option>
+                <option value="2020s" ?selected=${this._filters.decade === '2020s'}>2020s</option>
+                <option value="2010s" ?selected=${this._filters.decade === '2010s'}>2010s</option>
+                <option value="2000s" ?selected=${this._filters.decade === '2000s'}>2000s</option>
+                <option value="1990s_older" ?selected=${this._filters.decade === '1990s_older'}>90s &amp; Older</option>
               </select>
             </div>
 

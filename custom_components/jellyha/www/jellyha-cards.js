@@ -2442,8 +2442,12 @@ let H = class extends te {
                       .value=${this._filters.genre}
                       @change=${(a) => this._updateFilters({ genre: a.target.value })}
                     >
-                      <option value="">${l(this.lang, "roulette.all_genres") || "All Genres"}</option>
-                      ${e.map((a) => d`<option value=${a}>${a}</option>`)}
+                      <option value="" ?selected=${this._filters.genre === ""}>
+                        ${l(this.lang, "roulette.all_genres") || "All Genres"}
+                      </option>
+                      ${e.map(
+      (a) => d`<option value=${a} ?selected=${this._filters.genre === a}>${a}</option>`
+    )}
                     </select>
                   ` : h}
               <select
@@ -2451,11 +2455,13 @@ let H = class extends te {
                 .value=${this._filters.decade}
                 @change=${(a) => this._updateFilters({ decade: a.target.value })}
               >
-                <option value="">${l(this.lang, "roulette.all_decades") || "All Decades"}</option>
-                <option value="2020s">2020s</option>
-                <option value="2010s">2010s</option>
-                <option value="2000s">2000s</option>
-                <option value="1990s_older">90s &amp; Older</option>
+                <option value="" ?selected=${this._filters.decade === ""}>
+                  ${l(this.lang, "roulette.all_decades") || "All Decades"}
+                </option>
+                <option value="2020s" ?selected=${this._filters.decade === "2020s"}>2020s</option>
+                <option value="2010s" ?selected=${this._filters.decade === "2010s"}>2010s</option>
+                <option value="2000s" ?selected=${this._filters.decade === "2000s"}>2000s</option>
+                <option value="1990s_older" ?selected=${this._filters.decade === "1990s_older"}>90s &amp; Older</option>
               </select>
             </div>
 
