@@ -4844,10 +4844,10 @@ const ki = je`
       conic-gradient(
         from 162deg at 50% -10%,
         transparent 0deg,
-        rgba(255, 224, 130, 0.22) 18deg,
+        rgba(255, 224, 130, 0.14) 18deg,
         transparent 36deg
       ),
-      radial-gradient(circle at 50% 42%, rgba(245, 200, 92, 0.22) 0%, rgba(20, 18, 28, 0.96) 70%);
+      radial-gradient(circle at 50% 42%, rgba(245, 200, 92, 0.2) 0%, rgba(20, 18, 28, 0.96) 70%);
     border: 1px solid rgba(245, 200, 92, 0.45);
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), inset 0 0 24px rgba(245, 200, 92, 0.08);
     transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
