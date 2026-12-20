@@ -831,114 +831,6 @@ export class JellyHARouletteModal extends LitElement {
       pointer-events: none;
       z-index: 3;
     }
-    /* GPU-composited high-speed vertical motion-blur streaks & cylindrical drum vignette */
-    .speed-fx {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.2s ease;
-      z-index: 2;
-      overflow: hidden;
-      background:
-        linear-gradient(
-          180deg,
-          rgba(0, 0, 0, 0.7) 0%,
-          rgba(0, 0, 0, 0.14) 20%,
-          rgba(255, 248, 220, 0.08) 50%,
-          rgba(0, 0, 0, 0.14) 80%,
-          rgba(0, 0, 0, 0.7) 100%
-        );
-    }
-    .speed-fx::before,
-    .speed-fx::after {
-      content: '';
-      position: absolute;
-      inset: -180px 0 0 0;
-      will-change: transform;
-      mix-blend-mode: screen;
-    }
-    .speed-fx::before {
-      background-image:
-        repeating-linear-gradient(
-          90deg,
-          transparent 0px,
-          transparent 8px,
-          rgba(255, 255, 255, 0.26) 9px,
-          rgba(255, 255, 255, 0.26) 11px,
-          transparent 12px,
-          transparent 23px,
-          rgba(255, 224, 130, 0.24) 24px,
-          rgba(255, 224, 130, 0.24) 26px,
-          transparent 27px,
-          transparent 41px,
-          rgba(255, 255, 255, 0.2) 42px,
-          transparent 44px,
-          transparent 58px,
-          rgba(245, 200, 92, 0.22) 59px,
-          rgba(245, 200, 92, 0.22) 61px,
-          transparent 62px,
-          transparent 76px
-        );
-      -webkit-mask-image: repeating-linear-gradient(
-        180deg,
-        transparent 0px,
-        transparent 18px,
-        rgba(0, 0, 0, 0.95) 55px,
-        rgba(0, 0, 0, 0.95) 125px,
-        transparent 165px,
-        transparent 180px
-      );
-      mask-image: repeating-linear-gradient(
-        180deg,
-        transparent 0px,
-        transparent 18px,
-        rgba(0, 0, 0, 0.95) 55px,
-        rgba(0, 0, 0, 0.95) 125px,
-        transparent 165px,
-        transparent 180px
-      );
-      filter: blur(0.9px);
-      animation: speedStreaksFast 0.13s linear infinite;
-    }
-    .speed-fx::after {
-      background-image:
-        repeating-linear-gradient(
-          90deg,
-          transparent 0px,
-          transparent 15px,
-          rgba(255, 255, 255, 0.2) 16px,
-          rgba(255, 255, 255, 0.2) 20px,
-          transparent 21px,
-          transparent 46px,
-          rgba(255, 213, 79, 0.2) 47px,
-          rgba(255, 213, 79, 0.2) 50px,
-          transparent 51px,
-          transparent 84px
-        );
-      -webkit-mask-image: repeating-linear-gradient(
-        180deg,
-        transparent 0px,
-        rgba(0, 0, 0, 0.85) 35px,
-        rgba(0, 0, 0, 0.85) 105px,
-        transparent 150px,
-        transparent 180px
-      );
-      mask-image: repeating-linear-gradient(
-        180deg,
-        transparent 0px,
-        rgba(0, 0, 0, 0.85) 35px,
-        rgba(0, 0, 0, 0.85) 105px,
-        transparent 150px,
-        transparent 180px
-      );
-      filter: blur(1.8px);
-      animation: speedStreaksFast 0.095s linear infinite;
-    }
-    @keyframes speedStreaksFast {
-      from { transform: translate3d(0, 0, 0); }
-      to { transform: translate3d(0, 180px, 0); }
-    }
     .casino-stage.landed .sheen {
       animation: sheenSweep 0.65s ease-out forwards;
     }
@@ -1386,7 +1278,6 @@ export class JellyHARouletteModal extends LitElement {
     this._applyStripTransform(0);
 
     const stripEl = this.renderRoot?.querySelector('.reel-strip') as HTMLElement | null;
-    const speedFxEl = this.renderRoot?.querySelector('.speed-fx') as HTMLElement | null;
     const overshootPx = 10;
     const mainPhaseRatio = 0.955;
     const penultimateHalfwayOffset = (winnerIndex - 0.5) * REEL_ITEM_HEIGHT;
@@ -1400,7 +1291,6 @@ export class JellyHARouletteModal extends LitElement {
       const elapsed = now - startTime;
       const t = Math.min(1, elapsed / durationMs);
       let offset: number;
-      let speedFxOpacity = 0;
 
       if (t <= mainPhaseRatio) {
         const u = t / mainPhaseRatio;
@@ -1408,22 +1298,15 @@ export class JellyHARouletteModal extends LitElement {
         const ramp = u < 0.1 ? (u / 0.1) * (u / 0.1) * (3 - 2 * (u / 0.1)) : 1;
         const eased = baseEase * (0.35 + 0.65 * ramp);
         offset = eased * (endOffset + overshootPx);
-
-        const velocityNorm = Math.sin(Math.min(1, u / 0.12) * Math.PI * 0.5) * Math.pow(1 - u, 1.5);
-        speedFxOpacity = Math.max(0, Math.min(1, velocityNorm * 1.45));
       } else {
         const s = (t - mainPhaseRatio) / (1 - mainPhaseRatio);
         const settle = 0.5 - 0.5 * Math.cos(Math.PI * s);
         offset = endOffset + overshootPx * (1 - settle);
-        speedFxOpacity = 0;
       }
 
       this._currentOffset = offset;
       if (stripEl) {
         stripEl.style.transform = `translate3d(0, -${offset.toFixed(2)}px, 0)`;
-      }
-      if (speedFxEl) {
-        speedFxEl.style.opacity = speedFxOpacity.toFixed(2);
       }
 
       // Fire a tick at each poster boundary crossing
@@ -1450,9 +1333,6 @@ export class JellyHARouletteModal extends LitElement {
         this._currentOffset = endOffset;
         if (stripEl) {
           stripEl.style.transform = `translate3d(0, -${endOffset}px, 0)`;
-        }
-        if (speedFxEl) {
-          speedFxEl.style.opacity = '0';
         }
         // Extract subtle poster-matched cinema halo from the rendered winning poster element
         try {
@@ -1702,7 +1582,6 @@ export class JellyHARouletteModal extends LitElement {
                               `;
                             })}
                           </div>
-                          <div class="speed-fx"></div>
                           <div class="sheen"></div>
                         </div>
 
