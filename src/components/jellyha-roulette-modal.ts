@@ -1009,13 +1009,21 @@ export class JellyHARouletteModal extends LitElement {
     // Casino anticipation spin: 4.5s to 6.5s with 24–36 slots drawn from a shuffled 10-movie deck
     // so 100% of posters are preloaded & GPU-decoded before frame 1 (zero blank frames or decode stutter)
     const durationMs = 4500 + Math.random() * 2000;
+    const windupMs = 180; // Spring pull-down wind-up before launching upward
+    const windupPx = 22;
     const decoyCount = Math.round(24 + ((durationMs - 4500) / 2000) * 12);
     const nonWinners = pool.filter((i) => i.id !== winner.id);
     const shuffledNonWinners = [...nonWinners].sort(() => Math.random() - 0.5);
     const deck = pool.length <= 3 ? pool : shuffledNonWinners.slice(0, Math.min(10, shuffledNonWinners.length));
     const decoys = this._buildDecoys(deck, winner, startItemId, decoyCount);
 
-    // Random trailer poster below winner so the 10px overshoot bounce always peeks a random real movie
+    // Random lead-in poster above startSlot (visible during 22px spring pull-down)
+    // and random trailer poster below winner (visible during 10px overshoot bounce)
+    const leadCandidates = deck.filter((i) => i.id !== startItemId);
+    const leadPick =
+      leadCandidates.length > 0
+        ? leadCandidates[Math.floor(Math.random() * leadCandidates.length)]
+        : winner;
     const trailerCandidates = deck.filter((i) => i.id !== winner.id);
     const trailerPick =
       trailerCandidates.length > 0
@@ -1023,26 +1031,31 @@ export class JellyHARouletteModal extends LitElement {
         : winner;
 
     const slots: ReelSlot[] = [
+      { kind: 'movie', item: leadPick },
       startSlot,
       ...decoys.map((item): ReelSlot => ({ kind: 'movie', item })),
       { kind: 'movie', item: winner },
       { kind: 'movie', item: trailerPick },
     ];
+    const startIndex = 1;
     const winnerIndex = slots.length - 2;
+    const startOffset = startIndex * REEL_ITEM_HEIGHT;
+    const endOffset = winnerIndex * REEL_ITEM_HEIGHT;
 
-    // Keep current poster/mystery visible at offset 0 with ZERO jump while preloading!
-    fireHaptic('medium', 16);
+    // Keep the currently visible poster/mystery completely untouched while preloading the new deck!
+    fireHaptic('light', 12);
     this._spinning = true;
     this._justLanded = false;
-    this._reelSlots = slots;
-    this._currentOffset = 0;
-    await this.updateComplete;
-    this._applyStripTransform(0);
 
-    // Preload & decode EVERY unique poster in the reel (≤12 images) + winner backdrop before starting spin
     const allReelUrls = Array.from(
       new Set(
-        [winner, trailerPick, ...deck]
+        [
+          ...(this._revealedItem ? [this._revealedItem] : []),
+          leadPick,
+          winner,
+          trailerPick,
+          ...deck,
+        ]
           .map((d) => safeMediaUrl(d.poster_url))
           .filter(Boolean)
       )
@@ -1055,36 +1068,69 @@ export class JellyHARouletteModal extends LitElement {
 
     if (seq !== this._spinSeq || !this._open) return;
 
-    // Hide old backdrop once actual reel motion begins
+    // Atomically swap strip with current poster pinned at startOffset (ZERO jump!) and hide old backdrop
     this._revealedItem = null;
+    this._reelSlots = slots;
+    this._currentOffset = startOffset;
     await this.updateComplete;
+    this._applyStripTransform(startOffset);
 
     const stripEl = this.renderRoot?.querySelector('.reel-strip') as HTMLElement | null;
-    const totalDistance = winnerIndex * REEL_ITEM_HEIGHT;
     const overshootPx = 10;
-    const mainPhaseRatio = 0.955; // 95.5% fast-rush + brisk slowdown, final 4.5% weighted snap-back
+    const mainPhaseRatio = 0.955;
     const penultimateHalfwayOffset = (winnerIndex - 0.5) * REEL_ITEM_HEIGHT;
+    const totalAnimMs = windupMs + durationMs;
     const startTime = performance.now();
-    let lastSlotIndex = 0;
+    let lastSlotIndex = startIndex;
     let firedFinalHalfTick = false;
+    let firedLaunchHaptic = false;
 
     const tickFrame = (now: number) => {
       if (seq !== this._spinSeq || !this._open) return;
 
       const elapsed = now - startTime;
-      const t = Math.min(1, elapsed / durationMs);
-
       let offset: number;
-      if (t <= mainPhaseRatio) {
-        const u = t / mainPhaseRatio;
-        // Power-2.7 ease-out: fast start + crisp deceleration without sluggish crawling on the last poster
-        const eased = 1 - Math.pow(1 - u, 2.7);
-        offset = eased * (totalDistance + overshootPx);
+
+      if (elapsed < windupMs) {
+        // Phase 0: Spring pull-down wind-up (pulls reel DOWN by 22px like tensioning a slot lever)
+        const w = elapsed / windupMs;
+        const pull = Math.sin(w * Math.PI * 0.5);
+        offset = startOffset - windupPx * pull;
       } else {
-        // Subtle weighted snap-back from +10px overshoot into exact center lock
-        const s = (t - mainPhaseRatio) / (1 - mainPhaseRatio);
-        const settle = 0.5 - 0.5 * Math.cos(Math.PI * s);
-        offset = totalDistance + overshootPx * (1 - settle);
+        if (!firedLaunchHaptic) {
+          firedLaunchHaptic = true;
+          fireHaptic('medium', 16);
+          this._playTickSound(0.05);
+        }
+        const spinElapsed = elapsed - windupMs;
+        const t = Math.min(1, spinElapsed / durationMs);
+        const travelFrom = startOffset - windupPx;
+        const travelDistance = endOffset - travelFrom;
+
+        if (t <= mainPhaseRatio) {
+          const u = t / mainPhaseRatio;
+          const eased = 1 - Math.pow(1 - u, 2.7);
+          offset = travelFrom + eased * (travelDistance + overshootPx);
+        } else {
+          const s = (t - mainPhaseRatio) / (1 - mainPhaseRatio);
+          const settle = 0.5 - 0.5 * Math.cos(Math.PI * s);
+          offset = endOffset + overshootPx * (1 - settle);
+        }
+
+        // Fire a tick at each poster boundary crossing while spinning upward
+        const currentSlot = Math.min(winnerIndex - 1, Math.floor(offset / REEL_ITEM_HEIGHT));
+        if (currentSlot > lastSlotIndex) {
+          lastSlotIndex = currentSlot;
+          this._playTickSound(t);
+          fireHaptic('selection', 10);
+        }
+
+        // Extra suspense tick halfway through the final poster before overshoot & lock-in clunk
+        if (!firedFinalHalfTick && offset >= penultimateHalfwayOffset && t < mainPhaseRatio) {
+          firedFinalHalfTick = true;
+          this._playTickSound(0.92);
+          fireHaptic('selection', 12);
+        }
       }
 
       this._currentOffset = offset;
@@ -1092,36 +1138,19 @@ export class JellyHARouletteModal extends LitElement {
         stripEl.style.transform = `translate3d(0, -${offset.toFixed(2)}px, 0)`;
       }
 
-      // Fire a tick at each poster boundary crossing while spinning
-      const currentSlot = Math.min(winnerIndex - 1, Math.floor(offset / REEL_ITEM_HEIGHT));
-      if (currentSlot > lastSlotIndex) {
-        lastSlotIndex = currentSlot;
-        this._playTickSound(t);
-        fireHaptic('selection', 10);
-      }
-
-      // Extra suspense tick halfway through the final poster before the overshoot & lock-in clunk
-      if (!firedFinalHalfTick && offset >= penultimateHalfwayOffset && t < mainPhaseRatio) {
-        firedFinalHalfTick = true;
-        this._playTickSound(0.92);
-        fireHaptic('selection', 12);
-      }
-
-      if (t < 1) {
+      if (elapsed < totalAnimMs) {
         this._rafId = window.requestAnimationFrame(tickFrame);
       } else {
         this._rafId = null;
-        this._currentOffset = totalDistance;
+        this._currentOffset = endOffset;
         if (stripEl) {
-          stripEl.style.transform = `translate3d(0, -${totalDistance}px, 0)`;
+          stripEl.style.transform = `translate3d(0, -${endOffset}px, 0)`;
         }
         this._spinning = false;
         this._hasSpun = true;
         this._revealedItem = winner;
         this._justLanded = true;
 
-        // Crisp final mechanical lock-in beat right as the poster snaps back into center,
-        // followed 150ms later by the celebratory jackpot chime!
         this._playLockSound();
         fireHaptic('medium', 20);
         this._chimeTimer = window.setTimeout(() => {
