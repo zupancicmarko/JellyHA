@@ -11,6 +11,7 @@ import { customElement, property, state } from 'lit/decorators.js';
 import { MediaItem, PlayTarget } from '../shared/types';
 import { localize } from '../shared/localize';
 import { isSafeExternalUrl } from '../shared/safe-url';
+import { extractDominantColorFromElement } from '../shared/color-utils';
 import {
   MODAL_SCRIM_BACKGROUND,
   MODAL_SCRIM_BLUR,
@@ -184,9 +185,11 @@ export class JellyHARouletteModal extends LitElement {
   @state() private _reelSlots: ReelSlot[] = [{ kind: 'mystery' }];
   @state() private _revealedItem: MediaItem | null = null;
   @state() private _hasSpun = false;
+  @state() private _spinCount = 0;
   @state() private _poolSize = 0;
   @state() private _spinning = false;
   @state() private _justLanded = false;
+  @state() private _haloColor = '';
   @state() private _muted = false;
 
   private _seenIds = new Set<string>();
@@ -194,8 +197,31 @@ export class JellyHARouletteModal extends LitElement {
   private _chimeTimer: number | null = null;
   private _spinSeq = 0;
   private _currentOffset = 0;
+  private _chaseIndex = 0;
   private _audioCtx: AudioContext | null = null;
   private _onDetails?: (item: MediaItem) => void;
+
+  private _flickPointersAndChase(): void {
+    const root = this.renderRoot;
+    if (!root) return;
+    // Physically flick the left/right gold wheel pointers on each tick
+    root.querySelectorAll('.pointer').forEach((el) => {
+      el.classList.remove('flick');
+      void (el as HTMLElement).offsetWidth;
+      el.classList.add('flick');
+    });
+    // Advance the lit marquee chase bulbs in lockstep with reel ticks
+    const bulbs = root.querySelectorAll('.bulb');
+    if (bulbs.length > 0) {
+      const idx = this._chaseIndex % bulbs.length;
+      const trail = (idx - 1 + bulbs.length) % bulbs.length;
+      bulbs.forEach((b, i) => {
+        b.classList.toggle('lit', i === idx);
+        b.classList.toggle('trail', i === trail);
+      });
+      this._chaseIndex++;
+    }
+  }
 
   private _applyStripTransform(offset: number): void {
     this._currentOffset = offset;
@@ -598,8 +624,10 @@ export class JellyHARouletteModal extends LitElement {
       transition: border-color 0.35s ease, box-shadow 0.35s ease;
     }
     .casino-stage.landed {
-      border-color: rgba(245, 200, 92, 0.65);
-      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.45), 0 0 26px rgba(245, 200, 92, 0.24);
+      border-color: rgba(245, 200, 92, 0.72);
+      box-shadow:
+        inset 0 0 24px rgba(0, 0, 0, 0.45),
+        0 0 32px color-mix(in srgb, var(--cinema-halo, #f5c85c) 38%, transparent);
     }
 
     .marquee-lights {
@@ -611,22 +639,26 @@ export class JellyHARouletteModal extends LitElement {
       width: 6px;
       height: 6px;
       border-radius: 50%;
-      background: rgba(245, 200, 92, 0.32);
-      transition: background 0.2s, box-shadow 0.2s;
+      background: rgba(245, 200, 92, 0.24);
+      transition: background 0.12s, box-shadow 0.12s, transform 0.12s;
     }
-    .casino-stage.spinning .bulb:nth-child(odd) {
-      animation: bulbChase 0.32s ease-in-out infinite alternate;
+    .bulb.trail {
+      background: rgba(245, 200, 92, 0.55);
+      box-shadow: 0 0 5px rgba(245, 200, 92, 0.5);
     }
-    .casino-stage.spinning .bulb:nth-child(even) {
-      animation: bulbChase 0.32s ease-in-out 0.16s infinite alternate;
+    .bulb.lit {
+      background: #fff3b0;
+      box-shadow: 0 0 10px #ffd54f, 0 0 4px #ffffff;
+      transform: scale(1.3);
     }
     .casino-stage.landed .bulb {
       background: #ffd54f;
       box-shadow: 0 0 8px #ffd54f;
+      animation: victoryFlash 0.34s ease-in-out 2;
     }
-    @keyframes bulbChase {
-      from { background: rgba(245, 200, 92, 0.22); box-shadow: none; }
-      to { background: #ffd54f; box-shadow: 0 0 8px #ffd54f; }
+    @keyframes victoryFlash {
+      0%, 100% { background: #ffd54f; box-shadow: 0 0 8px #ffd54f; transform: scale(1); }
+      50% { background: #ffffff; box-shadow: 0 0 14px #fff3b0; transform: scale(1.35); }
     }
 
     .reel-housing {
@@ -637,12 +669,28 @@ export class JellyHARouletteModal extends LitElement {
       gap: 10px;
     }
     .pointer {
-      color: rgba(245, 200, 92, 0.78);
-      font-size: 1.15rem;
+      color: rgba(245, 200, 92, 0.8);
+      font-size: 1.2rem;
       line-height: 1;
       user-select: none;
       text-shadow: 0 0 10px rgba(245, 200, 92, 0.45);
-      transition: transform 0.2s ease, color 0.2s ease;
+      transition: transform 0.12s ease, color 0.15s ease;
+    }
+    .pointer.left.flick {
+      animation: flickLeft 0.13s cubic-bezier(0.22, 1.4, 0.36, 1);
+    }
+    .pointer.right.flick {
+      animation: flickRight 0.13s cubic-bezier(0.22, 1.4, 0.36, 1);
+    }
+    @keyframes flickLeft {
+      0% { transform: translateX(0) rotate(0deg); }
+      45% { transform: translateX(4px) rotate(-18deg); color: #fff3b0; }
+      100% { transform: translateX(0) rotate(0deg); }
+    }
+    @keyframes flickRight {
+      0% { transform: translateX(0) rotate(0deg); }
+      45% { transform: translateX(-4px) rotate(18deg); color: #fff3b0; }
+      100% { transform: translateX(0) rotate(0deg); }
     }
     .casino-stage.landed .pointer {
       color: #ffd54f;
@@ -677,7 +725,7 @@ export class JellyHARouletteModal extends LitElement {
     .casino-stage.landed .reel-viewport {
       border-color: #f5c85c;
       box-shadow:
-        0 0 24px rgba(245, 200, 92, 0.45),
+        0 0 28px color-mix(in srgb, var(--cinema-halo, #f5c85c) 55%, transparent),
         0 12px 30px rgba(0, 0, 0, 0.7);
       animation: jackpotPop 0.38s cubic-bezier(0.22, 1.45, 0.36, 1);
     }
@@ -843,6 +891,22 @@ export class JellyHARouletteModal extends LitElement {
       justify-content: center;
       width: 100%;
     }
+    .jackpot-ribbon {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, rgba(245, 200, 92, 0.22), rgba(255, 235, 150, 0.32), rgba(245, 200, 92, 0.22));
+      border: 1px solid rgba(245, 200, 92, 0.55);
+      color: #ffe082;
+      margin-bottom: 5px;
+      animation: revealUp 0.22s ease-out;
+    }
     .movie-title {
       font-size: 1.15rem;
       font-weight: 700;
@@ -976,6 +1040,8 @@ export class JellyHARouletteModal extends LitElement {
     this._seenIds.clear();
     this._revealedItem = null;
     this._hasSpun = false;
+    this._spinCount = 0;
+    this._haloColor = '';
     this._spinning = false;
     this._justLanded = false;
     this._suspended = false;
@@ -1056,12 +1122,18 @@ export class JellyHARouletteModal extends LitElement {
     this._unlockAudio();
 
     const seq = ++this._spinSeq;
-    this._stopAnim();
+    const wasSpinning = this._spinning && this._rafId !== null;
+    // IMPORTANT: When tapped mid-spin, do NOT stop the active animation while preloading —
+    // keep the wheel moving smoothly and only swap seamlessly once the new deck is ready!
+    if (!wasSpinning) {
+      this._stopAnim();
+    }
 
     const pool = filterRouletteItems(this._allItems, this._filters);
     this._poolSize = pool.length;
 
     if (pool.length === 0) {
+      this._stopAnim();
       this._spinning = false;
       this._justLanded = false;
       this._revealedItem = null;
@@ -1072,51 +1144,25 @@ export class JellyHARouletteModal extends LitElement {
     this._seenIds = seenIds;
     if (!winner) return;
 
-    // Start seamlessly from whichever poster is currently visible in the reel window
-    // (supports first spin from '?', re-spin when stopped, AND mid-spin turbo re-spin!)
-    let startSlot: ReelSlot = { kind: 'mystery' };
-    let startItemId: string | null = null;
-    if (this._spinning && this._reelSlots.length > 0) {
-      const visibleIdx = Math.max(
-        0,
-        Math.min(this._reelSlots.length - 1, Math.round(this._currentOffset / REEL_ITEM_HEIGHT))
-      );
-      startSlot = this._reelSlots[visibleIdx];
-      startItemId = startSlot.kind === 'movie' ? startSlot.item.id : null;
-    } else if (this._revealedItem) {
-      startSlot = { kind: 'movie', item: this._revealedItem };
-      startItemId = this._revealedItem.id;
-    }
-
     // Casino anticipation spin: 4.5s to 6.5s with 24–36 slots drawn from a shuffled 10-movie deck
-    // so 100% of posters are preloaded & GPU-decoded before frame 1 (zero blank frames or decode stutter)
     const durationMs = 4500 + Math.random() * 2000;
     const decoyCount = Math.round(24 + ((durationMs - 4500) / 2000) * 12);
     const nonWinners = pool.filter((i) => i.id !== winner.id);
     const shuffledNonWinners = [...nonWinners].sort(() => Math.random() - 0.5);
     const deck = pool.length <= 3 ? pool : shuffledNonWinners.slice(0, Math.min(10, shuffledNonWinners.length));
-    const decoys = this._buildDecoys(deck, winner, startItemId, decoyCount);
 
-    // Random trailer poster below winner so the 10px overshoot bounce always peeks a random real movie
     const trailerCandidates = deck.filter((i) => i.id !== winner.id);
     const trailerPick =
       trailerCandidates.length > 0
         ? trailerCandidates[Math.floor(Math.random() * trailerCandidates.length)]
         : winner;
 
-    const slots: ReelSlot[] = [
-      startSlot,
-      ...decoys.map((item): ReelSlot => ({ kind: 'movie', item })),
-      { kind: 'movie', item: winner },
-      { kind: 'movie', item: trailerPick },
-    ];
-    const winnerIndex = slots.length - 2;
-    const endOffset = winnerIndex * REEL_ITEM_HEIGHT;
-
-    // Keep the currently visible poster/mystery completely untouched while preloading the new deck!
     fireHaptic('medium', 16);
-    this._spinning = true;
-    this._justLanded = false;
+    if (!wasSpinning) {
+      this._spinning = true;
+      this._justLanded = false;
+      this._haloColor = '';
+    }
 
     const allReelUrls = Array.from(
       new Set(
@@ -1138,8 +1184,37 @@ export class JellyHARouletteModal extends LitElement {
 
     if (seq !== this._spinSeq || !this._open) return;
 
-    // Atomically swap strip with current poster pinned at offset 0 (ZERO jump!) and hide old backdrop
+    // Capture the exact currently visible poster RIGHT NOW (after preload, zero freeze!)
+    let startSlot: ReelSlot = { kind: 'mystery' };
+    let startItemId: string | null = null;
+    if (wasSpinning && this._reelSlots.length > 0) {
+      const visibleIdx = Math.max(
+        0,
+        Math.min(this._reelSlots.length - 1, Math.round(this._currentOffset / REEL_ITEM_HEIGHT))
+      );
+      startSlot = this._reelSlots[visibleIdx];
+      startItemId = startSlot.kind === 'movie' ? startSlot.item.id : null;
+    } else if (this._revealedItem) {
+      startSlot = { kind: 'movie', item: this._revealedItem };
+      startItemId = this._revealedItem.id;
+    }
+
+    // Now stop the old RAF loop and seamlessly launch the new strip from startSlot!
+    this._stopAnim();
+    const decoys = this._buildDecoys(deck, winner, startItemId, decoyCount);
+    const slots: ReelSlot[] = [
+      startSlot,
+      ...decoys.map((item): ReelSlot => ({ kind: 'movie', item })),
+      { kind: 'movie', item: winner },
+      { kind: 'movie', item: trailerPick },
+    ];
+    const winnerIndex = slots.length - 2;
+    const endOffset = winnerIndex * REEL_ITEM_HEIGHT;
+
     this._revealedItem = null;
+    this._justLanded = false;
+    this._haloColor = '';
+    this._spinning = true;
     this._reelSlots = slots;
     this._currentOffset = 0;
     await this.updateComplete;
@@ -1164,14 +1239,11 @@ export class JellyHARouletteModal extends LitElement {
 
       if (t <= mainPhaseRatio) {
         const u = t / mainPhaseRatio;
-        // Smooth launch ramp (first ~10%) blended into power-2.7 casino deceleration
         const baseEase = 1 - Math.pow(1 - u, 2.7);
         const ramp = u < 0.1 ? (u / 0.1) * (u / 0.1) * (3 - 2 * (u / 0.1)) : 1;
         const eased = baseEase * (0.35 + 0.65 * ramp);
         offset = eased * (endOffset + overshootPx);
 
-        // GPU speed streaks + cylindrical drum shade intensity peaks during high-speed travel
-        // and fades out smoothly as the final posters slow down
         const velocityNorm = Math.sin(Math.min(1, u / 0.12) * Math.PI * 0.5) * Math.pow(1 - u, 1.6);
         speedFxOpacity = Math.max(0, Math.min(1, velocityNorm * 1.15));
       } else {
@@ -1189,12 +1261,13 @@ export class JellyHARouletteModal extends LitElement {
         speedFxEl.style.opacity = speedFxOpacity.toFixed(2);
       }
 
-      // Fire a tick at each poster boundary crossing while spinning
+      // Fire a tick + pointer wobble + marquee bulb advance at each poster boundary crossing
       const currentSlot = Math.min(winnerIndex - 1, Math.floor(offset / REEL_ITEM_HEIGHT));
       if (currentSlot > lastSlotIndex) {
         lastSlotIndex = currentSlot;
         this._playTickSound(t);
         fireHaptic('selection', 10);
+        this._flickPointersAndChase();
       }
 
       // Extra suspense tick halfway through the final poster before overshoot & lock-in clunk
@@ -1202,6 +1275,7 @@ export class JellyHARouletteModal extends LitElement {
         firedFinalHalfTick = true;
         this._playTickSound(0.92);
         fireHaptic('selection', 12);
+        this._flickPointersAndChase();
       }
 
       if (t < 1) {
@@ -1215,8 +1289,24 @@ export class JellyHARouletteModal extends LitElement {
         if (speedFxEl) {
           speedFxEl.style.opacity = '0';
         }
+        // Extract subtle poster-matched cinema halo from the rendered winning poster element
+        try {
+          const slotImgs = this.renderRoot?.querySelectorAll('.reel-slot img');
+          const winnerImg = slotImgs?.[winnerIndex - 1] as HTMLImageElement | undefined;
+          const exactWinnerImg = this.renderRoot?.querySelector(
+            `.reel-slot[data-idx="${winnerIndex}"] img`
+          ) as HTMLImageElement | null;
+          const color = extractDominantColorFromElement(exactWinnerImg || winnerImg || null);
+          if (color) {
+            this._haloColor = color;
+          }
+        } catch {
+          // ignore CORS/canvas errors
+        }
+
         this._spinning = false;
         this._hasSpun = true;
+        this._spinCount += 1;
         this._revealedItem = winner;
         this._justLanded = true;
 
@@ -1398,7 +1488,10 @@ export class JellyHARouletteModal extends LitElement {
               </select>
             </div>
 
-            <div class="casino-stage ${this._spinning ? 'spinning' : ''} ${this._justLanded && !this._spinning ? 'landed' : ''}">
+            <div
+              class="casino-stage ${this._spinning ? 'spinning' : ''} ${this._justLanded && !this._spinning ? 'landed' : ''}"
+              style=${this._haloColor ? `--cinema-halo: ${this._haloColor};` : ''}
+            >
               <div class="marquee-lights">
                 ${[0, 1, 2, 3, 4, 5, 6, 7, 8].map(() => html`<span class="bulb"></span>`)}
               </div>
@@ -1411,17 +1504,17 @@ export class JellyHARouletteModal extends LitElement {
                   `
                 : html`
                     <div class="reel-housing">
-                      <span class="pointer">▸</span>
+                      <span class="pointer left">▸</span>
                       <div class="reel-wrapper" @click=${this._handleReelClick}>
                         <div class="reel-viewport">
                           <div
                             class="reel-strip"
                             style="transform: translate3d(0, -${this._currentOffset}px, 0);"
                           >
-                            ${this._reelSlots.map((slot) => {
+                            ${this._reelSlots.map((slot, idx) => {
                               if (slot.kind === 'mystery') {
                                 return html`
-                                  <div class="reel-slot">
+                                  <div class="reel-slot" data-idx=${idx}>
                                     <div class="mystery-card">
                                       <span class="mystery-mark">?</span>
                                     </div>
@@ -1430,7 +1523,7 @@ export class JellyHARouletteModal extends LitElement {
                               }
                               const src = safeMediaUrl(slot.item.poster_url);
                               return html`
-                                <div class="reel-slot">
+                                <div class="reel-slot" data-idx=${idx}>
                                   ${src
                                     ? html`<img src=${src} alt=${slot.item.name} decoding="sync" />`
                                     : nothing}
@@ -1457,7 +1550,7 @@ export class JellyHARouletteModal extends LitElement {
                             `
                           : nothing}
                       </div>
-                      <span class="pointer">◂</span>
+                      <span class="pointer right">◂</span>
                     </div>
 
                     <div class="result-title-area">
@@ -1469,6 +1562,9 @@ export class JellyHARouletteModal extends LitElement {
                           `
                         : item
                           ? html`
+                              <div class="jackpot-ribbon">
+                                ★ ${localize(this.lang, 'roulette.pick_badge') || "Tonight's Pick"} · #${this._spinCount} ★
+                              </div>
                               <div class="movie-title" @click=${this._handleOpenDetails}>
                                 ${item.name}
                               </div>
