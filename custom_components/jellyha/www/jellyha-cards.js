@@ -2586,7 +2586,7 @@ let H = class extends te {
                               <div class="ready-text" @click=${() => void this._spin()}>
                                 ${l(this.lang, "roulette.ready_title") || "Ready to Roll?"}
                               </div>
-                              <div class="movie-subtitle ready-subtitle">
+                              <div class="movie-subtitle">
                                 ${this._poolSize} ${l(this.lang, "roulette.matching_movies") || "matching movies"}
                               </div>
                             `}
@@ -3189,7 +3189,9 @@ H.styles = Ie`
       position: relative;
       margin-top: 14px;
       text-align: center;
-      height: 94px;
+      height: 98px;
+      padding-bottom: 20px;
+      box-sizing: border-box;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -3235,16 +3237,13 @@ H.styles = Ie`
       animation: revealUp 0.25s ease-out;
     }
     .movie-subtitle {
-      font-size: 0.76rem;
-      color: rgba(255, 255, 255, 0.68);
-      margin-top: 8px;
-    }
-    .movie-subtitle.ready-subtitle {
       position: absolute;
       bottom: 2px;
       left: 0;
       right: 0;
-      margin-top: 0;
+      font-size: 0.76rem;
+      color: rgba(255, 255, 255, 0.68);
+      margin: 0;
     }
     .ready-text {
       display: inline-block;
