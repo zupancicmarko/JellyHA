@@ -3665,10 +3665,16 @@ export class JellyHANowPlayingCard extends LitElement {
             gap: 8px;
         }
 
+        .roulette-btn-hit-area .roulette-btn {
+            color: #f5d27a;
+            border-color: rgba(245, 200, 92, 0.38);
+        }
+
         .roulette-btn-hit-area:hover .roulette-btn {
-            color: #f5c85c;
-            border-color: rgba(245, 200, 92, 0.55);
-            box-shadow: 0 0 12px rgba(245, 200, 92, 0.28);
+            color: #ffe082;
+            background: rgba(245, 200, 92, 0.2);
+            border-color: rgba(245, 200, 92, 0.65);
+            box-shadow: none;
         }
 
         .power-btn-hit-area {

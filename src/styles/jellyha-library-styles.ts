@@ -161,7 +161,8 @@ export const cardStyles = css`
   }
 
   .roulette-trigger-btn ha-icon {
-    --mdc-icon-size: 16px;
+    --mdc-icon-size: 18px;
+    color: #f5d27a;
   }
 
   .roulette-trigger-btn.search-inline {
@@ -171,14 +172,16 @@ export const cardStyles = css`
     justify-content: center;
     flex-shrink: 0;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid var(--jf-border-color, rgba(255, 255, 255, 0.16));
+    background: rgba(20, 18, 22, 0.72);
+    border: 1px solid rgba(245, 200, 92, 0.38);
+    color: #f5d27a;
   }
 
   .roulette-trigger-btn.search-inline:hover {
-    color: #f5c85c;
-    border-color: rgba(245, 200, 92, 0.55);
-    background: rgba(245, 200, 92, 0.14);
+    color: #ffe082;
+    border-color: rgba(245, 200, 92, 0.65);
+    background: rgba(245, 200, 92, 0.18);
+    box-shadow: none;
   }
 
   .roulette-floating-btn {
@@ -198,19 +201,21 @@ export const cardStyles = css`
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
-    transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
+    transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
   }
 
   .roulette-floating-btn ha-icon {
     --mdc-icon-size: 18px;
+    color: #f5d27a;
   }
 
   .roulette-floating-btn:hover {
-    transform: translateY(-1px) scale(1.05);
-    background: rgba(36, 28, 16, 0.94);
-    border-color: rgba(245, 200, 92, 0.78);
-    box-shadow: 0 0 14px rgba(245, 200, 92, 0.35), 0 6px 16px rgba(0, 0, 0, 0.5);
+    transform: translateY(-1px);
+    color: #ffe082;
+    background: rgba(245, 200, 92, 0.22);
+    border-color: rgba(245, 200, 92, 0.65);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
   }
 
   .roulette-poster-tile {
