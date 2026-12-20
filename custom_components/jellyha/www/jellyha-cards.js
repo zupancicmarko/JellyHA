@@ -7236,8 +7236,14 @@ const ki = je`
 
   /* Responsive - smaller screens */
   @media (max-width: 600px) {
-    .poster-container {
+    .poster-container,
+    .roulette-poster-tile,
+    .roulette-tile-poster {
       width: 120px;
+    }
+
+    .roulette-tile-mark {
+      font-size: 4.2rem;
     }
 
     .media-info-below {
