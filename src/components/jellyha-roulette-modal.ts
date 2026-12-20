@@ -257,6 +257,24 @@ export class JellyHARouletteModal extends LitElement {
     }
   }
 
+  /**
+   * Synchronously unlock AudioContext inside a direct user tap/click gesture
+   * so mobile browsers (Android Chrome / iOS Safari) play sound from tick #1.
+   */
+  private _unlockAudio(): void {
+    const ctx = this._ensureAudioCtx();
+    if (!ctx) return;
+    try {
+      const buf = ctx.createBuffer(1, 1, 22050);
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.connect(ctx.destination);
+      src.start(0);
+    } catch {
+      // ignore
+    }
+  }
+
   private _playTickSound(progress: number): void {
     const ctx = this._ensureAudioCtx();
     if (!ctx) return;
@@ -636,6 +654,11 @@ export class JellyHARouletteModal extends LitElement {
       width: 180px;
       height: 270px;
       cursor: pointer;
+      transition: transform 0.1s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .reel-wrapper:active {
+      transform: scale(0.96);
     }
     .reel-viewport {
       position: relative;
@@ -1029,6 +1052,9 @@ export class JellyHARouletteModal extends LitElement {
   }
 
   private async _spin(): Promise<void> {
+    // Unlock mobile Web Audio synchronously inside the user tap gesture before any await!
+    this._unlockAudio();
+
     const seq = ++this._spinSeq;
     this._stopAnim();
 
@@ -1046,11 +1072,21 @@ export class JellyHARouletteModal extends LitElement {
     this._seenIds = seenIds;
     if (!winner) return;
 
-    // Start the reel seamlessly from whatever is currently visible (the '?' card or last winning poster)
-    const startSlot: ReelSlot = this._revealedItem
-      ? { kind: 'movie', item: this._revealedItem }
-      : { kind: 'mystery' };
-    const startItemId = this._revealedItem ? this._revealedItem.id : null;
+    // Start seamlessly from whichever poster is currently visible in the reel window
+    // (supports first spin from '?', re-spin when stopped, AND mid-spin turbo re-spin!)
+    let startSlot: ReelSlot = { kind: 'mystery' };
+    let startItemId: string | null = null;
+    if (this._spinning && this._reelSlots.length > 0) {
+      const visibleIdx = Math.max(
+        0,
+        Math.min(this._reelSlots.length - 1, Math.round(this._currentOffset / REEL_ITEM_HEIGHT))
+      );
+      startSlot = this._reelSlots[visibleIdx];
+      startItemId = startSlot.kind === 'movie' ? startSlot.item.id : null;
+    } else if (this._revealedItem) {
+      startSlot = { kind: 'movie', item: this._revealedItem };
+      startItemId = this._revealedItem.id;
+    }
 
     // Casino anticipation spin: 4.5s to 6.5s with 24–36 slots drawn from a shuffled 10-movie deck
     // so 100% of posters are preloaded & GPU-decoded before frame 1 (zero blank frames or decode stutter)
@@ -1199,12 +1235,9 @@ export class JellyHARouletteModal extends LitElement {
   }
 
   private _handleReelClick(): void {
-    if (this._spinning) return;
-    if (this._revealedItem) {
-      this._handleOpenDetails();
-    } else if (this._poolSize > 0) {
-      void this._spin();
-    }
+    if (this._poolSize === 0) return;
+    // Tapping the poster always spins (or re-spins from the currently visible poster if mid-spin!)
+    void this._spin();
   }
 
   private _handleOpenDetails(): void {
