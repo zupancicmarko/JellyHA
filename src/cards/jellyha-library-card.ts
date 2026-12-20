@@ -1075,6 +1075,7 @@ export class JellyHALibraryCard extends LitElement {
 
 
     const items = this._filterItems(this._items || []);
+    const roulettePlacement = this._getRouletteButtonPlacement();
 
     return html`
       <ha-card>
@@ -1082,32 +1083,22 @@ export class JellyHALibraryCard extends LitElement {
           ? html`<div class="card-spotlight" aria-hidden="true"></div>`
           : nothing}
         <div class="card-inner">
-            ${this._config.title || (this._config.show_roulette && this._config.media_type !== 'series' && this._config.media_type !== 'next_up')
+            ${this._config.title
         ? html`
                   <div class="card-header">
-                    ${this._config.title ? html`<h2>${this._config.title}</h2>` : nothing}
-                    ${this._config.show_roulette && this._config.media_type !== 'series' && this._config.media_type !== 'next_up'
-                      ? html`
-                          <button
-                            class="roulette-trigger-btn"
-                            @click=${() => this._openRoulette()}
-                            title="${localize(this.hass?.locale?.language || this.hass?.language, 'roulette.title') || 'Movie Roulette'}"
-                          >
-                            <ha-icon icon="mdi:dice-multiple"></ha-icon>
-                            <span>${localize(this.hass?.locale?.language || this.hass?.language, 'roulette.button') || 'Roulette'}</span>
-                          </button>
-                        `
-                      : nothing}
+                    <h2>${this._config.title}</h2>
+                    ${roulettePlacement === 'header' ? this._renderRouletteTriggerButton() : nothing}
                   </div>
                 `
         : nothing}
-            ${this._config.show_search ? this._renderSearchBar(items) : nothing}
+            ${this._config.show_search ? this._renderSearchBar(items, roulettePlacement === 'search') : nothing}
             <div class="card-content">
               ${items.length === 0
         ? this._renderEmpty()
         : this._renderLayout(items)}
             </div>
         </div>
+        ${roulettePlacement === 'floating' ? this._renderRouletteFloatingButton() : nothing}
         <jellyha-item-details-modal .hass=${this.hass}></jellyha-item-details-modal>
       </ha-card>
     `;
@@ -1295,6 +1286,9 @@ export class JellyHALibraryCard extends LitElement {
           class="carousel ${showPagination ? 'paginated' : 'scrollable'}"
           @scroll="${!showPagination ? this._handleScroll : nothing}"
         >
+          ${this._useRouletteTile() && (!showPagination || this._currentPage === 0)
+            ? this._renderRouletteTile()
+            : nothing}
           ${visibleItems.map((item) => html`
             <jellyha-media-item
                 .hass=${this.hass}
@@ -1403,6 +1397,9 @@ export class JellyHALibraryCard extends LitElement {
             class="grid ${enablePagination ? 'paginated' : ''} ${isAutoColumns ? 'auto-columns' : ''} ${isHorizontal ? 'horizontal' : ''}"
             style="--jf-columns: ${columns}; --jf-grid-rows: ${columns}"
           >
+            ${this._useRouletteTile() && (!enablePagination || this._currentPage === 0)
+              ? this._renderRouletteTile()
+              : nothing}
             ${visibleItems.map((item) => html`
                 <jellyha-media-item
                     .hass=${this.hass}
@@ -2067,7 +2064,94 @@ export class JellyHALibraryCard extends LitElement {
     this._currentPage = 0; // Reset to first page
   }
 
-  private _renderSearchBar(allItems: MediaItem[]): TemplateResult {
+  private _isRouletteEnabled(): boolean {
+    return Boolean(
+      this._config?.show_roulette &&
+      this._config.media_type !== 'series' &&
+      this._config.media_type !== 'next_up'
+    );
+  }
+
+  private _useRouletteTile(): boolean {
+    if (!this._isRouletteEnabled()) return false;
+    const layout = this._config.layout || 'carousel';
+    return this._config.roulette_style === 'tile' && (layout === 'carousel' || layout === 'grid');
+  }
+
+  private _getRouletteButtonPlacement(): 'none' | 'header' | 'search' | 'floating' {
+    if (!this._isRouletteEnabled() || this._useRouletteTile()) return 'none';
+    if (this._config.title) return 'header';
+    if (this._config.show_search) return 'search';
+    return 'floating';
+  }
+
+  private _renderRouletteTriggerButton(compact = false): TemplateResult {
+    const lang = this.hass?.locale?.language || this.hass?.language || 'en';
+    const titleText = localize(lang, 'roulette.title') || 'Movie Roulette';
+    return html`
+      <button
+        class="roulette-trigger-btn ${compact ? 'search-inline' : ''}"
+        @click=${() => this._openRoulette()}
+        title="${titleText}"
+        aria-label="${titleText}"
+      >
+        <ha-icon icon="mdi:dice-multiple"></ha-icon>
+        ${compact
+          ? nothing
+          : html`<span>${localize(lang, 'roulette.button') || 'Roulette'}</span>`}
+      </button>
+    `;
+  }
+
+  private _renderRouletteFloatingButton(): TemplateResult {
+    const lang = this.hass?.locale?.language || this.hass?.language || 'en';
+    const titleText = localize(lang, 'roulette.title') || 'Movie Roulette';
+    return html`
+      <button
+        class="roulette-floating-btn"
+        @click=${() => this._openRoulette()}
+        title="${titleText}"
+        aria-label="${titleText}"
+      >
+        <ha-icon icon="mdi:dice-multiple"></ha-icon>
+      </button>
+    `;
+  }
+
+  private _renderRouletteTile(): TemplateResult {
+    const lang = this.hass?.locale?.language || this.hass?.language || 'en';
+    const titleText = localize(lang, 'roulette.title') || 'Movie Roulette';
+    const buttonText = localize(lang, 'roulette.button') || 'Roulette';
+    return html`
+      <div
+        class="roulette-poster-tile"
+        role="button"
+        tabindex="0"
+        title="${titleText}"
+        aria-label="${titleText}"
+        @click=${() => this._openRoulette()}
+        @keydown=${(e: KeyboardEvent) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            void this._openRoulette();
+          }
+        }}
+      >
+        <div class="roulette-tile-poster">
+          <span class="roulette-tile-badge">
+            <ha-icon icon="mdi:dice-multiple"></ha-icon>
+          </span>
+          <span class="roulette-tile-mark">?</span>
+          <span class="roulette-tile-cta">${buttonText}</span>
+        </div>
+        ${this._config.show_title !== false
+          ? html`<div class="roulette-tile-title">${titleText}</div>`
+          : nothing}
+      </div>
+    `;
+  }
+
+  private _renderSearchBar(allItems: MediaItem[], includeRoulette = false): TemplateResult {
     // Collect all unique genres from the current items (before filtering by search/genre)
     // to populate the dropdown.
     // Note: We should probably use 'this._items' (raw items) instead of filtered 'items' passed to renderLayout
@@ -2109,6 +2193,7 @@ export class JellyHALibraryCard extends LitElement {
           </select>
           <ha-icon icon="mdi:chevron-down" class="select-icon"></ha-icon>
         </div>
+        ${includeRoulette ? this._renderRouletteTriggerButton(true) : nothing}
       </div>
     `;
   }

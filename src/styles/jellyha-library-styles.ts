@@ -164,6 +164,151 @@ export const cardStyles = css`
     --mdc-icon-size: 16px;
   }
 
+  .roulette-trigger-btn.search-inline {
+    height: 38px;
+    width: 38px;
+    padding: 0;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--jf-border-color, rgba(255, 255, 255, 0.16));
+  }
+
+  .roulette-trigger-btn.search-inline:hover {
+    color: #f5c85c;
+    border-color: rgba(245, 200, 92, 0.55);
+    background: rgba(245, 200, 92, 0.14);
+  }
+
+  .roulette-floating-btn {
+    position: absolute;
+    right: 12px;
+    bottom: 10px;
+    z-index: 6;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid rgba(245, 200, 92, 0.38);
+    background: rgba(20, 18, 22, 0.82);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: #f5d27a;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .roulette-floating-btn ha-icon {
+    --mdc-icon-size: 18px;
+  }
+
+  .roulette-floating-btn:hover {
+    transform: translateY(-1px) scale(1.05);
+    background: rgba(36, 28, 16, 0.94);
+    border-color: rgba(245, 200, 92, 0.78);
+    box-shadow: 0 0 14px rgba(245, 200, 92, 0.35), 0 6px 16px rgba(0, 0, 0, 0.5);
+  }
+
+  .roulette-poster-tile {
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    user-select: none;
+    min-width: 0;
+    flex-shrink: 0;
+  }
+
+  .carousel .roulette-poster-tile {
+    width: var(--jf-item-width, 140px);
+  }
+
+  .roulette-tile-poster {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    border-radius: var(--jf-poster-radius, 12px);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background:
+      radial-gradient(circle at 50% 42%, rgba(245, 200, 92, 0.22) 0%, rgba(22, 18, 26, 0.96) 74%);
+    border: 1px solid rgba(245, 200, 92, 0.45);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35), inset 0 0 18px rgba(245, 200, 92, 0.08);
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    box-sizing: border-box;
+  }
+
+  .roulette-tile-poster::before {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border-radius: calc(var(--jf-poster-radius, 12px) - 4px);
+    border: 1px dashed rgba(245, 200, 92, 0.34);
+    pointer-events: none;
+  }
+
+  .roulette-poster-tile:hover .roulette-tile-poster {
+    transform: translateY(-2px);
+    border-color: rgba(245, 200, 92, 0.85);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45), 0 0 18px rgba(245, 200, 92, 0.28);
+  }
+
+  .roulette-tile-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: rgba(245, 200, 92, 0.16);
+    border: 1px solid rgba(245, 200, 92, 0.42);
+    color: #f5d27a;
+  }
+
+  .roulette-tile-badge ha-icon {
+    --mdc-icon-size: 15px;
+  }
+
+  .roulette-tile-mark {
+    font-size: 3.4rem;
+    font-weight: 800;
+    line-height: 1;
+    background: linear-gradient(180deg, #fff5cc 0%, #f5c85c 58%, #b8861f 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 4px 12px rgba(245, 200, 92, 0.4));
+  }
+
+  .roulette-tile-cta {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: #f5d27a;
+    opacity: 0.9;
+  }
+
+  .roulette-tile-title {
+    margin-top: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #f5d27a;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   /* Search Bar Styles */
   .search-container {
     padding: 16px 16px 8px 16px; /* Increased top padding */

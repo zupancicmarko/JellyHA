@@ -683,6 +683,29 @@ export class JellyHALibraryEditor extends LitElement {
               <span>${localize(lang, 'editor.show_roulette') || 'Show Movie Roulette Button'}</span>
             </div>
 
+            ${this._config.show_roulette === true
+              ? html`
+                  <div class="form-row" style="margin-left: 16px; margin-top: 4px; margin-bottom: 12px;">
+                    <ha-selector
+                      .hass=${this.hass}
+                      .selector=${{
+                        select: {
+                          mode: 'box',
+                          options: [
+                            { value: 'button', label: localize(lang, 'editor.roulette_style_button') || 'Smart Inline Button' },
+                            { value: 'tile', label: localize(lang, 'editor.roulette_style_tile') || 'Roulette Poster Tile' },
+                          ],
+                        },
+                      }}
+                      .value=${this._config.roulette_style || 'button'}
+                      .label=${localize(lang, 'editor.roulette_style') || 'Roulette Placement'}
+                      label="${localize(lang, 'editor.roulette_style') || 'Roulette Placement'}"
+                      @value-changed=${this._rouletteStyleChanged}
+                    ></ha-selector>
+                  </div>
+                `
+              : ''}
+
             <div class="checkbox-row">
               <ha-switch
                 .checked=${this._config.show_spotlight !== false}
@@ -980,6 +1003,13 @@ export class JellyHALibraryEditor extends LitElement {
 
   private _showRouletteChanged(e: Event): void {
     this._updateConfig('show_roulette', (e.target as HTMLInputElement).checked);
+  }
+
+  private _rouletteStyleChanged(e: CustomEvent): void {
+    const value = e.detail?.value !== undefined ? e.detail.value : (e.target as any)?.value;
+    if (value !== undefined) {
+      this._updateConfig('roulette_style', value);
+    }
   }
 
   private _titleChanged(e: CustomEvent): void {

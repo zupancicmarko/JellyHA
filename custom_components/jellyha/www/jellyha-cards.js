@@ -100,7 +100,7 @@ const me = (e) => new ri(typeof e == "string" ? e : e + "", void 0, Et), je = (e
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const { is: Ti, defineProperty: Ii, getOwnPropertyDescriptor: Ai, getOwnPropertyNames: Ei, getOwnPropertySymbols: Mi, getPrototypeOf: zi } = Object, kt = globalThis, Ht = kt.trustedTypes, Di = Ht ? Ht.emptyScript : "", Li = kt.reactiveElementPolyfillSupport, Qe = (e, t) => e, bt = { toAttribute(e, t) {
+const { is: Ti, defineProperty: Ii, getOwnPropertyDescriptor: Ai, getOwnPropertyNames: Ei, getOwnPropertySymbols: Mi, getPrototypeOf: zi } = Object, kt = globalThis, Ht = kt.trustedTypes, Di = Ht ? Ht.emptyScript : "", Ri = kt.reactiveElementPolyfillSupport, Qe = (e, t) => e, bt = { toAttribute(e, t) {
   switch (t) {
     case Boolean:
       e = e ? Di : null;
@@ -130,7 +130,7 @@ const { is: Ti, defineProperty: Ii, getOwnPropertyDescriptor: Ai, getOwnProperty
   return i;
 } }, Mt = (e, t) => !Ti(e, t), qt = { attribute: !0, type: String, converter: bt, reflect: !1, useDefault: !1, hasChanged: Mt };
 Symbol.metadata ??= Symbol("metadata"), kt.litPropertyMetadata ??= /* @__PURE__ */ new WeakMap();
-let Re = class extends HTMLElement {
+let Le = class extends HTMLElement {
   static addInitializer(t) {
     this._$Ei(), (this.l ??= []).push(t);
   }
@@ -311,13 +311,13 @@ let Re = class extends HTMLElement {
   firstUpdated(t) {
   }
 };
-Re.elementStyles = [], Re.shadowRootOptions = { mode: "open" }, Re[Qe("elementProperties")] = /* @__PURE__ */ new Map(), Re[Qe("finalized")] = /* @__PURE__ */ new Map(), Li?.({ ReactiveElement: Re }), (kt.reactiveElementVersions ??= []).push("2.1.2");
+Le.elementStyles = [], Le.shadowRootOptions = { mode: "open" }, Le[Qe("elementProperties")] = /* @__PURE__ */ new Map(), Le[Qe("finalized")] = /* @__PURE__ */ new Map(), Ri?.({ ReactiveElement: Le }), (kt.reactiveElementVersions ??= []).push("2.1.2");
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const zt = globalThis, Vt = (e) => e, yt = zt.trustedTypes, Wt = yt ? yt.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, ni = "$lit$", fe = `lit$${Math.random().toFixed(9).slice(2)}$`, li = "?" + fe, Ri = `<${li}>`, Pe = document, et = () => Pe.createComment(""), tt = (e) => e === null || typeof e != "object" && typeof e != "function", Dt = Array.isArray, Oi = (e) => Dt(e) || typeof e?.[Symbol.iterator] == "function", St = `[ 	
+const zt = globalThis, Vt = (e) => e, yt = zt.trustedTypes, Wt = yt ? yt.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, ni = "$lit$", fe = `lit$${Math.random().toFixed(9).slice(2)}$`, li = "?" + fe, Li = `<${li}>`, Pe = document, et = () => Pe.createComment(""), tt = (e) => e === null || typeof e != "object" && typeof e != "function", Dt = Array.isArray, Oi = (e) => Dt(e) || typeof e?.[Symbol.iterator] == "function", St = `[ 	
 \f\r]`, Ke = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, Jt = /-->/g, Yt = />/g, xe = RegExp(`>|${St}(?:([^\\s"'>=/]+)(${St}*=${St}*(?:[^ 	
 \f\r"'\`<>=]|("|')|))|$)`, "g"), Gt = /'/g, Xt = /"/g, di = /^(?:script|style|textarea|title)$/i, Ni = (e) => (t, ...i) => ({ _$litType$: e, strings: t, values: i }), d = Ni(1), Ue = Symbol.for("lit-noChange"), h = Symbol.for("lit-nothing"), Kt = /* @__PURE__ */ new WeakMap(), $e = Pe.createTreeWalker(Pe, 129);
 function ci(e, t) {
@@ -332,7 +332,7 @@ const Ui = (e, t) => {
     let p, u, _ = -1, g = 0;
     for (; g < c.length && (r.lastIndex = g, u = r.exec(c), u !== null); ) g = r.lastIndex, r === Ke ? u[1] === "!--" ? r = Jt : u[1] !== void 0 ? r = Yt : u[2] !== void 0 ? (di.test(u[2]) && (o = RegExp("</" + u[2], "g")), r = xe) : u[3] !== void 0 && (r = xe) : r === xe ? u[0] === ">" ? (r = o ?? Ke, _ = -1) : u[1] === void 0 ? _ = -2 : (_ = r.lastIndex - u[2].length, p = u[1], r = u[3] === void 0 ? xe : u[3] === '"' ? Xt : Gt) : r === Xt || r === Gt ? r = xe : r === Jt || r === Yt ? r = Ke : (r = xe, o = void 0);
     const f = r === xe && e[n + 1].startsWith("/>") ? " " : "";
-    a += r === Ke ? c + Ri : _ >= 0 ? (s.push(p), c.slice(0, _) + ni + c.slice(_) + fe + f) : c + fe + (_ === -2 ? n : f);
+    a += r === Ke ? c + Li : _ >= 0 ? (s.push(p), c.slice(0, _) + ni + c.slice(_) + fe + f) : c + fe + (_ === -2 ? n : f);
   }
   return [ci(e, a + (e[i] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), s];
 };
@@ -547,8 +547,8 @@ const vt = (e, t, i) => {
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const Lt = globalThis;
-class te extends Re {
+const Rt = globalThis;
+class te extends Le {
   constructor() {
     super(...arguments), this.renderOptions = { host: this }, this._$Do = void 0;
   }
@@ -570,10 +570,10 @@ class te extends Re {
     return Ue;
   }
 }
-te._$litElement$ = !0, te.finalized = !0, Lt.litElementHydrateSupport?.({ LitElement: te });
-const Ji = Lt.litElementPolyfillSupport;
+te._$litElement$ = !0, te.finalized = !0, Rt.litElementHydrateSupport?.({ LitElement: te });
+const Ji = Rt.litElementPolyfillSupport;
 Ji?.({ LitElement: te });
-(Lt.litElementVersions ??= []).push("4.2.2");
+(Rt.litElementVersions ??= []).push("4.2.2");
 /**
  * @license
  * Copyright 2017 Google LLC
@@ -2281,7 +2281,7 @@ let W = class extends te {
     ], k = S.length - 2, j = k * ht;
     if (this._revealedItem = null, this._justLanded = !1, this._haloColor = "", this._spinning = !0, this._reelSlots = S, this._currentOffset = 0, await this.updateComplete, x !== this._activeAnimSeq || !this._open) return;
     this._applyStripTransform(0);
-    const w = this.renderRoot?.querySelector(".reel-strip"), C = 10, $ = 0.955, R = (k - 0.5) * ht, X = performance.now();
+    const w = this.renderRoot?.querySelector(".reel-strip"), C = 10, $ = 0.955, L = (k - 0.5) * ht, X = performance.now();
     let U = 0, F = !1;
     const N = (P) => {
       if (x !== this._activeAnimSeq || !this._open) return;
@@ -2296,7 +2296,7 @@ let W = class extends te {
       }
       this._currentOffset = ee, w && (w.style.transform = `translate3d(0, -${ee.toFixed(2)}px, 0)`);
       const A = Math.min(k - 1, Math.floor(ee / ht));
-      if (A > U && (U = A, this._playTickSound(I), _e("selection", 10)), !F && ee >= R && I < $ && (F = !0, this._playTickSound(0.92), _e("selection", 12)), I < 1)
+      if (A > U && (U = A, this._playTickSound(I), _e("selection", 10)), !F && ee >= L && I < $ && (F = !0, this._playTickSound(0.92), _e("selection", 12)), I < 1)
         this._rafId = window.requestAnimationFrame(N);
       else {
         if (this._rafId = null, e !== this._spinSeq) return;
@@ -4764,6 +4764,151 @@ const ki = je`
 
   .roulette-trigger-btn ha-icon {
     --mdc-icon-size: 16px;
+  }
+
+  .roulette-trigger-btn.search-inline {
+    height: 38px;
+    width: 38px;
+    padding: 0;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--jf-border-color, rgba(255, 255, 255, 0.16));
+  }
+
+  .roulette-trigger-btn.search-inline:hover {
+    color: #f5c85c;
+    border-color: rgba(245, 200, 92, 0.55);
+    background: rgba(245, 200, 92, 0.14);
+  }
+
+  .roulette-floating-btn {
+    position: absolute;
+    right: 12px;
+    bottom: 10px;
+    z-index: 6;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid rgba(245, 200, 92, 0.38);
+    background: rgba(20, 18, 22, 0.82);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: #f5d27a;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .roulette-floating-btn ha-icon {
+    --mdc-icon-size: 18px;
+  }
+
+  .roulette-floating-btn:hover {
+    transform: translateY(-1px) scale(1.05);
+    background: rgba(36, 28, 16, 0.94);
+    border-color: rgba(245, 200, 92, 0.78);
+    box-shadow: 0 0 14px rgba(245, 200, 92, 0.35), 0 6px 16px rgba(0, 0, 0, 0.5);
+  }
+
+  .roulette-poster-tile {
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    user-select: none;
+    min-width: 0;
+    flex-shrink: 0;
+  }
+
+  .carousel .roulette-poster-tile {
+    width: var(--jf-item-width, 140px);
+  }
+
+  .roulette-tile-poster {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    border-radius: var(--jf-poster-radius, 12px);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background:
+      radial-gradient(circle at 50% 42%, rgba(245, 200, 92, 0.22) 0%, rgba(22, 18, 26, 0.96) 74%);
+    border: 1px solid rgba(245, 200, 92, 0.45);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35), inset 0 0 18px rgba(245, 200, 92, 0.08);
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    box-sizing: border-box;
+  }
+
+  .roulette-tile-poster::before {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border-radius: calc(var(--jf-poster-radius, 12px) - 4px);
+    border: 1px dashed rgba(245, 200, 92, 0.34);
+    pointer-events: none;
+  }
+
+  .roulette-poster-tile:hover .roulette-tile-poster {
+    transform: translateY(-2px);
+    border-color: rgba(245, 200, 92, 0.85);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45), 0 0 18px rgba(245, 200, 92, 0.28);
+  }
+
+  .roulette-tile-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: rgba(245, 200, 92, 0.16);
+    border: 1px solid rgba(245, 200, 92, 0.42);
+    color: #f5d27a;
+  }
+
+  .roulette-tile-badge ha-icon {
+    --mdc-icon-size: 15px;
+  }
+
+  .roulette-tile-mark {
+    font-size: 3.4rem;
+    font-weight: 800;
+    line-height: 1;
+    background: linear-gradient(180deg, #fff5cc 0%, #f5c85c 58%, #b8861f 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 4px 12px rgba(245, 200, 92, 0.4));
+  }
+
+  .roulette-tile-cta {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: #f5d27a;
+    opacity: 0.9;
+  }
+
+  .roulette-tile-title {
+    margin-top: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #f5d27a;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   /* Search Bar Styles */
@@ -7408,15 +7553,15 @@ function ti(e, t, i) {
       if (k && a && k !== a)
         w = !1;
       else {
-        const C = !e.series_name || !m || ge(e.series_name, m), $ = !!(e.name && (ge(f, e.name) || ei(f, e.name))), R = e.season != null && e.episode != null && v != null && S != null && Number(e.season) === Number(v) && Number(e.episode) === Number(S);
-        !(e.season != null && v != null && Number(e.season) !== Number(v) || e.episode != null && S != null && Number(e.episode) !== Number(S)) && C && ($ || R) && (w = !0);
+        const C = !e.series_name || !m || ge(e.series_name, m), $ = !!(e.name && (ge(f, e.name) || ei(f, e.name))), L = e.season != null && e.episode != null && v != null && S != null && Number(e.season) === Number(v) && Number(e.episode) === Number(S);
+        !(e.season != null && v != null && Number(e.season) !== Number(v) || e.episode != null && S != null && Number(e.episode) !== Number(S)) && C && ($ || L) && (w = !0);
       }
     else if (c) {
       const C = !!(j && a && j === a || k && a && k === a), $ = !!(e.name && (ge(m, e.name) || ge(f, e.name)));
       (C || $) && (w = !0);
     } else if (p) {
-      const C = !e.series_name || !m || ge(e.series_name, m), $ = e.season != null && v != null && Number(e.season) === Number(v), R = !!(e.name && ge(f, e.name));
-      C && ($ || R) && (w = !0);
+      const C = !e.series_name || !m || ge(e.series_name, m), $ = e.season != null && v != null && Number(e.season) === Number(v), L = !!(e.name && ge(f, e.name));
+      C && ($ || L) && (w = !0);
     } else
       e.name && (f || m) && (w = !!(f && (ge(f, e.name) || ei(f, e.name)) || m && ge(m, e.name)));
     if (w) {
@@ -7448,7 +7593,7 @@ async function _a(e, t, i) {
   const a = !!((e.states?.[t]?.attributes?.supported_features || 0) & 256);
   t.startsWith("media_player.jellyha_") || !!(i?.default_client_device && t === i.default_client_device) || !a ? await e.callService("media_player", "media_stop", { entity_id: t }) : await e.callService("media_player", "turn_off", { entity_id: t });
 }
-var ga = Object.defineProperty, ma = Object.getOwnPropertyDescriptor, L = (e, t, i, s) => {
+var ga = Object.defineProperty, ma = Object.getOwnPropertyDescriptor, R = (e, t, i, s) => {
   for (var o = s > 1 ? void 0 : s ? ma(t, i) : t, a = e.length - 1, r; a >= 0; a--)
     (r = e[a]) && (o = (s ? r(t, i, o) : r(o)) || o);
   return s && o && ga(t, i, o), o;
@@ -9376,70 +9521,70 @@ let z = class extends te {
 z.styles = je`
         /* Styles handled in _getPortalStyles */
     `;
-L([
+R([
   Q({ attribute: !1 })
 ], z.prototype, "hass", 2);
-L([
+R([
   b()
 ], z.prototype, "_item", 2);
-L([
+R([
   b()
 ], z.prototype, "_nextUpItem", 2);
-L([
+R([
   b()
 ], z.prototype, "_defaultCastDevice", 2);
-L([
+R([
   b()
 ], z.prototype, "_defaultClientDevice", 2);
-L([
+R([
   b()
 ], z.prototype, "_serverEntityId", 2);
-L([
+R([
   b()
 ], z.prototype, "_subtitleMode", 2);
-L([
+R([
   b()
 ], z.prototype, "_subtitleLanguage", 2);
-L([
+R([
   b()
 ], z.prototype, "_playTargets", 2);
-L([
+R([
   b()
 ], z.prototype, "_showTargetPicker", 2);
-L([
+R([
   b()
 ], z.prototype, "_pendingPlayItem", 2);
-L([
+R([
   b()
 ], z.prototype, "_showEntityName", 2);
-L([
+R([
   b()
 ], z.prototype, "_open", 2);
-L([
+R([
   b()
 ], z.prototype, "_confirmDelete", 2);
-L([
+R([
   b()
 ], z.prototype, "_viewMode", 2);
-L([
+R([
   b()
 ], z.prototype, "_episodes", 2);
-L([
+R([
   b()
 ], z.prototype, "_selectedSeason", 2);
-L([
+R([
   b()
 ], z.prototype, "_touchStartY", 2);
-L([
+R([
   b()
 ], z.prototype, "_currentTranslateY", 2);
-L([
+R([
   b()
 ], z.prototype, "_isDragging", 2);
-z = L([
+z = R([
   be("jellyha-item-details-modal")
 ], z);
-var fa = Object.defineProperty, ba = Object.getOwnPropertyDescriptor, Rt = (e, t, i, s) => {
+var fa = Object.defineProperty, ba = Object.getOwnPropertyDescriptor, Lt = (e, t, i, s) => {
   for (var o = s > 1 ? void 0 : s ? ba(t, i) : t, a = e.length - 1, r; a >= 0; a--)
     (r = e[a]) && (o = (s ? r(t, i, o) : r(o)) || o);
   return s && o && fa(t, i, o), o;
@@ -9957,6 +10102,27 @@ let at = class extends te {
               <span>${l(a, "editor.show_roulette") || "Show Movie Roulette Button"}</span>
             </div>
 
+            ${this._config.show_roulette === !0 ? d`
+                  <div class="form-row" style="margin-left: 16px; margin-top: 4px; margin-bottom: 12px;">
+                    <ha-selector
+                      .hass=${this.hass}
+                      .selector=${{
+      select: {
+        mode: "box",
+        options: [
+          { value: "button", label: l(a, "editor.roulette_style_button") || "Smart Inline Button" },
+          { value: "tile", label: l(a, "editor.roulette_style_tile") || "Roulette Poster Tile" }
+        ]
+      }
+    }}
+                      .value=${this._config.roulette_style || "button"}
+                      .label=${l(a, "editor.roulette_style") || "Roulette Placement"}
+                      label="${l(a, "editor.roulette_style") || "Roulette Placement"}"
+                      @value-changed=${this._rouletteStyleChanged}
+                    ></ha-selector>
+                  </div>
+                ` : ""}
+
             <div class="checkbox-row">
               <ha-switch
                 .checked=${this._config.show_spotlight !== !1}
@@ -10232,6 +10398,10 @@ let at = class extends te {
   }
   _showRouletteChanged(e) {
     this._updateConfig("show_roulette", e.target.checked);
+  }
+  _rouletteStyleChanged(e) {
+    const t = e.detail?.value !== void 0 ? e.detail.value : e.target?.value;
+    t !== void 0 && this._updateConfig("roulette_style", t);
   }
   _titleChanged(e) {
     const t = e.detail?.value !== void 0 ? e.detail.value : e.target?.value;
@@ -10597,13 +10767,13 @@ at.styles = je`
       margin: 14px 0;
     }
   `;
-Rt([
+Lt([
   Q({ attribute: !1 })
 ], at.prototype, "hass", 2);
-Rt([
+Lt([
   b()
 ], at.prototype, "_config", 2);
-at = Rt([
+at = Lt([
   be("jellyha-library-editor")
 ], at);
 var ya = Object.defineProperty, va = Object.getOwnPropertyDescriptor, ie = (e, t, i, s) => {
@@ -11331,7 +11501,7 @@ const ai = {
   filter_newly_added: !1,
   sort_option: "date_added_desc"
 };
-function Le(e, t, i) {
+function Re(e, t, i) {
   const s = new CustomEvent(t, {
     bubbles: !0,
     composed: !0,
@@ -11777,31 +11947,23 @@ let D = class extends te {
       return this._renderError(`Entity not found: ${this._config.entity}`);
     if (this._error)
       return this._renderError(this._error);
-    const t = this._filterItems(this._items || []);
+    const t = this._filterItems(this._items || []), i = this._getRouletteButtonPlacement();
     return d`
       <ha-card>
         ${this._config.show_spotlight !== !1 ? d`<div class="card-spotlight" aria-hidden="true"></div>` : h}
         <div class="card-inner">
-            ${this._config.title || this._config.show_roulette && this._config.media_type !== "series" && this._config.media_type !== "next_up" ? d`
+            ${this._config.title ? d`
                   <div class="card-header">
-                    ${this._config.title ? d`<h2>${this._config.title}</h2>` : h}
-                    ${this._config.show_roulette && this._config.media_type !== "series" && this._config.media_type !== "next_up" ? d`
-                          <button
-                            class="roulette-trigger-btn"
-                            @click=${() => this._openRoulette()}
-                            title="${l(this.hass?.locale?.language || this.hass?.language, "roulette.title") || "Movie Roulette"}"
-                          >
-                            <ha-icon icon="mdi:dice-multiple"></ha-icon>
-                            <span>${l(this.hass?.locale?.language || this.hass?.language, "roulette.button") || "Roulette"}</span>
-                          </button>
-                        ` : h}
+                    <h2>${this._config.title}</h2>
+                    ${i === "header" ? this._renderRouletteTriggerButton() : h}
                   </div>
                 ` : h}
-            ${this._config.show_search ? this._renderSearchBar(t) : h}
+            ${this._config.show_search ? this._renderSearchBar(t, i === "search") : h}
             <div class="card-content">
               ${t.length === 0 ? this._renderEmpty() : this._renderLayout(t)}
             </div>
         </div>
+        ${i === "floating" ? this._renderRouletteFloatingButton() : h}
         <jellyha-item-details-modal .hass=${this.hass}></jellyha-item-details-modal>
       </ha-card>
     `;
@@ -11900,6 +12062,7 @@ let D = class extends te {
           class="carousel ${t ? "paginated" : "scrollable"}"
           @scroll="${t ? h : this._handleScroll}"
         >
+          ${this._useRouletteTile() && (!t || this._currentPage === 0) ? this._renderRouletteTile() : h}
           ${p.map((u) => d`
             <jellyha-media-item
                 .hass=${this.hass}
@@ -11971,6 +12134,7 @@ let D = class extends te {
             class="grid ${t ? "paginated" : ""} ${_ ? "auto-columns" : ""} ${g ? "horizontal" : ""}"
             style="--jf-columns: ${u}; --jf-grid-rows: ${u}"
           >
+            ${this._useRouletteTile() && (!t || this._currentPage === 0) ? this._renderRouletteTile() : h}
             ${p.map((f) => d`
                 <jellyha-media-item
                     .hass=${this.hass}
@@ -12116,7 +12280,7 @@ let D = class extends te {
         this._showItemDetails(e);
         break;
       case "trailer":
-        e.trailer_url ? le(e.trailer_url, "_blank") : Le(this, "hass-notification", {
+        e.trailer_url ? le(e.trailer_url, "_blank") : Re(this, "hass-notification", {
           message: l(this.hass.locale?.language || this.hass.language, "no_trailer")
         });
         break;
@@ -12183,15 +12347,15 @@ let D = class extends te {
       config_entry_id: e.config_entry_id || e.entry_id || null,
       action_type: t
     };
-    if (Le(this, "jellyha_item_clicked", o), !i) {
-      console.warn('JellyHA: "call-service" action selected but no action/service configured.'), Le(this, "hass-notification", {
+    if (Re(this, "jellyha_item_clicked", o), !i) {
+      console.warn('JellyHA: "call-service" action selected but no action/service configured.'), Re(this, "hass-notification", {
         message: 'No script configured for "Run Script" action. Please select a script in the card editor.'
       });
       return;
     }
     const a = i.trim().split("."), r = a[0], n = a.slice(1).join(".");
     if (!r || !n) {
-      console.error(`JellyHA: Invalid service name "${i}". Expected format: domain.service (e.g. script.my_script)`), Le(this, "hass-notification", {
+      console.error(`JellyHA: Invalid service name "${i}". Expected format: domain.service (e.g. script.my_script)`), Re(this, "hass-notification", {
         message: `Invalid script/service name: "${i}". Expected format: script.your_script_name`
       });
       return;
@@ -12199,7 +12363,7 @@ let D = class extends te {
     try {
       await this.hass.callService(r, n, o);
     } catch (c) {
-      console.error(`JellyHA: Failed to call service ${i}`, c), Le(this, "hass-notification", {
+      console.error(`JellyHA: Failed to call service ${i}`, c), Re(this, "hass-notification", {
         message: `Failed to call ${i}: ${c?.message || c}`
       });
     }
@@ -12228,7 +12392,7 @@ let D = class extends te {
   async _playOnClient(e, t) {
     const i = this._config.default_client_device;
     if (!i) {
-      console.warn("JellyHA: No default Jellyfin client device configured"), Le(this, "hass-notification", {
+      console.warn("JellyHA: No default Jellyfin client device configured"), Re(this, "hass-notification", {
         message: "No Jellyfin client device configured. Please select a client in the card editor."
       });
       return;
@@ -12409,12 +12573,75 @@ let D = class extends te {
     const t = e.target;
     this._searchGenre = t.value, this._currentPage = 0;
   }
-  _renderSearchBar(e) {
-    const t = /* @__PURE__ */ new Set();
-    (this._items || []).forEach((o) => {
-      o.genres && o.genres.forEach((a) => t.add(a));
+  _isRouletteEnabled() {
+    return !!(this._config?.show_roulette && this._config.media_type !== "series" && this._config.media_type !== "next_up");
+  }
+  _useRouletteTile() {
+    if (!this._isRouletteEnabled()) return !1;
+    const e = this._config.layout || "carousel";
+    return this._config.roulette_style === "tile" && (e === "carousel" || e === "grid");
+  }
+  _getRouletteButtonPlacement() {
+    return !this._isRouletteEnabled() || this._useRouletteTile() ? "none" : this._config.title ? "header" : this._config.show_search ? "search" : "floating";
+  }
+  _renderRouletteTriggerButton(e = !1) {
+    const t = this.hass?.locale?.language || this.hass?.language || "en", i = l(t, "roulette.title") || "Movie Roulette";
+    return d`
+      <button
+        class="roulette-trigger-btn ${e ? "search-inline" : ""}"
+        @click=${() => this._openRoulette()}
+        title="${i}"
+        aria-label="${i}"
+      >
+        <ha-icon icon="mdi:dice-multiple"></ha-icon>
+        ${e ? h : d`<span>${l(t, "roulette.button") || "Roulette"}</span>`}
+      </button>
+    `;
+  }
+  _renderRouletteFloatingButton() {
+    const e = this.hass?.locale?.language || this.hass?.language || "en", t = l(e, "roulette.title") || "Movie Roulette";
+    return d`
+      <button
+        class="roulette-floating-btn"
+        @click=${() => this._openRoulette()}
+        title="${t}"
+        aria-label="${t}"
+      >
+        <ha-icon icon="mdi:dice-multiple"></ha-icon>
+      </button>
+    `;
+  }
+  _renderRouletteTile() {
+    const e = this.hass?.locale?.language || this.hass?.language || "en", t = l(e, "roulette.title") || "Movie Roulette", i = l(e, "roulette.button") || "Roulette";
+    return d`
+      <div
+        class="roulette-poster-tile"
+        role="button"
+        tabindex="0"
+        title="${t}"
+        aria-label="${t}"
+        @click=${() => this._openRoulette()}
+        @keydown=${(s) => {
+      (s.key === "Enter" || s.key === " ") && (s.preventDefault(), this._openRoulette());
+    }}
+      >
+        <div class="roulette-tile-poster">
+          <span class="roulette-tile-badge">
+            <ha-icon icon="mdi:dice-multiple"></ha-icon>
+          </span>
+          <span class="roulette-tile-mark">?</span>
+          <span class="roulette-tile-cta">${i}</span>
+        </div>
+        ${this._config.show_title !== !1 ? d`<div class="roulette-tile-title">${t}</div>` : h}
+      </div>
+    `;
+  }
+  _renderSearchBar(e, t = !1) {
+    const i = /* @__PURE__ */ new Set();
+    (this._items || []).forEach((a) => {
+      a.genres && a.genres.forEach((r) => i.add(r));
     });
-    const i = Array.from(t).sort(), s = this.hass.locale?.language || this.hass.language;
+    const s = Array.from(i).sort(), o = this.hass.locale?.language || this.hass.language;
     return d`
       <div class="search-container">
         <div class="search-input-wrapper">
@@ -12422,7 +12649,7 @@ let D = class extends te {
           <input 
             type="text" 
             class="search-input" 
-            placeholder="${l(s, "search.placeholder_title")}"
+            placeholder="${l(o, "search.placeholder_title")}"
             .value="${this._searchQuery}"
             @input="${this._handleSearchInput}"
           />
@@ -12437,13 +12664,14 @@ let D = class extends te {
         
         <div class="search-select-wrapper">
           <select class="search-select" @change="${this._handleGenreChange}" .value="${this._searchGenre}">
-             <option value="">${l(s, "search.all_genres")}</option>
-             ${i.map((o) => d`
-               <option value="${o}">${o}</option>
+             <option value="">${l(o, "search.all_genres")}</option>
+             ${s.map((a) => d`
+               <option value="${a}">${a}</option>
              `)}
           </select>
           <ha-icon icon="mdi:chevron-down" class="select-icon"></ha-icon>
         </div>
+        ${t ? this._renderRouletteTriggerButton(!0) : h}
       </div>
     `;
   }
@@ -13699,7 +13927,7 @@ let T = class extends te {
     const _ = u ? this._resolvedMetadata[u] : null, g = this._getDurationSeconds(r), f = this._getCurrentPositionSeconds(r);
     let m = 0;
     this._optimisticSeekPercent !== null ? m = this._optimisticSeekPercent : g > 0 ? m = Math.min(100, Math.max(0, f / g * 100)) : typeof n.progress_percent == "number" && (m = n.progress_percent);
-    const y = this._isDragging && g > 0 ? this._dragPercentage / 100 * g : this._optimisticSeekPercent !== null && g > 0 ? this._optimisticSeekPercent / 100 * g : f, x = this._isDragging ? this._dragPercentage : m, v = this._isDragging ? 8 : 6, S = `calc(${x}% + (50 - ${x}) * ${v * 2 / 100}px)`, { seriesImageUrl: k, episodeImageUrl: j } = this._resolveImages(r, _), w = this._config.use_series_image && k ? k : j || n.image_url || r.attributes.entity_picture || _?.poster_url, C = w, $ = c || n.item_id || r.attributes.media_content_id, R = n.backdrop_url || _?.backdrop_url || w, X = R ? V(R, 640) : void 0, U = `${$}_${this._config.use_series_image ? "series" : "item"}`;
+    const y = this._isDragging && g > 0 ? this._dragPercentage / 100 * g : this._optimisticSeekPercent !== null && g > 0 ? this._optimisticSeekPercent / 100 * g : f, x = this._isDragging ? this._dragPercentage : m, v = this._isDragging ? 8 : 6, S = `calc(${x}% + (50 - ${x}) * ${v * 2 / 100}px)`, { seriesImageUrl: k, episodeImageUrl: j } = this._resolveImages(r, _), w = this._config.use_series_image && k ? k : j || n.image_url || r.attributes.entity_picture || _?.poster_url, C = w, $ = c || n.item_id || r.attributes.media_content_id, L = n.backdrop_url || _?.backdrop_url || w, X = L ? V(L, 640) : void 0, U = `${$}_${this._config.use_series_image ? "series" : "item"}`;
     (U !== this._cachedItemId || X && X !== this._cachedBackdropUrl) && (this._cachedItemId = U, this._cachedBackdropUrl = X);
     const F = `${U}_${C || ""}`;
     F !== this._cachedColorItemId && C && (this._cachedColorItemId = F, this._extractDominantColor(V(C, 80)));
@@ -14160,8 +14388,8 @@ let T = class extends te {
     const s = V(e.backdrop_url || e.poster_url, 960), o = t ? V(t.backdrop_url || t.poster_url, 960) : "", a = e.community_rating ?? e.rating, r = typeof a == "number" && !isNaN(a) && a > 0 ? a.toFixed(1) : a ? String(a) : "", n = e.runtime_minutes ? Se(e.runtime_minutes) : "", c = e.genres && e.genres.length > 0 ? e.genres.slice(0, 3) : [], p = this._config.show_genres !== !1 ? c : [], u = this._config.show_media_type_badge !== !1 && this._config.badge_style !== "none", _ = this._config.badge_style || this._config.media_type_badge_style || "poster", g = u && _ === "inline", f = u && !g, m = e.type === "Movie", y = e.type === "Episode";
     e.type;
     const x = e.season, v = e.episode, S = Number(x), k = Number(v), j = x != null && v != null && !isNaN(S) && !isNaN(k) && S >= 0 && k >= 0, C = y && j ? `S${String(S).padStart(2, "0")}E${String(k).padStart(2, "0")}` : "";
-    let $ = "", R = "";
-    y ? ($ = e.name || e.series_name || "", R = this._config.show_subtitle !== !1 && (e.series_name || e.tagline) || "") : ($ = e.name || "", R = this._config.show_subtitle !== !1 && e.tagline || "");
+    let $ = "", L = "";
+    y ? ($ = e.name || e.series_name || "", L = this._config.show_subtitle !== !1 && (e.series_name || e.tagline) || "") : ($ = e.name || "", L = this._config.show_subtitle !== !1 && e.tagline || "");
     const X = this._idleItems.findIndex((I) => m ? I.type === "Movie" : y ? I.type === "Episode" : I.type === "Series" || I.type !== "Movie" && I.type !== "Episode") === this._currentIdleIndex, U = this._config.idle_content_source === "latest_movie" || this._config.idle_content_source === "latest_episode" || this._config.idle_content_source === "latest_both" || this._config.idle_content_source === "recent" && X, F = y && !!C, N = U && F ? C : null, P = m ? "movie" : y ? "episode" : "series", B = U ? m ? l(i, "card.latest_movie_badge") || "LATEST MOVIE" : y ? l(i, "card.latest_episode_badge") || "LATEST EPISODE" : l(i, "card.latest_series_badge") || "LATEST SERIES" : m ? l(i, "movie") || "Movie" : F ? C : l(i, "episode") || "Episode";
     return d`
             <ha-card class="jellyha-now-playing has-background idle-showcase-card">
@@ -14190,9 +14418,9 @@ let T = class extends te {
                             <h2 class="idle-title">${$}</h2>
                         ` : h}
                     </div>
-                    ${R ? d`
+                    ${L ? d`
                         <div class="subtitle-row">
-                            <span class="subtitle">${R}</span>
+                            <span class="subtitle">${L}</span>
                         </div>
                     ` : h}
                     ${this._renderMetaRow({
@@ -14218,7 +14446,7 @@ let T = class extends te {
   _renderIdleCardMode(e, t, i) {
     const s = V(e.backdrop_url || e.poster_url, 960), o = t ? V(t.backdrop_url || t.poster_url, 960) : "", a = this._config.use_series_image && e.series_poster_url ? e.series_poster_url : e.poster_url || e.backdrop_url, r = V(a, 320), n = t && this._config.use_series_image && t.series_poster_url ? t.series_poster_url : t?.poster_url || t?.backdrop_url, c = n ? V(n, 320) : "", p = e.community_rating ?? e.rating, u = typeof p == "number" && !isNaN(p) && p > 0 ? p.toFixed(1) : p ? String(p) : "", _ = e.runtime_minutes ? Se(e.runtime_minutes) : "", g = this._config.show_runtime !== !1 && _ ? _ : "", f = this._config.show_ratings !== !1 && u ? u : "", m = e.genres && e.genres.length > 0 ? e.genres.slice(0, 3) : [], y = this._config.show_genres !== !1 ? m : [], x = this._config.badge_style || this._config.media_type_badge_style || "poster", v = this._config.show_media_type_badge !== !1 && x !== "none", S = v && x === "inline", k = e.type === "Movie", j = e.type === "Episode";
     e.type;
-    const w = e.season, C = e.episode, $ = Number(w), R = Number(C), X = w != null && C != null && !isNaN($) && !isNaN(R) && $ >= 0 && R >= 0, F = j && X ? `S${String($).padStart(2, "0")}E${String(R).padStart(2, "0")}` : "";
+    const w = e.season, C = e.episode, $ = Number(w), L = Number(C), X = w != null && C != null && !isNaN($) && !isNaN(L) && $ >= 0 && L >= 0, F = j && X ? `S${String($).padStart(2, "0")}E${String(L).padStart(2, "0")}` : "";
     let N = "", P = "";
     j ? (N = e.name || e.series_name || "", P = this._config.show_subtitle !== !1 && (e.series_name || e.tagline) || "") : (N = e.name || "", P = this._config.show_subtitle !== !1 && e.tagline || "");
     const B = this._idleItems.findIndex((q) => k ? q.type === "Movie" : j ? q.type === "Episode" : q.type === "Series" || q.type !== "Movie" && q.type !== "Episode") === this._currentIdleIndex, I = this._config.idle_content_source === "latest_movie" || this._config.idle_content_source === "latest_episode" || this._config.idle_content_source === "latest_both" || this._config.idle_content_source === "recent" && B, ee = j && !!F, A = I && ee ? F : null, M = k ? "movie" : j ? "episode" : "series", H = I ? k ? l(i, "card.latest_movie_badge") || "LATEST MOVIE" : j ? l(i, "card.latest_episode_badge") || "LATEST EPISODE" : l(i, "card.latest_series_badge") || "LATEST SERIES" : k ? l(i, "movie") || "Movie" : ee ? F : l(i, "episode") || "Episode";
@@ -15338,7 +15566,7 @@ let T = class extends te {
     t.classList.toggle("compact-width", c);
     const p = this.shadowRoot?.querySelector(".title-row") || this.shadowRoot?.querySelector(".title"), u = this.shadowRoot?.querySelector(".info-middle") || this.shadowRoot?.querySelector(".info-top"), _ = this.shadowRoot?.querySelector(".info-bottom"), g = this.shadowRoot?.querySelector(".info-container");
     if (!_) return;
-    const f = _.getBoundingClientRect(), m = p ? p.getBoundingClientRect() : null, y = g ? g.getBoundingClientRect() : null, x = m ? m.bottom : y ? y.top + 32 : e.top + 32, v = f.top - x, S = f.bottom - (e.bottom - 2), k = S > 0 ? Math.max(0, v - S) : v, j = this._config?.entity ? this.hass?.states[this._config.entity] : null, w = j?.attributes, C = j ? this._extractItemId(j) : null, $ = C ? this._resolvedMetadata[C] : null, R = this._config?.show_subtitle !== !1, X = w?.series_title || w?.media_series_title || $?.series_name || "", F = !!(R && (w?.artist_name || w?.media_artist || X || $?.artist_name) || ""), N = this._config?.badge_style || this._config?.media_type_badge_style || "poster", B = this._config?.show_media_type_badge !== !1 && N !== "none" && N === "inline", I = this._config?.show_year !== !1 ? w?.release_year || w?.year || $?.year : "", ee = w?.runtime_minutes || $?.runtime_minutes || 0, A = ee > 0 ? Se(ee) : "", M = this._config?.show_runtime !== !1 && B && A ? A : "", H = w?.community_rating ?? $?.community_rating ?? $?.rating, q = Number(H), de = !isNaN(q) && q > 0 ? q.toFixed(1) : H ? String(H) : "", Te = this._config?.show_ratings !== !1 && B && de ? de : "", Be = w?.genres && w.genres.length > 0 ? w.genres : $?.genres || [], ce = this._config?.show_genres !== !1 && Be?.length ? Be.slice(0, 3) : [], rt = ce.length > 0, ye = B || !!I || !!M || !!Te, He = F ? o ? 20 : 22 : 0, Ie = o ? 26 : 29, nt = o ? 25 : 27, Nt = ye ? Ie : 0, pe = Math.max(
+    const f = _.getBoundingClientRect(), m = p ? p.getBoundingClientRect() : null, y = g ? g.getBoundingClientRect() : null, x = m ? m.bottom : y ? y.top + 32 : e.top + 32, v = f.top - x, S = f.bottom - (e.bottom - 2), k = S > 0 ? Math.max(0, v - S) : v, j = this._config?.entity ? this.hass?.states[this._config.entity] : null, w = j?.attributes, C = j ? this._extractItemId(j) : null, $ = C ? this._resolvedMetadata[C] : null, L = this._config?.show_subtitle !== !1, X = w?.series_title || w?.media_series_title || $?.series_name || "", F = !!(L && (w?.artist_name || w?.media_artist || X || $?.artist_name) || ""), N = this._config?.badge_style || this._config?.media_type_badge_style || "poster", B = this._config?.show_media_type_badge !== !1 && N !== "none" && N === "inline", I = this._config?.show_year !== !1 ? w?.release_year || w?.year || $?.year : "", ee = w?.runtime_minutes || $?.runtime_minutes || 0, A = ee > 0 ? Se(ee) : "", M = this._config?.show_runtime !== !1 && B && A ? A : "", H = w?.community_rating ?? $?.community_rating ?? $?.rating, q = Number(H), de = !isNaN(q) && q > 0 ? q.toFixed(1) : H ? String(H) : "", Te = this._config?.show_ratings !== !1 && B && de ? de : "", Be = w?.genres && w.genres.length > 0 ? w.genres : $?.genres || [], ce = this._config?.show_genres !== !1 && Be?.length ? Be.slice(0, 3) : [], rt = ce.length > 0, ye = B || !!I || !!M || !!Te, He = F ? o ? 20 : 22 : 0, Ie = o ? 26 : 29, nt = o ? 25 : 27, Nt = ye ? Ie : 0, pe = Math.max(
       120,
       y && y.width > 0 ? y.width : f.width > 0 ? f.width : e.width - 140
     );

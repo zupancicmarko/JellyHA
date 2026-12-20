@@ -185,6 +185,7 @@ export interface JellyHALibraryCardConfig extends LovelaceCardConfig {
     use_series_image?: boolean;
     show_search?: boolean;
     show_roulette?: boolean;
+    roulette_style?: 'button' | 'tile';
     sort_option?: 'date_added_asc' | 'date_added_desc' | 'title_asc' | 'title_desc' | 'year_asc' | 'year_desc' | 'last_played_asc' | 'last_played_desc';
     enable_custom_play_actions?: boolean;
     modal_play_actions?: PlayTarget[];
