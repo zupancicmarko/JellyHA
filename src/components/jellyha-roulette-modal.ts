@@ -898,35 +898,37 @@ export class JellyHARouletteModal extends LitElement {
       margin-top: 9px;
     }
     .spinning-text {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 16px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 800;
-      letter-spacing: 1.8px;
+      display: inline-block;
+      font-size: 1.5rem;
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: 5px;
       text-transform: uppercase;
-      color: #ffe082;
-      background: linear-gradient(
-        90deg,
-        rgba(245, 200, 92, 0.08) 0%,
-        rgba(245, 200, 92, 0.24) 50%,
-        rgba(245, 200, 92, 0.08) 100%
+      background-image: radial-gradient(
+        circle,
+        #fffbe6 0%,
+        #ffd54f 44%,
+        rgba(245, 200, 92, 0.15) 58%,
+        transparent 66%
       );
-      background-size: 200% 100%;
-      border: 1px solid rgba(245, 200, 92, 0.45);
-      box-shadow: 0 0 16px rgba(245, 200, 92, 0.2), inset 0 0 8px rgba(245, 200, 92, 0.1);
-      text-shadow: 0 0 10px rgba(245, 200, 92, 0.65);
-      animation: casinoShimmer 1.15s linear infinite, pulseText 0.65s ease-in-out infinite alternate;
+      background-size: 4.5px 4.5px;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 5px rgba(255, 213, 79, 0.75));
+      animation: bulbTextPulse 0.55s ease-in-out infinite alternate;
+      user-select: none;
     }
-    @keyframes casinoShimmer {
-      from { background-position: 200% 0; }
-      to { background-position: -200% 0; }
-    }
-    @keyframes pulseText {
-      from { opacity: 0.78; }
-      to { opacity: 1; }
+    @keyframes bulbTextPulse {
+      from {
+        opacity: 0.75;
+        filter: drop-shadow(0 0 3px rgba(255, 213, 79, 0.5));
+      }
+      to {
+        opacity: 1;
+        filter: drop-shadow(0 0 8px rgba(255, 232, 130, 0.95));
+      }
     }
     @keyframes revealUp {
       from { opacity: 0; transform: translateY(6px); }
@@ -1580,7 +1582,7 @@ export class JellyHARouletteModal extends LitElement {
                       ${this._spinning
                         ? html`
                             <div class="spinning-text">
-                              ✦ ${localize(this.lang, 'roulette.spinning') || 'Spinning…'} ✦
+                              ${(localize(this.lang, 'roulette.spinning') || 'Spinning').replace(/[.…]+$/, '')}
                             </div>
                           `
                         : item
