@@ -942,35 +942,27 @@ export class JellyHARouletteModal extends LitElement {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      padding: 5px 16px;
-      border-radius: 4px;
+      padding: 6px 22px;
       font-size: 0.68rem;
       font-weight: 800;
       letter-spacing: 1.5px;
       text-transform: uppercase;
-      background: linear-gradient(180deg, rgba(46, 36, 18, 0.92) 0%, rgba(28, 22, 12, 0.94) 100%);
-      border: 1px solid rgba(245, 200, 92, 0.72);
       color: #f5d27a;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45), inset 0 0 10px rgba(245, 200, 92, 0.12);
       margin-bottom: 10px;
       animation: revealUp 0.22s ease-out;
-      -webkit-mask-image:
-        radial-gradient(circle 5px at 0 50%, transparent 4.8px, #000 5.2px),
-        radial-gradient(circle 5px at 100% 50%, transparent 4.8px, #000 5.2px);
-      -webkit-mask-composite: destination-in;
-      mask-image:
-        radial-gradient(circle 5px at 0 50%, transparent 4.8px, #000 5.2px),
-        radial-gradient(circle 5px at 100% 50%, transparent 4.8px, #000 5.2px);
-      mask-composite: intersect;
+      filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.45));
     }
-    .jackpot-ribbon::before {
-      content: '';
+    .jackpot-ribbon .ticket-bg {
       position: absolute;
-      inset: 3px 6px;
-      border: 1px dashed rgba(245, 200, 92, 0.36);
-      border-radius: 2px;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       pointer-events: none;
+      z-index: 0;
+    }
+    .jackpot-ribbon .ticket-label {
+      position: relative;
+      z-index: 1;
     }
     .movie-title {
       font-size: 1.15rem;
@@ -1707,7 +1699,41 @@ export class JellyHARouletteModal extends LitElement {
                         : item
                           ? html`
                               <div class="jackpot-ribbon">
-                                ${localize(this.lang, 'roulette.pick_badge') || "Tonight's Pick"} · #${this._spinCount}
+                                <svg
+                                  class="ticket-bg"
+                                  viewBox="0 0 200 30"
+                                  preserveAspectRatio="none"
+                                  aria-hidden="true"
+                                >
+                                  <defs>
+                                    <linearGradient id="ticketFill" x1="0" y1="0" x2="0" y2="1">
+                                      <stop offset="0%" stop-color="rgba(46, 36, 18, 0.92)" />
+                                      <stop offset="100%" stop-color="rgba(26, 20, 11, 0.94)" />
+                                    </linearGradient>
+                                  </defs>
+                                  <path
+                                    d="M 4,1 H 196 A 3,3 0 0 1 199,4 V 9.5 A 5.5,5.5 0 0 0 199,20.5 V 26 A 3,3 0 0 1 196,29 H 4 A 3,3 0 0 1 1,26 V 20.5 A 5.5,5.5 0 0 0 1,9.5 V 4 A 3,3 0 0 1 4,1 Z"
+                                    fill="url(#ticketFill)"
+                                    stroke="rgba(245, 200, 92, 0.78)"
+                                    stroke-width="1.2"
+                                    vector-effect="non-scaling-stroke"
+                                  />
+                                  <rect
+                                    x="9"
+                                    y="4"
+                                    width="182"
+                                    height="22"
+                                    rx="2"
+                                    fill="none"
+                                    stroke="rgba(245, 200, 92, 0.36)"
+                                    stroke-width="1"
+                                    stroke-dasharray="3.5 3"
+                                    vector-effect="non-scaling-stroke"
+                                  />
+                                </svg>
+                                <span class="ticket-label">
+                                  ${localize(this.lang, 'roulette.pick_badge') || "Tonight's Pick"} · #${this._spinCount}
+                                </span>
                               </div>
                               <div class="movie-title" @click=${this._handleOpenDetails}>
                                 ${item.name}
