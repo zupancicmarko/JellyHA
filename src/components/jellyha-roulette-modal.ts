@@ -196,32 +196,10 @@ export class JellyHARouletteModal extends LitElement {
   private _rafId: number | null = null;
   private _chimeTimer: number | null = null;
   private _spinSeq = 0;
+  private _activeAnimSeq = 0;
   private _currentOffset = 0;
-  private _chaseIndex = 0;
   private _audioCtx: AudioContext | null = null;
   private _onDetails?: (item: MediaItem) => void;
-
-  private _flickPointersAndChase(): void {
-    const root = this.renderRoot;
-    if (!root) return;
-    // Physically flick the left/right gold wheel pointers on each tick
-    root.querySelectorAll('.pointer').forEach((el) => {
-      el.classList.remove('flick');
-      void (el as HTMLElement).offsetWidth;
-      el.classList.add('flick');
-    });
-    // Advance the lit marquee chase bulbs in lockstep with reel ticks
-    const bulbs = root.querySelectorAll('.bulb');
-    if (bulbs.length > 0) {
-      const idx = this._chaseIndex % bulbs.length;
-      const trail = (idx - 1 + bulbs.length) % bulbs.length;
-      bulbs.forEach((b, i) => {
-        b.classList.toggle('lit', i === idx);
-        b.classList.toggle('trail', i === trail);
-      });
-      this._chaseIndex++;
-    }
-  }
 
   private _applyStripTransform(offset: number): void {
     this._currentOffset = offset;
@@ -639,26 +617,22 @@ export class JellyHARouletteModal extends LitElement {
       width: 6px;
       height: 6px;
       border-radius: 50%;
-      background: rgba(245, 200, 92, 0.24);
-      transition: background 0.12s, box-shadow 0.12s, transform 0.12s;
+      background: rgba(245, 200, 92, 0.32);
+      transition: background 0.2s, box-shadow 0.2s;
     }
-    .bulb.trail {
-      background: rgba(245, 200, 92, 0.55);
-      box-shadow: 0 0 5px rgba(245, 200, 92, 0.5);
+    .casino-stage.spinning .bulb:nth-child(odd) {
+      animation: bulbChase 0.32s ease-in-out infinite alternate;
     }
-    .bulb.lit {
-      background: #fff3b0;
-      box-shadow: 0 0 10px #ffd54f, 0 0 4px #ffffff;
-      transform: scale(1.3);
+    .casino-stage.spinning .bulb:nth-child(even) {
+      animation: bulbChase 0.32s ease-in-out 0.16s infinite alternate;
     }
     .casino-stage.landed .bulb {
       background: #ffd54f;
       box-shadow: 0 0 8px #ffd54f;
-      animation: victoryFlash 0.34s ease-in-out 2;
     }
-    @keyframes victoryFlash {
-      0%, 100% { background: #ffd54f; box-shadow: 0 0 8px #ffd54f; transform: scale(1); }
-      50% { background: #ffffff; box-shadow: 0 0 14px #fff3b0; transform: scale(1.35); }
+    @keyframes bulbChase {
+      from { background: rgba(245, 200, 92, 0.22); box-shadow: none; }
+      to { background: #ffd54f; box-shadow: 0 0 8px #ffd54f; }
     }
 
     .reel-housing {
@@ -669,28 +643,12 @@ export class JellyHARouletteModal extends LitElement {
       gap: 10px;
     }
     .pointer {
-      color: rgba(245, 200, 92, 0.8);
-      font-size: 1.2rem;
+      color: rgba(245, 200, 92, 0.78);
+      font-size: 1.15rem;
       line-height: 1;
       user-select: none;
       text-shadow: 0 0 10px rgba(245, 200, 92, 0.45);
-      transition: transform 0.12s ease, color 0.15s ease;
-    }
-    .pointer.left.flick {
-      animation: flickLeft 0.13s cubic-bezier(0.22, 1.4, 0.36, 1);
-    }
-    .pointer.right.flick {
-      animation: flickRight 0.13s cubic-bezier(0.22, 1.4, 0.36, 1);
-    }
-    @keyframes flickLeft {
-      0% { transform: translateX(0) rotate(0deg); }
-      45% { transform: translateX(4px) rotate(-18deg); color: #fff3b0; }
-      100% { transform: translateX(0) rotate(0deg); }
-    }
-    @keyframes flickRight {
-      0% { transform: translateX(0) rotate(0deg); }
-      45% { transform: translateX(-4px) rotate(18deg); color: #fff3b0; }
-      100% { transform: translateX(0) rotate(0deg); }
+      transition: transform 0.25s ease, color 0.25s ease;
     }
     .casino-stage.landed .pointer {
       color: #ffd54f;
@@ -1034,6 +992,7 @@ export class JellyHARouletteModal extends LitElement {
     callbacks?: { onDetails?: (item: MediaItem) => void; onPlay?: (item: MediaItem) => void }
   ): void {
     this._spinSeq++;
+    this._activeAnimSeq++;
     this._stopAnim();
     this._allItems = items.filter((i) => i.type === 'Movie');
     this._onDetails = callbacks?.onDetails || callbacks?.onPlay;
@@ -1063,6 +1022,7 @@ export class JellyHARouletteModal extends LitElement {
 
   public close(): void {
     this._spinSeq++;
+    this._activeAnimSeq++;
     this._stopAnim();
     this._open = false;
     this._suspended = false;
@@ -1200,6 +1160,7 @@ export class JellyHARouletteModal extends LitElement {
     }
 
     // Now stop the old RAF loop and seamlessly launch the new strip from startSlot!
+    const animSeq = ++this._activeAnimSeq;
     this._stopAnim();
     const decoys = this._buildDecoys(deck, winner, startItemId, decoyCount);
     const slots: ReelSlot[] = [
@@ -1218,6 +1179,7 @@ export class JellyHARouletteModal extends LitElement {
     this._reelSlots = slots;
     this._currentOffset = 0;
     await this.updateComplete;
+    if (animSeq !== this._activeAnimSeq || !this._open) return;
     this._applyStripTransform(0);
 
     const stripEl = this.renderRoot?.querySelector('.reel-strip') as HTMLElement | null;
@@ -1230,7 +1192,7 @@ export class JellyHARouletteModal extends LitElement {
     let firedFinalHalfTick = false;
 
     const tickFrame = (now: number) => {
-      if (seq !== this._spinSeq || !this._open) return;
+      if (animSeq !== this._activeAnimSeq || !this._open) return;
 
       const elapsed = now - startTime;
       const t = Math.min(1, elapsed / durationMs);
@@ -1261,13 +1223,12 @@ export class JellyHARouletteModal extends LitElement {
         speedFxEl.style.opacity = speedFxOpacity.toFixed(2);
       }
 
-      // Fire a tick + pointer wobble + marquee bulb advance at each poster boundary crossing
+      // Fire a tick at each poster boundary crossing
       const currentSlot = Math.min(winnerIndex - 1, Math.floor(offset / REEL_ITEM_HEIGHT));
       if (currentSlot > lastSlotIndex) {
         lastSlotIndex = currentSlot;
         this._playTickSound(t);
         fireHaptic('selection', 10);
-        this._flickPointersAndChase();
       }
 
       // Extra suspense tick halfway through the final poster before overshoot & lock-in clunk
@@ -1275,13 +1236,14 @@ export class JellyHARouletteModal extends LitElement {
         firedFinalHalfTick = true;
         this._playTickSound(0.92);
         fireHaptic('selection', 12);
-        this._flickPointersAndChase();
       }
 
       if (t < 1) {
         this._rafId = window.requestAnimationFrame(tickFrame);
       } else {
         this._rafId = null;
+        // If a newer mid-spin tap is already preloading, don't prematurely finalize/chime
+        if (seq !== this._spinSeq) return;
         this._currentOffset = endOffset;
         if (stripEl) {
           stripEl.style.transform = `translate3d(0, -${endOffset}px, 0)`;
@@ -1314,7 +1276,7 @@ export class JellyHARouletteModal extends LitElement {
         fireHaptic('medium', 20);
         this._chimeTimer = window.setTimeout(() => {
           this._chimeTimer = null;
-          if (seq !== this._spinSeq || !this._open) return;
+          if (animSeq !== this._activeAnimSeq || seq !== this._spinSeq || !this._open) return;
           this._playJackpotSound();
           fireHaptic('success', [25, 35, 55]);
         }, 150);
@@ -1504,7 +1466,7 @@ export class JellyHARouletteModal extends LitElement {
                   `
                 : html`
                     <div class="reel-housing">
-                      <span class="pointer left">▸</span>
+                      <span class="pointer">▸</span>
                       <div class="reel-wrapper" @click=${this._handleReelClick}>
                         <div class="reel-viewport">
                           <div
@@ -1550,7 +1512,7 @@ export class JellyHARouletteModal extends LitElement {
                             `
                           : nothing}
                       </div>
-                      <span class="pointer right">◂</span>
+                      <span class="pointer">◂</span>
                     </div>
 
                     <div class="result-title-area">
