@@ -592,8 +592,8 @@ export class JellyHARouletteModal extends LitElement {
       flex-direction: column;
       align-items: center;
       justify-content: flex-start;
-      min-height: 406px;
-      padding: 14px 12px 12px;
+      min-height: 422px;
+      padding: 20px 12px 14px;
       margin-bottom: 14px;
       border-radius: 18px;
       background: radial-gradient(circle at 50% 45%, rgba(245, 200, 92, 0.08) 0%, rgba(10, 10, 14, 0.42) 75%);
@@ -612,7 +612,7 @@ export class JellyHARouletteModal extends LitElement {
     .marquee-lights {
       display: flex;
       gap: 10px;
-      margin-bottom: 10px;
+      margin-bottom: 18px;
     }
     .bulb {
       width: 6px;
@@ -661,7 +661,11 @@ export class JellyHARouletteModal extends LitElement {
       width: 180px;
       height: 270px;
       cursor: pointer;
+      transition: transform 0.1s ease;
       -webkit-tap-highlight-color: transparent;
+    }
+    .reel-wrapper:active {
+      transform: scale(0.96);
     }
     .reel-viewport {
       position: relative;
@@ -1116,9 +1120,26 @@ export class JellyHARouletteModal extends LitElement {
     // Casino anticipation spin: 4.5s to 6.5s with 24–36 slots drawn from a shuffled 10-movie deck
     const durationMs = 4500 + Math.random() * 2000;
     const decoyCount = Math.round(24 + ((durationMs - 4500) / 2000) * 12);
+
+    // When tapped mid-spin, reuse the ALREADY-decoded posters from the active reel as the decoy deck
+    // so the wheel accelerates IMMEDIATELY (0ms network wait!), while preloading the new winner
+    // and backdrop in the background (they have 4.5–6.5s to finish before the reel reaches them).
+    const existingMovies = wasSpinning
+      ? Array.from(
+          new Map(
+            this._reelSlots
+              .filter((s): s is { kind: 'movie'; item: MediaItem } => s.kind === 'movie')
+              .map((s) => [s.item.id, s.item])
+          ).values()
+        )
+      : [];
+    const instantMidSpin = wasSpinning && existingMovies.length >= 2;
+
     const nonWinners = pool.filter((i) => i.id !== winner.id);
     const shuffledNonWinners = [...nonWinners].sort(() => Math.random() - 0.5);
-    const deck = pool.length <= 3 ? pool : shuffledNonWinners.slice(0, Math.min(10, shuffledNonWinners.length));
+    const deck = instantMidSpin
+      ? existingMovies
+      : (pool.length <= 3 ? pool : shuffledNonWinners.slice(0, Math.min(10, shuffledNonWinners.length)));
 
     const trailerCandidates = deck.filter((i) => i.id !== winner.id);
     const trailerPick =
@@ -1133,25 +1154,31 @@ export class JellyHARouletteModal extends LitElement {
       this._haloColor = '';
     }
 
-    const allReelUrls = Array.from(
-      new Set(
-        [
-          ...(this._revealedItem ? [this._revealedItem] : []),
-          winner,
-          trailerPick,
-          ...deck,
-        ]
-          .map((d) => safeMediaUrl(d.poster_url))
-          .filter(Boolean)
-      )
-    );
+    if (instantMidSpin) {
+      // Fire-and-forget preload for the new winner & backdrop — zero wait before spinning!
+      void preloadImage(safeMediaUrl(winner.poster_url), 2500);
+      void preloadImage(safeMediaUrl(winner.backdrop_url), 2500);
+    } else {
+      const allReelUrls = Array.from(
+        new Set(
+          [
+            ...(this._revealedItem ? [this._revealedItem] : []),
+            winner,
+            trailerPick,
+            ...deck,
+          ]
+            .map((d) => safeMediaUrl(d.poster_url))
+            .filter(Boolean)
+        )
+      );
 
-    await Promise.all([
-      preloadImage(safeMediaUrl(winner.backdrop_url), 900),
-      ...allReelUrls.map((u) => preloadImage(u, 1200)),
-    ]);
+      await Promise.all([
+        preloadImage(safeMediaUrl(winner.backdrop_url), 900),
+        ...allReelUrls.map((u) => preloadImage(u, 1200)),
+      ]);
 
-    if (seq !== this._spinSeq || !this._open) return;
+      if (seq !== this._spinSeq || !this._open) return;
+    }
 
     // Capture the exact currently visible poster RIGHT NOW (after preload, zero freeze!)
     let startSlot: ReelSlot = { kind: 'mystery' };
