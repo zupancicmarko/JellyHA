@@ -592,7 +592,7 @@ export class JellyHARouletteModal extends LitElement {
       flex-direction: column;
       align-items: center;
       justify-content: flex-start;
-      min-height: 422px;
+      min-height: 432px;
       padding: 20px 12px 14px;
       margin-bottom: 14px;
       border-radius: 18px;
@@ -926,30 +926,51 @@ export class JellyHARouletteModal extends LitElement {
     }
 
     .result-title-area {
+      position: relative;
       margin-top: 14px;
       text-align: center;
-      height: 84px;
+      height: 94px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       width: 100%;
     }
+    /* Vintage Cinema Ticket Stub */
     .jackpot-ribbon {
+      position: relative;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 2px 10px;
-      border-radius: 999px;
+      justify-content: center;
+      gap: 6px;
+      padding: 5px 16px;
+      border-radius: 4px;
       font-size: 0.68rem;
-      font-weight: 700;
-      letter-spacing: 0.9px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
       text-transform: uppercase;
-      background: linear-gradient(90deg, rgba(245, 200, 92, 0.22), rgba(255, 235, 150, 0.32), rgba(245, 200, 92, 0.22));
-      border: 1px solid rgba(245, 200, 92, 0.55);
-      color: #ffe082;
-      margin-bottom: 5px;
+      background: linear-gradient(180deg, rgba(46, 36, 18, 0.92) 0%, rgba(28, 22, 12, 0.94) 100%);
+      border: 1px solid rgba(245, 200, 92, 0.72);
+      color: #f5d27a;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45), inset 0 0 10px rgba(245, 200, 92, 0.12);
+      margin-bottom: 10px;
       animation: revealUp 0.22s ease-out;
+      -webkit-mask-image:
+        radial-gradient(circle 5px at 0 50%, transparent 4.8px, #000 5.2px),
+        radial-gradient(circle 5px at 100% 50%, transparent 4.8px, #000 5.2px);
+      -webkit-mask-composite: destination-in;
+      mask-image:
+        radial-gradient(circle 5px at 0 50%, transparent 4.8px, #000 5.2px),
+        radial-gradient(circle 5px at 100% 50%, transparent 4.8px, #000 5.2px);
+      mask-composite: intersect;
+    }
+    .jackpot-ribbon::before {
+      content: '';
+      position: absolute;
+      inset: 3px 6px;
+      border: 1px dashed rgba(245, 200, 92, 0.36);
+      border-radius: 2px;
+      pointer-events: none;
     }
     .movie-title {
       font-size: 1.15rem;
@@ -964,7 +985,26 @@ export class JellyHARouletteModal extends LitElement {
     .movie-subtitle {
       font-size: 0.76rem;
       color: rgba(255, 255, 255, 0.68);
-      margin-top: 9px;
+      margin-top: 8px;
+    }
+    .movie-subtitle.ready-subtitle {
+      position: absolute;
+      bottom: 2px;
+      left: 0;
+      right: 0;
+      margin-top: 0;
+    }
+    .ready-text {
+      display: inline-block;
+      font-size: 1.15rem;
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: #ffe8a3;
+      text-shadow: 0 0 10px rgba(245, 200, 92, 0.45);
+      cursor: pointer;
+      user-select: none;
     }
     .spinning-text {
       display: inline-flex;
@@ -1661,7 +1701,7 @@ export class JellyHARouletteModal extends LitElement {
                         : item
                           ? html`
                               <div class="jackpot-ribbon">
-                                ★ ${localize(this.lang, 'roulette.pick_badge') || "Tonight's Pick"} · #${this._spinCount} ★
+                                ${localize(this.lang, 'roulette.pick_badge') || "Tonight's Pick"} · #${this._spinCount}
                               </div>
                               <div class="movie-title" @click=${this._handleOpenDetails}>
                                 ${item.name}
@@ -1671,10 +1711,10 @@ export class JellyHARouletteModal extends LitElement {
                               </div>
                             `
                           : html`
-                              <div class="movie-title" @click=${() => void this._spin()}>
+                              <div class="ready-text" @click=${() => void this._spin()}>
                                 ${localize(this.lang, 'roulette.ready_title') || 'Ready to Roll?'}
                               </div>
-                              <div class="movie-subtitle">
+                              <div class="movie-subtitle ready-subtitle">
                                 ${this._poolSize} ${localize(this.lang, 'roulette.matching_movies') || 'matching movies'}
                               </div>
                             `}
