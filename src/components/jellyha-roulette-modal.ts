@@ -1006,15 +1006,19 @@ export class JellyHARouletteModal extends LitElement {
       : { kind: 'mystery' };
     const startItemId = this._revealedItem ? this._revealedItem.id : null;
 
-    // Variable casino spin: 2.2s to 4.8s with 14–26 decoy posters
-    const durationMs = 2200 + Math.random() * 2600;
-    const decoyCount = Math.round(13 + ((durationMs - 2200) / 2600) * 12);
+    // Casino anticipation spin: 4.5s to 6.5s with 24–36 posters for fast rush + tense slowdown
+    const durationMs = 4500 + Math.random() * 2000;
+    const decoyCount = Math.round(24 + ((durationMs - 4500) / 2000) * 12);
     const decoys = this._buildDecoys(pool, winner, startItemId, decoyCount);
+    // Append 1 continuous trailer poster below winner so the 10px overshoot never reveals an empty gap
+    const trailerPick = pool.find((i) => i.id !== winner.id) || winner;
     const slots: ReelSlot[] = [
       startSlot,
       ...decoys.map((item): ReelSlot => ({ kind: 'movie', item })),
       { kind: 'movie', item: winner },
+      { kind: 'movie', item: trailerPick },
     ];
+    const winnerIndex = slots.length - 2;
 
     // Keep current poster/mystery visible at offset 0 with ZERO jump while preloading!
     fireHaptic('medium', 16);
@@ -1027,11 +1031,12 @@ export class JellyHARouletteModal extends LitElement {
 
     const uniqueDecoyUrls = Array.from(
       new Set(decoys.map((d) => safeMediaUrl(d.poster_url)).filter(Boolean))
-    ).slice(0, 8);
+    ).slice(0, 12);
 
     await Promise.all([
       preloadImage(safeMediaUrl(winner.poster_url), 750),
       preloadImage(safeMediaUrl(winner.backdrop_url), 550),
+      preloadImage(safeMediaUrl(trailerPick.poster_url), 350),
       ...uniqueDecoyUrls.map((u) => preloadImage(u, 300)),
     ]);
 
@@ -1042,8 +1047,10 @@ export class JellyHARouletteModal extends LitElement {
     await this.updateComplete;
 
     const stripEl = this.renderRoot?.querySelector('.reel-strip') as HTMLElement | null;
-    const totalDistance = (slots.length - 1) * REEL_ITEM_HEIGHT;
-    const penultimateHalfwayOffset = (slots.length - 1.5) * REEL_ITEM_HEIGHT;
+    const totalDistance = winnerIndex * REEL_ITEM_HEIGHT;
+    const overshootPx = 10;
+    const mainPhaseRatio = 0.94; // 94% fast-rush + steep slowdown, final 6% physical overshoot snap-back
+    const penultimateHalfwayOffset = (winnerIndex - 0.5) * REEL_ITEM_HEIGHT;
     const startTime = performance.now();
     let lastSlotIndex = 0;
     let firedFinalHalfTick = false;
@@ -1054,23 +1061,34 @@ export class JellyHARouletteModal extends LitElement {
       const elapsed = now - startTime;
       const t = Math.min(1, elapsed / durationMs);
 
-      const eased = 1 - Math.pow(1 - t, 3.8);
-      const offset = eased * totalDistance;
+      let offset: number;
+      if (t <= mainPhaseRatio) {
+        const u = t / mainPhaseRatio;
+        // Steep power-4.4 ease-out: blazing initial rush, dramatic nail-biting slowdown on last 3 posters
+        const eased = 1 - Math.pow(1 - u, 4.4);
+        offset = eased * (totalDistance + overshootPx);
+      } else {
+        // Subtle weighted snap-back from +10px overshoot into exact center lock
+        const s = (t - mainPhaseRatio) / (1 - mainPhaseRatio);
+        const settle = 0.5 - 0.5 * Math.cos(Math.PI * s);
+        offset = totalDistance + overshootPx * (1 - settle);
+      }
+
       this._currentOffset = offset;
       if (stripEl) {
         stripEl.style.transform = `translate3d(0, -${offset.toFixed(2)}px, 0)`;
       }
 
       // Fire a tick at each poster boundary crossing while spinning
-      const currentSlot = Math.floor(offset / REEL_ITEM_HEIGHT);
-      if (currentSlot > lastSlotIndex && currentSlot < slots.length - 1) {
+      const currentSlot = Math.min(winnerIndex - 1, Math.floor(offset / REEL_ITEM_HEIGHT));
+      if (currentSlot > lastSlotIndex) {
         lastSlotIndex = currentSlot;
         this._playTickSound(t);
         fireHaptic('selection', 10);
       }
 
-      // Extra suspense tick halfway through the final poster before the lock-in clunk
-      if (!firedFinalHalfTick && offset >= penultimateHalfwayOffset && t < 0.98) {
+      // Extra suspense tick halfway through the final poster before the overshoot & lock-in clunk
+      if (!firedFinalHalfTick && offset >= penultimateHalfwayOffset && t < mainPhaseRatio) {
         firedFinalHalfTick = true;
         this._playTickSound(0.92);
         fireHaptic('selection', 12);
@@ -1089,7 +1107,7 @@ export class JellyHARouletteModal extends LitElement {
         this._revealedItem = winner;
         this._justLanded = true;
 
-        // Always play a crisp final mechanical lock-in beat right as the winning poster stops,
+        // Crisp final mechanical lock-in beat right as the poster snaps back into center,
         // followed 150ms later by the celebratory jackpot chime!
         this._playLockSound();
         fireHaptic('medium', 20);
