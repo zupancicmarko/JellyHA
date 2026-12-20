@@ -774,29 +774,46 @@ export class JellyHARouletteModal extends LitElement {
     .speed-fx::before {
       content: '';
       position: absolute;
-      inset: -100% 0 0 0;
-      background-image: repeating-linear-gradient(
-        90deg,
-        transparent 0px,
-        transparent 16px,
-        rgba(255, 255, 255, 0.07) 17px,
-        transparent 19px,
-        transparent 44px,
-        rgba(245, 200, 92, 0.08) 45px,
-        transparent 47px
-      ),
-      repeating-linear-gradient(
+      inset: -140px 0 0 0;
+      background-image:
+        repeating-linear-gradient(
+          90deg,
+          transparent 0px,
+          transparent 14px,
+          rgba(255, 255, 255, 0.16) 15px,
+          transparent 17px,
+          transparent 37px,
+          rgba(245, 200, 92, 0.14) 38px,
+          transparent 40px,
+          transparent 66px,
+          rgba(255, 255, 255, 0.11) 67px,
+          transparent 69px,
+          transparent 92px
+        );
+      -webkit-mask-image: repeating-linear-gradient(
         180deg,
-        rgba(255, 255, 255, 0.08) 0px,
-        transparent 24px,
-        transparent 72px
+        transparent 0px,
+        transparent 22px,
+        rgba(0, 0, 0, 0.9) 55px,
+        rgba(0, 0, 0, 0.9) 95px,
+        transparent 125px,
+        transparent 140px
       );
-      animation: speedStreaks 0.18s linear infinite;
+      mask-image: repeating-linear-gradient(
+        180deg,
+        transparent 0px,
+        transparent 22px,
+        rgba(0, 0, 0, 0.9) 55px,
+        rgba(0, 0, 0, 0.9) 95px,
+        transparent 125px,
+        transparent 140px
+      );
+      animation: speedStreaks 0.16s linear infinite;
       will-change: transform;
     }
     @keyframes speedStreaks {
       from { transform: translate3d(0, 0, 0); }
-      to { transform: translate3d(0, 72px, 0); }
+      to { transform: translate3d(0, 140px, 0); }
     }
     .casino-stage.landed .sheen {
       animation: sheenSweep 0.65s ease-out forwards;
