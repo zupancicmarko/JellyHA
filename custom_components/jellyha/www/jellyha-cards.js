@@ -4640,6 +4640,83 @@ const ki = je`
     box-sizing: border-box;
   }
 
+  .card-spotlight {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+    border-radius: inherit;
+  }
+
+  .card-spotlight::before,
+  .card-spotlight::after {
+    content: '';
+    position: absolute;
+    bottom: -35%;
+    width: 140%;
+    height: 155%;
+    pointer-events: none;
+    will-change: transform, opacity;
+    filter: blur(22px);
+  }
+
+  .card-spotlight::before {
+    left: -38%;
+    transform-origin: 30% 100%;
+    background: conic-gradient(
+      from -16deg at 30% 100%,
+      transparent 0deg,
+      rgba(255, 215, 90, 0.13) 16deg,
+      rgba(255, 232, 140, 0.07) 24deg,
+      transparent 38deg
+    );
+    animation: cardSpotlightLeft 12s ease-in-out infinite alternate;
+  }
+
+  .card-spotlight::after {
+    right: -38%;
+    transform-origin: 70% 100%;
+    background: conic-gradient(
+      from -22deg at 70% 100%,
+      transparent 0deg,
+      rgba(245, 195, 75, 0.11) 15deg,
+      rgba(255, 224, 120, 0.06) 24deg,
+      transparent 38deg
+    );
+    animation: cardSpotlightRight 14s ease-in-out infinite alternate;
+  }
+
+  @keyframes cardSpotlightLeft {
+    0% {
+      transform: rotate(-14deg);
+      opacity: 0.72;
+    }
+    50% {
+      transform: rotate(10deg);
+      opacity: 1;
+    }
+    100% {
+      transform: rotate(22deg);
+      opacity: 0.78;
+    }
+  }
+
+  @keyframes cardSpotlightRight {
+    0% {
+      transform: rotate(14deg);
+      opacity: 0.78;
+    }
+    50% {
+      transform: rotate(-10deg);
+      opacity: 1;
+    }
+    100% {
+      transform: rotate(-22deg);
+      opacity: 0.72;
+    }
+  }
+
   .card-inner {
     border-radius: inherit; /* Inherit from ha-card to match theme */
     overflow: hidden;
@@ -9880,6 +9957,14 @@ let at = class extends te {
               <span>${l(a, "editor.show_roulette") || "Show Movie Roulette Button"}</span>
             </div>
 
+            <div class="checkbox-row">
+              <ha-switch
+                .checked=${this._config.show_spotlight !== !1}
+                @change=${this._showSpotlightChanged}
+              ></ha-switch>
+              <span>${l(a, "editor.show_spotlight") || "Show Spotlight Effect"}</span>
+            </div>
+
             ${this._config.layout === "list" || this._config.layout === "featured" ? d`
                 <div class="checkbox-row" style="margin-bottom: 4px;">
                   <ha-switch
@@ -10314,6 +10399,10 @@ let at = class extends te {
   _showDescriptionOnHoverChanged(e) {
     const t = e.target;
     this._updateConfig("show_description_on_hover", t.checked);
+  }
+  _showSpotlightChanged(e) {
+    const t = e.target;
+    this._updateConfig("show_spotlight", t.checked);
   }
   _showCardBackdropChanged(e) {
     const t = e.target;
@@ -11236,6 +11325,7 @@ const ai = {
   show_roulette: !1,
   show_card_backdrop: !0,
   featured_queue_backdrop: !0,
+  show_spotlight: !0,
   filter_favorites: !1,
   status_filter: "all",
   filter_newly_added: !1,
@@ -11690,6 +11780,7 @@ let D = class extends te {
     const t = this._filterItems(this._items || []);
     return d`
       <ha-card>
+        ${this._config.show_spotlight !== !1 ? d`<div class="card-spotlight" aria-hidden="true"></div>` : h}
         <div class="card-inner">
             ${this._config.title || this._config.show_roulette && this._config.media_type !== "series" && this._config.media_type !== "next_up" ? d`
                   <div class="card-header">

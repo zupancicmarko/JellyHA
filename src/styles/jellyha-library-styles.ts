@@ -38,6 +38,83 @@ export const cardStyles = css`
     box-sizing: border-box;
   }
 
+  .card-spotlight {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+    border-radius: inherit;
+  }
+
+  .card-spotlight::before,
+  .card-spotlight::after {
+    content: '';
+    position: absolute;
+    bottom: -35%;
+    width: 140%;
+    height: 155%;
+    pointer-events: none;
+    will-change: transform, opacity;
+    filter: blur(22px);
+  }
+
+  .card-spotlight::before {
+    left: -38%;
+    transform-origin: 30% 100%;
+    background: conic-gradient(
+      from -16deg at 30% 100%,
+      transparent 0deg,
+      rgba(255, 215, 90, 0.13) 16deg,
+      rgba(255, 232, 140, 0.07) 24deg,
+      transparent 38deg
+    );
+    animation: cardSpotlightLeft 12s ease-in-out infinite alternate;
+  }
+
+  .card-spotlight::after {
+    right: -38%;
+    transform-origin: 70% 100%;
+    background: conic-gradient(
+      from -22deg at 70% 100%,
+      transparent 0deg,
+      rgba(245, 195, 75, 0.11) 15deg,
+      rgba(255, 224, 120, 0.06) 24deg,
+      transparent 38deg
+    );
+    animation: cardSpotlightRight 14s ease-in-out infinite alternate;
+  }
+
+  @keyframes cardSpotlightLeft {
+    0% {
+      transform: rotate(-14deg);
+      opacity: 0.72;
+    }
+    50% {
+      transform: rotate(10deg);
+      opacity: 1;
+    }
+    100% {
+      transform: rotate(22deg);
+      opacity: 0.78;
+    }
+  }
+
+  @keyframes cardSpotlightRight {
+    0% {
+      transform: rotate(14deg);
+      opacity: 0.78;
+    }
+    50% {
+      transform: rotate(-10deg);
+      opacity: 1;
+    }
+    100% {
+      transform: rotate(-22deg);
+      opacity: 0.72;
+    }
+  }
+
   .card-inner {
     border-radius: inherit; /* Inherit from ha-card to match theme */
     overflow: hidden;

@@ -683,6 +683,14 @@ export class JellyHALibraryEditor extends LitElement {
               <span>${localize(lang, 'editor.show_roulette') || 'Show Movie Roulette Button'}</span>
             </div>
 
+            <div class="checkbox-row">
+              <ha-switch
+                .checked=${this._config.show_spotlight !== false}
+                @change=${this._showSpotlightChanged}
+              ></ha-switch>
+              <span>${localize(lang, 'editor.show_spotlight') || 'Show Spotlight Effect'}</span>
+            </div>
+
             ${(this._config.layout === 'list' || this._config.layout === 'featured')
             ? html`
                 <div class="checkbox-row" style="margin-bottom: 4px;">
@@ -1295,6 +1303,11 @@ export class JellyHALibraryEditor extends LitElement {
     this._updateConfig('show_description_on_hover', target.checked);
   }
 
+
+  private _showSpotlightChanged(e: Event): void {
+    const target = e.target as HTMLInputElement;
+    this._updateConfig('show_spotlight', target.checked);
+  }
 
   private _showCardBackdropChanged(e: Event): void {
     const target = e.target as HTMLInputElement;

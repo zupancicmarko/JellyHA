@@ -150,6 +150,7 @@ export interface JellyHALibraryCardConfig extends LovelaceCardConfig {
     metadata_position?: 'above' | 'below';
     show_card_backdrop?: boolean;
     featured_queue_backdrop?: boolean;
+    show_spotlight?: boolean;
     rating_source?: 'auto' | 'imdb' | 'tmdb';
     new_badge_days?: number;
     horizontal_alignment?: 'left' | 'center';

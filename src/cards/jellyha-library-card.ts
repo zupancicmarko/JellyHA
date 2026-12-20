@@ -85,6 +85,7 @@ const DEFAULT_CONFIG: Partial<JellyHALibraryCardConfig> = {
   show_roulette: false,
   show_card_backdrop: true,
   featured_queue_backdrop: true,
+  show_spotlight: true,
   filter_favorites: false,
   status_filter: 'all',
   filter_newly_added: false,
@@ -1077,6 +1078,9 @@ export class JellyHALibraryCard extends LitElement {
 
     return html`
       <ha-card>
+        ${this._config.show_spotlight !== false
+          ? html`<div class="card-spotlight" aria-hidden="true"></div>`
+          : nothing}
         <div class="card-inner">
             ${this._config.title || (this._config.show_roulette && this._config.media_type !== 'series' && this._config.media_type !== 'next_up')
         ? html`
