@@ -596,7 +596,12 @@ export class JellyHARouletteModal extends LitElement {
       padding: 20px 12px 14px;
       margin-bottom: 14px;
       border-radius: 18px;
-      background: radial-gradient(circle at 50% 45%, rgba(245, 200, 92, 0.08) 0%, rgba(10, 10, 14, 0.42) 75%);
+      background:
+        radial-gradient(circle at 18% 24%, rgba(255, 213, 79, 0.11) 0%, transparent 24%),
+        radial-gradient(circle at 84% 28%, rgba(245, 190, 75, 0.1) 0%, transparent 26%),
+        radial-gradient(circle at 14% 76%, rgba(255, 200, 80, 0.09) 0%, transparent 28%),
+        radial-gradient(circle at 86% 74%, rgba(245, 185, 65, 0.11) 0%, transparent 25%),
+        radial-gradient(circle at 50% 48%, rgba(245, 200, 92, 0.11) 0%, rgba(18, 16, 14, 0.44) 76%);
       border: 1px solid rgba(212, 175, 55, 0.24);
       box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.5);
       transition: border-color 0.35s ease, box-shadow 0.35s ease;
@@ -898,36 +903,33 @@ export class JellyHARouletteModal extends LitElement {
       margin-top: 9px;
     }
     .spinning-text {
-      display: inline-block;
-      font-size: 1.5rem;
-      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 1.15rem;
+      font-weight: 800;
       line-height: 1.1;
-      letter-spacing: 5px;
       text-transform: uppercase;
-      background-image: radial-gradient(
-        circle,
-        #fffbe6 0%,
-        #ffd54f 44%,
-        rgba(245, 200, 92, 0.15) 58%,
-        transparent 66%
-      );
-      background-size: 4.5px 4.5px;
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 0 5px rgba(255, 213, 79, 0.75));
-      animation: bulbTextPulse 0.55s ease-in-out infinite alternate;
       user-select: none;
     }
-    @keyframes bulbTextPulse {
-      from {
-        opacity: 0.75;
-        filter: drop-shadow(0 0 3px rgba(255, 213, 79, 0.5));
+    .spin-char {
+      display: inline-block;
+      color: rgba(255, 213, 79, 0.55);
+      text-shadow: 0 0 6px rgba(245, 200, 92, 0.35);
+      animation: neonChase 0.9s ease-in-out infinite;
+    }
+    @keyframes neonChase {
+      0%, 100% {
+        color: rgba(255, 213, 79, 0.55);
+        text-shadow: 0 0 6px rgba(245, 200, 92, 0.35);
       }
-      to {
-        opacity: 1;
-        filter: drop-shadow(0 0 8px rgba(255, 232, 130, 0.95));
+      35% {
+        color: #fffbe6;
+        text-shadow:
+          0 0 8px #ffd54f,
+          0 0 18px rgba(255, 213, 79, 0.85),
+          0 0 28px rgba(245, 185, 65, 0.45);
       }
     }
     @keyframes revealUp {
@@ -1582,7 +1584,17 @@ export class JellyHARouletteModal extends LitElement {
                       ${this._spinning
                         ? html`
                             <div class="spinning-text">
-                              ${(localize(this.lang, 'roulette.spinning') || 'Spinning').replace(/[.…]+$/, '')}
+                              ${Array.from(
+                                (localize(this.lang, 'roulette.spinning') || 'Spinning').replace(/[.…]+$/, '')
+                              ).map(
+                                (ch, i) => html`
+                                  <span
+                                    class="spin-char"
+                                    style="animation-delay: ${(i * 0.08).toFixed(2)}s"
+                                    >${ch === ' ' ? '\u00A0' : ch}</span
+                                  >
+                                `
+                              )}
                             </div>
                           `
                         : item
