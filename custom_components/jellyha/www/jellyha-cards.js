@@ -2290,8 +2290,8 @@ let H = class extends te {
       if (ee <= M) {
         const z = ee / M, se = 1 - Math.pow(1 - z, 2.7), oe = z < 0.1 ? z / 0.1 * (z / 0.1) * (3 - 2 * (z / 0.1)) : 1;
         j = se * (0.35 + 0.65 * oe) * (P + C);
-        const re = Math.sin(Math.min(1, z / 0.12) * Math.PI * 0.5) * Math.pow(1 - z, 1.6);
-        U = Math.max(0, Math.min(1, re * 1.15));
+        const re = Math.sin(Math.min(1, z / 0.12) * Math.PI * 0.5) * Math.pow(1 - z, 1.5);
+        U = Math.max(0, Math.min(1, re * 1.45));
       } else {
         const z = (ee - M) / (1 - M), se = 0.5 - 0.5 * Math.cos(Math.PI * z);
         j = P + C * (1 - se), U = 0;
@@ -3091,67 +3091,113 @@ H.styles = Ie`
       pointer-events: none;
       z-index: 3;
     }
-    /* GPU-composited high-speed reel streaks & cylindrical drum vignette */
+    /* GPU-composited high-speed vertical motion-blur streaks & cylindrical drum vignette */
     .speed-fx {
       position: absolute;
       inset: 0;
       pointer-events: none;
       opacity: 0;
-      transition: opacity 0.25s ease;
+      transition: opacity 0.2s ease;
       z-index: 2;
+      overflow: hidden;
       background:
         linear-gradient(
           180deg,
-          rgba(0, 0, 0, 0.65) 0%,
-          rgba(0, 0, 0, 0.08) 22%,
-          rgba(255, 248, 220, 0.06) 50%,
-          rgba(0, 0, 0, 0.08) 78%,
-          rgba(0, 0, 0, 0.65) 100%
+          rgba(0, 0, 0, 0.7) 0%,
+          rgba(0, 0, 0, 0.14) 20%,
+          rgba(255, 248, 220, 0.08) 50%,
+          rgba(0, 0, 0, 0.14) 80%,
+          rgba(0, 0, 0, 0.7) 100%
         );
     }
-    .speed-fx::before {
+    .speed-fx::before,
+    .speed-fx::after {
       content: '';
       position: absolute;
-      inset: -140px 0 0 0;
+      inset: -180px 0 0 0;
+      will-change: transform;
+      mix-blend-mode: screen;
+    }
+    .speed-fx::before {
       background-image:
         repeating-linear-gradient(
           90deg,
           transparent 0px,
-          transparent 14px,
-          rgba(255, 255, 255, 0.16) 15px,
-          transparent 17px,
-          transparent 37px,
-          rgba(245, 200, 92, 0.14) 38px,
-          transparent 40px,
-          transparent 66px,
-          rgba(255, 255, 255, 0.11) 67px,
-          transparent 69px,
-          transparent 92px
+          transparent 8px,
+          rgba(255, 255, 255, 0.26) 9px,
+          rgba(255, 255, 255, 0.26) 11px,
+          transparent 12px,
+          transparent 23px,
+          rgba(255, 224, 130, 0.24) 24px,
+          rgba(255, 224, 130, 0.24) 26px,
+          transparent 27px,
+          transparent 41px,
+          rgba(255, 255, 255, 0.2) 42px,
+          transparent 44px,
+          transparent 58px,
+          rgba(245, 200, 92, 0.22) 59px,
+          rgba(245, 200, 92, 0.22) 61px,
+          transparent 62px,
+          transparent 76px
         );
       -webkit-mask-image: repeating-linear-gradient(
         180deg,
         transparent 0px,
-        transparent 22px,
-        rgba(0, 0, 0, 0.9) 55px,
-        rgba(0, 0, 0, 0.9) 95px,
-        transparent 125px,
-        transparent 140px
+        transparent 18px,
+        rgba(0, 0, 0, 0.95) 55px,
+        rgba(0, 0, 0, 0.95) 125px,
+        transparent 165px,
+        transparent 180px
       );
       mask-image: repeating-linear-gradient(
         180deg,
         transparent 0px,
-        transparent 22px,
-        rgba(0, 0, 0, 0.9) 55px,
-        rgba(0, 0, 0, 0.9) 95px,
-        transparent 125px,
-        transparent 140px
+        transparent 18px,
+        rgba(0, 0, 0, 0.95) 55px,
+        rgba(0, 0, 0, 0.95) 125px,
+        transparent 165px,
+        transparent 180px
       );
-      animation: speedStreaks 0.16s linear infinite;
-      will-change: transform;
+      filter: blur(0.9px);
+      animation: speedStreaksFast 0.13s linear infinite;
     }
-    @keyframes speedStreaks {
+    .speed-fx::after {
+      background-image:
+        repeating-linear-gradient(
+          90deg,
+          transparent 0px,
+          transparent 15px,
+          rgba(255, 255, 255, 0.2) 16px,
+          rgba(255, 255, 255, 0.2) 20px,
+          transparent 21px,
+          transparent 46px,
+          rgba(255, 213, 79, 0.2) 47px,
+          rgba(255, 213, 79, 0.2) 50px,
+          transparent 51px,
+          transparent 84px
+        );
+      -webkit-mask-image: repeating-linear-gradient(
+        180deg,
+        transparent 0px,
+        rgba(0, 0, 0, 0.85) 35px,
+        rgba(0, 0, 0, 0.85) 105px,
+        transparent 150px,
+        transparent 180px
+      );
+      mask-image: repeating-linear-gradient(
+        180deg,
+        transparent 0px,
+        rgba(0, 0, 0, 0.85) 35px,
+        rgba(0, 0, 0, 0.85) 105px,
+        transparent 150px,
+        transparent 180px
+      );
+      filter: blur(1.8px);
+      animation: speedStreaksFast 0.095s linear infinite;
+    }
+    @keyframes speedStreaksFast {
       from { transform: translate3d(0, 0, 0); }
-      to { transform: translate3d(0, 140px, 0); }
+      to { transform: translate3d(0, 180px, 0); }
     }
     .casino-stage.landed .sheen {
       animation: sheenSweep 0.65s ease-out forwards;
