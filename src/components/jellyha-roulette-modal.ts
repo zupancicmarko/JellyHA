@@ -603,36 +603,72 @@ export class JellyHARouletteModal extends LitElement {
       transition: border-color 0.35s ease, box-shadow 0.35s ease;
       box-sizing: border-box;
     }
-    .casino-stage::before {
+    .casino-stage::before,
+    .casino-stage::after {
       content: '';
       position: absolute;
-      inset: -30px;
+      bottom: -35%;
+      width: 140%;
+      height: 155%;
       pointer-events: none;
       z-index: 0;
-      background:
-        radial-gradient(circle at 18% 24%, rgba(255, 213, 79, 0.11) 0%, transparent 24%),
-        radial-gradient(circle at 84% 28%, rgba(245, 190, 75, 0.1) 0%, transparent 26%),
-        radial-gradient(circle at 14% 76%, rgba(255, 200, 80, 0.09) 0%, transparent 28%),
-        radial-gradient(circle at 86% 74%, rgba(245, 185, 65, 0.11) 0%, transparent 25%);
-      animation: bokehDrift 14s ease-in-out infinite alternate;
       will-change: transform, opacity;
+      filter: blur(18px);
+    }
+    .casino-stage::before {
+      left: -38%;
+      transform-origin: 30% 100%;
+      background: conic-gradient(
+        from -16deg at 30% 100%,
+        transparent 0deg,
+        rgba(255, 215, 90, 0.14) 16deg,
+        rgba(255, 232, 140, 0.08) 24deg,
+        transparent 38deg
+      );
+      animation: spotlightLeft 11s ease-in-out infinite alternate;
+    }
+    .casino-stage::after {
+      right: -38%;
+      transform-origin: 70% 100%;
+      background: conic-gradient(
+        from -22deg at 70% 100%,
+        transparent 0deg,
+        rgba(245, 195, 75, 0.12) 15deg,
+        rgba(255, 224, 120, 0.07) 24deg,
+        transparent 38deg
+      );
+      animation: spotlightRight 13s ease-in-out infinite alternate;
     }
     .casino-stage > * {
       position: relative;
       z-index: 1;
     }
-    @keyframes bokehDrift {
+    @keyframes spotlightLeft {
       0% {
-        transform: translate3d(-10px, -8px, 0) scale(1);
-        opacity: 0.78;
+        transform: rotate(-14deg);
+        opacity: 0.72;
       }
       50% {
-        transform: translate3d(8px, 6px, 0) scale(1.06);
+        transform: rotate(10deg);
         opacity: 1;
       }
       100% {
-        transform: translate3d(12px, -6px, 0) scale(0.98);
-        opacity: 0.82;
+        transform: rotate(22deg);
+        opacity: 0.78;
+      }
+    }
+    @keyframes spotlightRight {
+      0% {
+        transform: rotate(14deg);
+        opacity: 0.78;
+      }
+      50% {
+        transform: rotate(-10deg);
+        opacity: 1;
+      }
+      100% {
+        transform: rotate(-22deg);
+        opacity: 0.72;
       }
     }
     .casino-stage.landed {
