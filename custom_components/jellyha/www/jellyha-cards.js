@@ -4818,19 +4818,16 @@ const ki = je`
   .roulette-poster-tile {
     display: flex;
     flex-direction: column;
+    width: 140px;
+    justify-self: center;
     cursor: pointer;
     user-select: none;
-    min-width: 0;
     flex-shrink: 0;
-  }
-
-  .carousel .roulette-poster-tile {
-    width: var(--jf-item-width, 140px);
   }
 
   .roulette-tile-poster {
     position: relative;
-    width: 100%;
+    width: 140px;
     aspect-ratio: 2 / 3;
     border-radius: var(--jf-poster-radius, 12px);
     overflow: hidden;
@@ -4838,77 +4835,92 @@ const ki = je`
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 6px;
     background:
-      radial-gradient(circle at 50% 42%, rgba(245, 200, 92, 0.22) 0%, rgba(22, 18, 26, 0.96) 74%);
-    border: 1px solid rgba(245, 200, 92, 0.45);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35), inset 0 0 18px rgba(245, 200, 92, 0.08);
+      conic-gradient(
+        from 162deg at 50% -10%,
+        transparent 0deg,
+        rgba(255, 224, 130, 0.2) 18deg,
+        transparent 36deg
+      ),
+      radial-gradient(circle at 50% 46%, rgba(245, 200, 92, 0.22) 0%, rgba(26, 20, 32, 0.96) 66%, #111016 100%);
+    border: 1px solid rgba(245, 200, 92, 0.42);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), inset 0 0 24px rgba(245, 200, 92, 0.08);
     transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     box-sizing: border-box;
-  }
-
-  .roulette-tile-poster::before {
-    content: '';
-    position: absolute;
-    inset: 8px;
-    border-radius: calc(var(--jf-poster-radius, 12px) - 4px);
-    border: 1px dashed rgba(245, 200, 92, 0.34);
-    pointer-events: none;
   }
 
   .roulette-poster-tile:hover .roulette-tile-poster {
     transform: translateY(-2px);
     border-color: rgba(245, 200, 92, 0.85);
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45), 0 0 18px rgba(245, 200, 92, 0.28);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55), 0 0 20px rgba(245, 200, 92, 0.28);
   }
 
   .roulette-tile-badge {
     position: absolute;
-    top: 10px;
-    left: 10px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 26px;
-    height: 26px;
-    border-radius: 8px;
-    background: rgba(245, 200, 92, 0.16);
-    border: 1px solid rgba(245, 200, 92, 0.42);
-    color: #f5d27a;
-  }
-
-  .roulette-tile-badge ha-icon {
-    --mdc-icon-size: 15px;
+    top: 8px;
+    left: 8px;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: linear-gradient(135deg, #d4a024 0%, #f5c85c 100%);
+    color: #1a1408;
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    line-height: 1.3;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
   }
 
   .roulette-tile-mark {
-    font-size: 3.4rem;
+    font-size: 4.4rem;
     font-weight: 800;
     line-height: 1;
-    background: linear-gradient(180deg, #fff5cc 0%, #f5c85c 58%, #b8861f 100%);
+    margin-top: 4px;
+    background: linear-gradient(180deg, #fff8d6 0%, #f5c85c 55%, #b8861f 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
-    filter: drop-shadow(0 4px 12px rgba(245, 200, 92, 0.4));
+    filter: drop-shadow(0 6px 16px rgba(245, 200, 92, 0.42));
   }
 
-  .roulette-tile-cta {
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 1.2px;
-    text-transform: uppercase;
+  .roulette-tile-pill {
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 6px;
+    background: rgba(14, 14, 18, 0.72);
+    border: 1px solid rgba(245, 200, 92, 0.35);
     color: #f5d27a;
-    opacity: 0.9;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+  }
+
+  .roulette-tile-pill ha-icon {
+    --mdc-icon-size: 14px;
   }
 
   .roulette-tile-title {
     margin-top: 8px;
     font-size: 0.85rem;
     font-weight: 600;
-    color: #f5d27a;
+    color: var(--jf-text, #fff);
     text-align: center;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  .roulette-tile-subtitle {
+    margin-top: 2px;
+    font-size: 0.75rem;
+    color: var(--jf-text-secondary, rgba(255, 255, 255, 0.65));
+    text-align: center;
   }
 
   /* Search Bar Styles */
@@ -12612,7 +12624,7 @@ let D = class extends te {
     `;
   }
   _renderRouletteTile() {
-    const e = this.hass?.locale?.language || this.hass?.language || "en", t = l(e, "roulette.title") || "Movie Roulette", i = l(e, "roulette.button") || "Roulette";
+    const e = this.hass?.locale?.language || this.hass?.language || "en", t = l(e, "roulette.title") || "Movie Roulette", i = l(e, "roulette.button") || "Roulette", s = l(e, "roulette.spin") || "Spin";
     return d`
       <div
         class="roulette-poster-tile"
@@ -12621,18 +12633,22 @@ let D = class extends te {
         title="${t}"
         aria-label="${t}"
         @click=${() => this._openRoulette()}
-        @keydown=${(s) => {
-      (s.key === "Enter" || s.key === " ") && (s.preventDefault(), this._openRoulette());
+        @keydown=${(o) => {
+      (o.key === "Enter" || o.key === " ") && (o.preventDefault(), this._openRoulette());
     }}
       >
         <div class="roulette-tile-poster">
-          <span class="roulette-tile-badge">
-            <ha-icon icon="mdi:dice-multiple"></ha-icon>
-          </span>
+          <span class="roulette-tile-badge">${i}</span>
           <span class="roulette-tile-mark">?</span>
-          <span class="roulette-tile-cta">${i}</span>
+          <span class="roulette-tile-pill">
+            <ha-icon icon="mdi:dice-multiple"></ha-icon>
+            <span>${s}</span>
+          </span>
         </div>
-        ${this._config.show_title !== !1 ? d`<div class="roulette-tile-title">${t}</div>` : h}
+        ${this._config.show_title !== !1 ? d`
+              <div class="roulette-tile-title">${t}</div>
+              ${this._config.show_year !== !1 ? d`<div class="roulette-tile-subtitle">${l(e, "roulette.tile_subtitle") || "Spin to pick"}</div>` : h}
+            ` : h}
       </div>
     `;
   }
