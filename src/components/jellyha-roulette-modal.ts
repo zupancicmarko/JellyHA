@@ -663,7 +663,7 @@ export class JellyHARouletteModal extends LitElement {
     .casino-stage.landed .bulb {
       background: #ffd54f;
       box-shadow: 0 0 8px #ffd54f;
-      animation: victoryFlash 0.28s ease-in-out 3;
+      animation: victoryFlash 0.34s ease-in-out 1;
     }
     @keyframes bulbChase {
       from { background: rgba(245, 200, 92, 0.22); box-shadow: none; }
