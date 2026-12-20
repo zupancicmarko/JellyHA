@@ -1263,14 +1263,28 @@ export class JellyHALibraryCard extends LitElement {
     const rawMaxPages = this._config.max_pages;
     const maxPagesNum = rawMaxPages ? Number(rawMaxPages) : 0;
     const effectiveMaxPages = (maxPagesNum > 0) ? maxPagesNum : Infinity;
-    const totalPages = Math.min(Math.ceil(items.length / itemsPerPage), effectiveMaxPages);
+    const hasTile = this._useRouletteTile();
+    const totalCount = hasTile ? items.length + 1 : items.length;
+    const totalPages = Math.min(Math.ceil(totalCount / itemsPerPage), effectiveMaxPages);
 
-    const startIdx = this._currentPage * itemsPerPage;
-    // For Infinite Scroll (no pagination), duplicate items ONLY if auto swipe is enabled
+    // Reserve 1 slot on page 0 for the Roulette tile so total items per page stays exact
     const shouldDuplicate = !showPagination && (this._config.auto_swipe_interval || 0) > 0;
-    const visibleItems = showPagination
-      ? items.slice(startIdx, startIdx + itemsPerPage)
-      : (shouldDuplicate ? [...items, ...items] : items);
+    let visibleItems: MediaItem[];
+    if (showPagination) {
+      if (hasTile) {
+        if (this._currentPage === 0) {
+          visibleItems = items.slice(0, Math.max(0, itemsPerPage - 1));
+        } else {
+          const offset = this._currentPage * itemsPerPage - 1;
+          visibleItems = items.slice(offset, offset + itemsPerPage);
+        }
+      } else {
+        const startIdx = this._currentPage * itemsPerPage;
+        visibleItems = items.slice(startIdx, startIdx + itemsPerPage);
+      }
+    } else {
+      visibleItems = shouldDuplicate ? [...items, ...items] : items;
+    }
 
     return html`
       <div 
@@ -1316,14 +1330,28 @@ export class JellyHALibraryCard extends LitElement {
     const rawMaxPages = this._config.max_pages;
     const maxPagesNum = rawMaxPages ? Number(rawMaxPages) : 0;
     const effectiveMaxPages = (maxPagesNum > 0) ? maxPagesNum : Infinity;
-    const totalPages = Math.min(Math.ceil(items.length / itemsPerPage), effectiveMaxPages);
+    const hasTile = this._useRouletteTile();
+    const totalCount = hasTile ? items.length + 1 : items.length;
+    const totalPages = Math.min(Math.ceil(totalCount / itemsPerPage), effectiveMaxPages);
 
-    const startIdx = this._currentPage * itemsPerPage;
-    // For Infinite Scroll (no pagination), duplicate items ONLY if auto swipe is enabled
+    // Reserve 1 slot on page 0 for the Roulette tile so the grid never spills an extra orphan row
     const shouldDuplicate = !enablePagination && (this._config.auto_swipe_interval || 0) > 0;
-    const visibleItems = enablePagination
-      ? items.slice(startIdx, startIdx + itemsPerPage)
-      : (shouldDuplicate ? [...items, ...items] : items);
+    let visibleItems: MediaItem[];
+    if (enablePagination) {
+      if (hasTile) {
+        if (this._currentPage === 0) {
+          visibleItems = items.slice(0, Math.max(0, itemsPerPage - 1));
+        } else {
+          const offset = this._currentPage * itemsPerPage - 1;
+          visibleItems = items.slice(offset, offset + itemsPerPage);
+        }
+      } else {
+        const startIdx = this._currentPage * itemsPerPage;
+        visibleItems = items.slice(startIdx, startIdx + itemsPerPage);
+      }
+    } else {
+      visibleItems = shouldDuplicate ? [...items, ...items] : items;
+    }
 
     // Use effective columns (calculated based on container width)
     const columns = this._effectiveListColumns;
@@ -1368,14 +1396,28 @@ export class JellyHALibraryCard extends LitElement {
     const rawMaxPages = this._config.max_pages;
     const maxPagesNum = rawMaxPages ? Number(rawMaxPages) : 0;
     const effectiveMaxPages = (maxPagesNum > 0) ? maxPagesNum : Infinity;
-    const totalPages = Math.min(Math.ceil(items.length / itemsPerPage), effectiveMaxPages);
+    const hasTile = this._useRouletteTile();
+    const totalCount = hasTile ? items.length + 1 : items.length;
+    const totalPages = Math.min(Math.ceil(totalCount / itemsPerPage), effectiveMaxPages);
 
-    const startIdx = this._currentPage * itemsPerPage;
-    // For Infinite Scroll (no pagination), duplicate items ONLY if auto swipe is enabled
+    // Reserve 1 slot on page 0 for the Roulette tile so the grid never spills an extra orphan row
     const shouldDuplicate = !enablePagination && (this._config.auto_swipe_interval || 0) > 0;
-    const visibleItems = enablePagination
-      ? items.slice(startIdx, startIdx + itemsPerPage)
-      : (shouldDuplicate ? [...items, ...items] : items);
+    let visibleItems: MediaItem[];
+    if (enablePagination) {
+      if (hasTile) {
+        if (this._currentPage === 0) {
+          visibleItems = items.slice(0, Math.max(0, itemsPerPage - 1));
+        } else {
+          const offset = this._currentPage * itemsPerPage - 1;
+          visibleItems = items.slice(offset, offset + itemsPerPage);
+        }
+      } else {
+        const startIdx = this._currentPage * itemsPerPage;
+        visibleItems = items.slice(startIdx, startIdx + itemsPerPage);
+      }
+    } else {
+      visibleItems = shouldDuplicate ? [...items, ...items] : items;
+    }
 
     const columns = this._config.columns || 1;
     const isAutoColumns = columns === 1;
@@ -2138,7 +2180,6 @@ export class JellyHALibraryCard extends LitElement {
         }}
       >
         <div class="roulette-tile-poster">
-          <span class="roulette-tile-badge">${titleText}</span>
           <span class="roulette-tile-mark">?</span>
         </div>
         ${this._config.show_title !== false

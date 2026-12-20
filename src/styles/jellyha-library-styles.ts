@@ -239,17 +239,20 @@ export const cardStyles = css`
     align-items: center;
     justify-content: center;
     background:
-      conic-gradient(
-        from 162deg at 50% -10%,
-        transparent 0deg,
-        rgba(255, 224, 130, 0.2) 18deg,
-        transparent 36deg
-      ),
-      radial-gradient(circle at 50% 46%, rgba(245, 200, 92, 0.22) 0%, rgba(26, 20, 32, 0.96) 66%, #111016 100%);
-    border: 1px solid rgba(245, 200, 92, 0.42);
+      radial-gradient(circle at 50% 42%, rgba(245, 200, 92, 0.22) 0%, rgba(20, 18, 28, 0.96) 70%);
+    border: 1px solid rgba(245, 200, 92, 0.45);
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), inset 0 0 24px rgba(245, 200, 92, 0.08);
     transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     box-sizing: border-box;
+  }
+
+  .roulette-tile-poster::before {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border-radius: calc(var(--jf-poster-radius, 12px) - 4px);
+    border: 1px dashed rgba(245, 200, 92, 0.38);
+    pointer-events: none;
   }
 
   .roulette-poster-tile:hover .roulette-tile-poster {
@@ -258,29 +261,10 @@ export const cardStyles = css`
     box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55), 0 0 20px rgba(245, 200, 92, 0.28);
   }
 
-  .roulette-tile-badge {
-    position: absolute;
-    top: 6px;
-    left: 50%;
-    transform: translateX(-50%);
-    padding: 2px 8px 1px 8px;
-    border-radius: 4px;
-    background: linear-gradient(135deg, #c9921a 0%, #e6b333 100%);
-    color: #fff;
-    font-size: 0.8rem;
-    font-weight: 800;
-    letter-spacing: 0.3px;
-    text-transform: uppercase;
-    white-space: nowrap;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
-  }
-
   .roulette-tile-mark {
     font-size: 4.8rem;
     font-weight: 800;
     line-height: 1;
-    margin-top: 10px;
     background: linear-gradient(180deg, #fff8d6 0%, #f5c85c 55%, #b8861f 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -304,7 +288,7 @@ export const cardStyles = css`
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.3px;
-    color: var(--jf-text-secondary, rgba(255, 255, 255, 0.7));
+    color: #f5c85c;
     text-align: center;
   }
 
