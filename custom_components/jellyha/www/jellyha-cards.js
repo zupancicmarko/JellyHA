@@ -2184,7 +2184,7 @@ let H = class extends Z {
       ...g.map((k) => ut(k, 300))
     ]), e !== this._spinSeq || !this._open) return;
     this._revealedItem = null, await this.updateComplete;
-    const m = this.renderRoot?.querySelector(".reel-strip"), b = _ * Ct, y = 10, w = 0.94, v = (_ - 0.5) * Ct, S = performance.now();
+    const m = this.renderRoot?.querySelector(".reel-strip"), b = _ * Ct, y = 10, w = 0.955, v = (_ - 0.5) * Ct, S = performance.now();
     let $ = 0, P = !1;
     const x = (k) => {
       if (e !== this._spinSeq || !this._open) return;
@@ -2192,7 +2192,7 @@ let H = class extends Z {
       let L;
       if (T <= w) {
         const N = T / w;
-        L = (1 - Math.pow(1 - N, 4.4)) * (b + y);
+        L = (1 - Math.pow(1 - N, 2.7)) * (b + y);
       } else {
         const N = (T - w) / (1 - w), R = 0.5 - 0.5 * Math.cos(Math.PI * N);
         L = b + y * (1 - R);

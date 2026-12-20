@@ -1049,7 +1049,7 @@ export class JellyHARouletteModal extends LitElement {
     const stripEl = this.renderRoot?.querySelector('.reel-strip') as HTMLElement | null;
     const totalDistance = winnerIndex * REEL_ITEM_HEIGHT;
     const overshootPx = 10;
-    const mainPhaseRatio = 0.94; // 94% fast-rush + steep slowdown, final 6% physical overshoot snap-back
+    const mainPhaseRatio = 0.955; // 95.5% fast-rush + brisk slowdown, final 4.5% weighted snap-back
     const penultimateHalfwayOffset = (winnerIndex - 0.5) * REEL_ITEM_HEIGHT;
     const startTime = performance.now();
     let lastSlotIndex = 0;
@@ -1064,8 +1064,8 @@ export class JellyHARouletteModal extends LitElement {
       let offset: number;
       if (t <= mainPhaseRatio) {
         const u = t / mainPhaseRatio;
-        // Steep power-4.4 ease-out: blazing initial rush, dramatic nail-biting slowdown on last 3 posters
-        const eased = 1 - Math.pow(1 - u, 4.4);
+        // Power-2.7 ease-out: fast start + crisp deceleration without sluggish crawling on the last poster
+        const eased = 1 - Math.pow(1 - u, 2.7);
         offset = eased * (totalDistance + overshootPx);
       } else {
         // Subtle weighted snap-back from +10px overshoot into exact center lock
