@@ -2121,8 +2121,7 @@ export class JellyHALibraryCard extends LitElement {
   private _renderRouletteTile(): TemplateResult {
     const lang = this.hass?.locale?.language || this.hass?.language || 'en';
     const titleText = localize(lang, 'roulette.title') || 'Movie Roulette';
-    const buttonText = localize(lang, 'roulette.button') || 'Roulette';
-    const spinText = localize(lang, 'roulette.spin') || 'Spin';
+    const readyText = localize(lang, 'roulette.ready_title') || 'Ready to Roll?';
     return html`
       <div
         class="roulette-poster-tile"
@@ -2139,18 +2138,14 @@ export class JellyHALibraryCard extends LitElement {
         }}
       >
         <div class="roulette-tile-poster">
-          <span class="roulette-tile-badge">${buttonText}</span>
+          <span class="roulette-tile-badge">${titleText}</span>
           <span class="roulette-tile-mark">?</span>
-          <span class="roulette-tile-pill">
-            <ha-icon icon="mdi:dice-multiple"></ha-icon>
-            <span>${spinText}</span>
-          </span>
         </div>
         ${this._config.show_title !== false
           ? html`
               <div class="roulette-tile-title">${titleText}</div>
               ${this._config.show_year !== false
-                ? html`<div class="roulette-tile-subtitle">${localize(lang, 'roulette.tile_subtitle') || 'Spin to pick'}</div>`
+                ? html`<div class="roulette-tile-subtitle">${readyText}</div>`
                 : nothing}
             `
           : nothing}

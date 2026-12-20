@@ -260,52 +260,31 @@ export const cardStyles = css`
 
   .roulette-tile-badge {
     position: absolute;
-    top: 8px;
-    left: 8px;
-    padding: 2px 7px;
-    border-radius: 5px;
-    background: linear-gradient(135deg, #d4a024 0%, #f5c85c 100%);
-    color: #1a1408;
-    font-size: 0.62rem;
+    top: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 2px 8px 1px 8px;
+    border-radius: 4px;
+    background: linear-gradient(135deg, #c9921a 0%, #e6b333 100%);
+    color: #fff;
+    font-size: 0.8rem;
     font-weight: 800;
-    letter-spacing: 0.6px;
+    letter-spacing: 0.3px;
     text-transform: uppercase;
-    line-height: 1.3;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    white-space: nowrap;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
   }
 
   .roulette-tile-mark {
-    font-size: 4.4rem;
+    font-size: 4.8rem;
     font-weight: 800;
     line-height: 1;
-    margin-top: 4px;
+    margin-top: 10px;
     background: linear-gradient(180deg, #fff8d6 0%, #f5c85c 55%, #b8861f 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     filter: drop-shadow(0 6px 16px rgba(245, 200, 92, 0.42));
-  }
-
-  .roulette-tile-pill {
-    position: absolute;
-    bottom: 8px;
-    left: 50%;
-    transform: translateX(-50%);
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 3px 10px;
-    border-radius: 6px;
-    background: rgba(14, 14, 18, 0.72);
-    border: 1px solid rgba(245, 200, 92, 0.35);
-    color: #f5d27a;
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.4px;
-    white-space: nowrap;
-  }
-
-  .roulette-tile-pill ha-icon {
-    --mdc-icon-size: 14px;
   }
 
   .roulette-tile-title {
@@ -322,7 +301,10 @@ export const cardStyles = css`
   .roulette-tile-subtitle {
     margin-top: 2px;
     font-size: 0.75rem;
-    color: var(--jf-text-secondary, rgba(255, 255, 255, 0.65));
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    color: var(--jf-text-secondary, rgba(255, 255, 255, 0.7));
     text-align: center;
   }
 
