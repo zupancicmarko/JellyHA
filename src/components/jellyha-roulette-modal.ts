@@ -478,34 +478,60 @@ export class JellyHARouletteModal extends LitElement {
       background: rgba(255, 82, 82, 0.2);
     }
 
-    /* Compact Filter Bar — edge-to-edge aligned */
+    /* Compact Filter Bar — single row, fits S23 (~360px) cleanly without wrapping */
     .filters {
       display: flex;
       flex-wrap: nowrap;
       justify-content: space-between;
       width: 100%;
-      gap: 6px;
+      gap: 5px;
       margin-bottom: 8px;
       align-items: center;
     }
     .chip {
-      flex: 1 0 auto;
+      flex: 1 1 auto;
+      min-width: 0;
       text-align: center;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       border: 1px solid rgba(255, 255, 255, 0.16);
       background: rgba(255, 255, 255, 0.07);
       color: rgba(255, 255, 255, 0.88);
       border-radius: 999px;
-      padding: 6px 10px;
-      font-size: 0.74rem;
+      padding: 6px 6px;
+      font-size: 0.72rem;
       font-weight: 500;
       cursor: pointer;
       transition: all 0.15s ease;
     }
+    .chip.unwatched-chip {
+      flex: 1.4 1 52px;
+    }
     .filters .favorite-btn {
-      flex: 0 0 32px;
-      width: 32px;
-      height: 32px;
+      flex: 0 0 30px;
+      width: 30px;
+      height: 30px;
+    }
+    @media (max-width: 420px) {
+      .dialog {
+        padding: 14px 12px 16px;
+      }
+      .filters {
+        gap: 4px;
+      }
+      .chip {
+        padding: 5px 4px;
+        font-size: 0.68rem;
+      }
+      .filters .favorite-btn {
+        flex: 0 0 28px;
+        width: 28px;
+        height: 28px;
+      }
+      .filters .favorite-btn ha-icon {
+        --mdc-icon-size: 15px;
+      }
     }
     .chip:active {
       transform: scale(0.94);
@@ -537,13 +563,14 @@ export class JellyHARouletteModal extends LitElement {
       color: #fff;
     }
 
-    /* Casino Slot Machine Stage */
+    /* Casino Slot Machine Stage — fixed min-height so empty filter state never shrinks modal */
     .casino-stage {
       position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      min-height: 368px;
       padding: 14px 12px 12px;
       margin-bottom: 14px;
       border-radius: 18px;
@@ -936,16 +963,21 @@ export class JellyHARouletteModal extends LitElement {
   }
 
   private _buildDecoys(pool: MediaItem[], winner: MediaItem, startItemId: string | null, count: number): MediaItem[] {
+    // When pool has 2–3 movies, include winner in decoy pool so the reel alternates visually
+    // instead of repeating a single non-winner poster for the entire spin.
     const others = pool.filter((i) => i.id !== winner.id);
-    const source = others.length > 0 ? others : pool;
+    const source = pool.length <= 3 ? pool : (others.length > 0 ? others : pool);
     const decoys: MediaItem[] = [];
     for (let i = 0; i < count; i++) {
-      let pick = source[Math.floor(Math.random() * source.length)];
       const prevId = decoys.length > 0 ? decoys[decoys.length - 1].id : startItemId;
-      if (source.length > 1 && prevId && pick.id === prevId) {
-        pick = source[(source.indexOf(pick) + 1) % source.length];
-      }
-      decoys.push(pick);
+      const isLastDecoy = i === count - 1;
+      const candidates = source.filter((item) => {
+        if (source.length > 1 && prevId && item.id === prevId) return false;
+        if (isLastDecoy && others.length > 0 && item.id === winner.id) return false;
+        return true;
+      });
+      const pickPool = candidates.length > 0 ? candidates : (others.length > 0 ? others : source);
+      decoys.push(pickPool[Math.floor(Math.random() * pickPool.length)]);
     }
     return decoys;
   }
@@ -1011,8 +1043,10 @@ export class JellyHARouletteModal extends LitElement {
 
     const stripEl = this.renderRoot?.querySelector('.reel-strip') as HTMLElement | null;
     const totalDistance = (slots.length - 1) * REEL_ITEM_HEIGHT;
+    const penultimateHalfwayOffset = (slots.length - 1.5) * REEL_ITEM_HEIGHT;
     const startTime = performance.now();
     let lastSlotIndex = 0;
+    let firedFinalHalfTick = false;
 
     const tickFrame = (now: number) => {
       if (seq !== this._spinSeq || !this._open) return;
@@ -1033,6 +1067,13 @@ export class JellyHARouletteModal extends LitElement {
         lastSlotIndex = currentSlot;
         this._playTickSound(t);
         fireHaptic('selection', 10);
+      }
+
+      // Extra suspense tick halfway through the final poster before the lock-in clunk
+      if (!firedFinalHalfTick && offset >= penultimateHalfwayOffset && t < 0.98) {
+        firedFinalHalfTick = true;
+        this._playTickSound(0.92);
+        fireHaptic('selection', 12);
       }
 
       if (t < 1) {
@@ -1157,8 +1198,9 @@ export class JellyHARouletteModal extends LitElement {
 
             <div class="filters">
               <button
-                class="chip ${this._filters.unwatchedOnly ? 'active' : ''}"
+                class="chip unwatched-chip ${this._filters.unwatchedOnly ? 'active' : ''}"
                 @click=${() => this._updateFilters({ unwatchedOnly: !this._filters.unwatchedOnly })}
+                title="${localize(this.lang, 'roulette.unwatched') || 'Unwatched'}"
               >
                 ${localize(this.lang, 'roulette.unwatched') || 'Unwatched'}
               </button>
