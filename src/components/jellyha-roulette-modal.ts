@@ -591,8 +591,8 @@ export class JellyHARouletteModal extends LitElement {
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      min-height: 368px;
+      justify-content: flex-start;
+      min-height: 406px;
       padding: 14px 12px 12px;
       margin-bottom: 14px;
       border-radius: 18px;
@@ -600,6 +600,7 @@ export class JellyHARouletteModal extends LitElement {
       border: 1px solid rgba(212, 175, 55, 0.24);
       box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.5);
       transition: border-color 0.35s ease, box-shadow 0.35s ease;
+      box-sizing: border-box;
     }
     .casino-stage.landed {
       border-color: rgba(245, 200, 92, 0.72);
@@ -660,11 +661,7 @@ export class JellyHARouletteModal extends LitElement {
       width: 180px;
       height: 270px;
       cursor: pointer;
-      transition: transform 0.1s ease;
       -webkit-tap-highlight-color: transparent;
-    }
-    .reel-wrapper:active {
-      transform: scale(0.96);
     }
     .reel-viewport {
       position: relative;
@@ -685,12 +682,6 @@ export class JellyHARouletteModal extends LitElement {
       box-shadow:
         0 0 28px color-mix(in srgb, var(--cinema-halo, #f5c85c) 55%, transparent),
         0 12px 30px rgba(0, 0, 0, 0.7);
-      animation: jackpotPop 0.38s cubic-bezier(0.22, 1.45, 0.36, 1);
-    }
-    @keyframes jackpotPop {
-      0% { transform: scale(0.95); }
-      55% { transform: scale(1.045); }
-      100% { transform: scale(1); }
     }
     .reel-strip {
       display: flex;
@@ -840,9 +831,9 @@ export class JellyHARouletteModal extends LitElement {
     }
 
     .result-title-area {
-      margin-top: 16px;
+      margin-top: 14px;
       text-align: center;
-      min-height: 44px;
+      height: 76px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -897,6 +888,7 @@ export class JellyHARouletteModal extends LitElement {
     }
 
     .empty {
+      margin: auto 0;
       text-align: center;
       padding: 40px 12px;
       color: var(--secondary-text-color, #aaa);
