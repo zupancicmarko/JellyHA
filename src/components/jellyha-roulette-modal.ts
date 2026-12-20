@@ -612,7 +612,7 @@ export class JellyHARouletteModal extends LitElement {
     .marquee-lights {
       display: flex;
       gap: 10px;
-      margin-bottom: 18px;
+      margin-bottom: 10px;
     }
     .bulb {
       width: 6px;
@@ -630,10 +630,15 @@ export class JellyHARouletteModal extends LitElement {
     .casino-stage.landed .bulb {
       background: #ffd54f;
       box-shadow: 0 0 8px #ffd54f;
+      animation: victoryFlash 0.28s ease-in-out 3;
     }
     @keyframes bulbChase {
       from { background: rgba(245, 200, 92, 0.22); box-shadow: none; }
       to { background: #ffd54f; box-shadow: 0 0 8px #ffd54f; }
+    }
+    @keyframes victoryFlash {
+      0%, 100% { background: #ffd54f; box-shadow: 0 0 8px #ffd54f; transform: scale(1); }
+      50% { background: #ffffff; box-shadow: 0 0 14px #fff3b0, 0 0 6px #ffffff; transform: scale(1.3); }
     }
 
     .reel-housing {
@@ -854,7 +859,7 @@ export class JellyHARouletteModal extends LitElement {
     .result-title-area {
       margin-top: 14px;
       text-align: center;
-      height: 76px;
+      height: 84px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -890,17 +895,37 @@ export class JellyHARouletteModal extends LitElement {
     .movie-subtitle {
       font-size: 0.76rem;
       color: rgba(255, 255, 255, 0.68);
-      margin-top: 3px;
+      margin-top: 9px;
     }
     .spinning-text {
-      font-size: 0.92rem;
-      font-weight: 600;
-      color: #f5c85c;
-      letter-spacing: 0.5px;
-      animation: pulseText 0.75s ease-in-out infinite alternate;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: #ffe082;
+      background: linear-gradient(
+        90deg,
+        rgba(245, 200, 92, 0.08) 0%,
+        rgba(245, 200, 92, 0.24) 50%,
+        rgba(245, 200, 92, 0.08) 100%
+      );
+      background-size: 200% 100%;
+      border: 1px solid rgba(245, 200, 92, 0.45);
+      box-shadow: 0 0 16px rgba(245, 200, 92, 0.2), inset 0 0 8px rgba(245, 200, 92, 0.1);
+      text-shadow: 0 0 10px rgba(245, 200, 92, 0.65);
+      animation: casinoShimmer 1.15s linear infinite, pulseText 0.65s ease-in-out infinite alternate;
+    }
+    @keyframes casinoShimmer {
+      from { background-position: 200% 0; }
+      to { background-position: -200% 0; }
     }
     @keyframes pulseText {
-      from { opacity: 0.55; }
+      from { opacity: 0.78; }
       to { opacity: 1; }
     }
     @keyframes revealUp {
@@ -1555,7 +1580,7 @@ export class JellyHARouletteModal extends LitElement {
                       ${this._spinning
                         ? html`
                             <div class="spinning-text">
-                              ${localize(this.lang, 'roulette.spinning') || 'Spinning…'}
+                              ✦ ${localize(this.lang, 'roulette.spinning') || 'Spinning…'} ✦
                             </div>
                           `
                         : item
