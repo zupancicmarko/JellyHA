@@ -918,12 +918,27 @@ export class JellyHARouletteModal extends LitElement {
       white-space: nowrap;
     }
     .jackpot-ribbon .ticket-stub {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
       text-align: center;
       padding: 0 6px 0 4px;
       font-size: 1.04rem;
       font-weight: 900;
       letter-spacing: 0.2px;
       text-shadow: 0 1px 0 rgba(255, 244, 200, 0.45);
+    }
+    .stub-spinner {
+      display: inline-block;
+      font-size: 0.88rem;
+      line-height: 1;
+      animation: stubStarSpin 0.85s linear infinite;
+    }
+    @keyframes stubStarSpin {
+      0% { transform: rotate(0deg) scale(0.85); }
+      50% { transform: rotate(180deg) scale(1.1); }
+      100% { transform: rotate(360deg) scale(0.85); }
     }
     .movie-title {
       font-size: 1.15rem;
@@ -1630,7 +1645,11 @@ export class JellyHARouletteModal extends LitElement {
                     ${localize(this.lang, 'roulette.pick_badge') || "Tonight's Pick"}
                   </span>
                   <span class="ticket-stub">
-                    ${!this._spinning && this._spinCount > 0 ? `#${this._spinCount}` : '#'}
+                    ${this._spinning
+                      ? html`#<span class="stub-spinner">✦</span>`
+                      : this._spinCount > 0
+                        ? `#${this._spinCount}`
+                        : '#'}
                   </span>
                 </div>
               </div>
