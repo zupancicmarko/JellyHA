@@ -876,21 +876,21 @@ export class JellyHARouletteModal extends LitElement {
       justify-content: center;
       width: 100%;
     }
-    /* Vintage Cinema Ticket Stub (header above marquee lights) */
+    /* Vintage Brushed Satin Gold Cinema Ticket with Perforated Stub Split */
     .jackpot-ribbon {
       position: relative;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 8px 28px;
-      min-width: 196px;
-      font-size: 0.82rem;
-      font-weight: 800;
-      letter-spacing: 2px;
+      padding: 8px 18px;
+      min-width: 224px;
+      font-size: 0.78rem;
+      font-weight: 900;
+      letter-spacing: 1.6px;
       text-transform: uppercase;
-      color: #f5d27a;
+      color: #1e1608;
       margin-bottom: 18px;
-      filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.45));
+      filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.5));
       user-select: none;
     }
     .jackpot-ribbon .ticket-bg {
@@ -901,9 +901,34 @@ export class JellyHARouletteModal extends LitElement {
       pointer-events: none;
       z-index: 0;
     }
-    .jackpot-ribbon .ticket-label {
+    .jackpot-ribbon .ticket-content {
       position: relative;
       z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      width: 100%;
+      justify-content: space-between;
+    }
+    .jackpot-ribbon .ticket-main {
+      flex: 1;
+      text-align: center;
+      padding: 0 12px 0 6px;
+      text-shadow: 0 1px 0 rgba(255, 245, 200, 0.35);
+    }
+    .jackpot-ribbon .ticket-divider {
+      width: 0;
+      height: 20px;
+      border-left: 1.5px dashed rgba(42, 28, 8, 0.48);
+      flex-shrink: 0;
+    }
+    .jackpot-ribbon .ticket-stub {
+      min-width: 38px;
+      text-align: center;
+      padding: 0 4px 0 10px;
+      font-size: 0.84rem;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      text-shadow: 0 1px 0 rgba(255, 245, 200, 0.35);
     }
     .movie-title {
       font-size: 1.15rem;
@@ -1549,39 +1574,46 @@ export class JellyHARouletteModal extends LitElement {
               <div class="jackpot-ribbon">
                 <svg
                   class="ticket-bg"
-                  viewBox="0 0 240 36"
+                  viewBox="0 0 260 38"
                   preserveAspectRatio="none"
                   aria-hidden="true"
                 >
                   <defs>
                     <linearGradient id="ticketFill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stop-color="rgba(46, 36, 18, 0.92)" />
-                      <stop offset="100%" stop-color="rgba(26, 20, 11, 0.94)" />
+                      <stop offset="0%" stop-color="#f7da7c" />
+                      <stop offset="50%" stop-color="#e5b842" />
+                      <stop offset="100%" stop-color="#c99622" />
                     </linearGradient>
                   </defs>
                   <path
-                    d="M 5,1 H 235 A 4,4 0 0 1 239,5 V 11.5 A 6.5,6.5 0 0 0 239,24.5 V 31 A 4,4 0 0 1 235,35 H 5 A 4,4 0 0 1 1,31 V 24.5 A 6.5,6.5 0 0 0 1,11.5 V 5 A 4,4 0 0 1 5,1 Z"
+                    d="M 5,1 H 255 A 4,4 0 0 1 259,5 V 12.5 A 6.5,6.5 0 0 0 259,25.5 V 33 A 4,4 0 0 1 255,37 H 5 A 4,4 0 0 1 1,33 V 25.5 A 6.5,6.5 0 0 0 1,12.5 V 5 A 4,4 0 0 1 5,1 Z"
                     fill="url(#ticketFill)"
-                    stroke="rgba(245, 200, 92, 0.8)"
-                    stroke-width="1.3"
+                    stroke="#ffeaa0"
+                    stroke-width="1.2"
                     vector-effect="non-scaling-stroke"
                   />
                   <rect
                     x="11"
                     y="4.5"
-                    width="218"
-                    height="27"
+                    width="238"
+                    height="29"
                     rx="2.5"
                     fill="none"
-                    stroke="rgba(245, 200, 92, 0.38)"
+                    stroke="rgba(42, 28, 8, 0.36)"
                     stroke-width="1"
                     stroke-dasharray="4 3"
                     vector-effect="non-scaling-stroke"
                   />
                 </svg>
-                <span class="ticket-label">
-                  ${localize(this.lang, 'roulette.pick_badge') || "Tonight's Pick"}${!this._spinning && this._spinCount > 0 ? ` · #${this._spinCount}` : ''}
-                </span>
+                <div class="ticket-content">
+                  <span class="ticket-main">
+                    ${localize(this.lang, 'roulette.pick_badge') || "Tonight's Pick"}
+                  </span>
+                  <span class="ticket-divider" aria-hidden="true"></span>
+                  <span class="ticket-stub">
+                    ${!this._spinning && this._spinCount > 0 ? `#${this._spinCount}` : ''}
+                  </span>
+                </div>
               </div>
 
               <div class="marquee-lights">
