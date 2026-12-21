@@ -2896,37 +2896,37 @@ W.styles = je`
     .casino-stage::after {
       content: '';
       position: absolute;
-      bottom: -35%;
+      bottom: -25%;
       width: 140%;
       height: 155%;
       pointer-events: none;
       z-index: 0;
       will-change: transform, opacity;
-      filter: blur(18px);
+      filter: blur(11px);
     }
     .casino-stage::before {
-      left: -38%;
-      transform-origin: 30% 100%;
+      left: -30%;
+      transform-origin: 26% 100%;
       background: conic-gradient(
-        from -16deg at 30% 100%,
+        from -12deg at 26% 100%,
         transparent 0deg,
-        rgba(255, 215, 90, 0.14) 16deg,
-        rgba(255, 232, 140, 0.08) 24deg,
-        transparent 38deg
+        rgba(255, 215, 90, 0.15) 11deg,
+        rgba(255, 232, 140, 0.09) 18deg,
+        transparent 28deg
       );
-      animation: spotlightLeft 11s ease-in-out infinite alternate;
+      animation: spotlightLeft 10s ease-in-out infinite alternate;
     }
     .casino-stage::after {
-      right: -38%;
-      transform-origin: 70% 100%;
+      right: -30%;
+      transform-origin: 74% 100%;
       background: conic-gradient(
-        from -22deg at 70% 100%,
+        from -16deg at 74% 100%,
         transparent 0deg,
-        rgba(245, 195, 75, 0.12) 15deg,
-        rgba(255, 224, 120, 0.07) 24deg,
-        transparent 38deg
+        rgba(245, 195, 75, 0.14) 11deg,
+        rgba(255, 224, 120, 0.08) 18deg,
+        transparent 28deg
       );
-      animation: spotlightRight 13s ease-in-out infinite alternate;
+      animation: spotlightRight 12s ease-in-out infinite alternate;
     }
     .casino-stage > * {
       position: relative;
@@ -2934,30 +2934,30 @@ W.styles = je`
     }
     @keyframes spotlightLeft {
       0% {
-        transform: rotate(-14deg);
-        opacity: 0.72;
+        transform: rotate(4deg);
+        opacity: 0.78;
       }
       50% {
-        transform: rotate(10deg);
+        transform: rotate(22deg);
         opacity: 1;
       }
       100% {
-        transform: rotate(22deg);
-        opacity: 0.78;
+        transform: rotate(36deg);
+        opacity: 0.85;
       }
     }
     @keyframes spotlightRight {
       0% {
-        transform: rotate(14deg);
-        opacity: 0.78;
+        transform: rotate(-4deg);
+        opacity: 0.85;
       }
       50% {
-        transform: rotate(-10deg);
+        transform: rotate(-22deg);
         opacity: 1;
       }
       100% {
-        transform: rotate(-22deg);
-        opacity: 0.72;
+        transform: rotate(-36deg);
+        opacity: 0.78;
       }
     }
     .casino-stage.landed {
@@ -4720,67 +4720,67 @@ const ki = je`
   .card-spotlight::after {
     content: '';
     position: absolute;
-    bottom: -35%;
+    bottom: -25%;
     width: 140%;
     height: 155%;
     pointer-events: none;
     will-change: transform, opacity;
-    filter: blur(22px);
+    filter: blur(13px);
   }
 
   .card-spotlight::before {
-    left: -38%;
-    transform-origin: 30% 100%;
+    left: -30%;
+    transform-origin: 26% 100%;
     background: conic-gradient(
-      from -16deg at 30% 100%,
+      from -12deg at 26% 100%,
       transparent 0deg,
-      rgba(255, 215, 90, 0.13) 16deg,
-      rgba(255, 232, 140, 0.07) 24deg,
-      transparent 38deg
+      rgba(255, 215, 90, 0.14) 11deg,
+      rgba(255, 232, 140, 0.08) 18deg,
+      transparent 28deg
     );
-    animation: cardSpotlightLeft 12s ease-in-out infinite alternate;
+    animation: cardSpotlightLeft 11s ease-in-out infinite alternate;
   }
 
   .card-spotlight::after {
-    right: -38%;
-    transform-origin: 70% 100%;
+    right: -30%;
+    transform-origin: 74% 100%;
     background: conic-gradient(
-      from -22deg at 70% 100%,
+      from -16deg at 74% 100%,
       transparent 0deg,
-      rgba(245, 195, 75, 0.11) 15deg,
-      rgba(255, 224, 120, 0.06) 24deg,
-      transparent 38deg
+      rgba(245, 195, 75, 0.13) 11deg,
+      rgba(255, 224, 120, 0.07) 18deg,
+      transparent 28deg
     );
-    animation: cardSpotlightRight 14s ease-in-out infinite alternate;
+    animation: cardSpotlightRight 13s ease-in-out infinite alternate;
   }
 
   @keyframes cardSpotlightLeft {
     0% {
-      transform: rotate(-14deg);
-      opacity: 0.72;
+      transform: rotate(4deg);
+      opacity: 0.78;
     }
     50% {
-      transform: rotate(10deg);
+      transform: rotate(22deg);
       opacity: 1;
     }
     100% {
-      transform: rotate(22deg);
-      opacity: 0.78;
+      transform: rotate(36deg);
+      opacity: 0.85;
     }
   }
 
   @keyframes cardSpotlightRight {
     0% {
-      transform: rotate(14deg);
-      opacity: 0.78;
+      transform: rotate(-4deg);
+      opacity: 0.85;
     }
     50% {
-      transform: rotate(-10deg);
+      transform: rotate(-22deg);
       opacity: 1;
     }
     100% {
-      transform: rotate(-22deg);
-      opacity: 0.72;
+      transform: rotate(-36deg);
+      opacity: 0.78;
     }
   }
 
