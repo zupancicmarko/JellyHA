@@ -593,7 +593,7 @@ export class JellyHARouletteModal extends LitElement {
       align-items: center;
       justify-content: flex-start;
       min-height: 446px;
-      padding: 16px 12px 14px;
+      padding: 16px 12px 12px;
       margin-bottom: 14px;
       border-radius: 18px;
       overflow: hidden;
@@ -865,9 +865,9 @@ export class JellyHARouletteModal extends LitElement {
 
     .result-title-area {
       position: relative;
-      margin-top: 14px;
+      margin-top: 8px;
       text-align: center;
-      height: 68px;
+      height: 70px;
       padding-bottom: 20px;
       box-sizing: border-box;
       display: flex;
@@ -889,7 +889,7 @@ export class JellyHARouletteModal extends LitElement {
       letter-spacing: 2px;
       text-transform: uppercase;
       color: #f5d27a;
-      margin-bottom: 12px;
+      margin-bottom: 18px;
       filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.45));
       user-select: none;
     }
@@ -917,7 +917,7 @@ export class JellyHARouletteModal extends LitElement {
     }
     .movie-subtitle {
       position: absolute;
-      bottom: 2px;
+      bottom: -2px;
       left: 0;
       right: 0;
       font-size: 0.76rem;
@@ -926,6 +926,7 @@ export class JellyHARouletteModal extends LitElement {
     }
     .ready-text {
       display: inline-block;
+      margin-top: 6px;
       font-size: 1.15rem;
       font-weight: 800;
       line-height: 1.1;
@@ -940,6 +941,7 @@ export class JellyHARouletteModal extends LitElement {
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      margin-top: 6px;
       gap: 4px;
       font-size: 1.15rem;
       font-weight: 800;
