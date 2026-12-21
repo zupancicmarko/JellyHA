@@ -3,10 +3,13 @@ from __future__ import annotations
 
 from collections import OrderedDict
 from datetime import datetime, timedelta
+import base64
+import json
 import logging
 import hashlib
 import time
 from typing import Any
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
@@ -101,6 +104,46 @@ def _get_or_sign_cached_url(
     return url
 
 
+_IMAGE_URL_FIELDS = ("poster_url", "backdrop_url", "series_poster_url")
+
+
+def _is_signed_url_stale(url: str, buffer_seconds: int = 3600) -> bool:
+    """Return True if a JellyHA proxy image URL's authSig JWT is missing, invalid, or expiring soon."""
+    if not url or "/api/jellyha/image/" not in url:
+        return False
+    try:
+        parts = urlsplit(url)
+        query = dict(parse_qsl(parts.query, keep_blank_values=True))
+        token = query.get("authSig")
+        if not token:
+            return True
+        segments = token.split(".")
+        if len(segments) < 2:
+            return True
+        payload_b64 = segments[1]
+        payload_b64 += "=" * (-len(payload_b64) % 4)
+        payload = json.loads(base64.urlsafe_b64decode(payload_b64.encode("ascii")).decode("utf-8"))
+        exp = payload.get("exp")
+        if not isinstance(exp, (int, float)):
+            return True
+        return exp <= (time.time() + buffer_seconds)
+    except Exception:
+        return True
+
+
+def _resign_image_url(hass: HomeAssistant, url: str, expiration: timedelta) -> str:
+    """Strip expired authSig from a JellyHA image proxy URL and return a freshly signed URL."""
+    parts = urlsplit(url)
+    kept_params = [
+        (k, v)
+        for k, v in parse_qsl(parts.query, keep_blank_values=True)
+        if k != "authSig"
+    ]
+    clean_query = urlencode(kept_params)
+    unsigned_path = urlunsplit(("", "", parts.path, clean_query, ""))
+    return _sign_path(hass, unsigned_path, expiration)
+
+
 class JellyHALibraryCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     """Coordinator to fetch media library items from Jellyfin."""
 
@@ -192,6 +235,59 @@ class JellyHALibraryCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             )
             raise UpdateFailed(f"Error connecting to Jellyfin: {err}") from err
 
+    def _get_url_expiration(self) -> timedelta:
+        """Return signed URL expiration with headroom above the configured refresh interval."""
+        refresh_seconds = self.entry.options.get(
+            CONF_REFRESH_INTERVAL,
+            self.entry.data.get(CONF_REFRESH_INTERVAL, DEFAULT_REFRESH_INTERVAL),
+        )
+        try:
+            refresh_seconds = int(refresh_seconds)
+        except (TypeError, ValueError):
+            refresh_seconds = DEFAULT_REFRESH_INTERVAL
+        # Always at least 24h, or refresh_interval + 2h so 24h+ intervals never outlive JWTs
+        return timedelta(seconds=max(24 * 3600, refresh_seconds + 2 * 3600))
+
+    def ensure_fresh_image_urls(self, items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """Re-sign stale or expired JellyHA proxy image URLs in-place (O(1) fast path when fresh)."""
+        if not items or not self.hass:
+            return items
+
+        # Fast path: inspect the first signed proxy URL to see if the batch is still fresh
+        sample_url = None
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            for field in _IMAGE_URL_FIELDS:
+                val = item.get(field)
+                if isinstance(val, str) and "/api/jellyha/image/" in val:
+                    sample_url = val
+                    break
+            if sample_url:
+                break
+
+        if not sample_url or not _is_signed_url_stale(sample_url):
+            return items
+
+        expiration = self._get_url_expiration()
+        resigned_count = 0
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            for field in _IMAGE_URL_FIELDS:
+                val = item.get(field)
+                if isinstance(val, str) and "/api/jellyha/image/" in val:
+                    item[field] = _resign_image_url(self.hass, val, expiration)
+                    resigned_count += 1
+
+        if resigned_count:
+            _LOGGER.debug(
+                "Re-signed %d stale/expired image URLs for entry %s",
+                resigned_count,
+                self.entry.entry_id,
+            )
+        return items
+
     async def async_initialize_fast(self) -> None:
         """Validate connection and seed coordinator with cached/lightweight data.
 
@@ -219,6 +315,8 @@ class JellyHALibraryCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 self.item_counts = {}
 
         cached_items = self.storage.get_all_items() if self.storage else []
+        if cached_items:
+            self.ensure_fresh_image_urls(cached_items)
         self.data = {
             "items": cached_items,
             "count": len(cached_items),
@@ -544,7 +642,7 @@ class JellyHALibraryCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         rating = item.get("CommunityRating")
 
         # Generate signed URLs with caching and TTL-based expiry
-        expiration = timedelta(hours=24)
+        expiration = self._get_url_expiration()
         now = time.monotonic()
         
         poster_tag = item.get('ImageTags', {}).get('Primary', '')

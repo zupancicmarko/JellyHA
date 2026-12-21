@@ -126,6 +126,9 @@ async def websocket_get_items(
     if not items and coordinator.data and "items" in coordinator.data:
         items = coordinator.data["items"]
 
+    if items and hasattr(coordinator, "ensure_fresh_image_urls"):
+        coordinator.ensure_fresh_image_urls(items)
+
     connection.send_result(msg["id"], {"items": items})
 
 
@@ -203,7 +206,10 @@ async def websocket_get_user_next_up(
 
     # Serve from coordinator cache if available
     if coordinator.data and "next_up_items" in coordinator.data:
-        connection.send_result(msg["id"], {"items": coordinator.data["next_up_items"]})
+        next_up_items = coordinator.data["next_up_items"]
+        if next_up_items and hasattr(coordinator, "ensure_fresh_image_urls"):
+            coordinator.ensure_fresh_image_urls(next_up_items)
+        connection.send_result(msg["id"], {"items": next_up_items})
         return
 
     # Fallback to direct fetch if cache miss (e.g. first run)
