@@ -884,11 +884,11 @@ export class JellyHARouletteModal extends LitElement {
       justify-content: center;
       width: 232px;
       height: 50px;
-      padding: 0 14px;
+      padding: 0 10px;
       box-sizing: border-box;
-      font-size: 0.78rem;
-      font-weight: 800;
-      letter-spacing: 1.1px;
+      font-size: 0.94rem;
+      font-weight: 900;
+      letter-spacing: 0.7px;
       text-transform: uppercase;
       color: #362206;
       margin-bottom: 22px;
@@ -920,9 +920,9 @@ export class JellyHARouletteModal extends LitElement {
     .jackpot-ribbon .ticket-stub {
       text-align: center;
       padding: 0 6px 0 4px;
-      font-size: 0.88rem;
+      font-size: 1.04rem;
       font-weight: 900;
-      letter-spacing: 0.3px;
+      letter-spacing: 0.2px;
       text-shadow: 0 1px 0 rgba(255, 244, 200, 0.45);
     }
     .movie-title {
