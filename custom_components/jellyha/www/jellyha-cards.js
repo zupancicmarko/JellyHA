@@ -2495,11 +2495,11 @@ let W = class extends te {
                       <line x1="0" y1="1.8" x2="240" y2="1.8" stroke="rgba(75,46,8,0.08)" stroke-width="0.5" />
                     </pattern>
                     <clipPath id="ticketClip">
-                      <path d="M 9,2 H 231 A 7,7 0 0 0 238,9 V 22 A 9,9 0 0 0 238,40 V 53 A 7,7 0 0 0 231,60 H 9 A 7,7 0 0 0 2,53 V 40 A 9,9 0 0 0 2,22 V 9 A 7,7 0 0 0 9,2 Z" />
+                      <path d="M 9,2 H 171.5 A 4.5,4.5 0 0 0 180.5,2 H 231 A 7,7 0 0 0 238,9 V 22 A 9,9 0 0 0 238,40 V 53 A 7,7 0 0 0 231,60 H 180.5 A 4.5,4.5 0 0 0 171.5,60 H 9 A 7,7 0 0 0 2,53 V 40 A 9,9 0 0 0 2,22 V 9 A 7,7 0 0 0 9,2 Z" />
                     </clipPath>
                   </defs>
                   <path
-                    d="M 9,2 H 231 A 7,7 0 0 0 238,9 V 22 A 9,9 0 0 0 238,40 V 53 A 7,7 0 0 0 231,60 H 9 A 7,7 0 0 0 2,53 V 40 A 9,9 0 0 0 2,22 V 9 A 7,7 0 0 0 9,2 Z"
+                    d="M 9,2 H 171.5 A 4.5,4.5 0 0 0 180.5,2 H 231 A 7,7 0 0 0 238,9 V 22 A 9,9 0 0 0 238,40 V 53 A 7,7 0 0 0 231,60 H 180.5 A 4.5,4.5 0 0 0 171.5,60 H 9 A 7,7 0 0 0 2,53 V 40 A 9,9 0 0 0 2,22 V 9 A 7,7 0 0 0 9,2 Z"
                     fill="url(#ticketFill)"
                     stroke="#f9e293"
                     stroke-width="1.2"
@@ -2508,7 +2508,7 @@ let W = class extends te {
                   <rect x="0" y="0" width="240" height="62" fill="url(#ticketBevel)" clip-path="url(#ticketClip)" />
                   <rect x="0" y="0" width="240" height="62" fill="url(#brushedGold)" clip-path="url(#ticketClip)" />
                   <path
-                    d="M 13,7.5 H 227 A 10,10 0 0 0 232.5,13 V 18.5 A 12.5,12.5 0 0 0 232.5,43.5 V 49 A 10,10 0 0 0 227,54.5 H 13 A 10,10 0 0 0 7.5,49 V 43.5 A 12.5,12.5 0 0 0 7.5,18.5 V 13 A 10,10 0 0 0 13,7.5 Z"
+                    d="M 13,7.5 H 168.5 M 183.5,7.5 H 227 A 10,10 0 0 0 232.5,13 V 18.5 A 12.5,12.5 0 0 0 232.5,43.5 V 49 A 10,10 0 0 0 227,54.5 H 183.5 M 168.5,54.5 H 13 A 10,10 0 0 0 7.5,49 V 43.5 A 12.5,12.5 0 0 0 7.5,18.5 V 13 A 10,10 0 0 0 13,7.5"
                     fill="none"
                     stroke="rgba(68, 42, 8, 0.55)"
                     stroke-width="1.05"
@@ -2517,9 +2517,9 @@ let W = class extends te {
                   />
                   <line
                     x1="176"
-                    y1="7.5"
+                    y1="9"
                     x2="176"
-                    y2="54.5"
+                    y2="53"
                     stroke="rgba(68, 42, 8, 0.58)"
                     stroke-width="1.15"
                     stroke-dasharray="3.5 2.8"
@@ -3172,7 +3172,7 @@ W.styles = je`
       align-items: center;
       justify-content: center;
       width: 232px;
-      height: 56px;
+      height: 50px;
       padding: 0 14px;
       box-sizing: border-box;
       font-size: 0.78rem;
@@ -3180,7 +3180,7 @@ W.styles = je`
       letter-spacing: 1.1px;
       text-transform: uppercase;
       color: #362206;
-      margin-bottom: 14px;
+      margin-bottom: 22px;
       filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.55));
       user-select: none;
     }
