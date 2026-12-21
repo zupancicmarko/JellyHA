@@ -58,7 +58,7 @@ if (typeof window < "u") {
  * Copyright 2019 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const mt = globalThis, At = mt.ShadowRoot && (mt.ShadyCSS === void 0 || mt.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, Et = Symbol(), Ft = /* @__PURE__ */ new WeakMap();
+const mt = globalThis, It = mt.ShadowRoot && (mt.ShadyCSS === void 0 || mt.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, Et = Symbol(), Ft = /* @__PURE__ */ new WeakMap();
 let ri = class {
   constructor(t, i, s) {
     if (this._$cssResult$ = !0, s !== Et) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
@@ -67,7 +67,7 @@ let ri = class {
   get styleSheet() {
     let t = this.o;
     const i = this.t;
-    if (At && t === void 0) {
+    if (It && t === void 0) {
       const s = i !== void 0 && i.length === 1;
       s && (t = Ft.get(i)), t === void 0 && ((this.o = t = new CSSStyleSheet()).replaceSync(this.cssText), s && Ft.set(i, t));
     }
@@ -85,12 +85,12 @@ const me = (e) => new ri(typeof e == "string" ? e : e + "", void 0, Et), je = (e
   })(o) + e[a + 1], e[0]);
   return new ri(i, e, Et);
 }, ji = (e, t) => {
-  if (At) e.adoptedStyleSheets = t.map((i) => i instanceof CSSStyleSheet ? i : i.styleSheet);
+  if (It) e.adoptedStyleSheets = t.map((i) => i instanceof CSSStyleSheet ? i : i.styleSheet);
   else for (const i of t) {
     const s = document.createElement("style"), o = mt.litNonce;
     o !== void 0 && s.setAttribute("nonce", o), s.textContent = i.cssText, e.appendChild(s);
   }
-}, Bt = At ? (e) => e : (e) => e instanceof CSSStyleSheet ? ((t) => {
+}, Bt = It ? (e) => e : (e) => e instanceof CSSStyleSheet ? ((t) => {
   let i = "";
   for (const s of t.cssRules) i += s.cssText;
   return me(i);
@@ -100,7 +100,7 @@ const me = (e) => new ri(typeof e == "string" ? e : e + "", void 0, Et), je = (e
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const { is: Ti, defineProperty: Ii, getOwnPropertyDescriptor: Ai, getOwnPropertyNames: Ei, getOwnPropertySymbols: Mi, getPrototypeOf: zi } = Object, kt = globalThis, Ht = kt.trustedTypes, Di = Ht ? Ht.emptyScript : "", Ri = kt.reactiveElementPolyfillSupport, Qe = (e, t) => e, bt = { toAttribute(e, t) {
+const { is: Ti, defineProperty: Ai, getOwnPropertyDescriptor: Ii, getOwnPropertyNames: Ei, getOwnPropertySymbols: Mi, getPrototypeOf: zi } = Object, kt = globalThis, Ht = kt.trustedTypes, Di = Ht ? Ht.emptyScript : "", Ri = kt.reactiveElementPolyfillSupport, Qe = (e, t) => e, bt = { toAttribute(e, t) {
   switch (t) {
     case Boolean:
       e = e ? Di : null;
@@ -140,11 +140,11 @@ let Le = class extends HTMLElement {
   static createProperty(t, i = qt) {
     if (i.state && (i.attribute = !1), this._$Ei(), this.prototype.hasOwnProperty(t) && ((i = Object.create(i)).wrapped = !0), this.elementProperties.set(t, i), !i.noAccessor) {
       const s = Symbol(), o = this.getPropertyDescriptor(t, s, i);
-      o !== void 0 && Ii(this.prototype, t, o);
+      o !== void 0 && Ai(this.prototype, t, o);
     }
   }
   static getPropertyDescriptor(t, i, s) {
-    const { get: o, set: a } = Ai(this.prototype, t) ?? { get() {
+    const { get: o, set: a } = Ii(this.prototype, t) ?? { get() {
       return this[i];
     }, set(r) {
       this[i] = r;
@@ -2285,18 +2285,18 @@ let W = class extends te {
     let U = 0, F = !1;
     const N = (P) => {
       if (x !== this._activeAnimSeq || !this._open) return;
-      const B = P - X, I = Math.min(1, B / a);
+      const B = P - X, A = Math.min(1, B / a);
       let ee;
-      if (I <= $) {
-        const M = I / $, H = 1 - Math.pow(1 - M, 2.7), q = M < 0.1 ? M / 0.1 * (M / 0.1) * (3 - 2 * (M / 0.1)) : 1;
+      if (A <= $) {
+        const M = A / $, H = 1 - Math.pow(1 - M, 2.7), q = M < 0.1 ? M / 0.1 * (M / 0.1) * (3 - 2 * (M / 0.1)) : 1;
         ee = H * (0.35 + 0.65 * q) * (j + C);
       } else {
-        const M = (I - $) / (1 - $), H = 0.5 - 0.5 * Math.cos(Math.PI * M);
+        const M = (A - $) / (1 - $), H = 0.5 - 0.5 * Math.cos(Math.PI * M);
         ee = j + C * (1 - H);
       }
       this._currentOffset = ee, w && (w.style.transform = `translate3d(0, -${ee.toFixed(2)}px, 0)`);
-      const A = Math.min(k - 1, Math.floor(ee / ht));
-      if (A > U && (U = A, this._playTickSound(I), _e("selection", 10)), !F && ee >= L && I < $ && (F = !0, this._playTickSound(0.92), _e("selection", 12)), I < 1)
+      const I = Math.min(k - 1, Math.floor(ee / ht));
+      if (I > U && (U = I, this._playTickSound(A), _e("selection", 10)), !F && ee >= L && A < $ && (F = !0, this._playTickSound(0.92), _e("selection", 12)), A < 1)
         this._rafId = window.requestAnimationFrame(N);
       else {
         if (this._rafId = null, e !== this._spinSeq) return;
@@ -2470,34 +2470,53 @@ let W = class extends te {
               <div class="jackpot-ribbon">
                 <svg
                   class="ticket-bg"
-                  viewBox="0 0 260 38"
+                  viewBox="0 0 260 44"
                   preserveAspectRatio="none"
                   aria-hidden="true"
                 >
                   <defs>
-                    <linearGradient id="ticketFill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stop-color="#f7da7c" />
-                      <stop offset="50%" stop-color="#e5b842" />
-                      <stop offset="100%" stop-color="#c99622" />
+                    <linearGradient id="ticketFill" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#e9c86b" />
+                      <stop offset="32%" stop-color="#f3d885" />
+                      <stop offset="68%" stop-color="#cfa034" />
+                      <stop offset="100%" stop-color="#b2801e" />
                     </linearGradient>
+                    <pattern id="brushedGold" width="260" height="3" patternUnits="userSpaceOnUse">
+                      <line x1="0" y1="0.5" x2="260" y2="0.5" stroke="rgba(255,250,220,0.12)" stroke-width="0.6" />
+                      <line x1="0" y1="2" x2="260" y2="2" stroke="rgba(60,38,8,0.07)" stroke-width="0.6" />
+                    </pattern>
+                    <clipPath id="ticketClip">
+                      <path d="M 5,1 H 255 A 4,4 0 0 1 259,5 V 14 A 8,8 0 0 0 259,30 V 39 A 4,4 0 0 1 255,43 H 5 A 4,4 0 0 1 1,39 V 30 A 8,8 0 0 0 1,14 V 5 A 4,4 0 0 1 5,1 Z" />
+                    </clipPath>
                   </defs>
                   <path
-                    d="M 5,1 H 255 A 4,4 0 0 1 259,5 V 12.5 A 6.5,6.5 0 0 0 259,25.5 V 33 A 4,4 0 0 1 255,37 H 5 A 4,4 0 0 1 1,33 V 25.5 A 6.5,6.5 0 0 0 1,12.5 V 5 A 4,4 0 0 1 5,1 Z"
+                    d="M 5,1 H 255 A 4,4 0 0 1 259,5 V 14 A 8,8 0 0 0 259,30 V 39 A 4,4 0 0 1 255,43 H 5 A 4,4 0 0 1 1,39 V 30 A 8,8 0 0 0 1,14 V 5 A 4,4 0 0 1 5,1 Z"
                     fill="url(#ticketFill)"
-                    stroke="#ffeaa0"
-                    stroke-width="1.2"
+                    stroke="#f7df8d"
+                    stroke-width="1.25"
                     vector-effect="non-scaling-stroke"
                   />
+                  <rect x="0" y="0" width="260" height="44" fill="url(#brushedGold)" clip-path="url(#ticketClip)" />
                   <rect
-                    x="11"
-                    y="4.5"
-                    width="238"
-                    height="29"
+                    x="13"
+                    y="5"
+                    width="234"
+                    height="34"
                     rx="2.5"
                     fill="none"
-                    stroke="rgba(42, 28, 8, 0.36)"
+                    stroke="rgba(42, 26, 6, 0.44)"
                     stroke-width="1"
                     stroke-dasharray="4 3"
+                    vector-effect="non-scaling-stroke"
+                  />
+                  <line
+                    x1="194"
+                    y1="5"
+                    x2="194"
+                    y2="39"
+                    stroke="rgba(42, 26, 6, 0.52)"
+                    stroke-width="1.15"
+                    stroke-dasharray="3.5 3"
                     vector-effect="non-scaling-stroke"
                   />
                 </svg>
@@ -2505,9 +2524,8 @@ let W = class extends te {
                   <span class="ticket-main">
                     ${l(this.lang, "roulette.pick_badge") || "Tonight's Pick"}
                   </span>
-                  <span class="ticket-divider" aria-hidden="true"></span>
                   <span class="ticket-stub">
-                    ${!this._spinning && this._spinCount > 0 ? `#${this._spinCount}` : ""}
+                    ${!this._spinning && this._spinCount > 0 ? `#${this._spinCount}` : "#"}
                   </span>
                 </div>
               </div>
@@ -3147,15 +3165,15 @@ W.styles = je`
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 8px 18px;
-      min-width: 224px;
-      font-size: 0.78rem;
+      padding: 10px 18px;
+      min-width: 244px;
+      font-size: 0.86rem;
       font-weight: 900;
-      letter-spacing: 1.6px;
+      letter-spacing: 1.7px;
       text-transform: uppercase;
-      color: #1e1608;
+      color: #1f1607;
       margin-bottom: 18px;
-      filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.5));
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.55));
       user-select: none;
     }
     .jackpot-ribbon .ticket-bg {
@@ -3169,31 +3187,23 @@ W.styles = je`
     .jackpot-ribbon .ticket-content {
       position: relative;
       z-index: 1;
-      display: inline-flex;
+      display: grid;
+      grid-template-columns: 76% 24%;
       align-items: center;
       width: 100%;
-      justify-content: space-between;
     }
     .jackpot-ribbon .ticket-main {
-      flex: 1;
       text-align: center;
-      padding: 0 12px 0 6px;
-      text-shadow: 0 1px 0 rgba(255, 245, 200, 0.35);
-    }
-    .jackpot-ribbon .ticket-divider {
-      width: 0;
-      height: 20px;
-      border-left: 1.5px dashed rgba(42, 28, 8, 0.48);
-      flex-shrink: 0;
+      padding: 0 8px 0 10px;
+      text-shadow: 0 1px 0 rgba(255, 240, 185, 0.4);
     }
     .jackpot-ribbon .ticket-stub {
-      min-width: 38px;
       text-align: center;
-      padding: 0 4px 0 10px;
-      font-size: 0.84rem;
+      padding: 0 10px 0 6px;
+      font-size: 0.92rem;
       font-weight: 900;
-      letter-spacing: 0.5px;
-      text-shadow: 0 1px 0 rgba(255, 245, 200, 0.35);
+      letter-spacing: 0.4px;
+      text-shadow: 0 1px 0 rgba(255, 240, 185, 0.4);
     }
     .movie-title {
       font-size: 1.15rem;
@@ -7472,7 +7482,7 @@ function Si(e, t) {
   } catch {
   }
 }
-function It(e, t, i, s) {
+function At(e, t, i, s) {
   const o = t || i;
   if (!o || !e || !e.states || !e.states[o])
     return {
@@ -7524,7 +7534,7 @@ async function ha(e, t, i, s) {
   if (!e || !t || !e.states[t]) return 0;
   e.states[t];
   let o;
-  typeof s == "number" ? o = s : o = It(e, t).volumeLevel;
+  typeof s == "number" ? o = s : o = At(e, t).volumeLevel;
   const a = Math.max(0, Math.min(1, o + i));
   return await Ci(e, t, a), a;
 }
@@ -14008,13 +14018,13 @@ let T = class extends te {
     (U !== this._cachedItemId || X && X !== this._cachedBackdropUrl) && (this._cachedItemId = U, this._cachedBackdropUrl = X);
     const F = `${U}_${C || ""}`;
     F !== this._cachedColorItemId && C && (this._cachedColorItemId = F, this._extractDominantColor(V(C, 80)));
-    const N = this._cachedBackdropUrl, P = this._config.show_background !== !1 && N, B = i ? r.state === "paused" : !!n.is_paused, I = this._optimisticPaused !== null ? this._optimisticPaused : B, A = (n.media_type || (_?.type ? _.type : null) || r.attributes.media_content_type || "").toLowerCase(), M = A === "audio" || A === "music";
+    const N = this._cachedBackdropUrl, P = this._config.show_background !== !1 && N, B = i ? r.state === "paused" : !!n.is_paused, A = this._optimisticPaused !== null ? this._optimisticPaused : B, I = (n.media_type || (_?.type ? _.type : null) || r.attributes.media_content_type || "").toLowerCase(), M = I === "audio" || I === "music";
     let H = n.title || r.attributes.media_title || _?.name || "";
-    const q = this._config.show_subtitle !== !1, de = n.series_title || r.attributes.media_series_title || _?.series_name || "", Te = q && (n.artist_name || r.attributes.media_artist || de || _?.artist_name) || "", Be = n.year ?? _?.year, ce = this._config.show_year !== !1 && Be ? String(Be) : "", rt = n.season !== void 0 && n.season !== null ? n.season : r.attributes.media_season !== void 0 && r.attributes.media_season !== null ? r.attributes.media_season : _?.season, ye = n.episode !== void 0 && n.episode !== null ? n.episode : r.attributes.media_episode !== void 0 && r.attributes.media_episode !== null ? r.attributes.media_episode : _?.episode, He = Number(rt), Ie = Number(ye), nt = rt != null && ye != null && !isNaN(He) && !isNaN(Ie) && He >= 0 && Ie >= 0, pe = (A === "episode" || A === "tvshow") && nt ? `S${String(He).padStart(2, "0")}E${String(Ie).padStart(2, "0")}` : A === "movie" ? "MOVIE" : A === "episode" ? "EPISODE" : A === "tvshow" ? "SERIES" : n.media_type || _?.type || "", K = this._config.badge_style || this._config.media_type_badge_style || "poster", ve = this._config.show_media_type_badge !== !1 && !!pe, oe = K === "inline", qe = ve && oe && !!pe;
+    const q = this._config.show_subtitle !== !1, de = n.series_title || r.attributes.media_series_title || _?.series_name || "", Te = q && (n.artist_name || r.attributes.media_artist || de || _?.artist_name) || "", Be = n.year ?? _?.year, ce = this._config.show_year !== !1 && Be ? String(Be) : "", rt = n.season !== void 0 && n.season !== null ? n.season : r.attributes.media_season !== void 0 && r.attributes.media_season !== null ? r.attributes.media_season : _?.season, ye = n.episode !== void 0 && n.episode !== null ? n.episode : r.attributes.media_episode !== void 0 && r.attributes.media_episode !== null ? r.attributes.media_episode : _?.episode, He = Number(rt), Ae = Number(ye), nt = rt != null && ye != null && !isNaN(He) && !isNaN(Ae) && He >= 0 && Ae >= 0, pe = (I === "episode" || I === "tvshow") && nt ? `S${String(He).padStart(2, "0")}E${String(Ae).padStart(2, "0")}` : I === "movie" ? "MOVIE" : I === "episode" ? "EPISODE" : I === "tvshow" ? "SERIES" : n.media_type || _?.type || "", K = this._config.badge_style || this._config.media_type_badge_style || "poster", ve = this._config.show_media_type_badge !== !1 && !!pe, oe = K === "inline", qe = ve && oe && !!pe;
     let lt = !1, Ve = !1;
     ve && K !== "none" && (K === "poster" ? lt = !0 : K === "header" && (Ve = !0));
-    const dt = n.runtime_minutes || (g > 0 ? Math.round(g / 60) : _?.runtime_minutes || 0), ct = A === "audio" && g > 0 ? `${Math.floor(g / 60)}m ${Math.floor(g % 60)}s` : dt > 0 ? Se(dt) : "", Ae = this._config.show_runtime !== !1 && ct ? ct : "", We = n.community_rating ?? _?.community_rating ?? _?.rating, Ee = Number(We), Je = !isNaN(Ee) && Ee > 0 ? Ee.toFixed(1) : We ? String(We) : "", he = this._config.show_ratings !== !1 && Je ? Je : "", Ye = n.genres && n.genres.length > 0 ? n.genres : _?.genres || [], Ge = this._config.show_genres !== !1 && Ye?.length ? Ye.slice(0, 3) : [];
-    oe ? qe || ce || Ae || he || Ge.length > 0 : ce || Ge.length > 0;
+    const dt = n.runtime_minutes || (g > 0 ? Math.round(g / 60) : _?.runtime_minutes || 0), ct = I === "audio" && g > 0 ? `${Math.floor(g / 60)}m ${Math.floor(g % 60)}s` : dt > 0 ? Se(dt) : "", Ie = this._config.show_runtime !== !1 && ct ? ct : "", We = n.community_rating ?? _?.community_rating ?? _?.rating, Ee = Number(We), Je = !isNaN(Ee) && Ee > 0 ? Ee.toFixed(1) : We ? String(We) : "", he = this._config.show_ratings !== !1 && Je ? Je : "", Ye = n.genres && n.genres.length > 0 ? n.genres : _?.genres || [], Ge = this._config.show_genres !== !1 && Ye?.length ? Ye.slice(0, 3) : [];
+    oe ? qe || ce || Ie || he || Ge.length > 0 : ce || Ge.length > 0;
     const Me = n.user_name || this.hass?.user?.name || "", se = this._config.show_user !== !1 ? Me : "", re = n.client || r.attributes.app_name || r.attributes.friendly_name || "", we = this._config.show_client !== !1 ? re : "", Xe = this._config.show_device_name === !0 && n.device_name || "", ne = [...new Set([Xe, we].filter(Boolean))].join(" · "), ue = $ && this._optimisticFavorites[$] !== void 0 ? this._optimisticFavorites[$] : n.is_favorite || _?.is_favorite || !1, ze = 125.66, Ut = ze * (1 - this._longPressProgress), ae = this._supportsRemote(r);
     return this._config.playing_display_mode === "full_art" ? this._renderFullArtPlayingMode({
       stateObj: r,
@@ -14025,21 +14035,21 @@ let T = class extends te {
       backdropUrl: N,
       displayTitle: H,
       subtitle: Te,
-      mediaType: A,
+      mediaType: I,
       badgeText: pe,
       showBadge: ve,
       badgeStyle: K,
       showInlineBadge: qe,
       showHeaderBadge: Ve,
       yearStr: ce,
-      runtimeStr: Ae,
+      runtimeStr: Ie,
       ratingStr: he,
       genres: Ge,
       userName: se,
       sourceInfo: ne,
       isFavorite: ue,
       supportsRemote: ae,
-      isPaused: I,
+      isPaused: A,
       isMusic: M,
       durationSeconds: g,
       displayPositionSeconds: y,
@@ -14065,7 +14075,7 @@ let T = class extends te {
                                 <img src="${V(C, 160)}" alt="${H}" loading="eager" fetchpriority="high" />
                                 
                                 ${lt ? d`
-                                    <span class="poster-badge media-type-badge ${A}">${pe}</span>
+                                    <span class="poster-badge media-type-badge ${I}">${pe}</span>
                                 ` : h}
                                 ${!oe && he ? d`
                                     <span class="poster-badge rating-badge rating-pill">
@@ -14073,9 +14083,9 @@ let T = class extends te {
                                         <span>${he}</span>
                                     </span>
                                 ` : h}
-                                ${!oe && Ae ? d`
+                                ${!oe && Ie ? d`
                                     <span class="poster-badge runtime-badge genre-pill">
-                                        <span>${Ae}</span>
+                                        <span>${Ie}</span>
                                     </span>
                                 ` : h}
 
@@ -14092,7 +14102,7 @@ let T = class extends te {
                                 ${this._config.show_title !== !1 ? d`<div class="title">${H}</div>` : h}
                                 <div class="header-actions">
                                     ${Ve ? d`
-                                        <span class="media-type-badge header-badge ${A}">${pe}</span>
+                                        <span class="media-type-badge header-badge ${I}">${pe}</span>
                                     ` : h}
                                     ${this._renderTransferButton(r)}
                                     ${this._renderPowerButton()}
@@ -14102,9 +14112,9 @@ let T = class extends te {
                             <div class="info-top info-middle">
                                 ${this._overflowState < 4 && Te ? d`<div class="subtitle">${Te}</div>` : h}
                                 ${this._overflowState < 3 ? this._renderMetaRow({
-      badge: qe ? d`<span class="media-type-badge inline-badge ${A}">${pe}</span>` : h,
+      badge: qe ? d`<span class="media-type-badge inline-badge ${I}">${pe}</span>` : h,
       year: ce,
-      runtime: oe ? Ae : void 0,
+      runtime: oe ? Ie : void 0,
       rating: oe ? he : void 0,
       genres: this._overflowState < 2 ? Ge : [],
       isInline: oe
@@ -14138,7 +14148,7 @@ let T = class extends te {
                                                 <ha-icon-button class="play-pause-btn spinning" .label=${l(this.hass.locale?.language || this.hass.language, "loading")}>
                                                     <ha-icon icon="mdi:loading"></ha-icon>
                                                 </ha-icon-button>
-                                            ` : I ? d`
+                                            ` : A ? d`
                                                 <ha-icon-button class="play-pause-btn" .label=${l(this.hass.locale?.language || this.hass.language, "play")} @click=${() => {
       if (this._longPressConsumed) {
         this._longPressConsumed = !1;
@@ -14467,7 +14477,7 @@ let T = class extends te {
     const x = e.season, v = e.episode, S = Number(x), k = Number(v), j = x != null && v != null && !isNaN(S) && !isNaN(k) && S >= 0 && k >= 0, C = y && j ? `S${String(S).padStart(2, "0")}E${String(k).padStart(2, "0")}` : "";
     let $ = "", L = "";
     y ? ($ = e.name || e.series_name || "", L = this._config.show_subtitle !== !1 && (e.series_name || e.tagline) || "") : ($ = e.name || "", L = this._config.show_subtitle !== !1 && e.tagline || "");
-    const X = this._idleItems.findIndex((I) => m ? I.type === "Movie" : y ? I.type === "Episode" : I.type === "Series" || I.type !== "Movie" && I.type !== "Episode") === this._currentIdleIndex, U = this._config.idle_content_source === "latest_movie" || this._config.idle_content_source === "latest_episode" || this._config.idle_content_source === "latest_both" || this._config.idle_content_source === "recent" && X, F = y && !!C, N = U && F ? C : null, P = m ? "movie" : y ? "episode" : "series", B = U ? m ? l(i, "card.latest_movie_badge") || "LATEST MOVIE" : y ? l(i, "card.latest_episode_badge") || "LATEST EPISODE" : l(i, "card.latest_series_badge") || "LATEST SERIES" : m ? l(i, "movie") || "Movie" : F ? C : l(i, "episode") || "Episode";
+    const X = this._idleItems.findIndex((A) => m ? A.type === "Movie" : y ? A.type === "Episode" : A.type === "Series" || A.type !== "Movie" && A.type !== "Episode") === this._currentIdleIndex, U = this._config.idle_content_source === "latest_movie" || this._config.idle_content_source === "latest_episode" || this._config.idle_content_source === "latest_both" || this._config.idle_content_source === "recent" && X, F = y && !!C, N = U && F ? C : null, P = m ? "movie" : y ? "episode" : "series", B = U ? m ? l(i, "card.latest_movie_badge") || "LATEST MOVIE" : y ? l(i, "card.latest_episode_badge") || "LATEST EPISODE" : l(i, "card.latest_series_badge") || "LATEST SERIES" : m ? l(i, "movie") || "Movie" : F ? C : l(i, "episode") || "Episode";
     return d`
             <ha-card class="jellyha-now-playing has-background idle-showcase-card">
                 <div class="idle-backdrop-container">
@@ -14526,7 +14536,7 @@ let T = class extends te {
     const w = e.season, C = e.episode, $ = Number(w), L = Number(C), X = w != null && C != null && !isNaN($) && !isNaN(L) && $ >= 0 && L >= 0, F = j && X ? `S${String($).padStart(2, "0")}E${String(L).padStart(2, "0")}` : "";
     let N = "", P = "";
     j ? (N = e.name || e.series_name || "", P = this._config.show_subtitle !== !1 && (e.series_name || e.tagline) || "") : (N = e.name || "", P = this._config.show_subtitle !== !1 && e.tagline || "");
-    const B = this._idleItems.findIndex((q) => k ? q.type === "Movie" : j ? q.type === "Episode" : q.type === "Series" || q.type !== "Movie" && q.type !== "Episode") === this._currentIdleIndex, I = this._config.idle_content_source === "latest_movie" || this._config.idle_content_source === "latest_episode" || this._config.idle_content_source === "latest_both" || this._config.idle_content_source === "recent" && B, ee = j && !!F, A = I && ee ? F : null, M = k ? "movie" : j ? "episode" : "series", H = I ? k ? l(i, "card.latest_movie_badge") || "LATEST MOVIE" : j ? l(i, "card.latest_episode_badge") || "LATEST EPISODE" : l(i, "card.latest_series_badge") || "LATEST SERIES" : k ? l(i, "movie") || "Movie" : ee ? F : l(i, "episode") || "Episode";
+    const B = this._idleItems.findIndex((q) => k ? q.type === "Movie" : j ? q.type === "Episode" : q.type === "Series" || q.type !== "Movie" && q.type !== "Episode") === this._currentIdleIndex, A = this._config.idle_content_source === "latest_movie" || this._config.idle_content_source === "latest_episode" || this._config.idle_content_source === "latest_both" || this._config.idle_content_source === "recent" && B, ee = j && !!F, I = A && ee ? F : null, M = k ? "movie" : j ? "episode" : "series", H = A ? k ? l(i, "card.latest_movie_badge") || "LATEST MOVIE" : j ? l(i, "card.latest_episode_badge") || "LATEST EPISODE" : l(i, "card.latest_series_badge") || "LATEST SERIES" : k ? l(i, "movie") || "Movie" : ee ? F : l(i, "episode") || "Episode";
     return d`
             <ha-card class="jellyha-now-playing has-background idle-card-mode">
                 <div class="idle-card-bg-container">
@@ -14548,9 +14558,9 @@ let T = class extends te {
                             ` : h}
                             ${v && x === "poster" ? d`
                                 <div class="poster-badge-group">
-                                    <span class="poster-badge media-type-badge ${I ? "latest-badge" : ""} ${M}">${H}</span>
-                                    ${A ? d`
-                                        <span class="poster-badge media-type-badge ${M}">${A}</span>
+                                    <span class="poster-badge media-type-badge ${A ? "latest-badge" : ""} ${M}">${H}</span>
+                                    ${I ? d`
+                                        <span class="poster-badge media-type-badge ${M}">${I}</span>
                                     ` : h}
                                 </div>
                             ` : h}
@@ -14575,9 +14585,9 @@ let T = class extends te {
                                     ` : h}
                                     <div class="header-actions">
                                         ${v && x === "header" ? d`
-                                            <span class="media-type-badge header-badge ${I ? "latest-badge" : ""} ${M}">${H}</span>
-                                            ${A ? d`
-                                                <span class="media-type-badge header-badge ${M}">${A}</span>
+                                            <span class="media-type-badge header-badge ${A ? "latest-badge" : ""} ${M}">${H}</span>
+                                            ${I ? d`
+                                                <span class="media-type-badge header-badge ${M}">${I}</span>
                                             ` : h}
                                         ` : h}
                                         ${this._renderRouletteButton()}
@@ -14591,9 +14601,9 @@ let T = class extends te {
                                 ` : h}
                                 ${this._renderMetaRow({
       badge: v && S ? d`
-                                        <span class="media-type-badge inline-badge ${I ? "latest-badge" : ""} ${M}">${H}</span>
-                                        ${A ? d`
-                                            <span class="media-type-badge inline-badge ${M}">${A}</span>
+                                        <span class="media-type-badge inline-badge ${A ? "latest-badge" : ""} ${M}">${H}</span>
+                                        ${I ? d`
+                                            <span class="media-type-badge inline-badge ${M}">${I}</span>
                                         ` : h}
                                     ` : h,
       year: this._config.show_year !== !1 && e.year ? e.year : void 0,
@@ -15302,7 +15312,7 @@ let T = class extends te {
     this._haptic("light");
     const t = this._config?.volume_entity || this._config?.entity;
     if (!t || !this.hass) return;
-    const i = this._optimisticVolume[t], s = It(this.hass, this._config?.volume_entity, this._config?.entity, i), o = this._optimisticVolume[t] ?? s.volumePercent, a = Math.max(0, Math.min(100, Math.round(o + e)));
+    const i = this._optimisticVolume[t], s = At(this.hass, this._config?.volume_entity, this._config?.entity, i), o = this._optimisticVolume[t] ?? s.volumePercent, a = Math.max(0, Math.min(100, Math.round(o + e)));
     this._setOptimisticVolume(t, a), await ha(this.hass, t, e / 100, o / 100);
   }
   _startVolumeDrag(e) {
@@ -15346,7 +15356,7 @@ let T = class extends te {
   }
   _renderVolumeControls() {
     if (!(this._config?.show_volume === !0 || this._config?.show_volume !== !1 && !!this._config?.volume_entity) || !this.hass) return h;
-    const t = this._config?.volume_entity || this._config?.entity, i = t ? this._optimisticVolume[t] : void 0, s = It(this.hass, this._config?.volume_entity, this._config?.entity, i), o = s.isMuted;
+    const t = this._config?.volume_entity || this._config?.entity, i = t ? this._optimisticVolume[t] : void 0, s = At(this.hass, this._config?.volume_entity, this._config?.entity, i), o = s.isMuted;
     let a;
     this._isVolumeDragging && this._dragVolumePercent !== null ? a = this._dragVolumePercent : t && this._optimisticVolume[t] !== void 0 ? a = this._optimisticVolume[t] : a = s.volumePercent;
     const r = this._config?.show_volume_step_buttons !== !1, n = typeof this._config?.volume_step == "number" && this._config.volume_step > 0 ? this._config.volume_step : 5, c = o ? "mdi:volume-mute" : a === 0 ? "mdi:volume-off" : a < 50 ? "mdi:volume-medium" : "mdi:volume-high";
@@ -15643,12 +15653,12 @@ let T = class extends te {
     t.classList.toggle("compact-width", c);
     const p = this.shadowRoot?.querySelector(".title-row") || this.shadowRoot?.querySelector(".title"), u = this.shadowRoot?.querySelector(".info-middle") || this.shadowRoot?.querySelector(".info-top"), _ = this.shadowRoot?.querySelector(".info-bottom"), g = this.shadowRoot?.querySelector(".info-container");
     if (!_) return;
-    const f = _.getBoundingClientRect(), m = p ? p.getBoundingClientRect() : null, y = g ? g.getBoundingClientRect() : null, x = m ? m.bottom : y ? y.top + 32 : e.top + 32, v = f.top - x, S = f.bottom - (e.bottom - 2), k = S > 0 ? Math.max(0, v - S) : v, j = this._config?.entity ? this.hass?.states[this._config.entity] : null, w = j?.attributes, C = j ? this._extractItemId(j) : null, $ = C ? this._resolvedMetadata[C] : null, L = this._config?.show_subtitle !== !1, X = w?.series_title || w?.media_series_title || $?.series_name || "", F = !!(L && (w?.artist_name || w?.media_artist || X || $?.artist_name) || ""), N = this._config?.badge_style || this._config?.media_type_badge_style || "poster", B = this._config?.show_media_type_badge !== !1 && N !== "none" && N === "inline", I = this._config?.show_year !== !1 ? w?.release_year || w?.year || $?.year : "", ee = w?.runtime_minutes || $?.runtime_minutes || 0, A = ee > 0 ? Se(ee) : "", M = this._config?.show_runtime !== !1 && B && A ? A : "", H = w?.community_rating ?? $?.community_rating ?? $?.rating, q = Number(H), de = !isNaN(q) && q > 0 ? q.toFixed(1) : H ? String(H) : "", Te = this._config?.show_ratings !== !1 && B && de ? de : "", Be = w?.genres && w.genres.length > 0 ? w.genres : $?.genres || [], ce = this._config?.show_genres !== !1 && Be?.length ? Be.slice(0, 3) : [], rt = ce.length > 0, ye = B || !!I || !!M || !!Te, He = F ? o ? 20 : 22 : 0, Ie = o ? 26 : 29, nt = o ? 25 : 27, Nt = ye ? Ie : 0, pe = Math.max(
+    const f = _.getBoundingClientRect(), m = p ? p.getBoundingClientRect() : null, y = g ? g.getBoundingClientRect() : null, x = m ? m.bottom : y ? y.top + 32 : e.top + 32, v = f.top - x, S = f.bottom - (e.bottom - 2), k = S > 0 ? Math.max(0, v - S) : v, j = this._config?.entity ? this.hass?.states[this._config.entity] : null, w = j?.attributes, C = j ? this._extractItemId(j) : null, $ = C ? this._resolvedMetadata[C] : null, L = this._config?.show_subtitle !== !1, X = w?.series_title || w?.media_series_title || $?.series_name || "", F = !!(L && (w?.artist_name || w?.media_artist || X || $?.artist_name) || ""), N = this._config?.badge_style || this._config?.media_type_badge_style || "poster", B = this._config?.show_media_type_badge !== !1 && N !== "none" && N === "inline", A = this._config?.show_year !== !1 ? w?.release_year || w?.year || $?.year : "", ee = w?.runtime_minutes || $?.runtime_minutes || 0, I = ee > 0 ? Se(ee) : "", M = this._config?.show_runtime !== !1 && B && I ? I : "", H = w?.community_rating ?? $?.community_rating ?? $?.rating, q = Number(H), de = !isNaN(q) && q > 0 ? q.toFixed(1) : H ? String(H) : "", Te = this._config?.show_ratings !== !1 && B && de ? de : "", Be = w?.genres && w.genres.length > 0 ? w.genres : $?.genres || [], ce = this._config?.show_genres !== !1 && Be?.length ? Be.slice(0, 3) : [], rt = ce.length > 0, ye = B || !!A || !!M || !!Te, He = F ? o ? 20 : 22 : 0, Ae = o ? 26 : 29, nt = o ? 25 : 27, Nt = ye ? Ae : 0, pe = Math.max(
       120,
       y && y.width > 0 ? y.width : f.width > 0 ? f.width : e.width - 140
     );
     let K = 0;
-    B && (K += 60), I && (K += (K > 0 ? 18 : 0) + 36), M && (K += (K > 0 ? 18 : 0) + 48), Te && (K += (K > 0 ? 18 : 0) + 48);
+    B && (K += 60), A && (K += (K > 0 ? 18 : 0) + 36), M && (K += (K > 0 ? 18 : 0) + 48), Te && (K += (K > 0 ? 18 : 0) + 48);
     let ve = 0;
     if (rt) {
       let we = K, Xe = ye ? 0 : 1;
@@ -15656,7 +15666,7 @@ let T = class extends te {
         const ue = Math.max(36, String(ce[ne]).length * 7.2 + 16), ze = we > 0 ? ne === 0 && ye ? 18 : 8 : 0;
         we > 0 && we + ze + ue > pe ? (Xe++, we = ue) : we += ze + ue;
       }
-      ye ? ve = Xe * nt : ve = Ie + Math.max(0, Xe - 1) * nt;
+      ye ? ve = Xe * nt : ve = Ae + Math.max(0, Xe - 1) * nt;
     }
     const oe = w?.user_name || this.hass?.user?.name || "", qe = this._config?.show_user !== !1 ? oe : "", lt = w?.client || j?.attributes?.app_name || j?.attributes?.friendly_name || "", Ve = this._config?.show_client !== !1 ? lt : "", dt = this._config?.show_device_name === !0 && w?.device_name || "", ct = [...new Set([dt, Ve].filter(Boolean))].join(" · "), We = !!(qe || ct) ? o ? 18 : 22 : 0, Ee = He, Je = Ee + Nt, he = Je + ve, Ye = he + We, Me = this._overflowState === 0 && S <= 0 && u && u.clientHeight > 0 && u.scrollHeight <= u.clientHeight + 1 ? Math.max(k, Ye) : k - 2, se = this._overflowState;
     let re = 4;

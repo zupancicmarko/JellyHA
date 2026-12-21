@@ -882,15 +882,15 @@ export class JellyHARouletteModal extends LitElement {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 8px 18px;
-      min-width: 224px;
-      font-size: 0.78rem;
+      padding: 10px 18px;
+      min-width: 244px;
+      font-size: 0.86rem;
       font-weight: 900;
-      letter-spacing: 1.6px;
+      letter-spacing: 1.7px;
       text-transform: uppercase;
-      color: #1e1608;
+      color: #1f1607;
       margin-bottom: 18px;
-      filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.5));
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.55));
       user-select: none;
     }
     .jackpot-ribbon .ticket-bg {
@@ -904,31 +904,23 @@ export class JellyHARouletteModal extends LitElement {
     .jackpot-ribbon .ticket-content {
       position: relative;
       z-index: 1;
-      display: inline-flex;
+      display: grid;
+      grid-template-columns: 76% 24%;
       align-items: center;
       width: 100%;
-      justify-content: space-between;
     }
     .jackpot-ribbon .ticket-main {
-      flex: 1;
       text-align: center;
-      padding: 0 12px 0 6px;
-      text-shadow: 0 1px 0 rgba(255, 245, 200, 0.35);
-    }
-    .jackpot-ribbon .ticket-divider {
-      width: 0;
-      height: 20px;
-      border-left: 1.5px dashed rgba(42, 28, 8, 0.48);
-      flex-shrink: 0;
+      padding: 0 8px 0 10px;
+      text-shadow: 0 1px 0 rgba(255, 240, 185, 0.4);
     }
     .jackpot-ribbon .ticket-stub {
-      min-width: 38px;
       text-align: center;
-      padding: 0 4px 0 10px;
-      font-size: 0.84rem;
+      padding: 0 10px 0 6px;
+      font-size: 0.92rem;
       font-weight: 900;
-      letter-spacing: 0.5px;
-      text-shadow: 0 1px 0 rgba(255, 245, 200, 0.35);
+      letter-spacing: 0.4px;
+      text-shadow: 0 1px 0 rgba(255, 240, 185, 0.4);
     }
     .movie-title {
       font-size: 1.15rem;
@@ -1574,34 +1566,53 @@ export class JellyHARouletteModal extends LitElement {
               <div class="jackpot-ribbon">
                 <svg
                   class="ticket-bg"
-                  viewBox="0 0 260 38"
+                  viewBox="0 0 260 44"
                   preserveAspectRatio="none"
                   aria-hidden="true"
                 >
                   <defs>
-                    <linearGradient id="ticketFill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stop-color="#f7da7c" />
-                      <stop offset="50%" stop-color="#e5b842" />
-                      <stop offset="100%" stop-color="#c99622" />
+                    <linearGradient id="ticketFill" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#e9c86b" />
+                      <stop offset="32%" stop-color="#f3d885" />
+                      <stop offset="68%" stop-color="#cfa034" />
+                      <stop offset="100%" stop-color="#b2801e" />
                     </linearGradient>
+                    <pattern id="brushedGold" width="260" height="3" patternUnits="userSpaceOnUse">
+                      <line x1="0" y1="0.5" x2="260" y2="0.5" stroke="rgba(255,250,220,0.12)" stroke-width="0.6" />
+                      <line x1="0" y1="2" x2="260" y2="2" stroke="rgba(60,38,8,0.07)" stroke-width="0.6" />
+                    </pattern>
+                    <clipPath id="ticketClip">
+                      <path d="M 5,1 H 255 A 4,4 0 0 1 259,5 V 14 A 8,8 0 0 0 259,30 V 39 A 4,4 0 0 1 255,43 H 5 A 4,4 0 0 1 1,39 V 30 A 8,8 0 0 0 1,14 V 5 A 4,4 0 0 1 5,1 Z" />
+                    </clipPath>
                   </defs>
                   <path
-                    d="M 5,1 H 255 A 4,4 0 0 1 259,5 V 12.5 A 6.5,6.5 0 0 0 259,25.5 V 33 A 4,4 0 0 1 255,37 H 5 A 4,4 0 0 1 1,33 V 25.5 A 6.5,6.5 0 0 0 1,12.5 V 5 A 4,4 0 0 1 5,1 Z"
+                    d="M 5,1 H 255 A 4,4 0 0 1 259,5 V 14 A 8,8 0 0 0 259,30 V 39 A 4,4 0 0 1 255,43 H 5 A 4,4 0 0 1 1,39 V 30 A 8,8 0 0 0 1,14 V 5 A 4,4 0 0 1 5,1 Z"
                     fill="url(#ticketFill)"
-                    stroke="#ffeaa0"
-                    stroke-width="1.2"
+                    stroke="#f7df8d"
+                    stroke-width="1.25"
                     vector-effect="non-scaling-stroke"
                   />
+                  <rect x="0" y="0" width="260" height="44" fill="url(#brushedGold)" clip-path="url(#ticketClip)" />
                   <rect
-                    x="11"
-                    y="4.5"
-                    width="238"
-                    height="29"
+                    x="13"
+                    y="5"
+                    width="234"
+                    height="34"
                     rx="2.5"
                     fill="none"
-                    stroke="rgba(42, 28, 8, 0.36)"
+                    stroke="rgba(42, 26, 6, 0.44)"
                     stroke-width="1"
                     stroke-dasharray="4 3"
+                    vector-effect="non-scaling-stroke"
+                  />
+                  <line
+                    x1="194"
+                    y1="5"
+                    x2="194"
+                    y2="39"
+                    stroke="rgba(42, 26, 6, 0.52)"
+                    stroke-width="1.15"
+                    stroke-dasharray="3.5 3"
                     vector-effect="non-scaling-stroke"
                   />
                 </svg>
@@ -1609,9 +1620,8 @@ export class JellyHARouletteModal extends LitElement {
                   <span class="ticket-main">
                     ${localize(this.lang, 'roulette.pick_badge') || "Tonight's Pick"}
                   </span>
-                  <span class="ticket-divider" aria-hidden="true"></span>
                   <span class="ticket-stub">
-                    ${!this._spinning && this._spinCount > 0 ? `#${this._spinCount}` : ''}
+                    ${!this._spinning && this._spinCount > 0 ? `#${this._spinCount}` : '#'}
                   </span>
                 </div>
               </div>
