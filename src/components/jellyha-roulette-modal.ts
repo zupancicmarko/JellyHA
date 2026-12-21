@@ -876,21 +876,23 @@ export class JellyHARouletteModal extends LitElement {
       justify-content: center;
       width: 100%;
     }
-    /* Vintage Brushed Satin Gold Cinema Ticket with Perforated Stub Split */
+    /* Vintage Brushed Satin Gold Scalloped Cinema Ticket with Perforated Stub Split */
     .jackpot-ribbon {
       position: relative;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 10px 18px;
-      min-width: 244px;
-      font-size: 0.86rem;
-      font-weight: 900;
-      letter-spacing: 1.7px;
+      width: 232px;
+      height: 56px;
+      padding: 0 14px;
+      box-sizing: border-box;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 1.1px;
       text-transform: uppercase;
-      color: #1f1607;
-      margin-bottom: 18px;
-      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.55));
+      color: #362206;
+      margin-bottom: 14px;
+      filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.55));
       user-select: none;
     }
     .jackpot-ribbon .ticket-bg {
@@ -905,22 +907,23 @@ export class JellyHARouletteModal extends LitElement {
       position: relative;
       z-index: 1;
       display: grid;
-      grid-template-columns: 76% 24%;
+      grid-template-columns: 74% 26%;
       align-items: center;
       width: 100%;
     }
     .jackpot-ribbon .ticket-main {
       text-align: center;
-      padding: 0 8px 0 10px;
-      text-shadow: 0 1px 0 rgba(255, 240, 185, 0.4);
+      padding: 0 4px 0 6px;
+      text-shadow: 0 1px 0 rgba(255, 244, 200, 0.45);
+      white-space: nowrap;
     }
     .jackpot-ribbon .ticket-stub {
       text-align: center;
-      padding: 0 10px 0 6px;
-      font-size: 0.92rem;
+      padding: 0 6px 0 4px;
+      font-size: 0.88rem;
       font-weight: 900;
-      letter-spacing: 0.4px;
-      text-shadow: 0 1px 0 rgba(255, 240, 185, 0.4);
+      letter-spacing: 0.3px;
+      text-shadow: 0 1px 0 rgba(255, 244, 200, 0.45);
     }
     .movie-title {
       font-size: 1.15rem;
@@ -1566,53 +1569,59 @@ export class JellyHARouletteModal extends LitElement {
               <div class="jackpot-ribbon">
                 <svg
                   class="ticket-bg"
-                  viewBox="0 0 260 44"
+                  viewBox="0 0 240 62"
                   preserveAspectRatio="none"
                   aria-hidden="true"
                 >
                   <defs>
-                    <linearGradient id="ticketFill" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0%" stop-color="#e9c86b" />
-                      <stop offset="32%" stop-color="#f3d885" />
-                      <stop offset="68%" stop-color="#cfa034" />
-                      <stop offset="100%" stop-color="#b2801e" />
+                    <linearGradient id="ticketFill" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stop-color="#c9972e" />
+                      <stop offset="16%" stop-color="#deb147" />
+                      <stop offset="38%" stop-color="#fbe49a" />
+                      <stop offset="54%" stop-color="#deb045" />
+                      <stop offset="70%" stop-color="#be8a23" />
+                      <stop offset="87%" stop-color="#f2d57c" />
+                      <stop offset="100%" stop-color="#c38e26" />
                     </linearGradient>
-                    <pattern id="brushedGold" width="260" height="3" patternUnits="userSpaceOnUse">
-                      <line x1="0" y1="0.5" x2="260" y2="0.5" stroke="rgba(255,250,220,0.12)" stroke-width="0.6" />
-                      <line x1="0" y1="2" x2="260" y2="2" stroke="rgba(60,38,8,0.07)" stroke-width="0.6" />
+                    <linearGradient id="ticketBevel" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="rgba(255, 250, 224, 0.55)" />
+                      <stop offset="12%" stop-color="rgba(255, 250, 224, 0.05)" />
+                      <stop offset="88%" stop-color="rgba(45, 26, 4, 0.06)" />
+                      <stop offset="100%" stop-color="rgba(45, 26, 4, 0.42)" />
+                    </linearGradient>
+                    <pattern id="brushedGold" width="240" height="2.5" patternUnits="userSpaceOnUse">
+                      <line x1="0" y1="0.5" x2="240" y2="0.5" stroke="rgba(255,250,220,0.14)" stroke-width="0.5" />
+                      <line x1="0" y1="1.8" x2="240" y2="1.8" stroke="rgba(75,46,8,0.08)" stroke-width="0.5" />
                     </pattern>
                     <clipPath id="ticketClip">
-                      <path d="M 5,1 H 255 A 4,4 0 0 1 259,5 V 14 A 8,8 0 0 0 259,30 V 39 A 4,4 0 0 1 255,43 H 5 A 4,4 0 0 1 1,39 V 30 A 8,8 0 0 0 1,14 V 5 A 4,4 0 0 1 5,1 Z" />
+                      <path d="M 9,2 H 231 A 7,7 0 0 0 238,9 V 22 A 9,9 0 0 0 238,40 V 53 A 7,7 0 0 0 231,60 H 9 A 7,7 0 0 0 2,53 V 40 A 9,9 0 0 0 2,22 V 9 A 7,7 0 0 0 9,2 Z" />
                     </clipPath>
                   </defs>
                   <path
-                    d="M 5,1 H 255 A 4,4 0 0 1 259,5 V 14 A 8,8 0 0 0 259,30 V 39 A 4,4 0 0 1 255,43 H 5 A 4,4 0 0 1 1,39 V 30 A 8,8 0 0 0 1,14 V 5 A 4,4 0 0 1 5,1 Z"
+                    d="M 9,2 H 231 A 7,7 0 0 0 238,9 V 22 A 9,9 0 0 0 238,40 V 53 A 7,7 0 0 0 231,60 H 9 A 7,7 0 0 0 2,53 V 40 A 9,9 0 0 0 2,22 V 9 A 7,7 0 0 0 9,2 Z"
                     fill="url(#ticketFill)"
-                    stroke="#f7df8d"
-                    stroke-width="1.25"
+                    stroke="#f9e293"
+                    stroke-width="1.2"
                     vector-effect="non-scaling-stroke"
                   />
-                  <rect x="0" y="0" width="260" height="44" fill="url(#brushedGold)" clip-path="url(#ticketClip)" />
-                  <rect
-                    x="13"
-                    y="5"
-                    width="234"
-                    height="34"
-                    rx="2.5"
+                  <rect x="0" y="0" width="240" height="62" fill="url(#ticketBevel)" clip-path="url(#ticketClip)" />
+                  <rect x="0" y="0" width="240" height="62" fill="url(#brushedGold)" clip-path="url(#ticketClip)" />
+                  <path
+                    d="M 13,7.5 H 227 A 10,10 0 0 0 232.5,13 V 18.5 A 12.5,12.5 0 0 0 232.5,43.5 V 49 A 10,10 0 0 0 227,54.5 H 13 A 10,10 0 0 0 7.5,49 V 43.5 A 12.5,12.5 0 0 0 7.5,18.5 V 13 A 10,10 0 0 0 13,7.5 Z"
                     fill="none"
-                    stroke="rgba(42, 26, 6, 0.44)"
-                    stroke-width="1"
-                    stroke-dasharray="4 3"
+                    stroke="rgba(68, 42, 8, 0.55)"
+                    stroke-width="1.05"
+                    stroke-dasharray="3.5 2.8"
                     vector-effect="non-scaling-stroke"
                   />
                   <line
-                    x1="194"
-                    y1="5"
-                    x2="194"
-                    y2="39"
-                    stroke="rgba(42, 26, 6, 0.52)"
+                    x1="176"
+                    y1="7.5"
+                    x2="176"
+                    y2="54.5"
+                    stroke="rgba(68, 42, 8, 0.58)"
                     stroke-width="1.15"
-                    stroke-dasharray="3.5 3"
+                    stroke-dasharray="3.5 2.8"
                     vector-effect="non-scaling-stroke"
                   />
                 </svg>
