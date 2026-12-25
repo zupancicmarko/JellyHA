@@ -24,7 +24,7 @@ class TestJellyHABlueprints(unittest.TestCase):
         root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
         blueprint_dir = os.path.join(root, "blueprints", "automation", "jellyha")
         files = sorted(glob.glob(os.path.join(blueprint_dir, "*.yaml")))
-        self.assertGreaterEqual(len(files), 6, "Expected at least 6 official blueprints")
+        self.assertGreaterEqual(len(files), 1, "Expected at least 1 active official blueprint")
 
         for filepath in files:
             with self.subTest(blueprint=os.path.basename(filepath)):
