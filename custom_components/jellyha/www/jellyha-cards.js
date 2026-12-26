@@ -11509,7 +11509,7 @@ var wa = Object.defineProperty, xa = Object.getOwnPropertyDescriptor, O = (e, t,
     (r = e[a]) && (o = (s ? r(t, i, o) : r(o)) || o);
   return s && o && wa(t, i, o), o;
 };
-const ka = "1.8.6";
+const ka = "1.9.0";
 console.info(
   `%c JELLYHA-LIBRARY-CARD %c v${ka} `,
   "color: white; background: #00a4dc; font-weight: bold;",
