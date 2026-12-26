@@ -67,6 +67,14 @@ export class JellyHALibraryEditor extends LitElement {
       margin-left: 32px;
       line-height: 1.3;
     }
+    .helper-text a {
+      color: var(--primary-color, #03a9f4);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .helper-text a:hover {
+      text-decoration: underline;
+    }
     .warning-banner {
       margin-top: 8px;
       padding: 8px 12px;
@@ -982,6 +990,11 @@ export class JellyHALibraryEditor extends LitElement {
             </div>
             <div class="helper-text">
               ${localize(lang, 'editor.custom_play_actions_helper') || 'When enabled, play targets in the More Info dialog are controlled by modal_play_actions in YAML. You can add multiple scripts, cast devices, or custom labels. When disabled, standard card settings are used.'}
+              <a
+                href="https://github.com/zupancicmarko/JellyHA/blob/main/docs/cards.md#custom-play-actions-modal_play_actions"
+                target="_blank"
+                rel="noopener noreferrer"
+              >${localize(lang, 'editor.view_yaml_examples') || 'View YAML examples ↗'}</a>
             </div>
             ${this._config.enable_custom_play_actions && (!this._config.modal_play_actions || this._config.modal_play_actions.length === 0)
               ? html`
