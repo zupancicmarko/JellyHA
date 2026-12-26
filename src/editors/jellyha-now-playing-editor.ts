@@ -165,7 +165,7 @@ export class JellyHANowPlayingEditor extends LitElement {
       return nameA.localeCompare(nameB);
     };
 
-    // Available JellyHA entities: media_player (preferred), other media players, and legacy now playing sensors
+    // Available media players: JellyHA media players (preferred) and other HA media players
     const jellyhaMediaPlayers = Object.keys(this.hass.states).filter(
       (entity) =>
         entity.startsWith('media_player.jellyha_') &&
@@ -181,12 +181,6 @@ export class JellyHANowPlayingEditor extends LitElement {
         !entity.endsWith('_browser')
     ).sort(sortByName);
 
-    const legacySensors = Object.keys(this.hass.states).filter(
-      (entity) =>
-        entity.startsWith('sensor.jellyha_') &&
-        entity.includes('now_playing')
-    ).sort(sortByName);
-
     const availableEntities = [
       ...jellyhaMediaPlayers.map((e) => ({
         entity: e,
@@ -195,10 +189,6 @@ export class JellyHANowPlayingEditor extends LitElement {
       ...otherMediaPlayers.map((e) => ({
         entity: e,
         label: `${this.hass.states[e]?.attributes?.friendly_name || e} (Media Player)`,
-      })),
-      ...legacySensors.map((e) => ({
-        entity: e,
-        label: `${this.hass.states[e]?.attributes?.friendly_name || e} (Legacy Sensor)`,
       })),
     ];
 

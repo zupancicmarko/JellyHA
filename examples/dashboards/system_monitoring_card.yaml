@@ -111,7 +111,7 @@ cards:
   - type: entities
     title: Activity & System
     entities:
-      - entity: sensor.jellyha_now_playing_admin
+      - entity: media_player.jellyha_user_admin
         name: Admin Session
         icon: mdi:account
       - type: divider

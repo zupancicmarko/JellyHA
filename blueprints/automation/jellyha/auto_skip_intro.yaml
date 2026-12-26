@@ -1,0 +1,98 @@
+blueprint:
+  name: "JellyHA — Auto-Skip Intro, Recap & Outro"
+  description: >
+    Automatically skips Intro, Recap, and/or Outro segments during Jellyfin
+    playback using JellyHA's media_segment_change events and jellyha.skip_segment
+    action. Requires Jellyfin MediaSegments / Intro Skipper (or chapter markers).
+  domain: automation
+  homeassistant:
+    min_version: "2024.6.0"
+  source_url: https://github.com/zupancicmarko/JellyHA/blob/main/blueprints/automation/jellyha/auto_skip_intro.yaml
+  input:
+    media_player_entities:
+      name: JellyHA Media Player(s) (Optional Filter)
+      description: >
+        Leave empty to auto-skip on all JellyHA sessions, or select specific
+        JellyHA media players to restrict auto-skipping to those users/devices.
+      default: []
+      selector:
+        entity:
+          filter:
+            - integration: jellyha
+              domain: media_player
+          multiple: true
+    segment_options:
+      name: Segments & Timing
+      icon: mdi:skip-forward
+      collapsed: true
+      input:
+        skip_intro:
+          name: Skip Intro Segments
+          default: true
+          selector:
+            boolean: {}
+        skip_recap:
+          name: Skip Recap Segments
+          default: true
+          selector:
+            boolean: {}
+        skip_outro:
+          name: Skip Outro / Credits Segments
+          default: false
+          selector:
+            boolean: {}
+        skip_delay_seconds:
+          name: Delay Before Skipping (seconds)
+          description: Optional brief delay before skipping (0 for immediate).
+          default: 1
+          selector:
+            number:
+              min: 0
+              max: 15
+              unit_of_measurement: "s"
+
+mode: parallel
+max: 5
+
+variables:
+  target_entities: !input media_player_entities
+  skip_intro: !input skip_intro
+  skip_recap: !input skip_recap
+  skip_outro: !input skip_outro
+  skip_delay_seconds: !input skip_delay_seconds
+
+triggers:
+  - trigger: event
+    event_type: jellyha_event
+    event_data:
+      type: media_segment_change
+
+conditions:
+  - condition: template
+    value_template: >
+      {% set seg = trigger.event.data.segment_type | default('') %}
+      {{ (skip_intro and seg == 'Intro')
+         or (skip_recap and seg == 'Recap')
+         or (skip_outro and seg == 'Outro') }}
+  - condition: template
+    value_template: >
+      {% if not target_entities %}
+        true
+      {% else %}
+        {% set active_sessions = expand(target_entities)
+           | map(attribute='attributes.session_id')
+           | select('string')
+           | list %}
+        {{ trigger.event.data.session_id in active_sessions }}
+      {% endif %}
+
+actions:
+  - if:
+      - condition: template
+        value_template: "{{ skip_delay_seconds | int > 0 }}"
+    then:
+      - delay:
+          seconds: "{{ skip_delay_seconds | int }}"
+  - action: jellyha.skip_segment
+    data:
+      session_id: "{{ trigger.event.data.session_id }}"

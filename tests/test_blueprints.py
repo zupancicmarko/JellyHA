@@ -24,7 +24,7 @@ class TestJellyHABlueprints(unittest.TestCase):
         root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
         blueprint_dir = os.path.join(root, "blueprints", "automation", "jellyha")
         files = sorted(glob.glob(os.path.join(blueprint_dir, "*.yaml")))
-        self.assertGreaterEqual(len(files), 1, "Expected at least 1 active official blueprint")
+        self.assertGreaterEqual(len(files), 6, "Expected all 6 official blueprints")
 
         for filepath in files:
             with self.subTest(blueprint=os.path.basename(filepath)):
@@ -41,6 +41,19 @@ class TestJellyHABlueprints(unittest.TestCase):
                 self.assertGreater(len(bp["input"]), 0)
                 self.assertTrue("triggers" in data or "trigger" in data)
                 self.assertTrue("actions" in data or "action" in data)
+
+                # Verify collapsed sections have defaults on every child input (HA requirement)
+                for key, cfg in bp["input"].items():
+                    if isinstance(cfg, dict) and cfg.get("collapsed") is True:
+                        sub_inputs = cfg.get("input", {})
+                        self.assertIsInstance(sub_inputs, dict)
+                        self.assertGreater(len(sub_inputs), 0)
+                        for sub_key, sub_cfg in sub_inputs.items():
+                            self.assertIn(
+                                "default",
+                                sub_cfg,
+                                f"Collapsed input '{key}.{sub_key}' must define a default value",
+                            )
 
 
 if __name__ == "__main__":

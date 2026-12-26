@@ -139,7 +139,6 @@ export class JellyHANowPlayingCard extends LitElement {
     public static getStubConfig(hass: HomeAssistant): Partial<JellyHANowPlayingCardConfig> {
         const entities = Object.keys(hass.states);
         const entity = entities.find((e) => e.startsWith('media_player.jellyha_') && !e.includes('_library_browser') && !e.endsWith('_browser'))
-            || entities.find((e) => e.startsWith('sensor.jellyha_now_playing_'))
             || '';
         return {
             entity,

@@ -188,14 +188,8 @@ JellyHA dynamically creates storage size sensors for each configured library (or
 
 Each sensor reports the total storage consumed by that library in gigabytes and includes detailed folder-level breakdowns in its attributes.
 
-### User Sensors
-
-| Entity ID Pattern | Description | State |
-|---|---|---|
-| `sensor.jellyha_now_playing_[user]` | Legacy real-time monitor for specific user (Deprecated in v1.3.0, removal in v2.0.0) | `playing`, `paused`, `idle` |
-
-> [!TIP]
-> **Migration Path:** `sensor.jellyha_now_playing_[user]` is deprecated in favor of `media_player.jellyha_[user]`. Migrating requires only changing the entity ID in your dashboards (`custom:jellyha-now-playing-card`) and automations. State values (`playing`, `paused`, `idle`) and all card options are 100% identical. See [Dashboard Cards Configuration](cards.md#migrating-from-legacy-now-playing-sensors-sensorjellyha_now_playing_) for details.
+> [!NOTE]
+> **Removed in v2.0.0:** Legacy `sensor.jellyha_now_playing_[user]` entities were deprecated in v1.3.0 and removed in **v2.0.0** (and are automatically cleaned up from the entity registry on upgrade). Use `media_player.jellyha_user_[user]` (or `media_player.jellyha_device_[device]`) instead — state values (`playing`, `paused`, `idle`) and card options are identical. See [Dashboard Cards Configuration](cards.md#migrating-from-legacy-now-playing-sensors-sensorjellyha_now_playing_) for migration details.
 
 ---
 

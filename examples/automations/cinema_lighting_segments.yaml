@@ -19,7 +19,7 @@ mode: restart
 trigger:
   # 1. Playback started or resumed
   - trigger: state
-    entity_id: media_player.jellyha_admin # Preferred in v1.3.0+ (or legacy sensor.jellyha_now_playing_admin)
+    entity_id: media_player.jellyha_user_admin # Replace with your JellyHA media_player entity
     to: "playing"
     id: "media_playing"
 
@@ -34,7 +34,7 @@ trigger:
 
   # 3. Playback paused
   - trigger: state
-    entity_id: media_player.jellyha_admin # Preferred in v1.3.0+ (or legacy sensor.jellyha_now_playing_admin)
+    entity_id: media_player.jellyha_user_admin # Replace with your JellyHA media_player entity
     to: "paused"
     id: "media_paused"
 

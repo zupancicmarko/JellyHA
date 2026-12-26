@@ -1,0 +1,294 @@
+blueprint:
+  name: "JellyHA — Movie Time Lights"
+  description: >
+    Automatically dims room lights when Jellyfin video playback starts, gently
+    brightens them on pause or closing credits (is_last_chapter), and restores
+    their previous state (or a custom brightness) when playback stops.
+  domain: automation
+  homeassistant:
+    min_version: "2024.6.0"
+  source_url: https://github.com/zupancicmarko/JellyHA/blob/main/blueprints/automation/jellyha/movie_time_lights.yaml
+  input:
+    media_player_entity:
+      name: JellyHA Media Player
+      description: The JellyHA media player to monitor.
+      selector:
+        entity:
+          filter:
+            - integration: jellyha
+              domain: media_player
+    target_lights:
+      name: Lights to Control
+      description: Light entities or light groups to dim during playback.
+      selector:
+        entity:
+          filter:
+            - domain: light
+          multiple: true
+    brightness_options:
+      name: Brightness & Restore Behavior
+      icon: mdi:brightness-6
+      collapsed: true
+      input:
+        play_brightness_pct:
+          name: Playing Brightness (%)
+          description: Brightness percentage while playing (0 turns lights off).
+          default: 10
+          selector:
+            number:
+              min: 0
+              max: 100
+              unit_of_measurement: "%"
+        pause_brightness_pct:
+          name: Paused / Credits Brightness (%)
+          description: Brightness percentage when paused or when closing credits start.
+          default: 40
+          selector:
+            number:
+              min: 5
+              max: 100
+              unit_of_measurement: "%"
+        restore_on_stop:
+          name: Restore Previous Light State on Stop
+          description: Snapshots your lights before dimming and restores their exact previous state when playback ends.
+          default: true
+          selector:
+            boolean: {}
+        stop_brightness_pct:
+          name: Fallback Stopped Brightness (%)
+          description: Used when "Restore Previous Light State" is disabled (0 turns lights off).
+          default: 80
+          selector:
+            number:
+              min: 0
+              max: 100
+              unit_of_measurement: "%"
+        transition_seconds:
+          name: Transition Duration (seconds)
+          default: 3
+          selector:
+            number:
+              min: 0
+              max: 30
+              unit_of_measurement: "s"
+    conditions_options:
+      name: Media Filter, Debounce & Conditions
+      icon: mdi:tune
+      collapsed: true
+      input:
+        video_only:
+          name: Video Playback Only (Ignore Music)
+          description: Only dim lights for Movies, Episodes, and Videos — ignore Audio/Music playback.
+          default: true
+          selector:
+            boolean: {}
+        brighten_on_credits:
+          name: Brighten Lights on Closing Credits
+          description: Gently raise lights when JellyHA detects the final chapter (is_last_chapter).
+          default: true
+          selector:
+            boolean: {}
+        pause_debounce_seconds:
+          name: Pause Debounce (seconds)
+          description: Wait briefly on pause to avoid flashing lights during quick seeks.
+          default: 2
+          selector:
+            number:
+              min: 0
+              max: 30
+              unit_of_measurement: "s"
+        stop_debounce_seconds:
+          name: Stop Debounce (seconds)
+          description: Wait briefly on stop to avoid flashing lights between auto-playing episodes.
+          default: 5
+          selector:
+            number:
+              min: 0
+              max: 60
+              unit_of_measurement: "s"
+        only_after_sunset:
+          name: Only After Sunset
+          description: Only adjust lights between sunset and sunrise.
+          default: true
+          selector:
+            boolean: {}
+        additional_play_actions:
+          name: Additional Actions on Play (Optional)
+          description: Optional extra actions when movie mode starts (e.g., close blinds).
+          default: []
+          selector:
+            action: {}
+
+mode: restart
+
+variables:
+  media_player_entity: !input media_player_entity
+  only_after_sunset: !input only_after_sunset
+  video_only: !input video_only
+  brighten_on_credits: !input brighten_on_credits
+  restore_on_stop: !input restore_on_stop
+  play_brightness_pct: !input play_brightness_pct
+  pause_brightness_pct: !input pause_brightness_pct
+  stop_brightness_pct: !input stop_brightness_pct
+  transition_seconds: !input transition_seconds
+  snapshot_scene_id: "jellyha_movie_lights_snapshot_{{ this.entity_id | slugify }}"
+  is_video_content: >
+    {% set mtype = (state_attr(media_player_entity, 'media_content_type') or state_attr(media_player_entity, 'media_type') or '') | lower %}
+    {{ mtype not in ['music', 'audio', 'track', 'playlist'] }}
+
+triggers:
+  - trigger: state
+    entity_id: !input media_player_entity
+    from:
+      - "idle"
+      - "off"
+      - "standby"
+    to: "playing"
+    id: play_start
+  - trigger: state
+    entity_id: !input media_player_entity
+    from: "paused"
+    to: "playing"
+    id: play_resume
+  - trigger: state
+    entity_id: !input media_player_entity
+    to: "paused"
+    for:
+      seconds: !input pause_debounce_seconds
+    id: pause
+  - trigger: state
+    entity_id: !input media_player_entity
+    from:
+      - "playing"
+      - "paused"
+    to:
+      - "idle"
+      - "off"
+    for:
+      seconds: !input stop_debounce_seconds
+    id: stop
+  - trigger: state
+    entity_id: !input media_player_entity
+    attribute: is_last_chapter
+    to: true
+    id: credits
+
+conditions:
+  - condition: template
+    value_template: >
+      {{ not only_after_sunset or is_state('sun.sun', 'below_horizon') }}
+  - condition: template
+    value_template: >
+      {{ trigger.id == 'stop' or (not video_only) or is_video_content }}
+
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: play_start
+        sequence:
+          - if:
+              - condition: template
+                value_template: "{{ restore_on_stop }}"
+            then:
+              - action: scene.create
+                data:
+                  scene_id: "{{ snapshot_scene_id }}"
+                  snapshot_entities: !input target_lights
+          - if:
+              - condition: template
+                value_template: "{{ play_brightness_pct | int == 0 }}"
+            then:
+              - action: light.turn_off
+                target:
+                  entity_id: !input target_lights
+                data:
+                  transition: "{{ transition_seconds | int }}"
+            else:
+              - action: light.turn_on
+                target:
+                  entity_id: !input target_lights
+                data:
+                  brightness_pct: "{{ play_brightness_pct | int }}"
+                  transition: "{{ transition_seconds | int }}"
+          - choose:
+              - conditions: "{{ true }}"
+                sequence: !input additional_play_actions
+
+      - conditions:
+          - condition: trigger
+            id: play_resume
+        sequence:
+          - if:
+              - condition: template
+                value_template: "{{ play_brightness_pct | int == 0 }}"
+            then:
+              - action: light.turn_off
+                target:
+                  entity_id: !input target_lights
+                data:
+                  transition: "{{ transition_seconds | int }}"
+            else:
+              - action: light.turn_on
+                target:
+                  entity_id: !input target_lights
+                data:
+                  brightness_pct: "{{ play_brightness_pct | int }}"
+                  transition: "{{ transition_seconds | int }}"
+
+      - conditions:
+          - condition: trigger
+            id: pause
+        sequence:
+          - action: light.turn_on
+            target:
+              entity_id: !input target_lights
+            data:
+              brightness_pct: "{{ pause_brightness_pct | int }}"
+              transition: "{{ transition_seconds | int }}"
+
+      - conditions:
+          - condition: trigger
+            id: credits
+          - condition: template
+            value_template: "{{ brighten_on_credits }}"
+        sequence:
+          - action: light.turn_on
+            target:
+              entity_id: !input target_lights
+            data:
+              brightness_pct: "{{ pause_brightness_pct | int }}"
+              transition: "{{ transition_seconds | int }}"
+
+      - conditions:
+          - condition: trigger
+            id: stop
+        sequence:
+          - if:
+              - condition: template
+                value_template: >
+                  {{ restore_on_stop
+                     and states('scene.' ~ snapshot_scene_id) != 'unknown' }}
+            then:
+              - action: scene.turn_on
+                target:
+                  entity_id: "scene.{{ snapshot_scene_id }}"
+                data:
+                  transition: "{{ transition_seconds | int }}"
+            else:
+              - if:
+                  - condition: template
+                    value_template: "{{ stop_brightness_pct | int == 0 }}"
+                then:
+                  - action: light.turn_off
+                    target:
+                      entity_id: !input target_lights
+                    data:
+                      transition: "{{ transition_seconds | int }}"
+                else:
+                  - action: light.turn_on
+                    target:
+                      entity_id: !input target_lights
+                    data:
+                      brightness_pct: "{{ stop_brightness_pct | int }}"
+                      transition: "{{ transition_seconds | int }}"

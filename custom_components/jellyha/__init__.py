@@ -9,6 +9,7 @@ from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 
 from homeassistant.loader import async_get_integration
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.components.frontend import add_extra_js_url
@@ -129,6 +130,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: JellyHAConfigEntry) -> b
     
 
 
+    # Remove deprecated v1.x sensor.jellyha_now_playing_* entities from entity registry
+    _async_cleanup_legacy_now_playing_sensors(hass, entry)
+
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
     # Start WebSocket client
@@ -187,6 +191,28 @@ async def async_unload_entry(hass: HomeAssistant, entry: JellyHAConfigEntry) -> 
 async def async_reload_entry(hass: HomeAssistant, entry: JellyHAConfigEntry) -> None:
     """Reload config entry."""
     await hass.config_entries.async_reload(entry.entry_id)
+
+
+def _async_cleanup_legacy_now_playing_sensors(
+    hass: HomeAssistant, entry: JellyHAConfigEntry
+) -> None:
+    """Remove retired v1.x sensor.jellyha_now_playing_* entities from the registry."""
+    try:
+        registry = er.async_get(hass)
+        prefix = f"{entry.entry_id}_now_playing_"
+        for entity_entry in list(er.async_entries_for_config_entry(registry, entry.entry_id)):
+            if (
+                entity_entry.domain == Platform.SENSOR
+                and entity_entry.unique_id
+                and entity_entry.unique_id.startswith(prefix)
+            ):
+                _LOGGER.info(
+                    "Removing retired legacy Now Playing sensor %s (replaced by media_player.jellyha_user_*)",
+                    entity_entry.entity_id,
+                )
+                registry.async_remove(entity_entry.entity_id)
+    except Exception as err:
+        _LOGGER.debug("Skipping legacy Now Playing sensor cleanup: %s", err)
 
 
 async def _async_register_lovelace_resource(hass: HomeAssistant, version: str) -> None:

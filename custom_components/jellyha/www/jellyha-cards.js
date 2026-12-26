@@ -1,27 +1,27 @@
 if (typeof window < "u") {
   const e = window;
   e.__jellyha_element_cache = e.__jellyha_element_cache || /* @__PURE__ */ new Map();
-  const t = e.__jellyha_element_cache, i = (a) => {
-    if (!(!a || typeof a.define != "function" || typeof a.get != "function")) {
+  const t = e.__jellyha_element_cache, i = (s) => {
+    if (!(!s || typeof s.define != "function" || typeof s.get != "function")) {
       for (const [r, n] of t.entries())
-        if (!a.get(r))
+        if (!s.get(r))
           try {
-            a.define(r, n.constructor, n.options);
+            s.define(r, n.constructor, n.options);
           } catch {
           }
     }
-  }, o = (a) => {
-    if (!a || a.__jellyha_wrapped)
+  }, o = (s) => {
+    if (!s || s.__jellyha_wrapped)
       return;
-    a.__jellyha_wrapped = !0;
-    const r = a.define.bind(a), n = a.get.bind(a);
-    a.define = function(c, p, u) {
-      if (!(typeof c == "string" && c.startsWith("jellyha-") && (t.set(c.toLowerCase(), { constructor: p, options: u }), n(c))))
-        return r(c, p, u);
-    }, a.get = function(c) {
-      const p = n(c);
-      if (p)
-        return p;
+    s.__jellyha_wrapped = !0;
+    const r = s.define.bind(s), n = s.get.bind(s);
+    s.define = function(c, h, u) {
+      if (!(typeof c == "string" && c.startsWith("jellyha-") && (t.set(c.toLowerCase(), { constructor: h, options: u }), n(c))))
+        return r(c, h, u);
+    }, s.get = function(c) {
+      const h = n(c);
+      if (h)
+        return h;
       if (typeof c == "string" && c.startsWith("jellyha-")) {
         const u = t.get(c.toLowerCase());
         if (u) {
@@ -36,21 +36,21 @@ if (typeof window < "u") {
   };
   if (typeof window.customElements < "u" && o(window.customElements), !e.__jellyha_def_hooked) {
     e.__jellyha_def_hooked = !0;
-    const a = Object.defineProperty;
+    const s = Object.defineProperty;
     Object.defineProperty = function(r, n, c) {
-      const p = a.call(Object, r, n, c);
-      return r === window && n === "customElements" && c && c.value && (o(c.value), i(c.value)), p;
+      const h = s.call(Object, r, n, c);
+      return r === window && n === "customElements" && c && c.value && (o(c.value), i(c.value)), h;
     };
   }
-  ["home-assistant", "hc-main"].forEach((a) => {
-    typeof window.customElements < "u" && typeof window.customElements.whenDefined == "function" && window.customElements.whenDefined(a).then(() => {
+  ["home-assistant", "hc-main"].forEach((s) => {
+    typeof window.customElements < "u" && typeof window.customElements.whenDefined == "function" && window.customElements.whenDefined(s).then(() => {
       typeof window.customElements < "u" && (o(window.customElements), i(window.customElements));
     }).catch(() => {
     });
-  }), [100, 500, 1500, 3e3].forEach((a) => {
+  }), [100, 500, 1500, 3e3].forEach((s) => {
     setTimeout(() => {
       typeof window.customElements < "u" && (o(window.customElements), i(window.customElements));
-    }, a);
+    }, s);
   });
 }
 /**
@@ -78,17 +78,17 @@ let ri = class {
   }
 };
 const me = (e) => new ri(typeof e == "string" ? e : e + "", void 0, Et), je = (e, ...t) => {
-  const i = e.length === 1 ? e[0] : t.reduce((o, s, a) => o + ((r) => {
+  const i = e.length === 1 ? e[0] : t.reduce((o, a, s) => o + ((r) => {
     if (r._$cssResult$ === !0) return r.cssText;
     if (typeof r == "number") return r;
     throw Error("Value passed to 'css' function must be a 'css' function result: " + r + ". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.");
-  })(s) + e[a + 1], e[0]);
+  })(a) + e[s + 1], e[0]);
   return new ri(i, e, Et);
 }, ji = (e, t) => {
   if (It) e.adoptedStyleSheets = t.map((i) => i instanceof CSSStyleSheet ? i : i.styleSheet);
   else for (const i of t) {
-    const o = document.createElement("style"), s = mt.litNonce;
-    s !== void 0 && o.setAttribute("nonce", s), o.textContent = i.cssText, e.appendChild(o);
+    const o = document.createElement("style"), a = mt.litNonce;
+    a !== void 0 && o.setAttribute("nonce", a), o.textContent = i.cssText, e.appendChild(o);
   }
 }, Ft = It ? (e) => e : (e) => e instanceof CSSStyleSheet ? ((t) => {
   let i = "";
@@ -139,19 +139,19 @@ let Le = class extends HTMLElement {
   }
   static createProperty(t, i = qt) {
     if (i.state && (i.attribute = !1), this._$Ei(), this.prototype.hasOwnProperty(t) && ((i = Object.create(i)).wrapped = !0), this.elementProperties.set(t, i), !i.noAccessor) {
-      const o = Symbol(), s = this.getPropertyDescriptor(t, o, i);
-      s !== void 0 && Ai(this.prototype, t, s);
+      const o = Symbol(), a = this.getPropertyDescriptor(t, o, i);
+      a !== void 0 && Ai(this.prototype, t, a);
     }
   }
   static getPropertyDescriptor(t, i, o) {
-    const { get: s, set: a } = Ii(this.prototype, t) ?? { get() {
+    const { get: a, set: s } = Ii(this.prototype, t) ?? { get() {
       return this[i];
     }, set(r) {
       this[i] = r;
     } };
-    return { get: s, set(r) {
-      const n = s?.call(this);
-      a?.call(this, r), this.requestUpdate(t, n, o);
+    return { get: a, set(r) {
+      const n = a?.call(this);
+      s?.call(this, r), this.requestUpdate(t, n, o);
     }, configurable: !0, enumerable: !0 };
   }
   static getPropertyOptions(t) {
@@ -166,17 +166,17 @@ let Le = class extends HTMLElement {
     if (this.hasOwnProperty(Qe("finalized"))) return;
     if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(Qe("properties"))) {
       const i = this.properties, o = [...Ei(i), ...Mi(i)];
-      for (const s of o) this.createProperty(s, i[s]);
+      for (const a of o) this.createProperty(a, i[a]);
     }
     const t = this[Symbol.metadata];
     if (t !== null) {
       const i = litPropertyMetadata.get(t);
-      if (i !== void 0) for (const [o, s] of i) this.elementProperties.set(o, s);
+      if (i !== void 0) for (const [o, a] of i) this.elementProperties.set(o, a);
     }
     this._$Eh = /* @__PURE__ */ new Map();
     for (const [i, o] of this.elementProperties) {
-      const s = this._$Eu(i, o);
-      s !== void 0 && this._$Eh.set(s, i);
+      const a = this._$Eu(i, o);
+      a !== void 0 && this._$Eh.set(a, i);
     }
     this.elementStyles = this.finalizeStyles(this.styles);
   }
@@ -184,7 +184,7 @@ let Le = class extends HTMLElement {
     const i = [];
     if (Array.isArray(t)) {
       const o = new Set(t.flat(1 / 0).reverse());
-      for (const s of o) i.unshift(Ft(s));
+      for (const a of o) i.unshift(Ft(a));
     } else t !== void 0 && i.push(Ft(t));
     return i;
   }
@@ -225,31 +225,31 @@ let Le = class extends HTMLElement {
     this._$AK(t, o);
   }
   _$ET(t, i) {
-    const o = this.constructor.elementProperties.get(t), s = this.constructor._$Eu(t, o);
-    if (s !== void 0 && o.reflect === !0) {
-      const a = (o.converter?.toAttribute !== void 0 ? o.converter : bt).toAttribute(i, o.type);
-      this._$Em = t, a == null ? this.removeAttribute(s) : this.setAttribute(s, a), this._$Em = null;
+    const o = this.constructor.elementProperties.get(t), a = this.constructor._$Eu(t, o);
+    if (a !== void 0 && o.reflect === !0) {
+      const s = (o.converter?.toAttribute !== void 0 ? o.converter : bt).toAttribute(i, o.type);
+      this._$Em = t, s == null ? this.removeAttribute(a) : this.setAttribute(a, s), this._$Em = null;
     }
   }
   _$AK(t, i) {
-    const o = this.constructor, s = o._$Eh.get(t);
-    if (s !== void 0 && this._$Em !== s) {
-      const a = o.getPropertyOptions(s), r = typeof a.converter == "function" ? { fromAttribute: a.converter } : a.converter?.fromAttribute !== void 0 ? a.converter : bt;
-      this._$Em = s;
-      const n = r.fromAttribute(i, a.type);
-      this[s] = n ?? this._$Ej?.get(s) ?? n, this._$Em = null;
+    const o = this.constructor, a = o._$Eh.get(t);
+    if (a !== void 0 && this._$Em !== a) {
+      const s = o.getPropertyOptions(a), r = typeof s.converter == "function" ? { fromAttribute: s.converter } : s.converter?.fromAttribute !== void 0 ? s.converter : bt;
+      this._$Em = a;
+      const n = r.fromAttribute(i, s.type);
+      this[a] = n ?? this._$Ej?.get(a) ?? n, this._$Em = null;
     }
   }
-  requestUpdate(t, i, o, s = !1, a) {
+  requestUpdate(t, i, o, a = !1, s) {
     if (t !== void 0) {
       const r = this.constructor;
-      if (s === !1 && (a = this[t]), o ??= r.getPropertyOptions(t), !((o.hasChanged ?? Mt)(a, i) || o.useDefault && o.reflect && a === this._$Ej?.get(t) && !this.hasAttribute(r._$Eu(t, o)))) return;
+      if (a === !1 && (s = this[t]), o ??= r.getPropertyOptions(t), !((o.hasChanged ?? Mt)(s, i) || o.useDefault && o.reflect && s === this._$Ej?.get(t) && !this.hasAttribute(r._$Eu(t, o)))) return;
       this.C(t, i, o);
     }
     this.isUpdatePending === !1 && (this._$ES = this._$EP());
   }
-  C(t, i, { useDefault: o, reflect: s, wrapped: a }, r) {
-    o && !(this._$Ej ??= /* @__PURE__ */ new Map()).has(t) && (this._$Ej.set(t, r ?? i ?? this[t]), a !== !0 || r !== void 0) || (this._$AL.has(t) || (this.hasUpdated || o || (i = void 0), this._$AL.set(t, i)), s === !0 && this._$Em !== t && (this._$Eq ??= /* @__PURE__ */ new Set()).add(t));
+  C(t, i, { useDefault: o, reflect: a, wrapped: s }, r) {
+    o && !(this._$Ej ??= /* @__PURE__ */ new Map()).has(t) && (this._$Ej.set(t, r ?? i ?? this[t]), s !== !0 || r !== void 0) || (this._$AL.has(t) || (this.hasUpdated || o || (i = void 0), this._$AL.set(t, i)), a === !0 && this._$Em !== t && (this._$Eq ??= /* @__PURE__ */ new Set()).add(t));
   }
   async _$EP() {
     this.isUpdatePending = !0;
@@ -268,13 +268,13 @@ let Le = class extends HTMLElement {
     if (!this.isUpdatePending) return;
     if (!this.hasUpdated) {
       if (this.renderRoot ??= this.createRenderRoot(), this._$Ep) {
-        for (const [s, a] of this._$Ep) this[s] = a;
+        for (const [a, s] of this._$Ep) this[a] = s;
         this._$Ep = void 0;
       }
       const o = this.constructor.elementProperties;
-      if (o.size > 0) for (const [s, a] of o) {
-        const { wrapped: r } = a, n = this[s];
-        r !== !0 || this._$AL.has(s) || n === void 0 || this.C(s, void 0, a, n);
+      if (o.size > 0) for (const [a, s] of o) {
+        const { wrapped: r } = s, n = this[a];
+        r !== !0 || this._$AL.has(a) || n === void 0 || this.C(a, void 0, s, n);
       }
     }
     let t = !1;
@@ -319,53 +319,53 @@ Le.elementStyles = [], Le.shadowRootOptions = { mode: "open" }, Le[Qe("elementPr
  */
 const zt = globalThis, Vt = (e) => e, yt = zt.trustedTypes, Wt = yt ? yt.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, ni = "$lit$", fe = `lit$${Math.random().toFixed(9).slice(2)}$`, li = "?" + fe, Li = `<${li}>`, Pe = document, et = () => Pe.createComment(""), tt = (e) => e === null || typeof e != "object" && typeof e != "function", Dt = Array.isArray, Oi = (e) => Dt(e) || typeof e?.[Symbol.iterator] == "function", St = `[ 	
 \f\r]`, Ke = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, Jt = /-->/g, Yt = />/g, xe = RegExp(`>|${St}(?:([^\\s"'>=/]+)(${St}*=${St}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`, "g"), Gt = /'/g, Xt = /"/g, di = /^(?:script|style|textarea|title)$/i, Ni = (e) => (t, ...i) => ({ _$litType$: e, strings: t, values: i }), d = Ni(1), Ue = Symbol.for("lit-noChange"), h = Symbol.for("lit-nothing"), Kt = /* @__PURE__ */ new WeakMap(), $e = Pe.createTreeWalker(Pe, 129);
+\f\r"'\`<>=]|("|')|))|$)`, "g"), Gt = /'/g, Xt = /"/g, di = /^(?:script|style|textarea|title)$/i, Ni = (e) => (t, ...i) => ({ _$litType$: e, strings: t, values: i }), d = Ni(1), Ue = Symbol.for("lit-noChange"), p = Symbol.for("lit-nothing"), Kt = /* @__PURE__ */ new WeakMap(), $e = Pe.createTreeWalker(Pe, 129);
 function ci(e, t) {
   if (!Dt(e) || !e.hasOwnProperty("raw")) throw Error("invalid template strings array");
   return Wt !== void 0 ? Wt.createHTML(t) : t;
 }
 const Ui = (e, t) => {
   const i = e.length - 1, o = [];
-  let s, a = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", r = Ke;
+  let a, s = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", r = Ke;
   for (let n = 0; n < i; n++) {
     const c = e[n];
-    let p, u, _ = -1, g = 0;
-    for (; g < c.length && (r.lastIndex = g, u = r.exec(c), u !== null); ) g = r.lastIndex, r === Ke ? u[1] === "!--" ? r = Jt : u[1] !== void 0 ? r = Yt : u[2] !== void 0 ? (di.test(u[2]) && (s = RegExp("</" + u[2], "g")), r = xe) : u[3] !== void 0 && (r = xe) : r === xe ? u[0] === ">" ? (r = s ?? Ke, _ = -1) : u[1] === void 0 ? _ = -2 : (_ = r.lastIndex - u[2].length, p = u[1], r = u[3] === void 0 ? xe : u[3] === '"' ? Xt : Gt) : r === Xt || r === Gt ? r = xe : r === Jt || r === Yt ? r = Ke : (r = xe, s = void 0);
-    const f = r === xe && e[n + 1].startsWith("/>") ? " " : "";
-    a += r === Ke ? c + Li : _ >= 0 ? (o.push(p), c.slice(0, _) + ni + c.slice(_) + fe + f) : c + fe + (_ === -2 ? n : f);
+    let h, u, _ = -1, m = 0;
+    for (; m < c.length && (r.lastIndex = m, u = r.exec(c), u !== null); ) m = r.lastIndex, r === Ke ? u[1] === "!--" ? r = Jt : u[1] !== void 0 ? r = Yt : u[2] !== void 0 ? (di.test(u[2]) && (a = RegExp("</" + u[2], "g")), r = xe) : u[3] !== void 0 && (r = xe) : r === xe ? u[0] === ">" ? (r = a ?? Ke, _ = -1) : u[1] === void 0 ? _ = -2 : (_ = r.lastIndex - u[2].length, h = u[1], r = u[3] === void 0 ? xe : u[3] === '"' ? Xt : Gt) : r === Xt || r === Gt ? r = xe : r === Jt || r === Yt ? r = Ke : (r = xe, a = void 0);
+    const g = r === xe && e[n + 1].startsWith("/>") ? " " : "";
+    s += r === Ke ? c + Li : _ >= 0 ? (o.push(h), c.slice(0, _) + ni + c.slice(_) + fe + g) : c + fe + (_ === -2 ? n : g);
   }
-  return [ci(e, a + (e[i] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), o];
+  return [ci(e, s + (e[i] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), o];
 };
 class it {
   constructor({ strings: t, _$litType$: i }, o) {
-    let s;
+    let a;
     this.parts = [];
-    let a = 0, r = 0;
-    const n = t.length - 1, c = this.parts, [p, u] = Ui(t, i);
-    if (this.el = it.createElement(p, o), $e.currentNode = this.el.content, i === 2 || i === 3) {
+    let s = 0, r = 0;
+    const n = t.length - 1, c = this.parts, [h, u] = Ui(t, i);
+    if (this.el = it.createElement(h, o), $e.currentNode = this.el.content, i === 2 || i === 3) {
       const _ = this.el.content.firstChild;
       _.replaceWith(..._.childNodes);
     }
-    for (; (s = $e.nextNode()) !== null && c.length < n; ) {
-      if (s.nodeType === 1) {
-        if (s.hasAttributes()) for (const _ of s.getAttributeNames()) if (_.endsWith(ni)) {
-          const g = u[r++], f = s.getAttribute(_).split(fe), m = /([.?@])?(.*)/.exec(g);
-          c.push({ type: 1, index: a, name: m[2], strings: f, ctor: m[1] === "." ? Fi : m[1] === "?" ? Hi : m[1] === "@" ? qi : $t }), s.removeAttribute(_);
-        } else _.startsWith(fe) && (c.push({ type: 6, index: a }), s.removeAttribute(_));
-        if (di.test(s.tagName)) {
-          const _ = s.textContent.split(fe), g = _.length - 1;
-          if (g > 0) {
-            s.textContent = yt ? yt.emptyScript : "";
-            for (let f = 0; f < g; f++) s.append(_[f], et()), $e.nextNode(), c.push({ type: 2, index: ++a });
-            s.append(_[g], et());
+    for (; (a = $e.nextNode()) !== null && c.length < n; ) {
+      if (a.nodeType === 1) {
+        if (a.hasAttributes()) for (const _ of a.getAttributeNames()) if (_.endsWith(ni)) {
+          const m = u[r++], g = a.getAttribute(_).split(fe), b = /([.?@])?(.*)/.exec(m);
+          c.push({ type: 1, index: s, name: b[2], strings: g, ctor: b[1] === "." ? Fi : b[1] === "?" ? Hi : b[1] === "@" ? qi : $t }), a.removeAttribute(_);
+        } else _.startsWith(fe) && (c.push({ type: 6, index: s }), a.removeAttribute(_));
+        if (di.test(a.tagName)) {
+          const _ = a.textContent.split(fe), m = _.length - 1;
+          if (m > 0) {
+            a.textContent = yt ? yt.emptyScript : "";
+            for (let g = 0; g < m; g++) a.append(_[g], et()), $e.nextNode(), c.push({ type: 2, index: ++s });
+            a.append(_[m], et());
           }
         }
-      } else if (s.nodeType === 8) if (s.data === li) c.push({ type: 2, index: a });
+      } else if (a.nodeType === 8) if (a.data === li) c.push({ type: 2, index: s });
       else {
         let _ = -1;
-        for (; (_ = s.data.indexOf(fe, _ + 1)) !== -1; ) c.push({ type: 7, index: a }), _ += fe.length - 1;
+        for (; (_ = a.data.indexOf(fe, _ + 1)) !== -1; ) c.push({ type: 7, index: s }), _ += fe.length - 1;
       }
-      a++;
+      s++;
     }
   }
   static createElement(t, i) {
@@ -375,9 +375,9 @@ class it {
 }
 function Be(e, t, i = e, o) {
   if (t === Ue) return t;
-  let s = o !== void 0 ? i._$Co?.[o] : i._$Cl;
-  const a = tt(t) ? void 0 : t._$litDirective$;
-  return s?.constructor !== a && (s?._$AO?.(!1), a === void 0 ? s = void 0 : (s = new a(e), s._$AT(e, i, o)), o !== void 0 ? (i._$Co ??= [])[o] = s : i._$Cl = s), s !== void 0 && (t = Be(e, s._$AS(e, t.values), s, o)), t;
+  let a = o !== void 0 ? i._$Co?.[o] : i._$Cl;
+  const s = tt(t) ? void 0 : t._$litDirective$;
+  return a?.constructor !== s && (a?._$AO?.(!1), s === void 0 ? a = void 0 : (a = new s(e), a._$AT(e, i, o)), o !== void 0 ? (i._$Co ??= [])[o] = a : i._$Cl = a), a !== void 0 && (t = Be(e, a._$AS(e, t.values), a, o)), t;
 }
 class Bi {
   constructor(t, i) {
@@ -390,17 +390,17 @@ class Bi {
     return this._$AM._$AU;
   }
   u(t) {
-    const { el: { content: i }, parts: o } = this._$AD, s = (t?.creationScope ?? Pe).importNode(i, !0);
-    $e.currentNode = s;
-    let a = $e.nextNode(), r = 0, n = 0, c = o[0];
+    const { el: { content: i }, parts: o } = this._$AD, a = (t?.creationScope ?? Pe).importNode(i, !0);
+    $e.currentNode = a;
+    let s = $e.nextNode(), r = 0, n = 0, c = o[0];
     for (; c !== void 0; ) {
       if (r === c.index) {
-        let p;
-        c.type === 2 ? p = new st(a, a.nextSibling, this, t) : c.type === 1 ? p = new c.ctor(a, c.name, c.strings, this, t) : c.type === 6 && (p = new Vi(a, this, t)), this._$AV.push(p), c = o[++n];
+        let h;
+        c.type === 2 ? h = new st(s, s.nextSibling, this, t) : c.type === 1 ? h = new c.ctor(s, c.name, c.strings, this, t) : c.type === 6 && (h = new Vi(s, this, t)), this._$AV.push(h), c = o[++n];
       }
-      r !== c?.index && (a = $e.nextNode(), r++);
+      r !== c?.index && (s = $e.nextNode(), r++);
     }
-    return $e.currentNode = Pe, s;
+    return $e.currentNode = Pe, a;
   }
   p(t) {
     let i = 0;
@@ -411,8 +411,8 @@ class st {
   get _$AU() {
     return this._$AM?._$AU ?? this._$Cv;
   }
-  constructor(t, i, o, s) {
-    this.type = 2, this._$AH = h, this._$AN = void 0, this._$AA = t, this._$AB = i, this._$AM = o, this.options = s, this._$Cv = s?.isConnected ?? !0;
+  constructor(t, i, o, a) {
+    this.type = 2, this._$AH = p, this._$AN = void 0, this._$AA = t, this._$AB = i, this._$AM = o, this.options = a, this._$Cv = a?.isConnected ?? !0;
   }
   get parentNode() {
     let t = this._$AA.parentNode;
@@ -426,7 +426,7 @@ class st {
     return this._$AB;
   }
   _$AI(t, i = this) {
-    t = Be(this, t, i), tt(t) ? t === h || t == null || t === "" ? (this._$AH !== h && this._$AR(), this._$AH = h) : t !== this._$AH && t !== Ue && this._(t) : t._$litType$ !== void 0 ? this.$(t) : t.nodeType !== void 0 ? this.T(t) : Oi(t) ? this.k(t) : this._(t);
+    t = Be(this, t, i), tt(t) ? t === p || t == null || t === "" ? (this._$AH !== p && this._$AR(), this._$AH = p) : t !== this._$AH && t !== Ue && this._(t) : t._$litType$ !== void 0 ? this.$(t) : t.nodeType !== void 0 ? this.T(t) : Oi(t) ? this.k(t) : this._(t);
   }
   O(t) {
     return this._$AA.parentNode.insertBefore(t, this._$AB);
@@ -435,14 +435,14 @@ class st {
     this._$AH !== t && (this._$AR(), this._$AH = this.O(t));
   }
   _(t) {
-    this._$AH !== h && tt(this._$AH) ? this._$AA.nextSibling.data = t : this.T(Pe.createTextNode(t)), this._$AH = t;
+    this._$AH !== p && tt(this._$AH) ? this._$AA.nextSibling.data = t : this.T(Pe.createTextNode(t)), this._$AH = t;
   }
   $(t) {
-    const { values: i, _$litType$: o } = t, s = typeof o == "number" ? this._$AC(t) : (o.el === void 0 && (o.el = it.createElement(ci(o.h, o.h[0]), this.options)), o);
-    if (this._$AH?._$AD === s) this._$AH.p(i);
+    const { values: i, _$litType$: o } = t, a = typeof o == "number" ? this._$AC(t) : (o.el === void 0 && (o.el = it.createElement(ci(o.h, o.h[0]), this.options)), o);
+    if (this._$AH?._$AD === a) this._$AH.p(i);
     else {
-      const a = new Bi(s, this), r = a.u(this.options);
-      a.p(i), this.T(r), this._$AH = a;
+      const s = new Bi(a, this), r = s.u(this.options);
+      s.p(i), this.T(r), this._$AH = s;
     }
   }
   _$AC(t) {
@@ -452,9 +452,9 @@ class st {
   k(t) {
     Dt(this._$AH) || (this._$AH = [], this._$AR());
     const i = this._$AH;
-    let o, s = 0;
-    for (const a of t) s === i.length ? i.push(o = new st(this.O(et()), this.O(et()), this, this.options)) : o = i[s], o._$AI(a), s++;
-    s < i.length && (this._$AR(o && o._$AB.nextSibling, s), i.length = s);
+    let o, a = 0;
+    for (const s of t) a === i.length ? i.push(o = new st(this.O(et()), this.O(et()), this, this.options)) : o = i[a], o._$AI(s), a++;
+    a < i.length && (this._$AR(o && o._$AB.nextSibling, a), i.length = a);
   }
   _$AR(t = this._$AA.nextSibling, i) {
     for (this._$AP?.(!1, !0, i); t !== this._$AB; ) {
@@ -473,22 +473,22 @@ class $t {
   get _$AU() {
     return this._$AM._$AU;
   }
-  constructor(t, i, o, s, a) {
-    this.type = 1, this._$AH = h, this._$AN = void 0, this.element = t, this.name = i, this._$AM = s, this.options = a, o.length > 2 || o[0] !== "" || o[1] !== "" ? (this._$AH = Array(o.length - 1).fill(new String()), this.strings = o) : this._$AH = h;
+  constructor(t, i, o, a, s) {
+    this.type = 1, this._$AH = p, this._$AN = void 0, this.element = t, this.name = i, this._$AM = a, this.options = s, o.length > 2 || o[0] !== "" || o[1] !== "" ? (this._$AH = Array(o.length - 1).fill(new String()), this.strings = o) : this._$AH = p;
   }
-  _$AI(t, i = this, o, s) {
-    const a = this.strings;
+  _$AI(t, i = this, o, a) {
+    const s = this.strings;
     let r = !1;
-    if (a === void 0) t = Be(this, t, i, 0), r = !tt(t) || t !== this._$AH && t !== Ue, r && (this._$AH = t);
+    if (s === void 0) t = Be(this, t, i, 0), r = !tt(t) || t !== this._$AH && t !== Ue, r && (this._$AH = t);
     else {
       const n = t;
-      let c, p;
-      for (t = a[0], c = 0; c < a.length - 1; c++) p = Be(this, n[o + c], i, c), p === Ue && (p = this._$AH[c]), r ||= !tt(p) || p !== this._$AH[c], p === h ? t = h : t !== h && (t += (p ?? "") + a[c + 1]), this._$AH[c] = p;
+      let c, h;
+      for (t = s[0], c = 0; c < s.length - 1; c++) h = Be(this, n[o + c], i, c), h === Ue && (h = this._$AH[c]), r ||= !tt(h) || h !== this._$AH[c], h === p ? t = p : t !== p && (t += (h ?? "") + s[c + 1]), this._$AH[c] = h;
     }
-    r && !s && this.j(t);
+    r && !a && this.j(t);
   }
   j(t) {
-    t === h ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, t ?? "");
+    t === p ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, t ?? "");
   }
 }
 class Fi extends $t {
@@ -496,7 +496,7 @@ class Fi extends $t {
     super(...arguments), this.type = 3;
   }
   j(t) {
-    this.element[this.name] = t === h ? void 0 : t;
+    this.element[this.name] = t === p ? void 0 : t;
   }
 }
 class Hi extends $t {
@@ -504,17 +504,17 @@ class Hi extends $t {
     super(...arguments), this.type = 4;
   }
   j(t) {
-    this.element.toggleAttribute(this.name, !!t && t !== h);
+    this.element.toggleAttribute(this.name, !!t && t !== p);
   }
 }
 class qi extends $t {
-  constructor(t, i, o, s, a) {
-    super(t, i, o, s, a), this.type = 5;
+  constructor(t, i, o, a, s) {
+    super(t, i, o, a, s), this.type = 5;
   }
   _$AI(t, i = this) {
-    if ((t = Be(this, t, i, 0) ?? h) === Ue) return;
-    const o = this._$AH, s = t === h && o !== h || t.capture !== o.capture || t.once !== o.once || t.passive !== o.passive, a = t !== h && (o === h || s);
-    s && this.element.removeEventListener(this.name, this, o), a && this.element.addEventListener(this.name, this, t), this._$AH = t;
+    if ((t = Be(this, t, i, 0) ?? p) === Ue) return;
+    const o = this._$AH, a = t === p && o !== p || t.capture !== o.capture || t.once !== o.once || t.passive !== o.passive, s = t !== p && (o === p || a);
+    a && this.element.removeEventListener(this.name, this, o), s && this.element.addEventListener(this.name, this, t), this._$AH = t;
   }
   handleEvent(t) {
     typeof this._$AH == "function" ? this._$AH.call(this.options?.host ?? this.element, t) : this._$AH.handleEvent(t);
@@ -535,12 +535,12 @@ const Wi = zt.litHtmlPolyfillSupport;
 Wi?.(it, st), (zt.litHtmlVersions ??= []).push("3.3.2");
 const vt = (e, t, i) => {
   const o = i?.renderBefore ?? t;
-  let s = o._$litPart$;
-  if (s === void 0) {
-    const a = i?.renderBefore ?? null;
-    o._$litPart$ = s = new st(t.insertBefore(et(), a), a, void 0, i ?? {});
+  let a = o._$litPart$;
+  if (a === void 0) {
+    const s = i?.renderBefore ?? null;
+    o._$litPart$ = a = new st(t.insertBefore(et(), s), s, void 0, i ?? {});
   }
-  return s._$AI(e), s;
+  return a._$AI(e), a;
 };
 /**
  * @license
@@ -590,9 +590,9 @@ const be = (e) => (t, i) => {
  * SPDX-License-Identifier: BSD-3-Clause
  */
 const Yi = { attribute: !0, type: String, converter: bt, reflect: !1, hasChanged: Mt }, Gi = (e = Yi, t, i) => {
-  const { kind: o, metadata: s } = i;
-  let a = globalThis.litPropertyMetadata.get(s);
-  if (a === void 0 && globalThis.litPropertyMetadata.set(s, a = /* @__PURE__ */ new Map()), o === "setter" && ((e = Object.create(e)).wrapped = !0), a.set(i.name, e), o === "accessor") {
+  const { kind: o, metadata: a } = i;
+  let s = globalThis.litPropertyMetadata.get(a);
+  if (s === void 0 && globalThis.litPropertyMetadata.set(a, s = /* @__PURE__ */ new Map()), o === "setter" && ((e = Object.create(e)).wrapped = !0), s.set(i.name, e), o === "accessor") {
     const { name: r } = i;
     return { set(n) {
       const c = t.get.call(this);
@@ -611,9 +611,9 @@ const Yi = { attribute: !0, type: String, converter: bt, reflect: !1, hasChanged
   throw Error("Unsupported decorator location: " + o);
 };
 function Q(e) {
-  return (t, i) => typeof i == "object" ? Gi(e, t, i) : ((o, s, a) => {
-    const r = s.hasOwnProperty(a);
-    return s.constructor.createProperty(a, o), r ? Object.getOwnPropertyDescriptor(s, a) : void 0;
+  return (t, i) => typeof i == "object" ? Gi(e, t, i) : ((o, a, s) => {
+    const r = a.hasOwnProperty(s);
+    return a.constructor.createProperty(s, o), r ? Object.getOwnPropertyDescriptor(a, s) : void 0;
   })(e, t, i);
 }
 /**
@@ -621,7 +621,7 @@ function Q(e) {
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-function b(e) {
+function f(e) {
   return Q({ ...e, state: !0, attribute: !1 });
 }
 /**
@@ -636,10 +636,10 @@ const Xi = (e, t, i) => (i.configurable = !0, i.enumerable = !0, Reflect.decorat
  * SPDX-License-Identifier: BSD-3-Clause
  */
 function Ki(e, t) {
-  return (i, o, s) => {
-    const a = (r) => r.renderRoot?.querySelector(e) ?? null;
+  return (i, o, a) => {
+    const s = (r) => r.renderRoot?.querySelector(e) ?? null;
     return Xi(i, o, { get() {
-      return a(this);
+      return s(this);
     } });
   };
 }
@@ -678,11 +678,11 @@ function Ce(e, t) {
   if (typeof o == "string" && o.trim())
     return o;
   if (t.includes(".")) {
-    const a = e?.states?.[t]?.attributes?.friendly_name;
-    if (typeof a == "string" && a.trim())
-      return a;
+    const s = e?.states?.[t]?.attributes?.friendly_name;
+    if (typeof s == "string" && s.trim())
+      return s;
   }
-  return (t.includes(".") ? t.split(".").slice(1).join(".") : t).split("_").map((a) => ["on", "in", "at", "to", "for", "a", "an", "the", "and", "or", "of"].includes(a.toLowerCase()) ? a.toLowerCase() : a.toLowerCase() === "tv" ? "TV" : a.charAt(0).toUpperCase() + a.slice(1)).join(" ").replace(/^\w/, (a) => a.toUpperCase());
+  return (t.includes(".") ? t.split(".").slice(1).join(".") : t).split("_").map((s) => ["on", "in", "at", "to", "for", "a", "an", "the", "and", "or", "of"].includes(s.toLowerCase()) ? s.toLowerCase() : s.toLowerCase() === "tv" ? "TV" : s.charAt(0).toUpperCase() + s.slice(1)).join(" ").replace(/^\w/, (s) => s.toUpperCase());
 }
 const pt = {
   en: {
@@ -1998,22 +1998,22 @@ function hi(e, t) {
     const o = i.getContext("2d");
     if (!o) return t;
     o.drawImage(e, 0, 0, 50, 50);
-    const s = o.getImageData(0, 0, 50, 50).data;
-    let a = 0, r = 0, n = 0, c = 0;
-    for (let u = 0; u < s.length; u += 16) {
-      const _ = s[u], g = s[u + 1], f = s[u + 2], m = Math.max(_, g, f), y = Math.min(_, g, f), x = m === 0 ? 0 : (m - y) / m, v = m / 255;
-      x > c && v > 0.15 && v < 0.95 && (c = x, a = _, r = g, n = f);
+    const a = o.getImageData(0, 0, 50, 50).data;
+    let s = 0, r = 0, n = 0, c = 0;
+    for (let u = 0; u < a.length; u += 16) {
+      const _ = a[u], m = a[u + 1], g = a[u + 2], b = Math.max(_, m, g), y = Math.min(_, m, g), x = b === 0 ? 0 : (b - y) / b, v = b / 255;
+      x > c && v > 0.15 && v < 0.95 && (c = x, s = _, r = m, n = g);
     }
-    let p = t;
+    let h = t;
     if (c > 0.1) {
-      const u = a / 255, _ = r / 255, g = n / 255, f = Math.max(u, _, g), m = Math.min(u, _, g);
+      const u = s / 255, _ = r / 255, m = n / 255, g = Math.max(u, _, m), b = Math.min(u, _, m);
       let y = 0;
-      const x = (f + m) / 2, v = f - m, S = v === 0 ? 0 : v / (1 - Math.abs(2 * x - 1));
-      v !== 0 && (f === u ? y = ((_ - g) / v + (_ < g ? 6 : 0)) * 60 : f === _ ? y = ((g - u) / v + 2) * 60 : y = ((u - _) / v + 4) * 60);
+      const x = (g + b) / 2, v = g - b, S = v === 0 ? 0 : v / (1 - Math.abs(2 * x - 1));
+      v !== 0 && (g === u ? y = ((_ - m) / v + (_ < m ? 6 : 0)) * 60 : g === _ ? y = ((m - u) / v + 2) * 60 : y = ((u - _) / v + 4) * 60);
       const k = Math.max(x * 100, 70), j = Math.max(S * 100, 60);
-      p = `hsl(${Math.round(y)}, ${Math.round(j)}%, ${Math.round(k)}%)`;
+      h = `hsl(${Math.round(y)}, ${Math.round(j)}%, ${Math.round(k)}%)`;
     }
-    return p;
+    return h;
   } catch {
     return null;
   }
@@ -2023,8 +2023,8 @@ function ui(e, t, i = "var(--primary-color)") {
   const o = Ne.get(t);
   if (o) return o;
   if (!e || !e.complete || !e.naturalWidth) return null;
-  const s = hi(e, i);
-  return s && pi(t, s), s;
+  const a = hi(e, i);
+  return a && pi(t, a), a;
 }
 function _i(e, t, i = "var(--primary-color)") {
   if (!e) return null;
@@ -2033,19 +2033,19 @@ function _i(e, t, i = "var(--primary-color)") {
     return o;
   if (typeof Image > "u" || typeof document > "u")
     return null;
-  const s = new Image();
-  return s.crossOrigin = "anonymous", s.onload = () => {
-    const a = hi(s, i) ?? i;
-    pi(e, a), t(a);
-  }, s.onerror = () => {
+  const a = new Image();
+  return a.crossOrigin = "anonymous", a.onload = () => {
+    const s = hi(a, i) ?? i;
+    pi(e, s), t(s);
+  }, a.onerror = () => {
     t(i);
-  }, s.src = e, null;
+  }, a.src = e, null;
 }
 const gi = "rgba(0, 0, 0, 0.45)", xt = "blur(3px)", mi = "#14161f", fi = "24px", bi = "var(--ha-card-border, var(--ha-card-border-width, 1px) solid var(--ha-card-border-color, var(--divider-color, rgba(255, 255, 255, 0.14))))", yi = "0 24px 72px rgba(0, 0, 0, 0.8)";
 var Qi = Object.defineProperty, ea = Object.getOwnPropertyDescriptor, Y = (e, t, i, o) => {
-  for (var s = o > 1 ? void 0 : o ? ea(t, i) : t, a = e.length - 1, r; a >= 0; a--)
-    (r = e[a]) && (s = (o ? r(t, i, s) : r(s)) || s);
-  return o && s && Qi(t, i, s), s;
+  for (var a = o > 1 ? void 0 : o ? ea(t, i) : t, s = e.length - 1, r; s >= 0; s--)
+    (r = e[s]) && (a = (o ? r(t, i, a) : r(a)) || a);
+  return o && a && Qi(t, i, a), a;
 };
 const ht = 270, Zt = "jellyha_roulette_muted", ta = 30 * 24 * 60 * 60 * 1e3;
 function ut(e, t, i = Date.now()) {
@@ -2053,20 +2053,20 @@ function ut(e, t, i = Date.now()) {
     if (o.type !== "Movie" || t.unwatchedOnly && o.is_played === !0 || t.favoritesOnly && o.is_favorite !== !0)
       return !1;
     if (t.newlyAddedOnly) {
-      const s = o.date_added ? Date.parse(o.date_added) : NaN;
-      if (Number.isNaN(s) || i - s > ta)
+      const a = o.date_added ? Date.parse(o.date_added) : NaN;
+      if (Number.isNaN(a) || i - a > ta)
         return !1;
     }
     if (t.maxRuntime > 0) {
-      const s = o.runtime_minutes ?? 0;
-      if (s <= 0 || s > t.maxRuntime)
+      const a = o.runtime_minutes ?? 0;
+      if (a <= 0 || a > t.maxRuntime)
         return !1;
     }
     if (t.minRating > 0 && (o.rating ?? o.community_rating ?? 0) < t.minRating || t.genre && (!o.genres || !o.genres.includes(t.genre)))
       return !1;
     if (t.decade) {
-      const s = o.year ?? 0;
-      if (s <= 0 || t.decade === "2020s" && s < 2020 || t.decade === "2010s" && (s < 2010 || s > 2019) || t.decade === "2000s" && (s < 2e3 || s > 2009) || t.decade === "1990s_older" && s >= 2e3) return !1;
+      const a = o.year ?? 0;
+      if (a <= 0 || t.decade === "2020s" && a < 2020 || t.decade === "2010s" && (a < 2010 || a > 2019) || t.decade === "2000s" && (a < 2e3 || a > 2009) || t.decade === "1990s_older" && a >= 2e3) return !1;
     }
     return !0;
   });
@@ -2075,10 +2075,10 @@ function ia(e, t, i = Math.random) {
   if (!e.length)
     return { item: null, seenIds: /* @__PURE__ */ new Set() };
   let o = e.filter((n) => !t.has(n.id));
-  const s = new Set(t);
-  o.length === 0 && (s.clear(), o = e);
-  const a = Math.min(o.length - 1, Math.floor(i() * o.length)), r = o[a];
-  return s.add(r.id), { item: r, seenIds: s };
+  const a = new Set(t);
+  o.length === 0 && (a.clear(), o = e);
+  const s = Math.min(o.length - 1, Math.floor(i() * o.length)), r = o[s];
+  return a.add(r.id), { item: r, seenIds: a };
 }
 function De(e) {
   return e && (e.startsWith("/") || wt(e)) ? e : "";
@@ -2086,14 +2086,14 @@ function De(e) {
 function _t(e, t = 700) {
   return !e || typeof Image > "u" ? Promise.resolve() : new Promise((i) => {
     let o = !1;
-    const s = () => {
+    const a = () => {
       o || (o = !0, i());
-    }, a = window.setTimeout(s, t), r = new Image();
+    }, s = window.setTimeout(a, t), r = new Image();
     r.onload = () => {
-      window.clearTimeout(a), typeof r.decode == "function" ? r.decode().catch(() => {
-      }).finally(s) : s();
+      window.clearTimeout(s), typeof r.decode == "function" ? r.decode().catch(() => {
+      }).finally(a) : a();
     }, r.onerror = () => {
-      window.clearTimeout(a), s();
+      window.clearTimeout(s), a();
     }, r.src = e;
   });
 }
@@ -2164,8 +2164,8 @@ let W = class extends te {
     const t = this._ensureAudioCtx();
     if (t)
       try {
-        const i = t.currentTime, o = t.createOscillator(), s = t.createGain(), a = 760 - e * 300;
-        o.type = "triangle", o.frequency.setValueAtTime(a, i), o.frequency.exponentialRampToValueAtTime(160, i + 0.03), s.gain.setValueAtTime(0.07, i), s.gain.exponentialRampToValueAtTime(1e-3, i + 0.035), o.connect(s), s.connect(t.destination), o.start(i), o.stop(i + 0.04);
+        const i = t.currentTime, o = t.createOscillator(), a = t.createGain(), s = 760 - e * 300;
+        o.type = "triangle", o.frequency.setValueAtTime(s, i), o.frequency.exponentialRampToValueAtTime(160, i + 0.03), a.gain.setValueAtTime(0.07, i), a.gain.exponentialRampToValueAtTime(1e-3, i + 0.035), o.connect(a), a.connect(t.destination), o.start(i), o.stop(i + 0.04);
       } catch {
       }
   }
@@ -2183,9 +2183,9 @@ let W = class extends te {
     if (e)
       try {
         const t = e.currentTime;
-        [523.25, 659.25, 783.99, 1046.5].forEach((o, s) => {
-          const a = e.createOscillator(), r = e.createGain(), n = t + s * 0.055;
-          a.type = "sine", a.frequency.setValueAtTime(o, n), r.gain.setValueAtTime(1e-3, n), r.gain.linearRampToValueAtTime(0.075, n + 0.014), r.gain.exponentialRampToValueAtTime(1e-3, n + 0.32), a.connect(r), r.connect(e.destination), a.start(n), a.stop(n + 0.34);
+        [523.25, 659.25, 783.99, 1046.5].forEach((o, a) => {
+          const s = e.createOscillator(), r = e.createGain(), n = t + a * 0.055;
+          s.type = "sine", s.frequency.setValueAtTime(o, n), r.gain.setValueAtTime(1e-3, n), r.gain.linearRampToValueAtTime(0.075, n + 0.014), r.gain.exponentialRampToValueAtTime(1e-3, n + 0.32), s.connect(r), r.connect(e.destination), s.start(n), s.stop(n + 0.34);
         });
       } catch {
       }
@@ -2222,9 +2222,9 @@ let W = class extends te {
     e.favoritesOnly === !0 && t.unwatchedOnly && ut(this._allItems, t).length === 0 && (t.unwatchedOnly = !1), this._filters = t, this._seenIds.clear(), this._poolSize = ut(this._allItems, t).length;
   }
   _buildDecoys(e, t, i, o) {
-    const s = e.filter((n) => n.id !== t.id), a = e.length <= 3 ? e : s.length > 0 ? s : e, r = [];
+    const a = e.filter((n) => n.id !== t.id), s = e.length <= 3 ? e : a.length > 0 ? a : e, r = [];
     for (let n = 0; n < o; n++) {
-      const c = r.length > 0 ? r[r.length - 1].id : i, p = n === o - 1, u = a.filter((g) => !(a.length > 1 && c && g.id === c || p && s.length > 0 && g.id === t.id)), _ = u.length > 0 ? u : s.length > 0 ? s : a;
+      const c = r.length > 0 ? r[r.length - 1].id : i, h = n === o - 1, u = s.filter((m) => !(s.length > 1 && c && m.id === c || h && a.length > 0 && m.id === t.id)), _ = u.length > 0 ? u : a.length > 0 ? a : s;
       r.push(_[Math.floor(Math.random() * _.length)]);
     }
     return r;
@@ -2238,13 +2238,13 @@ let W = class extends te {
       this._stopAnim(), this._spinning = !1, this._justLanded = !1, this._revealedItem = null;
       return;
     }
-    const { item: o, seenIds: s } = ia(i, this._seenIds);
-    if (this._seenIds = s, !o) return;
-    const a = 4500 + Math.random() * 2e3, r = Math.round(24 + (a - 4500) / 2e3 * 12), n = t ? Array.from(
+    const { item: o, seenIds: a } = ia(i, this._seenIds);
+    if (this._seenIds = a, !o) return;
+    const s = 4500 + Math.random() * 2e3, r = Math.round(24 + (s - 4500) / 2e3 * 12), n = t ? Array.from(
       new Map(
         this._reelSlots.filter((P) => P.kind === "movie").map((P) => [P.item.id, P.item])
       ).values()
-    ) : [], c = t && n.length >= 2, u = [...i.filter((P) => P.id !== o.id)].sort(() => Math.random() - 0.5), _ = c ? n : i.length <= 3 ? i : u.slice(0, Math.min(10, u.length)), g = _.filter((P) => P.id !== o.id), f = g.length > 0 ? g[Math.floor(Math.random() * g.length)] : o;
+    ) : [], c = t && n.length >= 2, u = [...i.filter((P) => P.id !== o.id)].sort(() => Math.random() - 0.5), _ = c ? n : i.length <= 3 ? i : u.slice(0, Math.min(10, u.length)), m = _.filter((P) => P.id !== o.id), g = m.length > 0 ? m[Math.floor(Math.random() * m.length)] : o;
     if (_e("medium", 16), t || (this._spinning = !0, this._justLanded = !1, this._haloColor = ""), c)
       _t(De(o.poster_url), 2500), _t(De(o.backdrop_url), 2500);
     else {
@@ -2253,7 +2253,7 @@ let W = class extends te {
           [
             ...this._revealedItem ? [this._revealedItem] : [],
             o,
-            f,
+            g,
             ..._
           ].map((F) => De(F.poster_url)).filter(Boolean)
         )
@@ -2263,21 +2263,21 @@ let W = class extends te {
         ...P.map((F) => _t(F, 1200))
       ]), e !== this._spinSeq || !this._open) return;
     }
-    let m = { kind: "mystery" }, y = null;
+    let b = { kind: "mystery" }, y = null;
     if (t && this._reelSlots.length > 0) {
       const P = Math.max(
         0,
         Math.min(this._reelSlots.length - 1, Math.round(this._currentOffset / ht))
       );
-      m = this._reelSlots[P], y = m.kind === "movie" ? m.item.id : null;
-    } else this._revealedItem && (m = { kind: "movie", item: this._revealedItem }, y = this._revealedItem.id);
+      b = this._reelSlots[P], y = b.kind === "movie" ? b.item.id : null;
+    } else this._revealedItem && (b = { kind: "movie", item: this._revealedItem }, y = this._revealedItem.id);
     const x = ++this._activeAnimSeq;
     this._stopAnim();
     const v = this._buildDecoys(_, o, y, r), S = [
-      m,
+      b,
       ...v.map((P) => ({ kind: "movie", item: P })),
       { kind: "movie", item: o },
-      { kind: "movie", item: f }
+      { kind: "movie", item: g }
     ], k = S.length - 2, j = k * ht;
     if (this._revealedItem = null, this._justLanded = !1, this._haloColor = "", this._spinning = !0, this._reelSlots = S, this._currentOffset = 0, await this.updateComplete, x !== this._activeAnimSeq || !this._open) return;
     this._applyStripTransform(0);
@@ -2285,7 +2285,7 @@ let W = class extends te {
     let U = 0, B = !1;
     const N = (P) => {
       if (x !== this._activeAnimSeq || !this._open) return;
-      const F = P - X, A = Math.min(1, F / a);
+      const F = P - X, A = Math.min(1, F / s);
       let ee;
       if (A <= $) {
         const M = A / $, H = 1 - Math.pow(1 - M, 2.7), q = M < 0.1 ? M / 0.1 * (M / 0.1) * (3 - 2 * (M / 0.1)) : 1;
@@ -2331,8 +2331,8 @@ let W = class extends te {
     );
   }
   render() {
-    if (!this._open || this._suspended) return h;
-    const e = this._getAvailableGenres(), t = this._revealedItem, i = t ? De(t.backdrop_url || t.poster_url) : "", o = this._hasSpun ? l(this.lang, "roulette.reroll") || "Spin Again" : l(this.lang, "roulette.spin") || "Spin", s = [
+    if (!this._open || this._suspended) return p;
+    const e = this._getAvailableGenres(), t = this._revealedItem, i = t ? De(t.backdrop_url || t.poster_url) : "", o = this._hasSpun ? l(this.lang, "roulette.reroll") || "Spin Again" : l(this.lang, "roulette.spin") || "Spin", a = [
       { dx: "-95px", dy: "-115px", c: "#ffd54f" },
       { dx: "98px", dy: "-105px", c: "#fff176" },
       { dx: "-108px", dy: "14px", c: "#ffd54f" },
@@ -2345,8 +2345,8 @@ let W = class extends te {
     return d`
       <div
         class="backdrop"
-        @click=${(a) => {
-      a.target === a.currentTarget && this.close();
+        @click=${(s) => {
+      s.target === s.currentTarget && this.close();
     }}
       >
         <div
@@ -2438,20 +2438,20 @@ let W = class extends te {
                     <select
                       class="filter-select"
                       .value=${this._filters.genre}
-                      @change=${(a) => this._updateFilters({ genre: a.target.value })}
+                      @change=${(s) => this._updateFilters({ genre: s.target.value })}
                     >
                       <option value="" ?selected=${this._filters.genre === ""}>
                         ${l(this.lang, "roulette.all_genres") || "All Genres"}
                       </option>
                       ${e.map(
-      (a) => d`<option value=${a} ?selected=${this._filters.genre === a}>${a}</option>`
+      (s) => d`<option value=${s} ?selected=${this._filters.genre === s}>${s}</option>`
     )}
                     </select>
-                  ` : h}
+                  ` : p}
               <select
                 class="filter-select"
                 .value=${this._filters.decade}
-                @change=${(a) => this._updateFilters({ decade: a.target.value })}
+                @change=${(s) => this._updateFilters({ decade: s.target.value })}
               >
                 <option value="" ?selected=${this._filters.decade === ""}>
                   ${l(this.lang, "roulette.all_decades") || "All Decades"}
@@ -2553,8 +2553,8 @@ let W = class extends te {
                             class="reel-strip"
                             style="transform: translate3d(0, -${this._currentOffset}px, 0);"
                           >
-                            ${this._reelSlots.map((a, r) => {
-      if (a.kind === "mystery")
+                            ${this._reelSlots.map((s, r) => {
+      if (s.kind === "mystery")
         return d`
                                   <div class="reel-slot" data-idx=${r}>
                                     <div class="mystery-card">
@@ -2562,10 +2562,10 @@ let W = class extends te {
                                     </div>
                                   </div>
                                 `;
-      const n = De(a.item.poster_url);
+      const n = De(s.item.poster_url);
       return d`
                                 <div class="reel-slot" data-idx=${r}>
-                                  ${n ? d`<img src=${n} alt=${a.item.name} decoding="sync" />` : h}
+                                  ${n ? d`<img src=${n} alt=${s.item.name} decoding="sync" />` : p}
                                 </div>
                               `;
     })}
@@ -2575,16 +2575,16 @@ let W = class extends te {
 
                         ${this._justLanded && !this._spinning ? d`
                               <div class="sparkles">
-                                ${s.map(
-      (a) => d`
+                                ${a.map(
+      (s) => d`
                                     <span
                                       class="spark"
-                                      style="--dx: ${a.dx}; --dy: ${a.dy}; --spark-color: ${a.c};"
+                                      style="--dx: ${s.dx}; --dy: ${s.dy}; --spark-color: ${s.c};"
                                     ></span>
                                   `
     )}
                               </div>
-                            ` : h}
+                            ` : p}
                       </div>
                       <span class="pointer">◂</span>
                     </div>
@@ -2595,11 +2595,11 @@ let W = class extends te {
                               ${Array.from(
       (l(this.lang, "roulette.spinning") || "Spinning").replace(/[.…]+$/, "")
     ).map(
-      (a, r) => d`
+      (s, r) => d`
                                   <span
                                     class="spin-char"
                                     style="animation-delay: ${(r * 0.16).toFixed(2)}s"
-                                    >${a === " " ? " " : a}</span
+                                    >${s === " " ? " " : s}</span
                                   >
                                 `
     )}
@@ -3385,43 +3385,43 @@ Y([
   Q({ type: String })
 ], W.prototype, "lang", 2);
 Y([
-  b()
+  f()
 ], W.prototype, "_open", 2);
 Y([
-  b()
+  f()
 ], W.prototype, "_suspended", 2);
 Y([
-  b()
+  f()
 ], W.prototype, "_allItems", 2);
 Y([
-  b()
+  f()
 ], W.prototype, "_filters", 2);
 Y([
-  b()
+  f()
 ], W.prototype, "_reelSlots", 2);
 Y([
-  b()
+  f()
 ], W.prototype, "_revealedItem", 2);
 Y([
-  b()
+  f()
 ], W.prototype, "_hasSpun", 2);
 Y([
-  b()
+  f()
 ], W.prototype, "_spinCount", 2);
 Y([
-  b()
+  f()
 ], W.prototype, "_poolSize", 2);
 Y([
-  b()
+  f()
 ], W.prototype, "_spinning", 2);
 Y([
-  b()
+  f()
 ], W.prototype, "_justLanded", 2);
 Y([
-  b()
+  f()
 ], W.prototype, "_haloColor", 2);
 Y([
-  b()
+  f()
 ], W.prototype, "_muted", 2);
 W = Y([
   be("jellyha-roulette-modal")
@@ -3437,9 +3437,9 @@ function wi() {
   ke?.resume();
 }
 var aa = Object.defineProperty, oa = Object.getOwnPropertyDescriptor, G = (e, t, i, o) => {
-  for (var s = o > 1 ? void 0 : o ? oa(t, i) : t, a = e.length - 1, r; a >= 0; a--)
-    (r = e[a]) && (s = (o ? r(t, i, s) : r(s)) || s);
-  return o && s && aa(t, i, s), s;
+  for (var a = o > 1 ? void 0 : o ? oa(t, i) : t, s = e.length - 1, r; s >= 0; s--)
+    (r = e[s]) && (a = (o ? r(t, i, a) : r(a)) || a);
+  return o && a && aa(t, i, a), a;
 };
 const sa = {
   eng: { name: "English", short: "ENG" },
@@ -3520,7 +3520,7 @@ function la(e, t, i) {
   if (!i) return !1;
   const o = i.trim().toLowerCase();
   if (!o) return !1;
-  const s = [
+  const a = [
     /* @__PURE__ */ new Set(["sl", "slv", "slovenian", "slovenski"]),
     /* @__PURE__ */ new Set(["en", "eng", "english"]),
     /* @__PURE__ */ new Set(["de", "ger", "deu", "german", "deutsch"]),
@@ -3537,16 +3537,16 @@ function la(e, t, i) {
     /* @__PURE__ */ new Set(["hu", "hun", "hungarian", "magyar"]),
     /* @__PURE__ */ new Set(["ja", "jpn", "japanese"]),
     /* @__PURE__ */ new Set(["zh", "zho", "chi", "chinese", "zhs", "zht"])
-  ], a = (e || "").trim().toLowerCase(), r = (t || "").trim().toLowerCase();
+  ], s = (e || "").trim().toLowerCase(), r = (t || "").trim().toLowerCase();
   let n;
-  for (const c of s)
+  for (const c of a)
     if (c.has(o)) {
       n = c;
       break;
     }
   if (n) {
-    if (n.has(a) || r && Array.from(n).some((c) => r.includes(c))) return !0;
-  } else if (a === o || a.startsWith(o) || r.includes(o)) return !0;
+    if (n.has(s) || r && Array.from(n).some((c) => r.includes(c))) return !0;
+  } else if (s === o || s.startsWith(o) || r.includes(o)) return !0;
   return !1;
 }
 let J = class extends te {
@@ -3574,47 +3574,47 @@ let J = class extends te {
     try {
       let t = e.item, i = e.configEntryId || t.config_entry_id || t.entry_id;
       if (!i && e.serverEntityId && e.hass.states[e.serverEntityId] && (i = e.hass.states[e.serverEntityId]?.attributes?.config_entry_id), !i) {
-        const a = Object.values(e.hass.states).find(
+        const s = Object.values(e.hass.states).find(
           (r) => r?.entity_id?.startsWith("sensor.jellyha") && r?.attributes?.config_entry_id
         );
-        a && (i = a.attributes?.config_entry_id);
+        s && (i = s.attributes?.config_entry_id);
       }
       if (t.type === "Series" || t.type === "Season")
         try {
-          const a = await e.hass.callWS({
+          const s = await e.hass.callWS({
             type: "jellyha/get_next_up",
             series_id: t.id,
             ...i ? { config_entry_id: i } : {},
             ...e.serverEntityId ? { server_entity_id: e.serverEntityId } : {}
           });
-          a?.item && (t = a.item, this._item = t);
-        } catch (a) {
-          console.debug("JellyHA: Could not resolve next up episode for series", a);
+          s?.item && (t = s.item, this._item = t);
+        } catch (s) {
+          console.debug("JellyHA: Could not resolve next up episode for series", s);
         }
       if (t.type !== "Audio" && (!t.media_streams || t.media_streams.length === 0))
         try {
-          const a = await e.hass.callWS({
+          const s = await e.hass.callWS({
             type: "jellyha/get_item",
             item_id: t.id,
             ...i ? { config_entry_id: i } : {},
             ...e.serverEntityId ? { server_entity_id: e.serverEntityId } : {}
           });
-          a?.item?.media_streams && (t = { ...t, media_streams: a.item.media_streams }, this._item = t);
-        } catch (a) {
-          console.debug("JellyHA: Could not fetch detailed media_streams for item", a);
+          s?.item?.media_streams && (t = { ...t, media_streams: s.item.media_streams }, this._item = t);
+        } catch (s) {
+          console.debug("JellyHA: Could not fetch detailed media_streams for item", s);
         }
       this._audioTracks = this._resolveAudioTracks(t);
-      const o = this._audioTracks.find((a) => a.isDefault) || this._audioTracks[0];
+      const o = this._audioTracks.find((s) => s.isDefault) || this._audioTracks[0];
       this._selectedAudioIndex = o?.index;
-      const s = await this._resolveStream({ ...e, item: t });
+      const a = await this._resolveStream({ ...e, item: t });
       if (!this._open) {
         this._teardownActiveSession();
         return;
       }
-      if (this._streamUrl = s.url, this._mimeType = s.mimeType, i) {
-        const a = this._resolveSubtitles(t, i, e);
+      if (this._streamUrl = a.url, this._mimeType = a.mimeType, i) {
+        const s = this._resolveSubtitles(t, i, e);
         this._subtitleTracks = await Promise.all(
-          a.map(async (r) => {
+          s.map(async (r) => {
             try {
               const n = await e.hass.callWS({
                 type: "auth/sign_path",
@@ -3644,17 +3644,17 @@ let J = class extends te {
     );
     if (!t || t.length === 0) return [];
     const i = t.find((o) => o.IsDefault) || t[0];
-    return t.map((o, s) => {
-      const a = (o.Language || "").trim().toLowerCase(), r = sa[a], n = r ? r.name : o.Title || o.DisplayTitle || (a && a !== "und" ? a.toUpperCase() : `Track ${s + 1}`), c = r ? r.short : a && a !== "und" ? a.slice(0, 3).toUpperCase() : `TR${s + 1}`;
-      let p = "";
-      o.Channels === 6 ? p = "5.1" : o.Channels === 8 ? p = "7.1" : o.Channels === 2 ? p = "Stereo" : o.Channels === 1 ? p = "Mono" : o.Channels && (p = `${o.Channels} ch`);
-      const u = o.Codec ? o.Codec.toUpperCase() : "", _ = [p, u].filter(Boolean).join(" • ");
+    return t.map((o, a) => {
+      const s = (o.Language || "").trim().toLowerCase(), r = sa[s], n = r ? r.name : o.Title || o.DisplayTitle || (s && s !== "und" ? s.toUpperCase() : `Track ${a + 1}`), c = r ? r.short : s && s !== "und" ? s.slice(0, 3).toUpperCase() : `TR${a + 1}`;
+      let h = "";
+      o.Channels === 6 ? h = "5.1" : o.Channels === 8 ? h = "7.1" : o.Channels === 2 ? h = "Stereo" : o.Channels === 1 ? h = "Mono" : o.Channels && (h = `${o.Channels} ch`);
+      const u = o.Codec ? o.Codec.toUpperCase() : "", _ = [h, u].filter(Boolean).join(" • ");
       return {
         index: o.Index,
         label: n,
         shortLang: c,
         details: _,
-        isDefault: i ? o.Index === i.Index : s === 0
+        isDefault: i ? o.Index === i.Index : a === 0
       };
     });
   }
@@ -3664,17 +3664,17 @@ let J = class extends te {
       return;
     }
     if (this._selectedAudioIndex = e, this._hlsInstance && Array.isArray(this._hlsInstance.audioTracks) && this._hlsInstance.audioTracks.length > 1) {
-      const s = this._hlsInstance.audioTracks.findIndex((a) => a.id === e);
-      if (s !== -1) {
-        this._hlsInstance.audioTrack = s, this._renderPortal();
+      const a = this._hlsInstance.audioTracks.findIndex((s) => s.id === e);
+      if (a !== -1) {
+        this._hlsInstance.audioTrack = a, this._renderPortal();
         return;
       }
     }
     const t = this._portalContainer?.querySelector("video"), i = t && t.currentTime || 0, o = t ? t.paused : !1;
     this._stopServerSession();
     try {
-      const s = this._lastParams || { hass: this.hass, item: this._item }, a = await this._resolveStream({
-        ...s,
+      const a = this._lastParams || { hass: this.hass, item: this._item }, s = await this._resolveStream({
+        ...a,
         hass: this.hass,
         item: this._item,
         audioStreamIndex: e
@@ -3683,69 +3683,69 @@ let J = class extends te {
         this._teardownActiveSession();
         return;
       }
-      this._streamUrl = a.url, this._mimeType = a.mimeType, this._renderPortal(), await this._attachVideoMedia(i, o), this._activateDefaultSubtitle();
-    } catch (s) {
-      console.error("JellyHA: Failed to switch audio track", s), this._renderPortal();
+      this._streamUrl = s.url, this._mimeType = s.mimeType, this._renderPortal(), await this._attachVideoMedia(i, o), this._activateDefaultSubtitle();
+    } catch (a) {
+      console.error("JellyHA: Failed to switch audio track", a), this._renderPortal();
     }
   }
   _resolveSubtitles(e, t, i) {
     if (e.type === "Audio") return [];
     const o = (e.media_streams || []).filter(
-      (p) => p.Type === "Subtitle" && (p.IsExternal || !p.Codec || ra.has(p.Codec.toLowerCase()))
+      (h) => h.Type === "Subtitle" && (h.IsExternal || !h.Codec || ra.has(h.Codec.toLowerCase()))
     );
     if (!o || o.length === 0) return [];
-    const s = (i.subtitleMode || "auto").toLowerCase(), a = (i.subtitleLanguage || "").split(",").map((p) => p.trim().toLowerCase()).filter(Boolean);
+    const a = (i.subtitleMode || "auto").toLowerCase(), s = (i.subtitleLanguage || "").split(",").map((h) => h.trim().toLowerCase()).filter(Boolean);
     let r = -1;
-    const n = (p, u = !1) => {
-      const _ = o.filter((f) => u && !f.IsForced ? !1 : la(f.Language, f.DisplayTitle || f.Title, p));
-      return _.length === 0 ? void 0 : _.find((f) => {
-        const m = (f.DisplayTitle || f.Title || "").toLowerCase();
-        return !f.IsHearingImpaired && !m.includes("sdh") && !m.includes("hearing impaired");
+    const n = (h, u = !1) => {
+      const _ = o.filter((g) => u && !g.IsForced ? !1 : la(g.Language, g.DisplayTitle || g.Title, h));
+      return _.length === 0 ? void 0 : _.find((g) => {
+        const b = (g.DisplayTitle || g.Title || "").toLowerCase();
+        return !g.IsHearingImpaired && !b.includes("sdh") && !b.includes("hearing impaired");
       }) || _[0];
     };
-    if (s === "none")
+    if (a === "none")
       r = -1;
-    else if (s === "forced_only") {
-      for (const p of a) {
-        const u = n(p, !0);
+    else if (a === "forced_only") {
+      for (const h of s) {
+        const u = n(h, !0);
         if (u) {
           r = u.Index;
           break;
         }
       }
       if (r === -1) {
-        const p = o.find((u) => u.IsForced);
-        p && (r = p.Index);
+        const h = o.find((u) => u.IsForced);
+        h && (r = h.Index);
       }
     } else {
-      for (const p of a) {
-        const u = n(p);
+      for (const h of s) {
+        const u = n(h);
         if (u) {
           r = u.Index;
           break;
         }
       }
-      if (r === -1 && s === "auto") {
-        const p = (i.hass?.language || "").split("-")[0].toLowerCase();
-        if (p) {
-          const u = n(p);
+      if (r === -1 && a === "auto") {
+        const h = (i.hass?.language || "").split("-")[0].toLowerCase();
+        if (h) {
+          const u = n(h);
           u && (r = u.Index);
         }
       }
-      if (r === -1 && s === "auto") {
-        const p = o.find((u) => u.IsDefault);
-        p && (r = p.Index);
+      if (r === -1 && a === "auto") {
+        const h = o.find((u) => u.IsDefault);
+        h && (r = h.Index);
       }
     }
     const c = e.media_source_id || e.MediaSources?.[0]?.Id || e.id;
-    return o.map((p) => {
-      const u = (p.Language || "en").trim().toLowerCase(), _ = u.length === 3 && na[u] || u, g = p.DisplayTitle || p.Title || (_ ? _.toUpperCase() : `Subtitle ${p.Index}`), f = `/api/jellyha/subtitles/${t}/${e.id}/${p.Index}/stream.vtt?media_source_id=${encodeURIComponent(c)}`;
+    return o.map((h) => {
+      const u = (h.Language || "en").trim().toLowerCase(), _ = u.length === 3 && na[u] || u, m = h.DisplayTitle || h.Title || (_ ? _.toUpperCase() : `Subtitle ${h.Index}`), g = `/api/jellyha/subtitles/${t}/${e.id}/${h.Index}/stream.vtt?media_source_id=${encodeURIComponent(c)}`;
       return {
-        index: p.Index,
-        label: g,
+        index: h.Index,
+        label: m,
         lang: _,
-        url: f,
-        isDefault: p.Index === r
+        url: g,
+        isDefault: h.Index === r
       };
     });
   }
@@ -3759,8 +3759,8 @@ let J = class extends te {
         try {
           let i = 0;
           for (let o = 0; o < e.textTracks.length; o++) {
-            const s = e.textTracks[o];
-            s.mode === "showing" && (i++, i > 1 && (s.mode = "disabled"));
+            const a = e.textTracks[o];
+            a.mode === "showing" && (i++, i > 1 && (a.mode = "disabled"));
           }
         } finally {
           t = !1;
@@ -3777,9 +3777,9 @@ let J = class extends te {
       this._setupTextTrackListener(t);
       const i = e ? `jellyha-track-${e.index}` : null;
       let o = !1;
-      for (let s = 0; s < t.textTracks.length; s++) {
-        const a = t.textTracks[s];
-        !!(i && (a.id ? a.id === i : a.label === e?.label)) && !o ? (a.mode = "showing", o = !0) : a.mode = "disabled";
+      for (let a = 0; a < t.textTracks.length; a++) {
+        const s = t.textTracks[a];
+        !!(i && (s.id ? s.id === i : s.label === e?.label)) && !o ? (s.mode = "showing", o = !0) : s.mode = "disabled";
       }
     });
   }
@@ -3827,8 +3827,8 @@ let J = class extends te {
           () => {
             try {
               i.currentTime = e;
-            } catch (s) {
-              console.debug("JellyHA: Could not seek native HLS stream", s);
+            } catch (a) {
+              console.debug("JellyHA: Could not seek native HLS stream", a);
             }
             t || i.play().catch(() => {
             });
@@ -3838,15 +3838,15 @@ let J = class extends te {
         return;
       }
       try {
-        const s = await import("./hls-CQPhPtwP.js"), a = s.default || s;
-        if (a.isSupported()) {
+        const a = await import("./hls-CQPhPtwP.js"), s = a.default || a;
+        if (s.isSupported()) {
           this._hlsInstance && this._hlsInstance.destroy();
-          const r = new a({
+          const r = new s({
             enableWorker: !0,
             lowLatencyMode: !0,
             ...e > 0 ? { startPosition: e } : {}
           });
-          this._hlsInstance = r, r.loadSource(this._streamUrl), r.attachMedia(i), r.on(a.Events.MANIFEST_PARSED, () => {
+          this._hlsInstance = r, r.loadSource(this._streamUrl), r.attachMedia(i), r.on(s.Events.MANIFEST_PARSED, () => {
             if (e > 0)
               try {
                 i.currentTime = e;
@@ -3855,13 +3855,13 @@ let J = class extends te {
               }
             t || i.play().catch(() => {
             }), this._activateDefaultSubtitle();
-          }), r.on(a.Events.ERROR, (n, c) => {
+          }), r.on(s.Events.ERROR, (n, c) => {
             if (c.fatal)
               switch (console.error("JellyHA: Hls fatal error", c), c.type) {
-                case a.ErrorTypes.NETWORK_ERROR:
+                case s.ErrorTypes.NETWORK_ERROR:
                   r.startLoad();
                   break;
-                case a.ErrorTypes.MEDIA_ERROR:
+                case s.ErrorTypes.MEDIA_ERROR:
                   r.recoverMediaError();
                   break;
                 default:
@@ -3871,16 +3871,16 @@ let J = class extends te {
           });
         } else
           i.src = this._streamUrl;
-      } catch (s) {
-        console.error("JellyHA: Error loading hls.js", s), i.src = this._streamUrl;
+      } catch (a) {
+        console.error("JellyHA: Error loading hls.js", a), i.src = this._streamUrl;
       }
     } else e > 0 && (i.src = this._streamUrl, typeof i.addEventListener == "function" && i.addEventListener(
       "loadedmetadata",
       () => {
         try {
           i.currentTime = e;
-        } catch (s) {
-          console.debug("JellyHA: Could not seek direct stream", s);
+        } catch (a) {
+          console.debug("JellyHA: Could not seek direct stream", a);
         }
         t || i.play().catch(() => {
         });
@@ -3897,7 +3897,7 @@ let J = class extends te {
       );
       r && (o = r.attributes?.config_entry_id);
     }
-    let s, a = t.type === "Audio" ? "audio/mp4" : "video/mp4";
+    let a, s = t.type === "Audio" ? "audio/mp4" : "video/mp4";
     try {
       const r = await i.callWS({
         type: "jellyha/resolve_playback",
@@ -3907,7 +3907,7 @@ let J = class extends te {
         ...e.audioStreamIndex !== void 0 ? { audio_stream_index: e.audioStreamIndex } : {}
       });
       if (r?.url)
-        return this._playMethod = r.play_method || "DirectPlay", this._playSessionId = r.play_session_id, this._hlsToken = r.token, { url: r.url, mimeType: r.mime_type || a };
+        return this._playMethod = r.play_method || "DirectPlay", this._playSessionId = r.play_session_id, this._hlsToken = r.token, { url: r.url, mimeType: r.mime_type || s };
     } catch (r) {
       console.warn("JellyHA: WebSocket jellyha/resolve_playback failed, falling back", r);
     }
@@ -3920,18 +3920,18 @@ let J = class extends te {
           type: "media_source/resolve_media",
           media_content_id: n
         });
-        c?.url && (s = c.url, c.mime_type && (a = c.mime_type), this._playMethod = "DirectPlay");
+        c?.url && (a = c.url, c.mime_type && (s = c.mime_type), this._playMethod = "DirectPlay");
       } catch (c) {
         console.warn("JellyHA: WebSocket media_source/resolve_media failed, trying direct proxy route", c);
       }
     }
-    if (!s && o) {
+    if (!a && o) {
       const r = t.type === "Audio" ? "Audio" : "Videos";
-      s = `/api/jellyha/stream/${o}/${t.id}?media_type=${r}`, this._playMethod = "DirectPlay";
+      a = `/api/jellyha/stream/${o}/${t.id}?media_type=${r}`, this._playMethod = "DirectPlay";
     }
-    if (!s)
+    if (!a)
       throw new Error("Unable to determine Jellyfin media stream endpoint.");
-    return { url: s, mimeType: a };
+    return { url: a, mimeType: s };
   }
   _ensurePortal() {
     this._portalContainer || (this._portalContainer = document.createElement("div"), this._portalContainer.id = "jellyha-browser-player-portal", document.body.appendChild(this._portalContainer));
@@ -4258,7 +4258,7 @@ let J = class extends te {
     const e = this._item, t = e?.type === "Audio";
     let i = "", o = e?.name || "Playing Media";
     e?.type === "Episode" ? (i = e.series_name || "", o = `${e.season != null && e.episode != null ? `S${e.season}:E${e.episode} • ` : ""}${e.name || "Episode"}`) : e?.type === "Movie" && e?.year ? i = `${e.year}` : t && e?.artist_name && (i = e.artist_name);
-    const s = this._audioTracks.find((r) => r.index === this._selectedAudioIndex) || this._audioTracks[0], a = d`
+    const a = this._audioTracks.find((r) => r.index === this._selectedAudioIndex) || this._audioTracks[0], s = d`
             ${this._getPortalStyles()}
             <div class="jellyha-player-scrim" @click=${this.close}>
                 <div
@@ -4269,7 +4269,7 @@ let J = class extends te {
                 >
                     <div class="jellyha-player-header">
                         <div class="jellyha-player-title-wrap">
-                            ${i ? d`<span class="jellyha-player-subtitle">${i}</span>` : h}
+                            ${i ? d`<span class="jellyha-player-subtitle">${i}</span>` : p}
                             <span class="jellyha-player-title" title="${o}">${o}</span>
                         </div>
                         <div class="jellyha-player-header-actions">
@@ -4281,14 +4281,14 @@ let J = class extends te {
       r.stopPropagation(), this._audioTracks.length > 1 && (this._audioMenuOpen = !this._audioMenuOpen, this._renderPortal());
     }}
                                         aria-label="Audio track"
-                                        title="${s ? `${s.label}${s.details ? ` (${s.details})` : ""}` : "Audio track"}"
+                                        title="${a ? `${a.label}${a.details ? ` (${a.details})` : ""}` : "Audio track"}"
                                         ?disabled=${this._audioTracks.length <= 1}
                                     >
                                         <ha-icon icon="mdi:headphones" style="--mdc-icon-size: 18px;"></ha-icon>
-                                        <span>${s?.shortLang || "AUD"}</span>
+                                        <span>${a?.shortLang || "AUD"}</span>
                                         ${this._audioTracks.length > 1 ? d`
                                             <ha-icon icon="mdi:chevron-down" class="jellyha-audio-chevron" style="--mdc-icon-size: 16px;"></ha-icon>
-                                        ` : h}
+                                        ` : p}
                                     </button>
                                     ${this._audioMenuOpen && this._audioTracks.length > 1 ? d`
                                         <div class="jellyha-player-audio-menu" @click=${(r) => r.stopPropagation()}>
@@ -4307,15 +4307,15 @@ let J = class extends te {
                                                         ></ha-icon>
                                                         <div class="jellyha-audio-item-info">
                                                             <span class="jellyha-audio-item-title">${r.label}</span>
-                                                            ${r.details ? d`<span class="jellyha-audio-item-details">${r.details}</span>` : h}
+                                                            ${r.details ? d`<span class="jellyha-audio-item-details">${r.details}</span>` : p}
                                                         </div>
                                                     </button>
                                                 `;
     })}
                                         </div>
-                                    ` : h}
+                                    ` : p}
                                 </div>
-                            ` : h}
+                            ` : p}
                             <button class="jellyha-player-close-btn" @click=${this.close} aria-label="Close" title="Close">
                                 <ha-icon icon="mdi:close"></ha-icon>
                             </button>
@@ -4337,7 +4337,7 @@ let J = class extends te {
                             <div class="jellyha-player-audio-wrap">
                                 ${e?.poster_url ? d`
                                     <img class="jellyha-player-audio-poster" src="${e.poster_url}" alt="" />
-                                ` : h}
+                                ` : p}
                                 <audio class="jellyha-player-audio" controls autoplay>
                                     <source src="${this._streamUrl}" type="${this._mimeType}">
                                     Audio format not supported.
@@ -4347,7 +4347,7 @@ let J = class extends te {
                             <video class="jellyha-player-video" controls autoplay playsinline crossorigin="anonymous" @loadedmetadata=${() => this._activateDefaultSubtitle()}>
                                 ${!this._streamUrl?.includes(".m3u8") && this._mimeType !== "application/x-mpegURL" && this._mimeType !== "application/vnd.apple.mpegurl" ? d`
                                     <source src="${this._streamUrl}" type="${this._mimeType}">
-                                ` : h}
+                                ` : p}
                                 ${this._subtitleTracks.map((r) => d`
                                     <track
                                         id="jellyha-track-${r.index}"
@@ -4364,53 +4364,53 @@ let J = class extends te {
                 </div>
             </div>
         `;
-    vt(a, this._portalContainer);
+    vt(s, this._portalContainer);
   }
   render() {
-    return h;
+    return p;
   }
 };
 G([
   Q({ attribute: !1 })
 ], J.prototype, "hass", 2);
 G([
-  b()
+  f()
 ], J.prototype, "_open", 2);
 G([
-  b()
+  f()
 ], J.prototype, "_loading", 2);
 G([
-  b()
+  f()
 ], J.prototype, "_error", 2);
 G([
-  b()
+  f()
 ], J.prototype, "_streamUrl", 2);
 G([
-  b()
+  f()
 ], J.prototype, "_mimeType", 2);
 G([
-  b()
+  f()
 ], J.prototype, "_playMethod", 2);
 G([
-  b()
+  f()
 ], J.prototype, "_playSessionId", 2);
 G([
-  b()
+  f()
 ], J.prototype, "_hlsToken", 2);
 G([
-  b()
+  f()
 ], J.prototype, "_item", 2);
 G([
-  b()
+  f()
 ], J.prototype, "_subtitleTracks", 2);
 G([
-  b()
+  f()
 ], J.prototype, "_audioTracks", 2);
 G([
-  b()
+  f()
 ], J.prototype, "_selectedAudioIndex", 2);
 G([
-  b()
+  f()
 ], J.prototype, "_audioMenuOpen", 2);
 J = G([
   be("jellyha-browser-player")
@@ -7437,20 +7437,20 @@ function Tt(e, t, i) {
   if (!o)
     return { isAvailable: !1, isStateless: !1, isOn: !1 };
   if (i && e.states[i]) {
-    const p = e.states[i], u = p.state.toLowerCase();
+    const h = e.states[i], u = h.state.toLowerCase();
     return {
       isAvailable: u !== "unavailable" && u !== "unknown",
       isStateless: !1,
       isOn: u === "on" || u === "playing" || u === "paused" || u === "idle" || u === "home" || u === "active",
-      state: p.state,
+      state: h.state,
       entityId: i
     };
   }
-  const s = t.split(".")[0], a = s === "script" || s === "button" || s === "scene", r = o.state.toLowerCase(), n = r !== "unavailable" && r !== "unknown";
+  const a = t.split(".")[0], s = a === "script" || a === "button" || a === "scene", r = o.state.toLowerCase(), n = r !== "unavailable" && r !== "unknown";
   let c = !1;
-  return a ? c = r === "on" : s === "media_player" ? c = r === "on" || r === "playing" || r === "paused" || r === "idle" || r === "buffering" : c = r === "on" || r === "playing" || r === "home" || r === "active", {
+  return s ? c = r === "on" : a === "media_player" ? c = r === "on" || r === "playing" || r === "paused" || r === "idle" || r === "buffering" : c = r === "on" || r === "playing" || r === "home" || r === "active", {
     isAvailable: n,
-    isStateless: a,
+    isStateless: s,
     isOn: c,
     state: o.state,
     entityId: t
@@ -7458,7 +7458,7 @@ function Tt(e, t, i) {
 }
 async function ca(e, t, i) {
   if (!e || !t) return;
-  const o = t.split(".")[0], s = Tt(e, t, i);
+  const o = t.split(".")[0], a = Tt(e, t, i);
   try {
     if (o === "script")
       await e.callService("script", "turn_on", { entity_id: t });
@@ -7467,7 +7467,7 @@ async function ca(e, t, i) {
     else if (o === "scene")
       await e.callService("scene", "turn_on", { entity_id: t });
     else if (o === "media_player")
-      if (s.isOn)
+      if (a.isOn)
         try {
           await e.callService("media_player", "turn_off", { entity_id: t });
         } catch {
@@ -7480,8 +7480,8 @@ async function ca(e, t, i) {
           await e.callService("homeassistant", "toggle", { entity_id: t });
         }
     else o === "switch" || o === "light" || o === "input_boolean" ? await e.callService("homeassistant", "toggle", { entity_id: t }) : await e.callService("homeassistant", "toggle", { entity_id: t });
-  } catch (a) {
-    console.error(`[JellyHA] Failed to call power action for ${t}:`, a);
+  } catch (s) {
+    console.error(`[JellyHA] Failed to call power action for ${t}:`, s);
   }
 }
 function pa(e) {
@@ -7504,71 +7504,71 @@ function Si(e, t) {
   }
 }
 function At(e, t, i, o) {
-  const s = t || i;
-  if (!s || !e || !e.states || !e.states[s])
+  const a = t || i;
+  if (!a || !e || !e.states || !e.states[a])
     return {
       canControl: !1,
       volumeLevel: 0,
       volumePercent: 0,
       isMuted: !1
     };
-  const a = e.states[s], r = a.attributes;
+  const s = e.states[a], r = s.attributes;
   let n;
   if (r.volume_level !== void 0 && r.volume_level !== null) {
     const _ = Number(r.volume_level);
     isNaN(_) || (n = _ > 1 ? _ / 100 : _);
   }
   if (n === void 0) {
-    const _ = s.endsWith("_2") ? s.slice(0, -2) : `${s}_2`, g = e.states[_];
-    if (g?.attributes?.volume_level !== void 0 && g.attributes.volume_level !== null) {
-      const f = Number(g.attributes.volume_level);
-      isNaN(f) || (n = f > 1 ? f / 100 : f);
+    const _ = a.endsWith("_2") ? a.slice(0, -2) : `${a}_2`, m = e.states[_];
+    if (m?.attributes?.volume_level !== void 0 && m.attributes.volume_level !== null) {
+      const g = Number(m.attributes.volume_level);
+      isNaN(g) || (n = g > 1 ? g / 100 : g);
     }
   }
-  n === void 0 && typeof o == "number" && (n = o / 100), n === void 0 && (n = pa(s));
-  const c = typeof n == "number" ? Math.max(0, Math.min(1, n)) : 0, p = Math.round(c * 100);
-  n !== void 0 && Si(s, c);
+  n === void 0 && typeof o == "number" && (n = o / 100), n === void 0 && (n = pa(a));
+  const c = typeof n == "number" ? Math.max(0, Math.min(1, n)) : 0, h = Math.round(c * 100);
+  n !== void 0 && Si(a, c);
   const u = !!r.is_volume_muted;
   return {
-    canControl: a.state !== "unavailable" && a.state !== "unknown",
+    canControl: s.state !== "unavailable" && s.state !== "unknown",
     volumeLevel: c,
-    volumePercent: p,
+    volumePercent: h,
     isMuted: u,
-    entityId: s
+    entityId: a
   };
 }
 async function Ci(e, t, i) {
   if (!e || !t) return;
   const o = Math.max(0, Math.min(1, i));
   Si(t, o);
-  const s = t.split(".")[0];
+  const a = t.split(".")[0];
   try {
-    s === "media_player" && await e.callService("media_player", "volume_set", {
+    a === "media_player" && await e.callService("media_player", "volume_set", {
       entity_id: t,
       volume_level: o
     });
-  } catch (a) {
-    console.error(`[JellyHA] Failed to set volume level for ${t}:`, a);
+  } catch (s) {
+    console.error(`[JellyHA] Failed to set volume level for ${t}:`, s);
   }
 }
 async function ha(e, t, i, o) {
   if (!e || !t || !e.states[t]) return 0;
   e.states[t];
-  let s;
-  typeof o == "number" ? s = o : s = At(e, t).volumeLevel;
-  const a = Math.max(0, Math.min(1, s + i));
-  return await Ci(e, t, a), a;
+  let a;
+  typeof o == "number" ? a = o : a = At(e, t).volumeLevel;
+  const s = Math.max(0, Math.min(1, a + i));
+  return await Ci(e, t, s), s;
 }
 async function ua(e, t) {
   if (!e || !t || !e.states[t]) return;
-  const o = !!e.states[t].attributes.is_volume_muted, s = t.split(".")[0];
+  const o = !!e.states[t].attributes.is_volume_muted, a = t.split(".")[0];
   try {
-    s === "media_player" && await e.callService("media_player", "volume_mute", {
+    a === "media_player" && await e.callService("media_player", "volume_mute", {
       entity_id: t,
       is_volume_muted: !o
     });
-  } catch (a) {
-    console.error(`[JellyHA] Failed to toggle mute for ${t}:`, a);
+  } catch (s) {
+    console.error(`[JellyHA] Failed to toggle mute for ${t}:`, s);
   }
 }
 function Qt(e) {
@@ -7599,66 +7599,66 @@ function ti(e, t, i) {
   i?.default_cast_device && !o.includes(i.default_cast_device) && o.push(i.default_cast_device), i?.default_client_device && !o.includes(i.default_client_device) && o.push(i.default_client_device);
   for (const u of Object.keys(t.states))
     u.startsWith("media_player.jellyha_") && !u.includes("_library_browser") && !u.endsWith("_browser") && !o.includes(u) && o.push(u);
-  let s = null;
-  const a = Pt(e.id), r = (e.type || "").toLowerCase(), n = r === "episode" || !!(e.series_name && e.name && e.series_name !== e.name && r !== "series"), c = r === "series", p = r === "season";
+  let a = null;
+  const s = Pt(e.id), r = (e.type || "").toLowerCase(), n = r === "episode" || !!(e.series_name && e.name && e.series_name !== e.name && r !== "series"), c = r === "series", h = r === "season";
   for (const u of o) {
     const _ = t.states[u];
     if (!_) continue;
-    const g = _.state;
-    if (g !== "playing" && g !== "paused" && g !== "buffering")
+    const m = _.state;
+    if (m !== "playing" && m !== "paused" && m !== "buffering")
       continue;
-    const f = _.attributes?.media_title || _.attributes?.title, m = _.attributes?.media_series_title || _.attributes?.series_title, y = _.attributes?.item_id || _.attributes?.media_content_id, x = _.attributes?.series_id || _.attributes?.media_series_id, v = _.attributes?.media_season ?? _.attributes?.season, S = _.attributes?.media_episode ?? _.attributes?.episode, k = Pt(y), j = Pt(x);
+    const g = _.attributes?.media_title || _.attributes?.title, b = _.attributes?.media_series_title || _.attributes?.series_title, y = _.attributes?.item_id || _.attributes?.media_content_id, x = _.attributes?.series_id || _.attributes?.media_series_id, v = _.attributes?.media_season ?? _.attributes?.season, S = _.attributes?.media_episode ?? _.attributes?.episode, k = Pt(y), j = Pt(x);
     let w = !1;
-    if (k && a && k === a)
+    if (k && s && k === s)
       w = !0;
     else if (n)
-      if (k && a && k !== a)
+      if (k && s && k !== s)
         w = !1;
       else {
-        const C = !e.series_name || !m || ge(e.series_name, m), $ = !!(e.name && (ge(f, e.name) || ei(f, e.name))), L = e.season != null && e.episode != null && v != null && S != null && Number(e.season) === Number(v) && Number(e.episode) === Number(S);
+        const C = !e.series_name || !b || ge(e.series_name, b), $ = !!(e.name && (ge(g, e.name) || ei(g, e.name))), L = e.season != null && e.episode != null && v != null && S != null && Number(e.season) === Number(v) && Number(e.episode) === Number(S);
         !(e.season != null && v != null && Number(e.season) !== Number(v) || e.episode != null && S != null && Number(e.episode) !== Number(S)) && C && ($ || L) && (w = !0);
       }
     else if (c) {
-      const C = !!(j && a && j === a || k && a && k === a), $ = !!(e.name && (ge(m, e.name) || ge(f, e.name)));
+      const C = !!(j && s && j === s || k && s && k === s), $ = !!(e.name && (ge(b, e.name) || ge(g, e.name)));
       (C || $) && (w = !0);
-    } else if (p) {
-      const C = !e.series_name || !m || ge(e.series_name, m), $ = e.season != null && v != null && Number(e.season) === Number(v), L = !!(e.name && ge(f, e.name));
+    } else if (h) {
+      const C = !e.series_name || !b || ge(e.series_name, b), $ = e.season != null && v != null && Number(e.season) === Number(v), L = !!(e.name && ge(g, e.name));
       C && ($ || L) && (w = !0);
     } else
-      e.name && (f || m) && (w = !!(f && (ge(f, e.name) || ei(f, e.name)) || m && ge(m, e.name)));
+      e.name && (g || b) && (w = !!(g && (ge(g, e.name) || ei(g, e.name)) || b && ge(b, e.name)));
     if (w) {
       const C = {
         entityId: u,
-        state: g,
+        state: m,
         friendlyName: _.attributes?.friendly_name || u
       };
-      if (g === "playing")
+      if (m === "playing")
         return C;
-      s || (s = C);
+      a || (a = C);
     }
   }
-  return s;
+  return a;
 }
 function ii(e, t) {
   const i = [];
   if (t?.default_cast_device && i.push(t.default_cast_device), t?.default_client_device && !i.includes(t.default_client_device) && i.push(t.default_client_device), e?.states) {
     for (const o of Object.keys(e.states))
       if (o.startsWith("media_player.jellyha_") && !o.includes("_library_browser") && !o.endsWith("_browser") && !i.includes(o)) {
-        const s = e.states[o]?.state;
-        (s === "playing" || s === "paused" || s === "buffering") && i.push(o);
+        const a = e.states[o]?.state;
+        (a === "playing" || a === "paused" || a === "buffering") && i.push(o);
       }
   }
   return i;
 }
 async function _a(e, t, i) {
   if (!e || !t) return;
-  const a = !!((e.states?.[t]?.attributes?.supported_features || 0) & 256);
-  t.startsWith("media_player.jellyha_") || !!(i?.default_client_device && t === i.default_client_device) || !a ? await e.callService("media_player", "media_stop", { entity_id: t }) : await e.callService("media_player", "turn_off", { entity_id: t });
+  const s = !!((e.states?.[t]?.attributes?.supported_features || 0) & 256);
+  t.startsWith("media_player.jellyha_") || !!(i?.default_client_device && t === i.default_client_device) || !s ? await e.callService("media_player", "media_stop", { entity_id: t }) : await e.callService("media_player", "turn_off", { entity_id: t });
 }
 var ga = Object.defineProperty, ma = Object.getOwnPropertyDescriptor, R = (e, t, i, o) => {
-  for (var s = o > 1 ? void 0 : o ? ma(t, i) : t, a = e.length - 1, r; a >= 0; a--)
-    (r = e[a]) && (s = (o ? r(t, i, s) : r(s)) || s);
-  return o && s && ga(t, i, s), s;
+  for (var a = o > 1 ? void 0 : o ? ma(t, i) : t, s = e.length - 1, r; s >= 0; s--)
+    (r = e[s]) && (a = (o ? r(t, i, a) : r(a)) || a);
+  return o && a && ga(t, i, a), a;
 };
 let z = class extends te {
   constructor() {
@@ -7738,7 +7738,7 @@ let z = class extends te {
           return;
         }
         try {
-          const [i, o] = e.service.includes(".") ? e.service.split(".", 2) : ["script", e.service], s = {
+          const [i, o] = e.service.includes(".") ? e.service.split(".", 2) : ["script", e.service], a = {
             item_id: t.id,
             name: t.name,
             title: t.name,
@@ -7763,11 +7763,11 @@ let z = class extends te {
               item: t,
               action: "call-service",
               service: e.service,
-              service_data: s
+              service_data: a
             },
             bubbles: !0,
             composed: !0
-          })), await this.hass.callService(i, o, s), this.closeDialog();
+          })), await this.hass.callService(i, o, a), this.closeDialog();
         } catch (i) {
           console.error("Failed to execute script", i), this.dispatchEvent(new CustomEvent("hass-notification", {
             detail: { message: `Failed to execute script ${e.service}. Check logs.` },
@@ -7861,11 +7861,11 @@ let z = class extends te {
       if (this._episodes = this._episodes.map(
         (o) => o.id === e.id ? { ...o, is_played: t, unplayed_count: t ? 0 : 1 } : o
       ), t && this._nextUpItem && e.id === this._nextUpItem.id) {
-        const o = this._episodes.findIndex((s) => s.id === e.id);
+        const o = this._episodes.findIndex((a) => a.id === e.id);
         o !== -1 && o < this._episodes.length - 1 && (this._nextUpItem = this._episodes[o + 1]);
       } else if (!t && this._nextUpItem && e.id !== this._nextUpItem.id) {
-        const o = this._episodes.findIndex((a) => a.id === e.id), s = this._episodes.findIndex((a) => a.id === this._nextUpItem.id);
-        o !== -1 && s !== -1 && o < s && (this._nextUpItem = this._episodes[o]);
+        const o = this._episodes.findIndex((s) => s.id === e.id), a = this._episodes.findIndex((s) => s.id === this._nextUpItem.id);
+        o !== -1 && a !== -1 && o < a && (this._nextUpItem = this._episodes[o]);
       }
       this.requestUpdate();
       const i = {
@@ -7948,14 +7948,14 @@ let z = class extends te {
           series_id: this._item.id
         });
       } catch {
-        const s = this._nextUpItem?.season || 1;
+        const a = this._nextUpItem?.season || 1;
         i = await this.hass.callWS({
           type: "jellyha/get_episodes",
           entity_id: t,
           server_entity_id: this._serverEntityId,
           ...this._item?.config_entry_id ? { config_entry_id: this._item.config_entry_id } : {},
           series_id: this._item.id,
-          season: s
+          season: a
         });
       }
       i && i.items ? this._episodes = i.items : this._episodes = [], this.requestUpdate();
@@ -9092,7 +9092,7 @@ let z = class extends te {
                             <div class="backdrop-hero">
                                 <img class="backdrop-img" src="${e}" alt="" />
                             </div>
-                        ` : h;
+                        ` : p;
     })()}
                     ${this._viewMode === "episodes" ? this._renderEpisodesContent() : this._renderDefaultContent()}
                     ${this._renderTargetPickerOverlay()}
@@ -9122,18 +9122,18 @@ let z = class extends te {
                             <!-- Secondary Action Icons Toolbar -->
                             <div class="actions-icon-row">
                                 ${t ? d`
-                                    <button class="action-btn" @click=${(s) => {
-      this._haptic(), this._toggleEpisodesView(s);
+                                    <button class="action-btn" @click=${(a) => {
+      this._haptic(), this._toggleEpisodesView(a);
     }} title="View All Episodes" type="button">
                                         <ha-icon icon="mdi:format-list-bulleted"></ha-icon>
                                     </button>
-                                ` : h}
+                                ` : p}
 
                                 ${e.trailer_url ? d`
                                     <button class="action-btn" @click=${this._handleWatchTrailer} title="Watch Trailer">
                                         <ha-icon icon="mdi:filmstrip"></ha-icon>
                                     </button>
-                                ` : h}
+                                ` : p}
 
                                 <button class="action-btn ${e.is_played ? "active" : ""}" @click=${this._handleWatched} title="${e.is_played ? "Mark Unwatched" : "Mark Watched"}">
                                     <ha-icon icon="mdi:check"></ha-icon>
@@ -9143,13 +9143,13 @@ let z = class extends te {
                                     <ha-icon icon="${e.is_favorite ? "mdi:heart" : "mdi:heart-outline"}"></ha-icon>
                                 </button>
 
-                                <a href="${this._getJellyfinUrl(e) || "#"}" target="_blank" rel="noopener noreferrer" class="action-btn" title="Open in Jellyfin" @click=${(s) => {
-      this._haptic(), this._getJellyfinUrl(e) || (s.preventDefault(), this._openExternalUrl(e.jellyfin_url));
+                                <a href="${this._getJellyfinUrl(e) || "#"}" target="_blank" rel="noopener noreferrer" class="action-btn" title="Open in Jellyfin" @click=${(a) => {
+      this._haptic(), this._getJellyfinUrl(e) || (a.preventDefault(), this._openExternalUrl(e.jellyfin_url));
     }}>
                                     <ha-icon icon="mdi:open-in-new"></ha-icon>
                                 </a>
 
-                                ${this.hass?.user?.is_admin === !1 ? h : d`
+                                ${this.hass?.user?.is_admin === !1 ? p : d`
                                 <button class="action-btn btn-danger" @click=${() => {
       this._haptic(), this._confirmDelete = !0;
     }} title="Delete Item">
@@ -9164,11 +9164,11 @@ let z = class extends te {
                 <div class="header-group">
                     <h1>${e.name}</h1>
                     <div class="header-sub">
-                        ${e.series_name ? d`<span>${e.series_name}</span>` : h}
-                        ${e.type === "Episode" && e.season != null && e.episode != null ? d`<span class="badge">S${String(e.season).padStart(2, "0")}E${String(e.episode).padStart(2, "0")}</span>` : h}
-                        ${i ? d`<span>${i}</span>` : h}
+                        ${e.series_name ? d`<span>${e.series_name}</span>` : p}
+                        ${e.type === "Episode" && e.season != null && e.episode != null ? d`<span class="badge">S${String(e.season).padStart(2, "0")}E${String(e.episode).padStart(2, "0")}</span>` : p}
+                        ${i ? d`<span>${i}</span>` : p}
                         <span class="badge">${e.type}</span>
-                        ${e.official_rating ? d`<span class="badge">${e.official_rating}</span>` : h}
+                        ${e.official_rating ? d`<span class="badge">${e.official_rating}</span>` : p}
                     </div>
                 </div>
                 
@@ -9180,7 +9180,7 @@ let z = class extends te {
                                 <div class="next-up-play-overlay">
                                     <ha-icon icon="mdi:play"></ha-icon>
                                 </div>
-                            ` : h}
+                            ` : p}
                         </div>
                         <div class="next-up-info">
                             <div class="next-up-header-row">
@@ -9188,27 +9188,27 @@ let z = class extends te {
                                     <span class="next-up-ep-code">S${this._nextUpItem.season}:E${this._nextUpItem.episode ?? this._nextUpItem.index_number}</span>
                                 ` : this._nextUpItem.episode != null || this._nextUpItem.index_number != null ? d`
                                     <span class="next-up-ep-code">E${this._nextUpItem.episode ?? this._nextUpItem.index_number}</span>
-                                ` : h}
+                                ` : p}
                                 <span class="next-up-badge">NEXT UP</span>
                             </div>
                             <h3 class="next-up-title">${this._nextUpItem.name}</h3>
                             <div class="next-up-sub">
-                                ${this._nextUpItem.runtime_minutes ? d`<span>${this._formatRuntime(this._nextUpItem.runtime_minutes)}</span>` : h}
+                                ${this._nextUpItem.runtime_minutes ? d`<span>${this._formatRuntime(this._nextUpItem.runtime_minutes)}</span>` : p}
                                 ${this._nextUpItem.rating ? d`
                                     <span>•</span>
                                     <span class="next-up-rating"><ha-icon icon="mdi:star"></ha-icon> ${this._nextUpItem.rating.toFixed(1)}</span>
-                                ` : h}
+                                ` : p}
                             </div>
                         </div>
                         ${this._playTargets.length > 0 ? d`
-                            <button class="next-up-cast-btn" title="${this._getNextUpPlayTitle()}" @click=${(s) => {
-      s.stopPropagation(), this._playNextUp();
+                            <button class="next-up-cast-btn" title="${this._getNextUpPlayTitle()}" @click=${(a) => {
+      a.stopPropagation(), this._playNextUp();
     }}>
                                 <ha-icon icon="${this._getNextUpPlayIcon()}"></ha-icon>
                             </button>
-                        ` : h}
+                        ` : p}
                     </div>
-                ` : h}
+                ` : p}
 
                 <div class="stats-row">
                     ${e.rating ? d`
@@ -9216,31 +9216,31 @@ let z = class extends te {
                             <ha-icon icon="mdi:star" style="color: #FBC02D;"></ha-icon>
                             <span>${e.rating.toFixed(1)}</span>
                         </div>
-                    ` : h}
+                    ` : p}
                     ${t ? d`
                         ${e.unplayed_count !== void 0 ? d`
                             <div class="stat-item">
                                 <ha-icon icon="mdi:television-classic"></ha-icon>
                                 <span>${e.unplayed_count} Unplayed</span>
                             </div>
-                        ` : h}
+                        ` : p}
                     ` : d`
                         ${e.runtime_minutes ? d`
                             <div class="stat-item">
                                 <ha-icon icon="mdi:clock-outline"></ha-icon>
                                 <span>${this._formatRuntime(e.runtime_minutes)}</span>
                             </div>
-                        ` : h}
+                        ` : p}
                     `}
                 </div>
 
-                ${e.description ? d`<div class="description">${e.description}</div>` : h}
+                ${e.description ? d`<div class="description">${e.description}</div>` : p}
 
                 ${e.genres && e.genres.length > 0 ? d`
                     <div class="genres-list">
-                        ${e.genres.map((s) => d`<span class="genre-tag">${s}</span>`)}
+                        ${e.genres.map((a) => d`<span class="genre-tag">${a}</span>`)}
                     </div>
-                ` : h}
+                ` : p}
 
                 ${this._renderMediaDetails(t && this._nextUpItem ? this._nextUpItem : e)}
             </div>
@@ -9253,7 +9253,7 @@ let z = class extends te {
       new Set(
         this._episodes.map((o) => o.season).filter((o) => typeof o == "number" && !isNaN(o))
       )
-    ).sort((o, s) => o - s), i = this._selectedSeason && this._selectedSeason !== "all" ? this._episodes.filter((o) => o.season === this._selectedSeason) : this._episodes;
+    ).sort((o, a) => o - a), i = this._selectedSeason && this._selectedSeason !== "all" ? this._episodes.filter((o) => o.season === this._selectedSeason) : this._episodes;
     return d`
             <div class="episodes-container">
                 <div class="episodes-header">
@@ -9274,7 +9274,7 @@ let z = class extends te {
     }}>Season ${o}</button>
                         `)}
                     </div>
-                ` : h}
+                ` : p}
                 
                 <div class="episodes-list">
                     ${i.length === 0 ? d`
@@ -9282,9 +9282,9 @@ let z = class extends te {
                             No episodes found.
                         </div>
                     ` : i.map((o) => {
-      const s = !!(this._nextUpItem && o.id === this._nextUpItem.id), a = o.season ? `S${o.season}:E${o.episode ?? o.index_number ?? ""}` : o.episode ?? o.index_number ? `E${o.episode ?? o.index_number}` : "", r = this._formatRuntime(o.runtime_minutes);
+      const a = !!(this._nextUpItem && o.id === this._nextUpItem.id), s = o.season ? `S${o.season}:E${o.episode ?? o.index_number ?? ""}` : o.episode ?? o.index_number ? `E${o.episode ?? o.index_number}` : "", r = this._formatRuntime(o.runtime_minutes);
       return d`
-                            <div class="episode-row ${s ? "next-up-highlight" : ""}"
+                            <div class="episode-row ${a ? "next-up-highlight" : ""}"
                                 @click=${(n) => {
         n.stopPropagation(), this._playTargets.length > 0 && this._handlePlayEpisode(o);
       }}
@@ -9300,26 +9300,26 @@ let z = class extends te {
                                         <div class="episode-play-overlay">
                                             <ha-icon icon="mdi:play"></ha-icon>
                                         </div>
-                                    ` : h}
+                                    ` : p}
                                 </div>
                                 
                                 <div class="episode-content">
-                                    ${a || s ? d`
+                                    ${s || a ? d`
                                         <div class="episode-header-line">
-                                            ${a ? d`<span class="episode-number">${a}</span>` : h}
-                                            ${s ? d`<span class="next-up-badge">NEXT UP</span>` : h}
+                                            ${s ? d`<span class="episode-number">${s}</span>` : p}
+                                            ${a ? d`<span class="next-up-badge">NEXT UP</span>` : p}
                                         </div>
-                                    ` : h}
+                                    ` : p}
 
                                     <h4 class="episode-title" title="${o.name || "Episode"}">${o.name || "Episode"}</h4>
                                     
                                     ${r || o.rating ? d`
                                         <div class="episode-meta">
-                                            ${r ? d`<span>${r}</span>` : h}
-                                            ${r && o.rating ? d`<span class="meta-dot">•</span>` : h}
-                                            ${o.rating ? d`<span class="episode-rating"><ha-icon icon="mdi:star"></ha-icon>${o.rating.toFixed(1)}</span>` : h}
+                                            ${r ? d`<span>${r}</span>` : p}
+                                            ${r && o.rating ? d`<span class="meta-dot">•</span>` : p}
+                                            ${o.rating ? d`<span class="episode-rating"><ha-icon icon="mdi:star"></ha-icon>${o.rating.toFixed(1)}</span>` : p}
                                         </div>
-                                    ` : h}
+                                    ` : p}
                                 </div>
 
                                 <div class="episode-actions">
@@ -9345,7 +9345,7 @@ let z = class extends te {
                                             title="${this._getEpisodePlayTitle()}">
                                             <ha-icon icon="${this._getEpisodePlayIcon()}"></ha-icon>
                                         </button>
-                                    ` : h}
+                                    ` : p}
                                 </div>
                             </div>
                         `;
@@ -9360,20 +9360,20 @@ let z = class extends te {
     return t > 0 ? `${t}h ${i}m` : `${i} min`;
   }
   _renderMediaDetails(e) {
-    const t = [], i = e.media_streams || [], o = i.find((a) => a.Type?.toLowerCase() === "video");
+    const t = [], i = e.media_streams || [], o = i.find((s) => s.Type?.toLowerCase() === "video");
     if (o) {
       if (o.Width && o.Height) {
         let u = "";
         o.Width >= 3800 || o.Height >= 2e3 ? u = "4K UHD" : o.Height >= 1e3 || o.Width >= 1900 ? u = "1080p" : o.Height >= 700 || o.Width >= 1200 ? u = "720p" : u = `${o.Width}x${o.Height}`, t.push(d`<span class="tech-chip"><ha-icon icon="mdi:video-outline"></ha-icon>${u}</span>`);
       }
-      const a = (o.VideoRangeType || "").toUpperCase(), r = (o.VideoRange || "").toUpperCase(), n = (o.ColorTransfer || "").toLowerCase(), c = o.DvProfile;
-      let p = e.dynamic_range || "";
-      p || (a.startsWith("DOVI") || c != null ? p = "Dolby Vision" : a === "HDR10PLUS" || a === "HDR10+" ? p = "HDR10+" : a === "HDR10" || n === "smpte2084" ? p = "HDR10" : a === "HLG" || n === "arib-std-b67" ? p = "HLG" : r === "HDR" && (p = "HDR")), p && p !== "SDR" && t.push(d`<span class="tech-chip tech-chip-hdr"><ha-icon icon="mdi:hdr"></ha-icon>${p}</span>`), o.Codec && t.push(d`<span class="tech-chip">${o.Codec.toUpperCase()}</span>`);
+      const s = (o.VideoRangeType || "").toUpperCase(), r = (o.VideoRange || "").toUpperCase(), n = (o.ColorTransfer || "").toLowerCase(), c = o.DvProfile;
+      let h = e.dynamic_range || "";
+      h || (s.startsWith("DOVI") || c != null ? h = "Dolby Vision" : s === "HDR10PLUS" || s === "HDR10+" ? h = "HDR10+" : s === "HDR10" || n === "smpte2084" ? h = "HDR10" : s === "HLG" || n === "arib-std-b67" ? h = "HLG" : r === "HDR" && (h = "HDR")), h && h !== "SDR" && t.push(d`<span class="tech-chip tech-chip-hdr"><ha-icon icon="mdi:hdr"></ha-icon>${h}</span>`), o.Codec && t.push(d`<span class="tech-chip">${o.Codec.toUpperCase()}</span>`);
     }
-    const s = i.find((a) => a.Type?.toLowerCase() === "audio" && !!a.IsDefault) || i.find((a) => a.Type?.toLowerCase() === "audio");
-    if (s && (s.Codec && t.push(d`<span class="tech-chip"><ha-icon icon="mdi:volume-high"></ha-icon>${s.Codec.toUpperCase()}</span>`), s.Channels)) {
-      let a = `${s.Channels} ch`;
-      s.Channels === 6 ? a = "5.1" : s.Channels === 8 ? a = "7.1" : s.Channels === 2 && (a = "Stereo"), t.push(d`<span class="tech-chip">${a}</span>`);
+    const a = i.find((s) => s.Type?.toLowerCase() === "audio" && !!s.IsDefault) || i.find((s) => s.Type?.toLowerCase() === "audio");
+    if (a && (a.Codec && t.push(d`<span class="tech-chip"><ha-icon icon="mdi:volume-high"></ha-icon>${a.Codec.toUpperCase()}</span>`), a.Channels)) {
+      let s = `${a.Channels} ch`;
+      a.Channels === 6 ? s = "5.1" : a.Channels === 8 ? s = "7.1" : a.Channels === 2 && (s = "Stereo"), t.push(d`<span class="tech-chip">${s}</span>`);
     }
     return t.length === 0 ? d`` : d`
             <div class="divider"></div>
@@ -9427,13 +9427,13 @@ let z = class extends te {
     return Ce(this.hass, e.service);
   }
   _renderPrimaryPlayButton(e) {
-    if (this._playTargets.length === 0) return h;
+    if (this._playTargets.length === 0) return p;
     if (this._playTargets.length === 1) {
-      const t = this._playTargets[0], i = t.type === "browser" || t.type === "play-browser", o = t.type === "client", s = t.icon || (t.type === "cast" ? "mdi:cast" : o ? "mdi:television-play" : i ? "mdi:monitor" : "mdi:play"), a = this._getTargetDisplayName(t);
+      const t = this._playTargets[0], i = t.type === "browser" || t.type === "play-browser", o = t.type === "client", a = t.icon || (t.type === "cast" ? "mdi:cast" : o ? "mdi:television-play" : i ? "mdi:monitor" : "mdi:play"), s = this._getTargetDisplayName(t);
       return d`
-                <button class="primary-play-btn" @click=${this._handlePlay} title="${a}">
-                    <ha-icon icon="${s}"></ha-icon>
-                    <span>${a}</span>
+                <button class="primary-play-btn" @click=${this._handlePlay} title="${s}">
+                    <ha-icon icon="${a}"></ha-icon>
+                    <span>${s}</span>
                 </button>
             `;
     }
@@ -9465,11 +9465,11 @@ let z = class extends te {
     return this._playTargets.length === 1 ? this._getTargetDisplayName(this._playTargets[0]) : "Play Episode";
   }
   _renderTargetPickerOverlay() {
-    if (!this._showTargetPicker || !this._pendingPlayItem) return h;
+    if (!this._showTargetPicker || !this._pendingPlayItem) return p;
     const e = this._pendingPlayItem.series_name ? `${this._pendingPlayItem.series_name} - ${this._pendingPlayItem.name}` : this._pendingPlayItem.name, t = this.hass?.locale?.language || this.hass?.language || "en", i = l(t, "modal.play_on") || "Play On", o = l(t, "modal.cancel") || "Cancel";
     return d`
             <div class="target-picker-overlay" @click=${this._closeTargetPicker}>
-                <div class="target-picker-card" @click=${(s) => s.stopPropagation()}>
+                <div class="target-picker-card" @click=${(a) => a.stopPropagation()}>
                     <div class="target-picker-header">
                         <div class="target-picker-title-wrap">
                             <span class="target-picker-title">${i}</span>
@@ -9481,16 +9481,16 @@ let z = class extends te {
                     </div>
 
                     <div class="target-picker-list">
-                        ${this._playTargets.map((s) => {
-      const a = s.type === "browser" || s.type === "play-browser", r = s.type === "client", n = s.icon || (s.type === "cast" ? "mdi:cast" : r ? "mdi:television-play" : a ? "mdi:monitor" : "mdi:play"), c = this._getTargetDisplayName(s), p = s.type === "cast" ? s.device || this._defaultCastDevice || "Chromecast" : r ? s.device || this._defaultClientDevice || "Jellyfin Client" : a ? "Web Browser" : s.service || "Script", u = s.show_entity_name !== !1 && s.show_entity !== !1 && this._showEntityName !== !1;
+                        ${this._playTargets.map((a) => {
+      const s = a.type === "browser" || a.type === "play-browser", r = a.type === "client", n = a.icon || (a.type === "cast" ? "mdi:cast" : r ? "mdi:television-play" : s ? "mdi:monitor" : "mdi:play"), c = this._getTargetDisplayName(a), h = a.type === "cast" ? a.device || this._defaultCastDevice || "Chromecast" : r ? a.device || this._defaultClientDevice || "Jellyfin Client" : s ? "Web Browser" : a.service || "Script", u = a.show_entity_name !== !1 && a.show_entity !== !1 && this._showEntityName !== !1;
       return d`
-                                <button class="target-option-btn" @click=${() => this._executePlayTarget(s, this._pendingPlayItem)}>
+                                <button class="target-option-btn" @click=${() => this._executePlayTarget(a, this._pendingPlayItem)}>
                                     <div class="target-icon-badge">
                                         <ha-icon icon="${n}"></ha-icon>
                                     </div>
                                     <div class="target-info">
                                         <span class="target-name">${c}</span>
-                                        ${u && p ? d`<span class="target-detail">${p}</span>` : h}
+                                        ${u && h ? d`<span class="target-detail">${h}</span>` : p}
                                     </div>
                                     <ha-icon icon="mdi:chevron-right" class="target-chevron"></ha-icon>
                                 </button>
@@ -9510,44 +9510,44 @@ let z = class extends te {
     if (!t) return;
     let i = t.jellyfin_url;
     if (!i && t.id) {
-      let s;
+      let a;
       if (this.hass && this.hass.states) {
         if (this._serverEntityId && this.hass.states[this._serverEntityId]) {
-          const a = this.hass.states[this._serverEntityId].attributes;
-          s = a?.config_external_url || a?.server_url;
+          const s = this.hass.states[this._serverEntityId].attributes;
+          a = s?.config_external_url || s?.server_url;
         }
-        if (!s) {
-          for (const a in this.hass.states)
-            if (a.startsWith("sensor.") || a.startsWith("media_player.")) {
-              const r = this.hass.states[a].attributes;
+        if (!a) {
+          for (const s in this.hass.states)
+            if (s.startsWith("sensor.") || s.startsWith("media_player.")) {
+              const r = this.hass.states[s].attributes;
               if (r?.config_external_url || r?.server_url) {
-                s = r.config_external_url || r.server_url;
+                a = r.config_external_url || r.server_url;
                 break;
               }
             }
         }
       }
-      s && s.trim() !== "" && (i = `${s.replace(/\/$/, "")}/web/index.html#!/details?id=${t.id}`);
+      a && a.trim() !== "" && (i = `${a.replace(/\/$/, "")}/web/index.html#!/details?id=${t.id}`);
     }
     if (!i) return;
     let o;
     if (this.hass && this.hass.states && (this._serverEntityId && this.hass.states[this._serverEntityId]?.attributes?.config_external_url && (o = this.hass.states[this._serverEntityId].attributes.config_external_url), !o)) {
-      for (const s in this.hass.states)
-        if (s.startsWith("sensor.") && this.hass.states[s].attributes?.config_external_url) {
-          o = this.hass.states[s].attributes.config_external_url;
+      for (const a in this.hass.states)
+        if (a.startsWith("sensor.") && this.hass.states[a].attributes?.config_external_url) {
+          o = this.hass.states[a].attributes.config_external_url;
           break;
         }
     }
     if (o && o.trim() !== "")
       try {
-        const s = new URL(i), a = new URL(o);
-        s.protocol = a.protocol, s.host = a.host, s.port = a.port || "";
-        const r = a.pathname === "/" ? "" : a.pathname;
-        r && !s.pathname.startsWith(r) && (s.pathname = r + s.pathname);
-        const n = s.toString();
+        const a = new URL(i), s = new URL(o);
+        a.protocol = s.protocol, a.host = s.host, a.port = s.port || "";
+        const r = s.pathname === "/" ? "" : s.pathname;
+        r && !a.pathname.startsWith(r) && (a.pathname = r + a.pathname);
+        const n = a.toString();
         return wt(n) ? n : void 0;
-      } catch (s) {
-        console.warn("JellyHA: Failed to parse URLs to inject external URL override", s);
+      } catch (a) {
+        console.warn("JellyHA: Failed to parse URLs to inject external URL override", a);
       }
     return wt(i) ? i : void 0;
   }
@@ -9587,69 +9587,69 @@ R([
   Q({ attribute: !1 })
 ], z.prototype, "hass", 2);
 R([
-  b()
+  f()
 ], z.prototype, "_item", 2);
 R([
-  b()
+  f()
 ], z.prototype, "_nextUpItem", 2);
 R([
-  b()
+  f()
 ], z.prototype, "_defaultCastDevice", 2);
 R([
-  b()
+  f()
 ], z.prototype, "_defaultClientDevice", 2);
 R([
-  b()
+  f()
 ], z.prototype, "_serverEntityId", 2);
 R([
-  b()
+  f()
 ], z.prototype, "_subtitleMode", 2);
 R([
-  b()
+  f()
 ], z.prototype, "_subtitleLanguage", 2);
 R([
-  b()
+  f()
 ], z.prototype, "_playTargets", 2);
 R([
-  b()
+  f()
 ], z.prototype, "_showTargetPicker", 2);
 R([
-  b()
+  f()
 ], z.prototype, "_pendingPlayItem", 2);
 R([
-  b()
+  f()
 ], z.prototype, "_showEntityName", 2);
 R([
-  b()
+  f()
 ], z.prototype, "_open", 2);
 R([
-  b()
+  f()
 ], z.prototype, "_confirmDelete", 2);
 R([
-  b()
+  f()
 ], z.prototype, "_viewMode", 2);
 R([
-  b()
+  f()
 ], z.prototype, "_episodes", 2);
 R([
-  b()
+  f()
 ], z.prototype, "_selectedSeason", 2);
 R([
-  b()
+  f()
 ], z.prototype, "_touchStartY", 2);
 R([
-  b()
+  f()
 ], z.prototype, "_currentTranslateY", 2);
 R([
-  b()
+  f()
 ], z.prototype, "_isDragging", 2);
 z = R([
   be("jellyha-item-details-modal")
 ], z);
 var fa = Object.defineProperty, ba = Object.getOwnPropertyDescriptor, Lt = (e, t, i, o) => {
-  for (var s = o > 1 ? void 0 : o ? ba(t, i) : t, a = e.length - 1, r; a >= 0; a--)
-    (r = e[a]) && (s = (o ? r(t, i, s) : r(s)) || s);
-  return o && s && fa(t, i, s), s;
+  for (var a = o > 1 ? void 0 : o ? ba(t, i) : t, s = e.length - 1, r; s >= 0; s--)
+    (r = e[s]) && (a = (o ? r(t, i, a) : r(a)) || a);
+  return o && a && fa(t, i, a), a;
 };
 function jt(e, t, i) {
   const o = new CustomEvent(t, {
@@ -9677,20 +9677,20 @@ let at = class extends te {
   render() {
     if (!this.hass || !this._config)
       return d``;
-    const e = this._config.click_action || "more-info", t = this._config.hold_action || "jellyfin", i = this._config.double_tap_action || "none", o = e === "cast" || t === "cast" || i === "cast", s = e === "play-client" || t === "play-client" || i === "play-client", a = this.hass.locale?.language || this.hass.language, r = Object.keys(this.hass.states || {}).filter(
+    const e = this._config.click_action || "more-info", t = this._config.hold_action || "jellyfin", i = this._config.double_tap_action || "none", o = e === "cast" || t === "cast" || i === "cast", a = e === "play-client" || t === "play-client" || i === "play-client", s = this.hass.locale?.language || this.hass.language, r = Object.keys(this.hass.states || {}).filter(
       (y) => y.startsWith("sensor.") && (y.endsWith("_library") || y === "sensor.jellyha_library") && (y.includes("jellyha") || this.hass.states[y]?.attributes?.integration === "jellyha")
     );
     this._config.entity && !r.includes(this._config.entity) && r.unshift(this._config.entity);
-    const c = this._config.layout === "grid" && this._config.enable_pagination === !1 && (this._config.auto_swipe_interval || 0) > 0 ? l(a, "editor.rows") : l(a, "editor.columns"), u = [l(a, `editor.media_type_${this._config.media_type || "both"}`) || this._config.media_type || "both"];
-    this._config.status_filter && this._config.status_filter !== "all" && u.push(l(a, `editor.filter_${this._config.status_filter}`) || this._config.status_filter), this._config.filter_favorites && u.push(l(a, "editor.filter_favorites") || "Favorites"), this._config.filter_newly_added && u.push(l(a, "editor.filter_new_items") || "New");
-    const _ = u.join(" · "), g = [
+    const c = this._config.layout === "grid" && this._config.enable_pagination === !1 && (this._config.auto_swipe_interval || 0) > 0 ? l(s, "editor.rows") : l(s, "editor.columns"), u = [l(s, `editor.media_type_${this._config.media_type || "both"}`) || this._config.media_type || "both"];
+    this._config.status_filter && this._config.status_filter !== "all" && u.push(l(s, `editor.filter_${this._config.status_filter}`) || this._config.status_filter), this._config.filter_favorites && u.push(l(s, "editor.filter_favorites") || "Favorites"), this._config.filter_newly_added && u.push(l(s, "editor.filter_new_items") || "New");
+    const _ = u.join(" · "), m = [
       `${this._config.items_per_page ?? 5}/page`,
       this._config.enable_pagination !== !1 ? "Pagination" : "Continuous"
     ];
-    this._config.show_search && g.push("Search"), this._config.show_roulette && g.push("Roulette");
-    const f = g.join(" · "), m = [
-      `Tap: ${l(a, `editor.action_${e.replace("-", "_")}`) || e}`,
-      `Hold: ${l(a, `editor.action_${t.replace("-", "_")}`) || t}`
+    this._config.show_search && m.push("Search"), this._config.show_roulette && m.push("Roulette");
+    const g = m.join(" · "), b = [
+      `Tap: ${l(s, `editor.action_${e.replace("-", "_")}`) || e}`,
+      `Hold: ${l(s, `editor.action_${t.replace("-", "_")}`) || t}`
     ].join(" · ");
     return d`
       <div class="card-config">
@@ -9705,7 +9705,7 @@ let at = class extends te {
       }
     }}
             .value=${this._config.entity}
-            label="${l(a, "editor.entity")}"
+            label="${l(s, "editor.entity")}"
             @value-changed=${this._entityChanged}
           ></ha-selector>
         </div>
@@ -9715,8 +9715,8 @@ let at = class extends te {
             .hass=${this.hass}
             .selector=${{ text: {} }}
             .value=${this._config.title || ""}
-            .label=${l(a, "editor.title")}
-            label="${l(a, "editor.title")}"
+            .label=${l(s, "editor.title")}
+            label="${l(s, "editor.title")}"
             @value-changed=${this._titleChanged}
           ></ha-selector>
         </div>
@@ -9728,16 +9728,16 @@ let at = class extends te {
       select: {
         mode: "box",
         options: [
-          { value: "carousel", label: l(a, "editor.layout_carousel") },
-          { value: "grid", label: l(a, "editor.layout_grid") },
-          { value: "list", label: l(a, "editor.layout_list") },
-          { value: "featured", label: l(a, "editor.layout_featured") }
+          { value: "carousel", label: l(s, "editor.layout_carousel") },
+          { value: "grid", label: l(s, "editor.layout_grid") },
+          { value: "list", label: l(s, "editor.layout_list") },
+          { value: "featured", label: l(s, "editor.layout_featured") }
         ]
       }
     }}
             .value=${this._config.layout || "carousel"}
-            .label=${l(a, "editor.layout")}
-            label="${l(a, "editor.layout")}"
+            .label=${l(s, "editor.layout")}
+            label="${l(s, "editor.layout")}"
             @value-changed=${this._layoutChanged}
           ></ha-selector>
         </div>
@@ -9747,7 +9747,7 @@ let at = class extends te {
           <div slot="header" class="panel-header">
             <ha-icon icon="mdi:filter-variant"></ha-icon>
             <div class="panel-header-text">
-              <span class="panel-title">${l(a, "editor.section_content") || "Content & Filters"}</span>
+              <span class="panel-title">${l(s, "editor.section_content") || "Content & Filters"}</span>
               <span class="panel-summary">${_}</span>
             </div>
           </div>
@@ -9759,16 +9759,16 @@ let at = class extends te {
       select: {
         mode: "dropdown",
         options: [
-          { value: "both", label: l(a, "editor.media_type_both") },
-          { value: "movies", label: l(a, "editor.media_type_movies") },
-          { value: "series", label: l(a, "editor.media_type_series") },
-          { value: "next_up", label: l(a, "editor.media_type_next_up") }
+          { value: "both", label: l(s, "editor.media_type_both") },
+          { value: "movies", label: l(s, "editor.media_type_movies") },
+          { value: "series", label: l(s, "editor.media_type_series") },
+          { value: "next_up", label: l(s, "editor.media_type_next_up") }
         ]
       }
     }}
                 .value=${this._config.media_type || "both"}
-                .label=${l(a, "editor.media_type")}
-                label="${l(a, "editor.media_type")}"
+                .label=${l(s, "editor.media_type")}
+                label="${l(s, "editor.media_type")}"
                 @value-changed=${this._mediaTypeChanged}
               ></ha-selector>
             </div>
@@ -9782,14 +9782,14 @@ let at = class extends te {
       select: {
         mode: "dropdown",
         options: [
-          { value: "series", label: l(a, "editor.tv_content_series") },
-          { value: "episodes", label: l(a, "editor.tv_content_episodes") }
+          { value: "series", label: l(s, "editor.tv_content_series") },
+          { value: "episodes", label: l(s, "editor.tv_content_episodes") }
         ]
       }
     }}
                     .value=${this._config.tv_content || "series"}
-                    .label=${l(a, "editor.tv_content")}
-                    label="${l(a, "editor.tv_content")}"
+                    .label=${l(s, "editor.tv_content")}
+                    label="${l(s, "editor.tv_content")}"
                     @value-changed=${this._tvContentChanged}
                   ></ha-selector>
                 </div>
@@ -9799,9 +9799,9 @@ let at = class extends te {
                       .checked=${this._config.use_series_image === !0}
                       @change=${this._useSeriesImageChanged}
                     ></ha-switch>
-                    <span>${l(a, "editor.use_series_image")}</span>
+                    <span>${l(s, "editor.use_series_image")}</span>
                   </div>
-                ` : h}
+                ` : p}
               </div>
             ` : ""}
 
@@ -9811,7 +9811,7 @@ let at = class extends te {
                   .checked=${this._config.use_series_image === !0}
                   @change=${this._useSeriesImageChanged}
                 ></ha-switch>
-                <span>${l(a, "editor.use_series_image")}</span>
+                <span>${l(s, "editor.use_series_image")}</span>
               </div>
             ` : ""}
 
@@ -9823,20 +9823,20 @@ let at = class extends te {
       select: {
         mode: "dropdown",
         options: [
-          { value: "date_added_desc", label: l(a, "editor.sort_date_added_desc") },
-          { value: "date_added_asc", label: l(a, "editor.sort_date_added_asc") },
-          { value: "title_asc", label: l(a, "editor.sort_title_asc") },
-          { value: "title_desc", label: l(a, "editor.sort_title_desc") },
-          { value: "year_desc", label: l(a, "editor.sort_year_desc") },
-          { value: "year_asc", label: l(a, "editor.sort_year_asc") },
-          { value: "last_played_desc", label: l(a, "editor.sort_last_played_desc") },
-          { value: "last_played_asc", label: l(a, "editor.sort_last_played_asc") }
+          { value: "date_added_desc", label: l(s, "editor.sort_date_added_desc") },
+          { value: "date_added_asc", label: l(s, "editor.sort_date_added_asc") },
+          { value: "title_asc", label: l(s, "editor.sort_title_asc") },
+          { value: "title_desc", label: l(s, "editor.sort_title_desc") },
+          { value: "year_desc", label: l(s, "editor.sort_year_desc") },
+          { value: "year_asc", label: l(s, "editor.sort_year_asc") },
+          { value: "last_played_desc", label: l(s, "editor.sort_last_played_desc") },
+          { value: "last_played_asc", label: l(s, "editor.sort_last_played_asc") }
         ]
       }
     }}
                     .value=${this._config.sort_option || "date_added_desc"}
-                    .label=${l(a, "editor.sort_order")}
-                    label="${l(a, "editor.sort_order")}"
+                    .label=${l(s, "editor.sort_order")}
+                    label="${l(s, "editor.sort_order")}"
                     @value-changed=${this._sortOptionChanged}
                   ></ha-selector>
                 </div>
@@ -9850,15 +9850,15 @@ let at = class extends te {
       select: {
         mode: "dropdown",
         options: [
-          { value: "all", label: l(a, "editor.filter_all") },
-          { value: "unwatched", label: l(a, "editor.filter_unwatched") },
-          { value: "watched", label: l(a, "editor.filter_watched") }
+          { value: "all", label: l(s, "editor.filter_all") },
+          { value: "unwatched", label: l(s, "editor.filter_unwatched") },
+          { value: "watched", label: l(s, "editor.filter_watched") }
         ]
       }
     }}
                   .value=${this._config.status_filter || "all"}
-                  .label=${l(a, "editor.filter_watch_status")}
-                  label="${l(a, "editor.filter_watch_status")}"
+                  .label=${l(s, "editor.filter_watch_status")}
+                  label="${l(s, "editor.filter_watch_status")}"
                   @value-changed=${this._statusFilterChanged}
                 ></ha-selector>
               </div>
@@ -9875,8 +9875,8 @@ let at = class extends te {
       }
     }}
                   .value=${this._config.new_badge_days !== void 0 && this._config.new_badge_days !== null ? this._config.new_badge_days : 3}
-                  .label=${l(a, "editor.new_badge_days")}
-                  label="${l(a, "editor.new_badge_days")}"
+                  .label=${l(s, "editor.new_badge_days")}
+                  label="${l(s, "editor.new_badge_days")}"
                   @value-changed=${this._newBadgeDaysChanged}
                 ></ha-selector>
               </div>
@@ -9888,7 +9888,7 @@ let at = class extends te {
                   .checked=${this._config.filter_favorites === !0}
                   @change=${this._filterFavoritesChanged}
                 ></ha-switch>
-                <span>${l(a, "editor.filter_favorites")}</span>
+                <span>${l(s, "editor.filter_favorites")}</span>
               </div>
 
               <div class="checkbox-row">
@@ -9896,7 +9896,7 @@ let at = class extends te {
                   .checked=${this._config.filter_newly_added === !0}
                   @change=${this._filterNewlyAddedChanged}
                 ></ha-switch>
-                <span>${l(a, "editor.filter_new_items")}</span>
+                <span>${l(s, "editor.filter_new_items")}</span>
               </div>
             </div>
           </div>
@@ -9907,8 +9907,8 @@ let at = class extends te {
           <div slot="header" class="panel-header">
             <ha-icon icon="mdi:palette"></ha-icon>
             <div class="panel-header-text">
-              <span class="panel-title">${l(a, "editor.section_appearance") || "Appearance & Display"}</span>
-              <span class="panel-summary">${f}</span>
+              <span class="panel-title">${l(s, "editor.section_appearance") || "Appearance & Display"}</span>
+              <span class="panel-summary">${g}</span>
             </div>
           </div>
           <div class="panel-content">
@@ -9920,14 +9920,14 @@ let at = class extends te {
       select: {
         mode: "dropdown",
         options: [
-          { value: "center", label: l(a, "editor.alignment_center") || "Center" },
-          { value: "left", label: l(a, "editor.alignment_left") || "Left" }
+          { value: "center", label: l(s, "editor.alignment_center") || "Center" },
+          { value: "left", label: l(s, "editor.alignment_left") || "Left" }
         ]
       }
     }}
                   .value=${this._config.horizontal_alignment || "center"}
-                  .label=${l(a, "editor.horizontal_alignment") || "Carousel Alignment"}
-                  label="${l(a, "editor.horizontal_alignment") || "Carousel Alignment"}"
+                  .label=${l(s, "editor.horizontal_alignment") || "Carousel Alignment"}
+                  label="${l(s, "editor.horizontal_alignment") || "Carousel Alignment"}"
                   @value-changed=${this._horizontalAlignmentChanged}
                 ></ha-selector>
               </div>
@@ -9945,14 +9945,14 @@ let at = class extends te {
       }
     }}
                       .value=${this._config.columns || 1}
-                      .label=${this._config.layout === "featured" ? `${l(a, "editor.columns")}: ${this._config.columns || 1}` : `${c}: ${(this._config.columns || 1) === 1 ? l(a, "editor.auto") : this._config.columns}`}
-                      label="${this._config.layout === "featured" ? `${l(a, "editor.columns")}: ${this._config.columns || 1}` : `${c}: ${(this._config.columns || 1) === 1 ? l(a, "editor.auto") : this._config.columns}`}"
+                      .label=${this._config.layout === "featured" ? `${l(s, "editor.columns")}: ${this._config.columns || 1}` : `${c}: ${(this._config.columns || 1) === 1 ? l(s, "editor.auto") : this._config.columns}`}
+                      label="${this._config.layout === "featured" ? `${l(s, "editor.columns")}: ${this._config.columns || 1}` : `${c}: ${(this._config.columns || 1) === 1 ? l(s, "editor.auto") : this._config.columns}`}"
                       @value-changed=${this._columnsChanged}
                     ></ha-selector>
                   </div>
                   ${this._config.layout === "featured" ? d`
                     <div class="helper-text" style="margin-top: -8px; margin-bottom: 12px;">
-                      ${l(a, "editor.featured_columns_helper")}
+                      ${l(s, "editor.featured_columns_helper")}
                     </div>
                     <div class="form-row">
                       <ha-selector
@@ -9965,13 +9965,13 @@ let at = class extends te {
       }
     }}
                         .value=${this._config.rows || 3}
-                        .label=${`${l(a, "editor.featured_rows") || "Rows"}: ${this._config.rows || 3}`}
-                        label="${`${l(a, "editor.featured_rows") || "Rows"}: ${this._config.rows || 3}`}"
+                        .label=${`${l(s, "editor.featured_rows") || "Rows"}: ${this._config.rows || 3}`}
+                        label="${`${l(s, "editor.featured_rows") || "Rows"}: ${this._config.rows || 3}`}"
                         @value-changed=${this._rowsChanged}
                       ></ha-selector>
                     </div>
                     <div class="helper-text" style="margin-top: -8px; margin-bottom: 12px;">
-                      ${l(a, "editor.featured_rows_helper")}
+                      ${l(s, "editor.featured_rows_helper")}
                     </div>
                   ` : ""}
                 ` : ""}
@@ -9988,8 +9988,8 @@ let at = class extends te {
       }
     }}
                     .value=${this._config.max_pages !== void 0 && this._config.max_pages !== null ? this._config.max_pages : 5}
-                    .label=${l(a, "editor.max_pages")}
-                    label="${l(a, "editor.max_pages")}"
+                    .label=${l(s, "editor.max_pages")}
+                    label="${l(s, "editor.max_pages")}"
                     @value-changed=${this._maxPagesChanged}
                   ></ha-selector>
                 </div>
@@ -10006,8 +10006,8 @@ let at = class extends te {
       }
     }}
                       .value=${this._config.items_per_page !== void 0 && this._config.items_per_page !== null ? this._config.items_per_page : 5}
-                      .label=${l(a, "editor.items_per_page")}
-                      label="${l(a, "editor.items_per_page")}"
+                      .label=${l(s, "editor.items_per_page")}
+                      label="${l(s, "editor.items_per_page")}"
                       @value-changed=${this._itemsPerPageChanged}
                     ></ha-selector>
                   </div>
@@ -10023,8 +10023,8 @@ let at = class extends te {
       }
     }}
                       .value=${this._config.max_pages !== void 0 && this._config.max_pages !== null ? this._config.max_pages : 5}
-                      .label=${l(a, "editor.max_pages")}
-                      label="${l(a, "editor.max_pages")}"
+                      .label=${l(s, "editor.max_pages")}
+                      label="${l(s, "editor.max_pages")}"
                       @value-changed=${this._maxPagesChanged}
                     ></ha-selector>
                   </div>
@@ -10043,8 +10043,8 @@ let at = class extends te {
       }
     }}
                 .value=${this._config.auto_swipe_interval !== void 0 && this._config.auto_swipe_interval !== null ? this._config.auto_swipe_interval : 0}
-                .label=${l(a, "editor.auto_swipe")}
-                label="${l(a, "editor.auto_swipe")}"
+                .label=${l(s, "editor.auto_swipe")}
+                label="${l(s, "editor.auto_swipe")}"
                 @value-changed=${this._autoSwipeIntervalChanged}
               ></ha-selector>
             </div>
@@ -10055,7 +10055,7 @@ let at = class extends te {
                   .checked=${this._config.enable_pagination !== !1}
                   @change=${this._enablePaginationChanged}
                 ></ha-switch>
-                <span>${l(a, "editor.enable_pagination")}</span>
+                <span>${l(s, "editor.enable_pagination")}</span>
               </div>
 
               <div class="checkbox-row">
@@ -10063,7 +10063,7 @@ let at = class extends te {
                   .checked=${this._config.show_pagination_dots !== !1}
                   @change=${this._showPaginationDotsChanged}
                 ></ha-switch>
-                <span>${l(a, "editor.show_pagination_dots")}</span>
+                <span>${l(s, "editor.show_pagination_dots")}</span>
               </div>
             </div>
 
@@ -10075,14 +10075,14 @@ let at = class extends te {
                   .checked=${this._config.show_title !== !1}
                   @change=${this._showTitleChanged}
                 ></ha-switch>
-                <span>${l(a, "editor.show_title")}</span>
+                <span>${l(s, "editor.show_title")}</span>
               </div>
               <div class="checkbox-row">
                 <ha-switch
                   .checked=${this._config.show_year !== !1}
                   @change=${this._showYearChanged}
                 ></ha-switch>
-                <span>${l(a, "editor.show_year")}</span>
+                <span>${l(s, "editor.show_year")}</span>
               </div>
             </div>
 
@@ -10092,7 +10092,7 @@ let at = class extends te {
                   .checked=${this._config.show_ratings !== !1}
                   @change=${this._showRatingsChanged}
                 ></ha-switch>
-                <span>${l(a, "editor.show_rating")}</span>
+                <span>${l(s, "editor.show_rating")}</span>
               </div>
               ${this._isRuntimeOptionVisible() ? d`
                   <div class="checkbox-row">
@@ -10100,7 +10100,7 @@ let at = class extends te {
                       .checked=${this._config.show_runtime !== !1}
                       @change=${this._showRuntimeChanged}
                     ></ha-switch>
-                    <span>${l(a, "editor.show_runtime")}</span>
+                    <span>${l(s, "editor.show_runtime")}</span>
                   </div>
                 ` : d`<div></div>`}
             </div>
@@ -10111,14 +10111,14 @@ let at = class extends te {
                   .checked=${this._config.show_date_added === !0}
                   @change=${this._showDateAddedChanged}
                 ></ha-switch>
-                <span>${l(a, "editor.show_date_added")}</span>
+                <span>${l(s, "editor.show_date_added")}</span>
               </div>
               <div class="checkbox-row">
                 <ha-switch
                   .checked=${this._config.show_genres !== !1}
                   @change=${this._showGenresChanged}
                 ></ha-switch>
-                <span>${l(a, "editor.show_genres")}</span>
+                <span>${l(s, "editor.show_genres")}</span>
               </div>
             </div>
 
@@ -10128,14 +10128,14 @@ let at = class extends te {
                   .checked=${this._config.show_description_on_hover !== !1}
                   @change=${this._showDescriptionOnHoverChanged}
                 ></ha-switch>
-                <span>${l(a, "editor.show_description")}</span>
+                <span>${l(s, "editor.show_description")}</span>
               </div>
               <div class="checkbox-row">
                 <ha-switch
                   .checked=${this._config.show_media_type_badge !== !1}
                   @change=${this._showMediaTypeBadgeChanged}
                 ></ha-switch>
-                <span>${l(a, "editor.show_media_type_badge")}</span>
+                <span>${l(s, "editor.show_media_type_badge")}</span>
               </div>
             </div>
 
@@ -10145,14 +10145,14 @@ let at = class extends te {
                   .checked=${this._config.show_watched_status !== !1}
                   @change=${this._showWatchedStatusChanged}
                 ></ha-switch>
-                <span>${l(a, "editor.show_watched_status")}</span>
+                <span>${l(s, "editor.show_watched_status")}</span>
               </div>
               <div class="checkbox-row">
                 <ha-switch
                   .checked=${this._config.show_search === !0}
                   @change=${this._showSearchChanged}
                 ></ha-switch>
-                <span>${l(a, "editor.show_search")}</span>
+                <span>${l(s, "editor.show_search")}</span>
               </div>
             </div>
 
@@ -10161,7 +10161,7 @@ let at = class extends te {
                 .checked=${this._config.show_roulette === !0}
                 @change=${this._showRouletteChanged}
               ></ha-switch>
-              <span>${l(a, "editor.show_roulette") || "Show Movie Roulette Button"}</span>
+              <span>${l(s, "editor.show_roulette") || "Show Movie Roulette Button"}</span>
             </div>
 
             ${this._config.show_roulette === !0 ? d`
@@ -10172,14 +10172,14 @@ let at = class extends te {
       select: {
         mode: "box",
         options: [
-          { value: "button", label: l(a, "editor.roulette_style_button") || "Smart Inline Button" },
-          { value: "tile", label: l(a, "editor.roulette_style_tile") || "Roulette Poster Tile" }
+          { value: "button", label: l(s, "editor.roulette_style_button") || "Smart Inline Button" },
+          { value: "tile", label: l(s, "editor.roulette_style_tile") || "Roulette Poster Tile" }
         ]
       }
     }}
                       .value=${this._config.roulette_style || "button"}
-                      .label=${l(a, "editor.roulette_style") || "Roulette Placement"}
-                      label="${l(a, "editor.roulette_style") || "Roulette Placement"}"
+                      .label=${l(s, "editor.roulette_style") || "Roulette Placement"}
+                      label="${l(s, "editor.roulette_style") || "Roulette Placement"}"
                       @value-changed=${this._rouletteStyleChanged}
                     ></ha-selector>
                   </div>
@@ -10190,7 +10190,7 @@ let at = class extends te {
                 .checked=${this._config.show_spotlight !== !1}
                 @change=${this._showSpotlightChanged}
               ></ha-switch>
-              <span>${l(a, "editor.show_spotlight") || "Show Spotlight Effect"}</span>
+              <span>${l(s, "editor.show_spotlight") || "Show Spotlight Effect"}</span>
             </div>
 
             ${this._config.layout === "list" || this._config.layout === "featured" ? d`
@@ -10199,10 +10199,10 @@ let at = class extends te {
                     .checked=${this._config.show_card_backdrop !== void 0 ? this._config.show_card_backdrop !== !1 : this._config.layout === "featured" ? this._config.featured_queue_backdrop !== !1 : !0}
                     @change=${this._showCardBackdropChanged}
                   ></ha-switch>
-                  <span>${l(a, "editor.show_card_backdrop")}</span>
+                  <span>${l(s, "editor.show_card_backdrop")}</span>
                 </div>
                 <div class="helper-text" style="margin-bottom: 12px;">
-                  ${l(a, "editor.show_card_backdrop_helper")}
+                  ${l(s, "editor.show_card_backdrop_helper")}
                 </div>
               ` : ""}
           </div>
@@ -10213,8 +10213,8 @@ let at = class extends te {
           <div slot="header" class="panel-header">
             <ha-icon icon="mdi:gesture-tap"></ha-icon>
             <div class="panel-header-text">
-              <span class="panel-title">${l(a, "editor.section_interactions") || "Interactions & Playback"}</span>
-              <span class="panel-summary">${m}</span>
+              <span class="panel-title">${l(s, "editor.section_interactions") || "Interactions & Playback"}</span>
+              <span class="panel-summary">${b}</span>
             </div>
           </div>
           <div class="panel-content">
@@ -10226,20 +10226,20 @@ let at = class extends te {
       select: {
         mode: "dropdown",
         options: [
-          { value: "jellyfin", label: l(a, "editor.action_jellyfin") },
-          { value: "play-browser", label: l(a, "editor.action_play_browser") },
-          { value: "play-client", label: l(a, "editor.action_play_client") },
-          { value: "cast", label: l(a, "editor.action_cast") },
-          { value: "more-info", label: l(a, "editor.action_more_info") },
-          { value: "trailer", label: l(a, "editor.action_trailer") },
-          { value: "call-service", label: l(a, "editor.action_call_service") },
-          { value: "none", label: l(a, "editor.action_none") }
+          { value: "jellyfin", label: l(s, "editor.action_jellyfin") },
+          { value: "play-browser", label: l(s, "editor.action_play_browser") },
+          { value: "play-client", label: l(s, "editor.action_play_client") },
+          { value: "cast", label: l(s, "editor.action_cast") },
+          { value: "more-info", label: l(s, "editor.action_more_info") },
+          { value: "trailer", label: l(s, "editor.action_trailer") },
+          { value: "call-service", label: l(s, "editor.action_call_service") },
+          { value: "none", label: l(s, "editor.action_none") }
         ]
       }
     }}
                   .value=${e}
-                  .label=${l(a, "editor.click_action")}
-                  label="${l(a, "editor.click_action")}"
+                  .label=${l(s, "editor.click_action")}
+                  label="${l(s, "editor.click_action")}"
                   @value-changed=${this._clickActionChanged}
                 ></ha-selector>
               </div>
@@ -10251,20 +10251,20 @@ let at = class extends te {
       select: {
         mode: "dropdown",
         options: [
-          { value: "jellyfin", label: l(a, "editor.action_jellyfin") },
-          { value: "play-browser", label: l(a, "editor.action_play_browser") },
-          { value: "play-client", label: l(a, "editor.action_play_client") },
-          { value: "cast", label: l(a, "editor.action_cast") },
-          { value: "more-info", label: l(a, "editor.action_more_info") },
-          { value: "trailer", label: l(a, "editor.action_trailer") },
-          { value: "call-service", label: l(a, "editor.action_call_service") },
-          { value: "none", label: l(a, "editor.action_none") }
+          { value: "jellyfin", label: l(s, "editor.action_jellyfin") },
+          { value: "play-browser", label: l(s, "editor.action_play_browser") },
+          { value: "play-client", label: l(s, "editor.action_play_client") },
+          { value: "cast", label: l(s, "editor.action_cast") },
+          { value: "more-info", label: l(s, "editor.action_more_info") },
+          { value: "trailer", label: l(s, "editor.action_trailer") },
+          { value: "call-service", label: l(s, "editor.action_call_service") },
+          { value: "none", label: l(s, "editor.action_none") }
         ]
       }
     }}
                   .value=${t}
-                  .label=${l(a, "editor.hold_action")}
-                  label="${l(a, "editor.hold_action")}"
+                  .label=${l(s, "editor.hold_action")}
+                  label="${l(s, "editor.hold_action")}"
                   @value-changed=${this._holdActionChanged}
                 ></ha-selector>
               </div>
@@ -10278,20 +10278,20 @@ let at = class extends te {
       select: {
         mode: "dropdown",
         options: [
-          { value: "jellyfin", label: l(a, "editor.action_jellyfin") },
-          { value: "play-browser", label: l(a, "editor.action_play_browser") },
-          { value: "play-client", label: l(a, "editor.action_play_client") },
-          { value: "cast", label: l(a, "editor.action_cast") },
-          { value: "more-info", label: l(a, "editor.action_more_info") },
-          { value: "trailer", label: l(a, "editor.action_trailer") },
-          { value: "call-service", label: l(a, "editor.action_call_service") },
-          { value: "none", label: l(a, "editor.action_none") }
+          { value: "jellyfin", label: l(s, "editor.action_jellyfin") },
+          { value: "play-browser", label: l(s, "editor.action_play_browser") },
+          { value: "play-client", label: l(s, "editor.action_play_client") },
+          { value: "cast", label: l(s, "editor.action_cast") },
+          { value: "more-info", label: l(s, "editor.action_more_info") },
+          { value: "trailer", label: l(s, "editor.action_trailer") },
+          { value: "call-service", label: l(s, "editor.action_call_service") },
+          { value: "none", label: l(s, "editor.action_none") }
         ]
       }
     }}
                   .value=${i}
-                  .label=${l(a, "editor.double_tap_action")}
-                  label="${l(a, "editor.double_tap_action")}"
+                  .label=${l(s, "editor.double_tap_action")}
+                  label="${l(s, "editor.double_tap_action")}"
                   @value-changed=${this._doubleTapActionChanged}
                 ></ha-selector>
               </div>
@@ -10303,8 +10303,8 @@ let at = class extends te {
                         .value=${this._config.default_cast_device}
                         .includeDomains=${["media_player"]}
                         .entityFilter=${this._filterCastDevices}
-                        .label=${l(a, "editor.default_cast_device") || "Default Cast Device"}
-                        label="${l(a, "editor.default_cast_device") || "Default Cast Device"}"
+                        .label=${l(s, "editor.default_cast_device") || "Default Cast Device"}
+                        label="${l(s, "editor.default_cast_device") || "Default Cast Device"}"
                         @value-changed=${this._defaultCastDeviceChanged}
                       ></ha-entity-picker>
                     </div>
@@ -10316,16 +10316,16 @@ let at = class extends te {
       select: {
         mode: "dropdown",
         options: [
-          { value: "auto", label: l(a, "editor.subtitles_auto") || "Auto (Jellyfin User Profile)" },
-          { value: "none", label: l(a, "editor.subtitles_none") || "None (Disabled)" },
-          { value: "forced_only", label: l(a, "editor.subtitles_forced_only") || "Forced Only" },
-          { value: "custom", label: l(a, "editor.subtitles_custom") || "Custom Language List" }
+          { value: "auto", label: l(s, "editor.subtitles_auto") || "Auto (Jellyfin User Profile)" },
+          { value: "none", label: l(s, "editor.subtitles_none") || "None (Disabled)" },
+          { value: "forced_only", label: l(s, "editor.subtitles_forced_only") || "Forced Only" },
+          { value: "custom", label: l(s, "editor.subtitles_custom") || "Custom Language List" }
         ]
       }
     }}
                         .value=${this._config.subtitle_mode || "auto"}
-                        .label=${l(a, "editor.subtitles") || "Cast Subtitles"}
-                        label="${l(a, "editor.subtitles") || "Cast Subtitles"}"
+                        .label=${l(s, "editor.subtitles") || "Cast Subtitles"}
+                        label="${l(s, "editor.subtitles") || "Cast Subtitles"}"
                         @value-changed=${this._subtitleModeChanged}
                       ></ha-selector>
                     </div>
@@ -10336,8 +10336,8 @@ let at = class extends te {
                             .hass=${this.hass}
                             .selector=${{ text: {} }}
                             .value=${this._config.subtitle_language || ""}
-                            .label=${l(a, "editor.subtitle_languages") || "Cast Subtitle Priority (e.g. sl, en)"}
-                            label="${l(a, "editor.subtitle_languages") || "Cast Subtitle Priority (e.g. sl, en)"}"
+                            .label=${l(s, "editor.subtitle_languages") || "Cast Subtitle Priority (e.g. sl, en)"}
+                            label="${l(s, "editor.subtitle_languages") || "Cast Subtitle Priority (e.g. sl, en)"}"
                             @value-changed=${this._subtitleLanguageChanged}
                           ></ha-selector>
                         </div>
@@ -10345,21 +10345,21 @@ let at = class extends te {
                   ` : d`<div></div>`}
             </div>
 
-            ${s ? d`
+            ${a ? d`
                 <div class="form-row">
                   <ha-entity-picker
                     .hass=${this.hass}
                     .value=${this._config.default_client_device}
                     .includeDomains=${["media_player"]}
                     .entityFilter=${this._filterClientDevices}
-                    .label=${l(a, "editor.default_client_device") || "Default Jellyfin Client"}
-                    label="${l(a, "editor.default_client_device") || "Default Jellyfin Client"}"
+                    .label=${l(s, "editor.default_client_device") || "Default Jellyfin Client"}
+                    label="${l(s, "editor.default_client_device") || "Default Jellyfin Client"}"
                     @value-changed=${this._defaultClientDeviceChanged}
                   ></ha-entity-picker>
                   ${this._hasConfiguredClientDevices() ? "" : d`
                         <div class="warning-banner">
                           <ha-icon icon="mdi:alert-circle-outline"></ha-icon>
-                          <span>${l(a, "editor.no_client_devices_warning") || "No Jellyfin client devices configured in the JellyHA integration. Please configure devices in Settings → Devices & services → JellyHA → Configure."}</span>
+                          <span>${l(s, "editor.no_client_devices_warning") || "No Jellyfin client devices configured in the JellyHA integration. Please configure devices in Settings → Devices & services → JellyHA → Configure."}</span>
                         </div>
                       `}
                 </div>
@@ -10375,8 +10375,8 @@ let at = class extends te {
       }
     }}
                     .value=${this._config.click_service || this._config.service || ""}
-                    .label=${`${l(a, "editor.click_action")}: ${l(a, "editor.service_to_call")}`}
-                    label="${l(a, "editor.click_action")}: ${l(a, "editor.service_to_call")}"
+                    .label=${`${l(s, "editor.click_action")}: ${l(s, "editor.service_to_call")}`}
+                    label="${l(s, "editor.click_action")}: ${l(s, "editor.service_to_call")}"
                     @value-changed=${this._clickServiceChanged}
                   ></ha-selector>
                 </div>
@@ -10392,8 +10392,8 @@ let at = class extends te {
       }
     }}
                     .value=${this._config.hold_service || this._config.service || ""}
-                    .label=${`${l(a, "editor.hold_action")}: ${l(a, "editor.service_to_call")}`}
-                    label="${l(a, "editor.hold_action")}: ${l(a, "editor.service_to_call")}"
+                    .label=${`${l(s, "editor.hold_action")}: ${l(s, "editor.service_to_call")}`}
+                    label="${l(s, "editor.hold_action")}: ${l(s, "editor.service_to_call")}"
                     @value-changed=${this._holdServiceChanged}
                   ></ha-selector>
                 </div>
@@ -10409,8 +10409,8 @@ let at = class extends te {
       }
     }}
                     .value=${this._config.double_tap_service || this._config.service || ""}
-                    .label=${`${l(a, "editor.double_tap_action")}: ${l(a, "editor.service_to_call")}`}
-                    label="${l(a, "editor.double_tap_action")}: ${l(a, "editor.service_to_call")}"
+                    .label=${`${l(s, "editor.double_tap_action")}: ${l(s, "editor.service_to_call")}`}
+                    label="${l(s, "editor.double_tap_action")}: ${l(s, "editor.service_to_call")}"
                     @value-changed=${this._doubleTapServiceChanged}
                   ></ha-selector>
                 </div>
@@ -10423,7 +10423,7 @@ let at = class extends te {
                 .checked=${this._config.enable_browser_player !== !1}
                 @change=${this._enableBrowserPlayerChanged}
               ></ha-switch>
-              <span>${l(a, "editor.enable_browser_player")}</span>
+              <span>${l(s, "editor.enable_browser_player")}</span>
             </div>
 
             <div class="checkbox-row">
@@ -10431,7 +10431,7 @@ let at = class extends te {
                 .checked=${this._config.show_now_playing !== !1}
                 @change=${this._showNowPlayingChanged}
               ></ha-switch>
-              <span>${l(a, "editor.show_now_playing_overlay")}</span>
+              <span>${l(s, "editor.show_now_playing_overlay")}</span>
             </div>
 
             <div class="checkbox-row" style="margin-top: 12px; margin-bottom: 4px;">
@@ -10439,20 +10439,20 @@ let at = class extends te {
                 .checked=${this._config.enable_custom_play_actions === !0}
                 @change=${this._enableCustomPlayActionsChanged}
               ></ha-switch>
-              <span>${l(a, "editor.enable_custom_play_actions") || "Custom Play Actions"}</span>
+              <span>${l(s, "editor.enable_custom_play_actions") || "Custom Play Actions"}</span>
             </div>
             <div class="helper-text">
-              ${l(a, "editor.custom_play_actions_helper") || "When enabled, play targets in the More Info dialog are controlled by modal_play_actions in YAML. You can add multiple scripts, cast devices, or custom labels. When disabled, standard card settings are used."}
+              ${l(s, "editor.custom_play_actions_helper") || "When enabled, play targets in the More Info dialog are controlled by modal_play_actions in YAML. You can add multiple scripts, cast devices, or custom labels. When disabled, standard card settings are used."}
               <a
                 href="https://github.com/zupancicmarko/JellyHA/blob/main/docs/cards.md#custom-play-actions-modal_play_actions"
                 target="_blank"
                 rel="noopener noreferrer"
-              >${l(a, "editor.view_yaml_examples") || "View YAML examples ↗"}</a>
+              >${l(s, "editor.view_yaml_examples") || "View YAML examples ↗"}</a>
             </div>
             ${this._config.enable_custom_play_actions && (!this._config.modal_play_actions || this._config.modal_play_actions.length === 0) ? d`
                 <div class="warning-banner">
                   <ha-icon icon="mdi:alert-outline"></ha-icon>
-                  <span>${l(a, "editor.custom_play_actions_none_configured") || "None of the actions have been selected yet. Configure a Cast device or Script above, or define custom play targets in YAML under modal_play_actions."}</span>
+                  <span>${l(s, "editor.custom_play_actions_none_configured") || "None of the actions have been selected yet. Configure a Cast device or Script above, or define custom play targets in YAML under modal_play_actions."}</span>
                 </div>
               ` : ""}
           </div>
@@ -10544,11 +10544,11 @@ let at = class extends te {
     const o = this.hass?.entities?.[t];
     if (o?.disabled_by)
       return !1;
-    const s = String(i?.attributes?.friendly_name || "");
-    if (t.includes("library_browser") || t.includes("media_browser") || s.toLowerCase().includes("library browser"))
+    const a = String(i?.attributes?.friendly_name || "");
+    if (t.includes("library_browser") || t.includes("media_browser") || a.toLowerCase().includes("library browser"))
       return !1;
-    const a = o?.unique_id || "";
-    return a.includes("_media_browser") || a === "JellyHA_media_browser" || a.includes("_media_player_") && !a.includes("_device_player_") || !(o?.platform === "jellyha" || t.startsWith("media_player.jellyha_") || i?.attributes?.device_id !== void 0) ? !1 : !!(i?.attributes?.device_id || a.includes("_device_player_") || s.startsWith("Device ") || t.includes("_device_"));
+    const s = o?.unique_id || "";
+    return s.includes("_media_browser") || s === "JellyHA_media_browser" || s.includes("_media_player_") && !s.includes("_device_player_") || !(o?.platform === "jellyha" || t.startsWith("media_player.jellyha_") || i?.attributes?.device_id !== void 0) ? !1 : !!(i?.attributes?.device_id || s.includes("_device_player_") || a.startsWith("Device ") || t.includes("_device_"));
   }
   _hasConfiguredClientDevices() {
     return this.hass?.states ? Object.keys(this.hass.states).some(
@@ -10579,8 +10579,8 @@ let at = class extends te {
     const i = e.target.checked, o = { ...this._config, enable_browser_player: i };
     if (o.enable_custom_play_actions && o.modal_play_actions)
       if (i) {
-        if (!o.modal_play_actions.some((a) => a.type === "browser" || a.type === "play-browser")) {
-          const a = o.modal_play_actions.findIndex((n) => n.type === "cast"), r = a !== -1 ? a + 1 : 0;
+        if (!o.modal_play_actions.some((s) => s.type === "browser" || s.type === "play-browser")) {
+          const s = o.modal_play_actions.findIndex((n) => n.type === "cast"), r = s !== -1 ? s + 1 : 0;
           o.modal_play_actions = [
             ...o.modal_play_actions.slice(0, r),
             {
@@ -10593,7 +10593,7 @@ let at = class extends te {
         }
       } else
         o.modal_play_actions = o.modal_play_actions.filter(
-          (s) => s.type !== "browser" && s.type !== "play-browser"
+          (a) => a.type !== "browser" && a.type !== "play-browser"
         );
     this._config = o, jt(this, "config-changed", { config: o });
   }
@@ -10687,31 +10687,31 @@ let at = class extends te {
     const o = { ...this._config, enable_custom_play_actions: i };
     if (i) {
       if (!o.modal_play_actions || o.modal_play_actions.length === 0) {
-        const s = [];
-        this._config.default_cast_device && s.push({
+        const a = [];
+        this._config.default_cast_device && a.push({
           type: "cast",
           name: "Cast to Chromecast",
           device: this._config.default_cast_device,
           icon: "mdi:cast"
-        }), this._config.default_client_device && s.push({
+        }), this._config.default_client_device && a.push({
           type: "client",
           name: "Play on Jellyfin Client",
           device: this._config.default_client_device,
           icon: "mdi:television-play"
-        }), this._config.enable_browser_player !== !1 && s.push({
+        }), this._config.enable_browser_player !== !1 && a.push({
           type: "browser",
           name: "Play in Browser",
           icon: "mdi:monitor"
         });
-        const a = this._config.modal_service || (this._config.click_action === "call-service" ? this._config.click_service || this._config.service : void 0) || (this._config.hold_action === "call-service" ? this._config.hold_service : void 0) || (this._config.double_tap_action === "call-service" ? this._config.double_tap_service : void 0) || this._config.click_service || this._config.service;
-        a && s.push({
+        const s = this._config.modal_service || (this._config.click_action === "call-service" ? this._config.click_service || this._config.service : void 0) || (this._config.hold_action === "call-service" ? this._config.hold_service : void 0) || (this._config.double_tap_action === "call-service" ? this._config.double_tap_service : void 0) || this._config.click_service || this._config.service;
+        s && a.push({
           type: "script",
-          name: Ce(this.hass, a),
-          service: a,
+          name: Ce(this.hass, s),
+          service: s,
           icon: "mdi:play"
-        }), s.length > 0 && (o.modal_play_actions = s);
-      } else if (this._config.enable_browser_player !== !1 && !o.modal_play_actions.some((a) => a.type === "browser" || a.type === "play-browser")) {
-        const a = o.modal_play_actions.findIndex((n) => n.type === "cast"), r = a !== -1 ? a + 1 : 0;
+        }), a.length > 0 && (o.modal_play_actions = a);
+      } else if (this._config.enable_browser_player !== !1 && !o.modal_play_actions.some((s) => s.type === "browser" || s.type === "play-browser")) {
+        const s = o.modal_play_actions.findIndex((n) => n.type === "cast"), r = s !== -1 ? s + 1 : 0;
         o.modal_play_actions = [
           ...o.modal_play_actions.slice(0, r),
           {
@@ -10846,15 +10846,15 @@ Lt([
   Q({ attribute: !1 })
 ], at.prototype, "hass", 2);
 Lt([
-  b()
+  f()
 ], at.prototype, "_config", 2);
 at = Lt([
   be("jellyha-library-editor")
 ], at);
 var ya = Object.defineProperty, va = Object.getOwnPropertyDescriptor, ie = (e, t, i, o) => {
-  for (var s = o > 1 ? void 0 : o ? va(t, i) : t, a = e.length - 1, r; a >= 0; a--)
-    (r = e[a]) && (s = (o ? r(t, i, s) : r(s)) || s);
-  return o && s && ya(t, i, s), s;
+  for (var a = o > 1 ? void 0 : o ? va(t, i) : t, s = e.length - 1, r; s >= 0; s--)
+    (r = e[s]) && (a = (o ? r(t, i, a) : r(a)) || a);
+  return o && a && ya(t, i, a), a;
 };
 let Z = class extends te {
   constructor() {
@@ -10897,10 +10897,10 @@ let Z = class extends te {
       this._playingAccentColor = o;
       return;
     }
-    const s = _i(t, (a) => {
-      this._playingColorUrl === t && (this._playingAccentColor = a);
+    const a = _i(t, (s) => {
+      this._playingColorUrl === t && (this._playingAccentColor = s);
     });
-    s && (this._playingAccentColor = s);
+    a && (this._playingAccentColor = a);
   }
   _getPlayingAccentStyle(e, t) {
     return !t && !this._isHovered ? "" : (this._ensurePosterAccentColor(e), this._playingAccentColor ? `--jf-primary: ${this._playingAccentColor};` : "");
@@ -10909,14 +10909,14 @@ let Z = class extends te {
     return !this.item || !this.config || !this.hass ? d`` : this.layout === "list" || this.layout === "featured-queue" ? this._renderListItem() : this.layout === "featured-hero" ? this._renderFeaturedHero() : this._renderMediaItem();
   }
   _renderListItem() {
-    const e = this.item, t = ft(e, this.config.new_badge_days || 0), i = this._getRating(e), o = this.config.show_media_type_badge !== !1, s = this._isItemPlaying(e), r = this.config.show_ratings !== !1 && this.config.show_rating !== !1 && i ? i.toFixed(1) : "", n = e.year ?? (e.date_added ? new Date(e.date_added).getFullYear() : void 0), c = this.config.show_year !== !1 && n ? String(n) : "", p = this._isRuntimeVisible() && e.runtime_minutes ? Se(e.runtime_minutes) : "", _ = this.config.show_date_added === !0 && e.date_added ? Ct(e.date_added, this.hass?.locale?.language || this.hass?.language) : "", g = e.series_name && e.season != null && e.episode != null && !isNaN(Number(e.season)) && !isNaN(Number(e.episode)) ? `S${String(Number(e.season)).padStart(2, "0")}E${String(Number(e.episode)).padStart(2, "0")}` : e.type === "Movie" ? "MOVIE" : "SERIES", f = e.series_name ? "series" : e.type === "Movie" ? "movie" : "series", m = this.config.show_subtitle !== !1, y = e.type === "Episode" || !!(e.series_name && e.name !== e.series_name), x = m && y && e.series_name && e.name !== e.series_name ? e.series_name : "", v = this.config.show_genres !== !1 && e.genres && e.genres.length > 0 ? e.genres.slice(0, 3) : [], S = v.length > 0, k = this.config.show_card_backdrop !== void 0 ? !!this.config.show_card_backdrop : this.config.featured_queue_backdrop !== !1, j = k ? V(
+    const e = this.item, t = ft(e, this.config.new_badge_days || 0), i = this._getRating(e), o = this.config.show_media_type_badge !== !1, a = this._isItemPlaying(e), r = this.config.show_ratings !== !1 && this.config.show_rating !== !1 && i ? i.toFixed(1) : "", n = e.year ?? (e.date_added ? new Date(e.date_added).getFullYear() : void 0), c = this.config.show_year !== !1 && n ? String(n) : "", h = this._isRuntimeVisible() && e.runtime_minutes ? Se(e.runtime_minutes) : "", _ = this.config.show_date_added === !0 && e.date_added ? Ct(e.date_added, this.hass?.locale?.language || this.hass?.language) : "", m = e.series_name && e.season != null && e.episode != null && !isNaN(Number(e.season)) && !isNaN(Number(e.episode)) ? `S${String(Number(e.season)).padStart(2, "0")}E${String(Number(e.episode)).padStart(2, "0")}` : e.type === "Movie" ? "MOVIE" : "SERIES", g = e.series_name ? "series" : e.type === "Movie" ? "movie" : "series", b = this.config.show_subtitle !== !1, y = e.type === "Episode" || !!(e.series_name && e.name !== e.series_name), x = b && y && e.series_name && e.name !== e.series_name ? e.series_name : "", v = this.config.show_genres !== !1 && e.genres && e.genres.length > 0 ? e.genres.slice(0, 3) : [], S = v.length > 0, k = this.config.show_card_backdrop !== void 0 ? !!this.config.show_card_backdrop : this.config.featured_queue_backdrop !== !1, j = k ? V(
       e.backdrop_url || (this.config.use_series_image && e.series_poster_url ? e.series_poster_url : e.poster_url),
       600
-    ) : "", w = this.config.show_watched_status !== !1, C = w && e.is_played, $ = w && e.type === "Series" && (e.unplayed_count || 0) > 0, X = (o || (t || C || $)) && !s, U = this.layout === "featured-queue" && (this.isCramped !== void 0 ? this.isCramped : !!this.classList?.contains("cramped") || (this.config.columns || 1) >= 3);
+    ) : "", w = this.config.show_watched_status !== !1, C = w && e.is_played, $ = w && e.type === "Series" && (e.unplayed_count || 0) > 0, X = (o || (t || C || $)) && !a, U = this.layout === "featured-queue" && (this.isCramped !== void 0 ? this.isCramped : !!this.classList?.contains("cramped") || (this.config.columns || 1) >= 3);
     return d`
       <div
-        class="media-item list-item ${this.layout === "featured-queue" ? "featured-queue-item" : ""} ${k ? "has-backdrop" : ""} ${s ? "playing" : ""} ${this.config.show_title === !1 ? "no-title" : ""} ${x ? "has-subtitle" : ""} ${U ? "cramped" : ""}"
-        style="${this._getPlayingAccentStyle(e, s)}"
+        class="media-item list-item ${this.layout === "featured-queue" ? "featured-queue-item" : ""} ${k ? "has-backdrop" : ""} ${a ? "playing" : ""} ${this.config.show_title === !1 ? "no-title" : ""} ${x ? "has-subtitle" : ""} ${U ? "cramped" : ""}"
+        style="${this._getPlayingAccentStyle(e, a)}"
         tabindex="0"
         role="button"
         aria-label="${e.name}"
@@ -10946,7 +10946,7 @@ let Z = class extends te {
             />
             <div class="list-card-backdrop-scrim"></div>
           </div>
-        ` : h}
+        ` : p}
         <div class="list-poster-wrapper">
           <div class="poster-container" id="poster-${e.id}">
             <div class="poster-inner">
@@ -10966,11 +10966,11 @@ let Z = class extends te {
               />
               <div class="poster-skeleton"></div>
               
-              ${e.series_name && !s ? d`
+              ${e.series_name && !a ? d`
             <div class="censor-bar list-bar ${this.isNextUpHighlight ? "highlight" : ""}">
               <span>${e.series_name}</span>
             </div>
-              ` : h}
+              ` : p}
               
               ${this._renderNowPlayingOverlay(e)}
             </div>
@@ -10980,53 +10980,53 @@ let Z = class extends te {
         <div class="list-info">
           <div class="list-header">
             <div class="list-title-container">
-              ${this.config.show_title !== !1 ? d`<h3 class="list-title" title="${e.name}">${e.name}</h3>` : h}
-              ${x ? d`<p class="list-subtitle" title="${x}">${x}</p>` : h}
+              ${this.config.show_title !== !1 ? d`<h3 class="list-title" title="${e.name}">${e.name}</h3>` : p}
+              ${x ? d`<p class="list-subtitle" title="${x}">${x}</p>` : p}
             </div>
             ${X ? d`
               <div class="list-badges ${U ? "cramped-badges" : ""}">
-                ${o ? d`<span class="media-type-badge list-type-badge ${f}">${g}</span>` : h}
-                ${t ? d`<span class="new-badge inline-badge">${l(this.hass?.locale?.language || this.hass?.language, "new")}</span>` : h}
-                ${w && e.is_played ? d`<div class="status-badge watched inline-badge"><ha-icon icon="mdi:check-bold"></ha-icon></div>` : h}
-                ${w && e.type === "Series" && (e.unplayed_count || 0) > 0 ? d`<div class="status-badge unplayed inline-badge">${e.unplayed_count}</div>` : h}
+                ${o ? d`<span class="media-type-badge list-type-badge ${g}">${m}</span>` : p}
+                ${t ? d`<span class="new-badge inline-badge">${l(this.hass?.locale?.language || this.hass?.language, "new")}</span>` : p}
+                ${w && e.is_played ? d`<div class="status-badge watched inline-badge"><ha-icon icon="mdi:check-bold"></ha-icon></div>` : p}
+                ${w && e.type === "Series" && (e.unplayed_count || 0) > 0 ? d`<div class="status-badge unplayed inline-badge">${e.unplayed_count}</div>` : p}
               </div>
-            ` : h}
+            ` : p}
           </div>
           
           <div class="list-metadata">
-            ${c || p || _ ? d`
+            ${c || h || _ ? d`
               <div class="idle-meta-row list-meta-row">
-                ${c ? d`<span class="idle-meta-text meta-text meta-year list-year">${c}</span>` : h}
-                ${c && p ? d`<span class="idle-dot meta-dot">•</span>` : h}
-                ${p ? d`<span class="idle-meta-text meta-text meta-runtime list-runtime">${p}</span>` : h}
-                ${(c || p) && _ ? d`<span class="idle-dot meta-dot">•</span>` : h}
-                ${_ ? d`<span class="idle-meta-text meta-text meta-date-added list-date-added">${_}</span>` : h}
+                ${c ? d`<span class="idle-meta-text meta-text meta-year list-year">${c}</span>` : p}
+                ${c && h ? d`<span class="idle-dot meta-dot">•</span>` : p}
+                ${h ? d`<span class="idle-meta-text meta-text meta-runtime list-runtime">${h}</span>` : p}
+                ${(c || h) && _ ? d`<span class="idle-dot meta-dot">•</span>` : p}
+                ${_ ? d`<span class="idle-meta-text meta-text meta-date-added list-date-added">${_}</span>` : p}
               </div>
-            ` : h}
+            ` : p}
 
             ${r || S ? d`
               <div class="idle-meta-row list-meta-pills">
                 ${r ? d`<span class="idle-rating-pill rating-pill list-rating">
                       <ha-icon icon="mdi:star"></ha-icon>
                       <span>${r}</span>
-                    </span>` : h}
+                    </span>` : p}
                 ${v.map((B) => d`<span class="genre-pill idle-genre-pill list-genre-pill" title="${B}"><span>${B}</span></span>`)}
               </div>
-            ` : h}
+            ` : p}
           </div>
           
-          ${this.config.show_description_on_hover !== !1 && (e.description || e.overview) && !U ? d`<p class="list-description" title="${e.description || e.overview}">${e.description || e.overview}</p>` : h}
+          ${this.config.show_description_on_hover !== !1 && (e.description || e.overview) && !U ? d`<p class="list-description" title="${e.description || e.overview}">${e.description || e.overview}</p>` : p}
 
         </div>
       </div>
     `;
   }
   _renderMediaItem() {
-    const e = this.item, t = ft(e, this.config.new_badge_days || 0), i = this._getRating(e), o = this.config.show_media_type_badge !== !1, s = this._isItemPlaying(e), a = this.config.show_year !== !1 && !!(e.year ?? (e.date_added ? new Date(e.date_added).getFullYear() : void 0)), r = !!(this.config.show_date_added && e.date_added), n = this.config.show_title !== !1, c = n || a || r;
+    const e = this.item, t = ft(e, this.config.new_badge_days || 0), i = this._getRating(e), o = this.config.show_media_type_badge !== !1, a = this._isItemPlaying(e), s = this.config.show_year !== !1 && !!(e.year ?? (e.date_added ? new Date(e.date_added).getFullYear() : void 0)), r = !!(this.config.show_date_added && e.date_added), n = this.config.show_title !== !1, c = n || s || r;
     return d`
       <div
-        class="media-item ${s ? "playing" : ""}"
-        style="${this._getPlayingAccentStyle(e, s)}"
+        class="media-item ${a ? "playing" : ""}"
+        style="${this._getPlayingAccentStyle(e, a)}"
         tabindex="0"
         role="button"
         aria-label="${e.name}"
@@ -11061,39 +11061,39 @@ let Z = class extends te {
             />
             <div class="poster-skeleton"></div>
             
-            ${o && !s ? d`
+            ${o && !a ? d`
             <span class="media-type-badge ${e.series_name ? "series" : e.type === "Movie" ? "movie" : "series"}">
               ${e.series_name && e.season !== void 0 && e.episode !== void 0 ? `S${String(e.season).padStart(2, "0")}E${String(e.episode).padStart(2, "0")}` : e.type === "Movie" ? "Movie" : "Series"}
             </span>
-          ` : h}
+          ` : p}
 
-            ${e.series_name && !s ? d`
+            ${e.series_name && !a ? d`
             <div class="censor-bar ${this.isNextUpHighlight ? "highlight" : ""}">
               <span>${e.series_name}</span>
             </div>
-              ` : h}
+              ` : p}
             
-            ${s ? h : this._renderStatusBadge(e, t)}
+            ${a ? p : this._renderStatusBadge(e, t)}
             
-            ${this.config.show_ratings !== !1 && this.config.show_rating !== !1 && i && !s ? d`
+            ${this.config.show_ratings !== !1 && this.config.show_rating !== !1 && i && !a ? d`
                   <span class="rating rating-pill">
                     <ha-icon icon="mdi:star"></ha-icon>
                     <span>${i.toFixed(1)}</span>
                   </span>
-                ` : h}
+                ` : p}
             
-            ${this._isRuntimeVisible() && e.runtime_minutes && !s ? d`
+            ${this._isRuntimeVisible() && e.runtime_minutes && !a ? d`
                   <span class="runtime genre-pill">
                     <span>${Se(e.runtime_minutes)}</span>
                   </span>
-                ` : h}
+                ` : p}
             
-            ${s ? h : d`
+            ${a ? p : d`
             <div class="hover-overlay">
-              ${this.config.show_year !== !1 && (e.year ?? (e.date_added ? new Date(e.date_added).getFullYear() : void 0)) ? d`<span class="overlay-year">${e.year ?? new Date(e.date_added).getFullYear()}</span>` : h}
-              ${this.config.show_title !== !1 ? d`<h3 class="overlay-title" title="${e.name}">${e.name}</h3>` : h}
-              ${this.config.show_genres !== !1 && e.genres && e.genres.length > 0 ? d`<span class="overlay-genres">${e.genres.slice(0, 3).join(", ")}</span>` : h}
-              ${this.config.show_description_on_hover !== !1 && e.description ? d`<p class="overlay-description" title="${e.description}">${e.description}</p>` : h}
+              ${this.config.show_year !== !1 && (e.year ?? (e.date_added ? new Date(e.date_added).getFullYear() : void 0)) ? d`<span class="overlay-year">${e.year ?? new Date(e.date_added).getFullYear()}</span>` : p}
+              ${this.config.show_title !== !1 ? d`<h3 class="overlay-title" title="${e.name}">${e.name}</h3>` : p}
+              ${this.config.show_genres !== !1 && e.genres && e.genres.length > 0 ? d`<span class="overlay-genres">${e.genres.slice(0, 3).join(", ")}</span>` : p}
+              ${this.config.show_description_on_hover !== !1 && e.description ? d`<p class="overlay-description" title="${e.description}">${e.description}</p>` : p}
             </div>`}
 
             ${this._renderNowPlayingOverlay(e)}
@@ -11102,33 +11102,33 @@ let Z = class extends te {
         
         ${c ? d`
           <div class="media-info-below">
-            ${n ? d`<p class="media-title" title="${e.name}">${e.name}</p>` : h}
-            ${a ? d`<p class="media-year">${e.year ?? new Date(e.date_added).getFullYear()}</p>` : h}
-            ${r ? d`<p class="media-date-added">${Ct(e.date_added, this.hass?.locale?.language || this.hass?.language)}</p>` : h}
+            ${n ? d`<p class="media-title" title="${e.name}">${e.name}</p>` : p}
+            ${s ? d`<p class="media-year">${e.year ?? new Date(e.date_added).getFullYear()}</p>` : p}
+            ${r ? d`<p class="media-date-added">${Ct(e.date_added, this.hass?.locale?.language || this.hass?.language)}</p>` : p}
           </div>
-        ` : h}
+        ` : p}
       </div>
     `;
   }
   _renderStatusBadge(e, t, i = !1) {
-    const o = this.config.show_watched_status !== !1, s = i ? "inline-badge" : "";
+    const o = this.config.show_watched_status !== !1, a = i ? "inline-badge" : "";
     return o && e.is_played ? d`
-        <div class="status-badge watched ${s}">
+        <div class="status-badge watched ${a}">
           <ha-icon icon="mdi:check-bold"></ha-icon>
         </div>
       ` : o && e.type === "Series" && (e.unplayed_count || 0) > 0 ? d`
-        <div class="status-badge unplayed ${s}">
+        <div class="status-badge unplayed ${a}">
           ${e.unplayed_count}
         </div>
-      ` : t ? d`<span class="new-badge ${s}">${l(this.hass?.locale?.language || this.hass?.language, "new")}</span>` : d``;
+      ` : t ? d`<span class="new-badge ${a}">${l(this.hass?.locale?.language || this.hass?.language, "new")}</span>` : d``;
   }
   _renderNowPlayingOverlay(e) {
     if (!this.config.show_now_playing)
-      return h;
+      return p;
     const t = ti(e, this.hass, this.config);
     if (!t)
-      return h;
-    const i = t.state === "paused", s = 2 * Math.PI * 18, a = s * (1 - this._longPressProgress);
+      return p;
+    const i = t.state === "paused", a = 2 * Math.PI * 18, s = a * (1 - this._longPressProgress);
     return d`
       <div 
         class="now-playing-overlay" 
@@ -11198,12 +11198,12 @@ let Z = class extends te {
               <svg class="stop-ring" viewBox="0 0 40 40">
                 <circle cx="20" cy="20" r="18"
                   stroke="#ef4444" stroke-width="2.5" fill="none"
-                  stroke-dasharray="${s}"
-                  stroke-dashoffset="${a}"
+                  stroke-dasharray="${a}"
+                  stroke-dashoffset="${s}"
                   stroke-linecap="round"
                   transform="rotate(-90 20 20)" />
               </svg>
-            ` : h}
+            ` : p}
           </div>
         </div>
       </div>
@@ -11293,8 +11293,8 @@ let Z = class extends te {
     e.currentTarget.classList.remove("active-press"), this._clearHoldTimer();
     let i = 0;
     if (e.changedTouches.length > 0) {
-      const o = e.changedTouches[0].clientX - this._itemTouchStartX, s = e.changedTouches[0].clientY - this._itemTouchStartY;
-      i = Math.sqrt(o * o + s * s);
+      const o = e.changedTouches[0].clientX - this._itemTouchStartX, a = e.changedTouches[0].clientY - this._itemTouchStartY;
+      i = Math.sqrt(o * o + a * a);
     }
     if (e.cancelable && e.preventDefault(), this._isHoldActive) {
       this._isHoldActive = !1;
@@ -11329,8 +11329,8 @@ let Z = class extends te {
     const t = Date.now(), i = 800;
     this._dispatchHaptic("selection");
     const o = () => {
-      const s = Date.now() - t;
-      if (this._longPressProgress = Math.min(s / i, 1), this._longPressProgress >= 1) {
+      const a = Date.now() - t;
+      if (this._longPressProgress = Math.min(a / i, 1), this._longPressProgress >= 1) {
         this._longPressConsumed = !0, this._handleStop(e), this._dispatchHaptic("success"), typeof navigator < "u" && navigator.vibrate && navigator.vibrate(50), this._stopPulse = !0, setTimeout(() => {
           this._stopPulse = !1;
         }, 600), this._endLongPress();
@@ -11350,15 +11350,15 @@ let Z = class extends te {
     const t = this.hass.states[e];
     if (t && t.attributes.media_position) {
       const i = t.attributes.media_position, o = t.attributes.media_position_updated_at;
-      let s = i;
+      let a = i;
       if (o) {
         const r = (/* @__PURE__ */ new Date()).getTime(), n = new Date(o).getTime(), c = (r - n) / 1e3;
-        t.state === "playing" && (s += c);
+        t.state === "playing" && (a += c);
       }
-      const a = Math.max(0, s - 20);
+      const s = Math.max(0, a - 20);
       this.hass.callService("media_player", "media_seek", {
         entity_id: e,
-        seek_position: a
+        seek_position: s
       });
     }
   }
@@ -11371,25 +11371,25 @@ let Z = class extends te {
     this.dispatchEvent(t);
   }
   _renderMetaLine(e, t) {
-    const i = this.config.show_year !== !1, o = this._isRuntimeVisible(), s = this.config.show_date_added === !0, a = this.config.show_ratings !== !1 && this.config.show_rating !== !1, r = this.config.show_genres !== !1;
+    const i = this.config.show_year !== !1, o = this._isRuntimeVisible(), a = this.config.show_date_added === !0, s = this.config.show_ratings !== !1 && this.config.show_rating !== !1, r = this.config.show_genres !== !1;
     let n = e.year;
     if (!n && e.date_added) {
       const v = new Date(e.date_added);
       isNaN(v.getFullYear()) || (n = v.getFullYear());
     }
-    const c = i && n ? String(n) : "", p = o && e.runtime_minutes ? Se(e.runtime_minutes) : "", u = s && e.date_added ? Ct(e.date_added, this.hass?.locale?.language || this.hass?.language) : "", _ = a && t && !this._isItemPlaying(e) ? t.toFixed(1) : "", g = r && e.genres && e.genres.length > 0 ? e.genres.slice(0, 2) : [], f = g.length > 0, m = [];
-    c && m.push({ text: c, className: "meta-year" }), p && m.push({ text: p, className: "meta-runtime" }), u && m.push({ text: u, className: "meta-date-added" });
-    const y = m.length > 0, x = !!_ || f;
-    return !y && !x ? h : d`
+    const c = i && n ? String(n) : "", h = o && e.runtime_minutes ? Se(e.runtime_minutes) : "", u = a && e.date_added ? Ct(e.date_added, this.hass?.locale?.language || this.hass?.language) : "", _ = s && t && !this._isItemPlaying(e) ? t.toFixed(1) : "", m = r && e.genres && e.genres.length > 0 ? e.genres.slice(0, 2) : [], g = m.length > 0, b = [];
+    c && b.push({ text: c, className: "meta-year" }), h && b.push({ text: h, className: "meta-runtime" }), u && b.push({ text: u, className: "meta-date-added" });
+    const y = b.length > 0, x = !!_ || g;
+    return !y && !x ? p : d`
       <div class="meta-line">
         ${y ? d`
           <div class="meta-text-row">
-            ${m.map((v, S) => d`
-              ${S > 0 ? d`<span class="idle-dot meta-dot">•</span>` : h}
+            ${b.map((v, S) => d`
+              ${S > 0 ? d`<span class="idle-dot meta-dot">•</span>` : p}
               <span class="idle-meta-text meta-text ${v.className}">${v.text}</span>
             `)}
           </div>
-        ` : h}
+        ` : p}
         ${x ? d`
           <div class="meta-pills-row">
             ${_ ? d`
@@ -11397,10 +11397,10 @@ let Z = class extends te {
                 <ha-icon icon="mdi:star"></ha-icon>
                 <span>${_}</span>
               </span>
-            ` : h}
-            ${f ? g.map((v) => d`<span class="genre-pill idle-genre-pill">${v}</span>`) : h}
+            ` : p}
+            ${g ? m.map((v) => d`<span class="genre-pill idle-genre-pill">${v}</span>`) : p}
           </div>
-        ` : h}
+        ` : p}
       </div>
     `;
   }
@@ -11409,11 +11409,11 @@ let Z = class extends te {
     return e === "series" && t === "series" ? !1 : this.config?.show_runtime !== !1;
   }
   _renderFeaturedHero() {
-    const e = this.item, t = ft(e, this.config.new_badge_days || 0), i = this._getRating(e), o = this.config.show_media_type_badge !== !1, s = this._isItemPlaying(e), a = this.config.show_title !== !1;
+    const e = this.item, t = ft(e, this.config.new_badge_days || 0), i = this._getRating(e), o = this.config.show_media_type_badge !== !1, a = this._isItemPlaying(e), s = this.config.show_title !== !1;
     return d`
       <div
-        class="media-item featured-hero ${s ? "playing" : ""}"
-        style="${this._getPlayingAccentStyle(e, s)}"
+        class="media-item featured-hero ${a ? "playing" : ""}"
+        style="${this._getPlayingAccentStyle(e, a)}"
         tabindex="0"
         role="button"
         aria-label="${e.name}"
@@ -11448,24 +11448,24 @@ let Z = class extends te {
             />
             <div class="poster-skeleton"></div>
 
-            ${o && !s ? d`
+            ${o && !a ? d`
                 <span class="media-type-badge ${e.series_name ? "series" : e.type === "Movie" ? "movie" : "series"}">
                   ${e.series_name && e.season != null && e.episode != null && !isNaN(Number(e.season)) && !isNaN(Number(e.episode)) ? `S${String(Number(e.season)).padStart(2, "0")}E${String(Number(e.episode)).padStart(2, "0")}` : e.type === "Movie" ? "MOVIE" : "SERIES"}
                 </span>
-              ` : h}
+              ` : p}
 
-            ${s ? h : this._renderStatusBadge(e, t)}
+            ${a ? p : this._renderStatusBadge(e, t)}
 
-            ${e.series_name && !s ? d`
+            ${e.series_name && !a ? d`
                 <div class="censor-bar ${this.isNextUpHighlight ? "highlight" : ""}">
                   <span>${e.series_name}</span>
                 </div>
-              ` : h}
+              ` : p}
 
-            ${s ? h : d`
+            ${a ? p : d`
                 <div class="featured-hero-scrim">
-                  ${a ? d`<h3 class="featured-hero-title" title="${e.name}">${e.name}</h3>` : h}
-                  ${a && e.series_name && e.name !== e.series_name ? d`<p class="featured-hero-subtitle" title="${e.series_name}">${e.series_name}</p>` : h}
+                  ${s ? d`<h3 class="featured-hero-title" title="${e.name}">${e.name}</h3>` : p}
+                  ${s && e.series_name && e.name !== e.series_name ? d`<p class="featured-hero-subtitle" title="${e.series_name}">${e.series_name}</p>` : p}
                   ${this._renderMetaLine(e, i)}
                 </div>
               `}
@@ -11500,27 +11500,27 @@ ie([
   Q({ type: Boolean })
 ], Z.prototype, "isCramped", 2);
 ie([
-  b()
+  f()
 ], Z.prototype, "_rewindActive", 2);
 ie([
-  b()
+  f()
 ], Z.prototype, "_longPressProgress", 2);
 ie([
-  b()
+  f()
 ], Z.prototype, "_stopPulse", 2);
 ie([
-  b()
+  f()
 ], Z.prototype, "_playingAccentColor", 2);
 ie([
-  b()
+  f()
 ], Z.prototype, "_isHovered", 2);
 Z = ie([
   be("jellyha-media-item")
 ], Z);
 var wa = Object.defineProperty, xa = Object.getOwnPropertyDescriptor, O = (e, t, i, o) => {
-  for (var s = o > 1 ? void 0 : o ? xa(t, i) : t, a = e.length - 1, r; a >= 0; a--)
-    (r = e[a]) && (s = (o ? r(t, i, s) : r(s)) || s);
-  return o && s && wa(t, i, s), s;
+  for (var a = o > 1 ? void 0 : o ? xa(t, i) : t, s = e.length - 1, r; s >= 0; s--)
+    (r = e[s]) && (a = (o ? r(t, i, a) : r(a)) || a);
+  return o && a && wa(t, i, a), a;
 };
 const ka = "1.9.0";
 console.info(
@@ -11600,10 +11600,10 @@ let D = class extends te {
       const i = e.detail?.itemId;
       if (i && this._items && this._items.length > 0) {
         const o = this._items.length;
-        if (this._items = this._items.filter((s) => s.id !== i), this._items.length !== o) {
+        if (this._items = this._items.filter((a) => a.id !== i), this._items.length !== o) {
           this._mostRecentNextUpItemId === i && (this._mostRecentNextUpItemId = this._items[0]?.id);
-          const s = this._getTotalPages();
-          this._currentPage >= s && s > 0 && (this._currentPage = Math.max(0, s - 1)), this.requestUpdate();
+          const a = this._getTotalPages();
+          this._currentPage >= a && a > 0 && (this._currentPage = Math.max(0, a - 1)), this.requestUpdate();
         }
       }
     }, this._onDotClick = this._onDotClick.bind(this), this._handleTouchStart = this._handleTouchStart.bind(this), this._handleTouchMove = this._handleTouchMove.bind(this), this._handleTouchEnd = this._handleTouchEnd.bind(this), this._handlePointerDown = this._handlePointerDown.bind(this), this._handlePointerMove = this._handlePointerMove.bind(this), this._handlePointerUp = this._handlePointerUp.bind(this), this._handleScroll = this._handleScroll.bind(this);
@@ -11632,10 +11632,10 @@ let D = class extends te {
       if (this._lastFrameTime = t, !this._autoSwipePaused && this._config.auto_swipe_interval) {
         const o = this.shadowRoot?.querySelector(".carousel, .grid-wrapper, .list-wrapper, .featured-wrapper");
         if (o) {
-          const { scrollLeft: s, scrollWidth: a, clientWidth: r } = o;
-          Math.abs(this._scrollAccumulator - s) > 10 && (this._scrollAccumulator = s);
-          const c = r / (this._config.auto_swipe_interval * 1e3) * i, p = a / 2;
-          this._scrollAccumulator += c, this._scrollAccumulator >= p ? (this._scrollAccumulator = this._scrollAccumulator - p, o.scrollLeft = this._scrollAccumulator) : o.scrollLeft = this._scrollAccumulator;
+          const { scrollLeft: a, scrollWidth: s, clientWidth: r } = o;
+          Math.abs(this._scrollAccumulator - a) > 10 && (this._scrollAccumulator = a);
+          const c = r / (this._config.auto_swipe_interval * 1e3) * i, h = s / 2;
+          this._scrollAccumulator += c, this._scrollAccumulator >= h ? (this._scrollAccumulator = this._scrollAccumulator - h, o.scrollLeft = this._scrollAccumulator) : o.scrollLeft = this._scrollAccumulator;
         }
       }
       this._animationFrameId = requestAnimationFrame(e);
@@ -11660,8 +11660,8 @@ let D = class extends te {
   /* Pagination Handlers */
   async _nextPage() {
     if (!this._config?.entity || !this.hass || !this.hass.states[this._config.entity]) return;
-    const t = this._filterItems(this._items || []), i = this._getEffectiveItemsPerPage(), o = this._config.max_pages || 10, s = Math.min(Math.ceil(t.length / i), o);
-    this._currentPage < s - 1 && await this._animatePageChange("next", () => {
+    const t = this._filterItems(this._items || []), i = this._getEffectiveItemsPerPage(), o = this._config.max_pages || 10, a = Math.min(Math.ceil(t.length / i), o);
+    this._currentPage < a - 1 && await this._animatePageChange("next", () => {
       this._currentPage++;
     });
   }
@@ -11687,9 +11687,9 @@ let D = class extends te {
       return;
     }
     const o = e === "next" ? "-30px" : "30px";
-    i.style.transition = "transform 0.2s ease-out, opacity 0.2s ease-out", i.style.transform = `translateX(${o})`, i.style.opacity = "0", await new Promise((a) => setTimeout(a, 200)), t(), await this.updateComplete, this._setScrollPosition(e === "next" ? "start" : "end");
-    const s = e === "next" ? "30px" : "-30px";
-    i.style.transition = "none", i.style.opacity = "0", i.style.transform = `translateX(${s})`, i.offsetHeight, i.style.transition = "transform 0.25s ease-out, opacity 0.25s ease-out", i.style.transform = "translateX(0)", i.style.opacity = "1", await new Promise((a) => setTimeout(a, 250)), i.style.transition = "", i.style.transform = "", i.style.opacity = "";
+    i.style.transition = "transform 0.2s ease-out, opacity 0.2s ease-out", i.style.transform = `translateX(${o})`, i.style.opacity = "0", await new Promise((s) => setTimeout(s, 200)), t(), await this.updateComplete, this._setScrollPosition(e === "next" ? "start" : "end");
+    const a = e === "next" ? "30px" : "-30px";
+    i.style.transition = "none", i.style.opacity = "0", i.style.transform = `translateX(${a})`, i.offsetHeight, i.style.transition = "transform 0.25s ease-out, opacity 0.25s ease-out", i.style.transform = "translateX(0)", i.style.opacity = "1", await new Promise((s) => setTimeout(s, 250)), i.style.transition = "", i.style.transform = "", i.style.opacity = "";
   }
   /**
    * Helper to get total pages (used for elastic check)
@@ -11709,17 +11709,17 @@ let D = class extends te {
     if (Math.abs(t) > Math.abs(i)) {
       const o = this.shadowRoot?.querySelector(".carousel, .grid-wrapper, .list-wrapper, .featured-wrapper");
       if (o && Math.abs(t) > 0) {
-        const { scrollLeft: s, scrollWidth: a, clientWidth: r } = o, n = a - r, c = s <= 5, p = s >= n - 5, u = this._config.show_pagination !== !1;
+        const { scrollLeft: a, scrollWidth: s, clientWidth: r } = o, n = s - r, c = a <= 5, h = a >= n - 5, u = this._config.show_pagination !== !1;
         let _ = !1;
         if (u) {
-          const g = this._getTotalPages();
-          c && t > 0 && this._currentPage === 0 && (_ = !0), p && t < 0 && this._currentPage >= g - 1 && (_ = !0);
+          const m = this._getTotalPages();
+          c && t > 0 && this._currentPage === 0 && (_ = !0), h && t < 0 && this._currentPage >= m - 1 && (_ = !0);
         } else
-          c && t > 0 && (_ = !0), p && t < 0 && (_ = !0);
+          c && t > 0 && (_ = !0), h && t < 0 && (_ = !0);
         if (_) {
           this._isOverscrolling || (this._isOverscrolling = !0, this._elasticAnchorX = t), e.cancelable && e.preventDefault();
-          const g = 0.3, f = t - this._elasticAnchorX;
-          o.style.transition = "none", o.style.transform = `translateX(${f * g}px)`;
+          const m = 0.3, g = t - this._elasticAnchorX;
+          o.style.transition = "none", o.style.transform = `translateX(${g * m}px)`;
           return;
         }
       }
@@ -11728,8 +11728,8 @@ let D = class extends te {
   }
   _handleTouchEnd(e) {
     if (this._isOverscrolling) {
-      const s = this.shadowRoot?.querySelector(".carousel, .grid-wrapper, .list-wrapper, .featured-wrapper");
-      s && (s.style.transition = "transform 0.4s cubic-bezier(0.25, 0.8, 0.5, 1)", s.style.transform = ""), this._isOverscrolling = !1, this._elasticAnchorX = 0, this._touchStartX = 0, this._isSwiping = !1;
+      const a = this.shadowRoot?.querySelector(".carousel, .grid-wrapper, .list-wrapper, .featured-wrapper");
+      a && (a.style.transition = "transform 0.4s cubic-bezier(0.25, 0.8, 0.5, 1)", a.style.transform = ""), this._isOverscrolling = !1, this._elasticAnchorX = 0, this._touchStartX = 0, this._isSwiping = !1;
       return;
     }
     if (!this._isSwiping) {
@@ -11743,8 +11743,8 @@ let D = class extends te {
     const t = e.changedTouches[0].clientX - this._touchStartX, i = 50, o = this.shadowRoot?.querySelector(".carousel, .grid-wrapper, .list-wrapper, .featured-wrapper");
     if (t < -i)
       if (o) {
-        const { scrollLeft: s, scrollWidth: a, clientWidth: r } = o;
-        s + r >= a - 10 && this._nextPage();
+        const { scrollLeft: a, scrollWidth: s, clientWidth: r } = o;
+        a + r >= s - 10 && this._nextPage();
       } else
         this._nextPage();
     else t > i && (o ? o.scrollLeft <= 10 && this._prevPage() : this._prevPage());
@@ -11761,17 +11761,17 @@ let D = class extends te {
     if (Math.abs(t) > Math.abs(i)) {
       const o = this.shadowRoot?.querySelector(".carousel, .grid-wrapper, .list-wrapper, .featured-wrapper");
       if (o && Math.abs(t) > 0) {
-        const { scrollLeft: s, scrollWidth: a, clientWidth: r } = o, n = a - r, c = s <= 5, p = s >= n - 5, u = this._config.show_pagination !== !1;
+        const { scrollLeft: a, scrollWidth: s, clientWidth: r } = o, n = s - r, c = a <= 5, h = a >= n - 5, u = this._config.show_pagination !== !1;
         let _ = !1;
         if (u) {
-          const g = this._getTotalPages();
-          c && t > 0 && this._currentPage === 0 && (_ = !0), p && t < 0 && this._currentPage >= g - 1 && (_ = !0);
+          const m = this._getTotalPages();
+          c && t > 0 && this._currentPage === 0 && (_ = !0), h && t < 0 && this._currentPage >= m - 1 && (_ = !0);
         } else
-          c && t > 0 && (_ = !0), p && t < 0 && (_ = !0);
+          c && t > 0 && (_ = !0), h && t < 0 && (_ = !0);
         if (_) {
           this._isOverscrolling || (this._isOverscrolling = !0, this._elasticAnchorX = t), e.cancelable && e.preventDefault();
-          const g = 0.3, f = t - this._elasticAnchorX;
-          o.style.transition = "none", o.style.transform = `translateX(${f * g}px)`;
+          const m = 0.3, g = t - this._elasticAnchorX;
+          o.style.transition = "none", o.style.transform = `translateX(${g * m}px)`;
           return;
         }
       }
@@ -11780,8 +11780,8 @@ let D = class extends te {
   }
   _handlePointerUp(e) {
     if (e.target.releasePointerCapture?.(e.pointerId), this._isOverscrolling) {
-      const s = this.shadowRoot?.querySelector(".carousel, .grid-wrapper, .list-wrapper, .featured-wrapper");
-      s && (s.style.transition = "transform 0.4s cubic-bezier(0.25, 0.8, 0.5, 1)", s.style.transform = ""), this._isOverscrolling = !1, this._elasticAnchorX = 0, this._touchStartX = 0, this._isSwiping = !1;
+      const a = this.shadowRoot?.querySelector(".carousel, .grid-wrapper, .list-wrapper, .featured-wrapper");
+      a && (a.style.transition = "transform 0.4s cubic-bezier(0.25, 0.8, 0.5, 1)", a.style.transform = ""), this._isOverscrolling = !1, this._elasticAnchorX = 0, this._touchStartX = 0, this._isSwiping = !1;
       return;
     }
     if (e.pointerType === "mouse" || !this._isSwiping) {
@@ -11795,8 +11795,8 @@ let D = class extends te {
     const t = e.clientX - this._touchStartX, i = 50, o = this.shadowRoot?.querySelector(".carousel, .grid-wrapper, .list-wrapper, .featured-wrapper");
     if (t < -i)
       if (o) {
-        const { scrollLeft: s, scrollWidth: a, clientWidth: r } = o;
-        s + r >= a - 10 && this._nextPage();
+        const { scrollLeft: a, scrollWidth: s, clientWidth: r } = o;
+        a + r >= s - 10 && this._nextPage();
       } else
         this._nextPage();
     else t > i && (o ? o.scrollLeft <= 10 && this._prevPage() : this._prevPage());
@@ -11804,18 +11804,18 @@ let D = class extends te {
   }
   // Scroll handler for elastic dot indicator
   _handleScroll(e) {
-    const t = e.target, i = t.scrollWidth, o = t.clientWidth, s = t.scrollLeft, a = i > o + 10;
-    if (a !== this._hasScrollableContent && (this._hasScrollableContent = a), a) {
+    const t = e.target, i = t.scrollWidth, o = t.clientWidth, a = t.scrollLeft, s = i > o + 10;
+    if (s !== this._hasScrollableContent && (this._hasScrollableContent = s), s) {
       let r = 0;
       const n = this._config.enable_pagination === !1 && (this._config.auto_swipe_interval || 0) > 0;
       if (n) {
         const c = i / 2;
-        r = s / c;
+        r = a / c;
       } else {
         const c = i - o;
-        r = s / c;
+        r = a / c;
       }
-      !n && (i - o - s < 10 || r > 0.98) && (r = 1), (s < 10 || r < 0.02) && (r = 0), r = Math.min(1, Math.max(0, r)), this._scrollProgress = r;
+      !n && (i - o - a < 10 || r > 0.98) && (r = 1), (a < 10 || r < 0.02) && (r = 0), r = Math.min(1, Math.max(0, r)), this._scrollProgress = r;
     }
   }
   // Render scroll indicator for non-paginated scrollable content
@@ -11824,11 +11824,11 @@ let D = class extends te {
     const e = this.SCROLL_INDICATOR_DOTS, t = this._scrollProgress, i = Math.round(t * (e - 1));
     return d`
       <div class="scroll-indicator">
-        ${Array.from({ length: e }, (o, s) => {
-      const a = s === i, r = s === 0 && t < 0.1 || s === e - 1 && t > 0.9;
+        ${Array.from({ length: e }, (o, a) => {
+      const s = a === i, r = a === 0 && t < 0.1 || a === e - 1 && t > 0.9;
       return d`
         <span 
-          class="scroll-dot ${a ? "active" : ""} ${r ? "pill" : ""}"
+          class="scroll-dot ${s ? "active" : ""} ${r ? "pill" : ""}"
         ></span>
       `;
     })}
@@ -11842,13 +11842,13 @@ let D = class extends te {
       const i = Math.max(0, t - 32);
       if (i !== this._containerWidth) {
         this._containerWidth = i;
-        const s = Math.max(2, Math.floor(i / 160));
-        if (s !== this._itemsPerPage && (this._itemsPerPage = s, this.requestUpdate()), this._updateEffectiveListColumns(i), this._config && this._config.layout === "featured") {
-          const a = Math.max(1, this._config.columns || 1);
+        const a = Math.max(2, Math.floor(i / 160));
+        if (a !== this._itemsPerPage && (this._itemsPerPage = a, this.requestUpdate()), this._updateEffectiveListColumns(i), this._config && this._config.layout === "featured") {
+          const s = Math.max(1, this._config.columns || 1);
           let r;
           const n = this.shadowRoot?.querySelector(".featured-side");
-          n && n.clientWidth > 0 ? r = (n.clientWidth - (a - 1) * 10) / a : r = ((i < 500 ? i : Math.max(0, i - 266)) - (a - 1) * 10) / a;
-          const c = a >= 3 || r < this.FEATURED_QUEUE_ITEM_MIN_WIDTH;
+          n && n.clientWidth > 0 ? r = (n.clientWidth - (s - 1) * 10) / s : r = ((i < 500 ? i : Math.max(0, i - 266)) - (s - 1) * 10) / s;
+          const c = s >= 3 || r < this.FEATURED_QUEUE_ITEM_MIN_WIDTH;
           c !== this._isFeaturedCramped && (this._isFeaturedCramped = c, this.requestUpdate());
         }
       }
@@ -11932,12 +11932,12 @@ let D = class extends te {
     if (e.has("hass")) {
       const t = e.get("hass");
       if (t) {
-        const i = t.states[this._config.entity], o = this.hass.states[this._config.entity], s = /* @__PURE__ */ new Set([
+        const i = t.states[this._config.entity], o = this.hass.states[this._config.entity], a = /* @__PURE__ */ new Set([
           ...ii(this.hass, this._config),
           ...ii(t, this._config)
         ]);
-        for (const a of s)
-          if (t.states[a] !== this.hass.states[a])
+        for (const s of a)
+          if (t.states[s] !== this.hass.states[s])
             return !0;
         return i !== o;
       }
@@ -11986,20 +11986,20 @@ let D = class extends te {
       const t = this.hass?.states[this._config?.entity];
       if (t) {
         const i = t.attributes.entry_id, o = t.attributes.last_updated;
-        let s = !1;
+        let a = !1;
         if (o !== this._lastUpdate || this._items.length === 0 && i)
-          this._lastUpdate = o, s = !0;
+          this._lastUpdate = o, a = !0;
         else if (e.has("_config")) {
-          const a = e.get("_config");
-          a && (a.media_type !== this._config?.media_type || a.tv_content !== this._config?.tv_content || a.entity !== this._config?.entity) && (s = !0);
+          const s = e.get("_config");
+          s && (s.media_type !== this._config?.media_type || s.tv_content !== this._config?.tv_content || s.entity !== this._config?.entity) && (a = !0);
         }
-        s && this._fetchItems();
+        a && this._fetchItems();
       }
       if (this._config?.layout === "featured") {
         const i = Math.max(1, this._config.columns || 1), o = this.shadowRoot?.querySelector(".featured-side");
         if (o && o.clientWidth > 0) {
-          const s = (o.clientWidth - (i - 1) * 10) / i;
-          this._isFeaturedCramped = i >= 3 || s < this.FEATURED_QUEUE_ITEM_MIN_WIDTH;
+          const a = (o.clientWidth - (i - 1) * 10) / i;
+          this._isFeaturedCramped = i >= 3 || a < this.FEATURED_QUEUE_ITEM_MIN_WIDTH;
         } else
           this._isFeaturedCramped = i >= 3;
       }
@@ -12025,20 +12025,20 @@ let D = class extends te {
     const t = this._filterItems(this._items || []), i = this._getRouletteButtonPlacement();
     return d`
       <ha-card>
-        ${this._config.show_spotlight !== !1 ? d`<div class="card-spotlight" aria-hidden="true"></div>` : h}
+        ${this._config.show_spotlight !== !1 ? d`<div class="card-spotlight" aria-hidden="true"></div>` : p}
         <div class="card-inner">
             ${this._config.title ? d`
                   <div class="card-header">
                     <h2>${this._config.title}</h2>
-                    ${i === "header" ? this._renderRouletteTriggerButton() : h}
+                    ${i === "header" ? this._renderRouletteTriggerButton() : p}
                   </div>
-                ` : h}
-            ${this._config.show_search ? this._renderSearchBar(t, i === "search") : h}
+                ` : p}
+            ${this._config.show_search ? this._renderSearchBar(t, i === "search") : p}
             <div class="card-content">
               ${t.length === 0 ? this._renderEmpty() : this._renderLayout(t)}
             </div>
         </div>
-        ${i === "floating" ? this._renderRouletteFloatingButton() : h}
+        ${i === "floating" ? this._renderRouletteFloatingButton() : p}
         <jellyha-item-details-modal .hass=${this.hass}></jellyha-item-details-modal>
       </ha-card>
     `;
@@ -12049,46 +12049,46 @@ let D = class extends te {
   _filterItems(e) {
     let t = e;
     if (this._searchQuery) {
-      const a = this._searchQuery.toLowerCase();
-      t = t.filter((r) => r.name.toLowerCase().includes(a));
+      const s = this._searchQuery.toLowerCase();
+      t = t.filter((r) => r.name.toLowerCase().includes(s));
     }
-    this._searchGenre && (t = t.filter((a) => a.genres && a.genres.includes(this._searchGenre))), this._config.media_type === "movies" ? t = t.filter((a) => a.type === "Movie") : this._config.media_type === "series" ? this._config.tv_content === "episodes" ? t = t.filter((a) => a.type === "Episode") : t = t.filter((a) => a.type === "Series") : this._config.media_type === "both" || !this._config.media_type ? this._config.tv_content === "episodes" ? t = t.filter((a) => a.type === "Movie" || a.type === "Episode") : t = t.filter((a) => a.type !== "Episode") : this._config.media_type, this._config.filter_favorites && (t = t.filter((a) => a.is_favorite === !0));
+    this._searchGenre && (t = t.filter((s) => s.genres && s.genres.includes(this._searchGenre))), this._config.media_type === "movies" ? t = t.filter((s) => s.type === "Movie") : this._config.media_type === "series" ? this._config.tv_content === "episodes" ? t = t.filter((s) => s.type === "Episode") : t = t.filter((s) => s.type === "Series") : this._config.media_type === "both" || !this._config.media_type ? this._config.tv_content === "episodes" ? t = t.filter((s) => s.type === "Movie" || s.type === "Episode") : t = t.filter((s) => s.type !== "Episode") : this._config.media_type, this._config.filter_favorites && (t = t.filter((s) => s.is_favorite === !0));
     const i = this._config.status_filter || "all";
-    if (i === "unwatched" ? t = t.filter((a) => !a.is_played) : i === "watched" && (t = t.filter((a) => a.is_played === !0)), this._config.filter_newly_added && (t = t.filter((a) => ft(a, this._config.new_badge_days || 0))), this._config.media_type === "next_up") {
-      const a = this._config.max_pages;
-      if (a != null && a > 0) {
-        const r = this._getEffectiveItemsPerPage() * a;
+    if (i === "unwatched" ? t = t.filter((s) => !s.is_played) : i === "watched" && (t = t.filter((s) => s.is_played === !0)), this._config.filter_newly_added && (t = t.filter((s) => ft(s, this._config.new_badge_days || 0))), this._config.media_type === "next_up") {
+      const s = this._config.max_pages;
+      if (s != null && s > 0) {
+        const r = this._getEffectiveItemsPerPage() * s;
         t = t.slice(0, r);
       }
       return t;
     }
     const o = this._config.sort_option || "date_added_desc";
-    t.sort((a, r) => {
+    t.sort((s, r) => {
       switch (o) {
         case "date_added_asc":
-          return (a.date_added || "").localeCompare(r.date_added || "");
+          return (s.date_added || "").localeCompare(r.date_added || "");
         case "date_added_desc":
-          return (r.date_added || "").localeCompare(a.date_added || "");
+          return (r.date_added || "").localeCompare(s.date_added || "");
         case "title_asc":
-          return (a.name || "").localeCompare(r.name || "");
+          return (s.name || "").localeCompare(r.name || "");
         case "title_desc":
-          return (r.name || "").localeCompare(a.name || "");
+          return (r.name || "").localeCompare(s.name || "");
         case "year_asc":
-          return (a.year || 0) - (r.year || 0);
+          return (s.year || 0) - (r.year || 0);
         case "year_desc":
-          return (r.year || 0) - (a.year || 0);
+          return (r.year || 0) - (s.year || 0);
         case "last_played_asc":
-          return (a.last_played_date || "").localeCompare(r.last_played_date || "");
+          return (s.last_played_date || "").localeCompare(r.last_played_date || "");
         case "last_played_desc":
-          return (r.last_played_date || "").localeCompare(a.last_played_date || "");
+          return (r.last_played_date || "").localeCompare(s.last_played_date || "");
         default:
           return 0;
       }
     });
-    const s = this._config.max_pages;
-    if (s != null && s > 0) {
-      const a = this._getEffectiveItemsPerPage() * s;
-      t = t.slice(0, a);
+    const a = this._config.max_pages;
+    if (a != null && a > 0) {
+      const s = this._getEffectiveItemsPerPage() * a;
+      t = t.slice(0, s);
     }
     return t;
   }
@@ -12122,7 +12122,7 @@ let D = class extends te {
    * Render carousel with optional pagination
    */
   _renderCarousel(e, t) {
-    const i = this._config.items_per_page || this._itemsPerPage, o = this._config.max_pages, s = o ? Number(o) : 0, a = s > 0 ? s : 1 / 0, r = this._useRouletteTile(), n = r ? e.length + 1 : e.length, c = Math.min(Math.ceil(n / i), a), p = !t && (this._config.auto_swipe_interval || 0) > 0;
+    const i = this._config.items_per_page || this._itemsPerPage, o = this._config.max_pages, a = o ? Number(o) : 0, s = a > 0 ? a : 1 / 0, r = this._useRouletteTile(), n = r ? e.length + 1 : e.length, c = Math.min(Math.ceil(n / i), s), h = !t && (this._config.auto_swipe_interval || 0) > 0;
     let u;
     if (t)
       if (r)
@@ -12137,7 +12137,7 @@ let D = class extends te {
         u = e.slice(_, _ + i);
       }
     else
-      u = p ? [...e, ...e] : e;
+      u = h ? [...e, ...e] : e;
     return d`
       <div 
         class="carousel-wrapper ${this._config.horizontal_alignment !== "left" ? "align-center" : ""}"
@@ -12150,9 +12150,9 @@ let D = class extends te {
       >
         <div 
           class="carousel ${t ? "paginated" : "scrollable"}"
-          @scroll="${t ? h : this._handleScroll}"
+          @scroll="${t ? p : this._handleScroll}"
         >
-          ${this._useRouletteTile() && (!t || this._currentPage === 0) ? this._renderRouletteTile() : h}
+          ${this._useRouletteTile() && (!t || this._currentPage === 0) ? this._renderRouletteTile() : p}
           ${u.map((_) => d`
             <jellyha-media-item
                 .hass=${this.hass}
@@ -12164,8 +12164,8 @@ let D = class extends te {
             ></jellyha-media-item>
           `)}
         </div>
-        ${t && c > 1 ? this._renderPagination(c) : h}
-        ${t ? h : this._renderScrollIndicator()}
+        ${t && c > 1 ? this._renderPagination(c) : p}
+        ${t ? p : this._renderScrollIndicator()}
       </div>
     `;
   }
@@ -12173,23 +12173,23 @@ let D = class extends te {
    * Render list with optional pagination
    */
   _renderList(e, t) {
-    const i = this._config.items_per_page || this._itemsPerPage, o = this._config.max_pages, s = o ? Number(o) : 0, a = s > 0 ? s : 1 / 0, r = this._useRouletteTile(), n = r ? e.length + 1 : e.length, c = Math.min(Math.ceil(n / i), a), p = !t && (this._config.auto_swipe_interval || 0) > 0;
+    const i = this._config.items_per_page || this._itemsPerPage, o = this._config.max_pages, a = o ? Number(o) : 0, s = a > 0 ? a : 1 / 0, r = this._useRouletteTile(), n = r ? e.length + 1 : e.length, c = Math.min(Math.ceil(n / i), s), h = !t && (this._config.auto_swipe_interval || 0) > 0;
     let u;
     if (t)
       if (r)
         if (this._currentPage === 0)
           u = e.slice(0, Math.max(0, i - 1));
         else {
-          const f = this._currentPage * i - 1;
-          u = e.slice(f, f + i);
+          const g = this._currentPage * i - 1;
+          u = e.slice(g, g + i);
         }
       else {
-        const f = this._currentPage * i;
-        u = e.slice(f, f + i);
+        const g = this._currentPage * i;
+        u = e.slice(g, g + i);
       }
     else
-      u = p ? [...e, ...e] : e;
-    const _ = this._effectiveListColumns, g = _ === 1;
+      u = h ? [...e, ...e] : e;
+    const _ = this._effectiveListColumns, m = _ === 1;
     return d`
       <div 
         class="list-wrapper"
@@ -12201,21 +12201,21 @@ let D = class extends te {
         @pointerup="${this._handlePointerUp}"
       >
         <div 
-          class="list ${t ? "paginated" : ""} ${g ? "single-column" : ""}"
+          class="list ${t ? "paginated" : ""} ${m ? "single-column" : ""}"
           style="--jf-list-columns: ${_}"
         >
-          ${u.map((f) => d`
+          ${u.map((g) => d`
             <jellyha-media-item
                 .hass=${this.hass}
                 .config=${this._config}
-                .item=${f}
+                .item=${g}
                 .layout=${"list"}
-                .isNextUpHighlight=${this._config.media_type === "next_up" && f.id === this._mostRecentNextUpItemId}
+                .isNextUpHighlight=${this._config.media_type === "next_up" && g.id === this._mostRecentNextUpItemId}
                 @jellyha-action=${this._handleItemAction}
             ></jellyha-media-item>
           `)}
         </div>
-        ${t && c > 1 ? this._renderPagination(c) : h}
+        ${t && c > 1 ? this._renderPagination(c) : p}
       </div>
     `;
   }
@@ -12223,23 +12223,23 @@ let D = class extends te {
    * Render grid with optional pagination
    */
   _renderGrid(e, t) {
-    const i = this._config.items_per_page || this._itemsPerPage, o = this._config.max_pages, s = o ? Number(o) : 0, a = s > 0 ? s : 1 / 0, r = this._useRouletteTile(), n = r ? e.length + 1 : e.length, c = Math.min(Math.ceil(n / i), a), p = !t && (this._config.auto_swipe_interval || 0) > 0;
+    const i = this._config.items_per_page || this._itemsPerPage, o = this._config.max_pages, a = o ? Number(o) : 0, s = a > 0 ? a : 1 / 0, r = this._useRouletteTile(), n = r ? e.length + 1 : e.length, c = Math.min(Math.ceil(n / i), s), h = !t && (this._config.auto_swipe_interval || 0) > 0;
     let u;
     if (t)
       if (r)
         if (this._currentPage === 0)
           u = e.slice(0, Math.max(0, i - 1));
         else {
-          const m = this._currentPage * i - 1;
-          u = e.slice(m, m + i);
+          const b = this._currentPage * i - 1;
+          u = e.slice(b, b + i);
         }
       else {
-        const m = this._currentPage * i;
-        u = e.slice(m, m + i);
+        const b = this._currentPage * i;
+        u = e.slice(b, b + i);
       }
     else
-      u = p ? [...e, ...e] : e;
-    const _ = this._config.columns || 1, g = _ === 1, f = !t && (this._config.auto_swipe_interval || 0) > 0;
+      u = h ? [...e, ...e] : e;
+    const _ = this._config.columns || 1, m = _ === 1, g = !t && (this._config.auto_swipe_interval || 0) > 0;
     return d`
       <div class="grid-outer">
         <div 
@@ -12250,27 +12250,27 @@ let D = class extends te {
           @pointerdown="${this._handlePointerDown}"
           @pointermove="${this._handlePointerMove}"
           @pointerup="${this._handlePointerUp}"
-          @scroll="${t ? h : this._handleScroll}"
+          @scroll="${t ? p : this._handleScroll}"
         >
           <div
-            class="grid ${t ? "paginated" : ""} ${g ? "auto-columns" : ""} ${f ? "horizontal" : ""}"
+            class="grid ${t ? "paginated" : ""} ${m ? "auto-columns" : ""} ${g ? "horizontal" : ""}"
             style="--jf-columns: ${_}; --jf-grid-rows: ${_}"
           >
-            ${this._useRouletteTile() && (!t || this._currentPage === 0) ? this._renderRouletteTile() : h}
-            ${u.map((m) => d`
+            ${this._useRouletteTile() && (!t || this._currentPage === 0) ? this._renderRouletteTile() : p}
+            ${u.map((b) => d`
                 <jellyha-media-item
                     .hass=${this.hass}
                     .config=${this._config}
-                    .item=${m}
+                    .item=${b}
                     .layout=${"grid"}
-                    .isNextUpHighlight=${this._config.media_type === "next_up" && m.id === this._mostRecentNextUpItemId}
+                    .isNextUpHighlight=${this._config.media_type === "next_up" && b.id === this._mostRecentNextUpItemId}
                     @jellyha-action=${this._handleItemAction}
                 ></jellyha-media-item>
             `)}
           </div>
         </div>
-        ${t && c > 1 ? this._renderPagination(c) : h}
-        ${t ? h : this._renderScrollIndicator()}
+        ${t && c > 1 ? this._renderPagination(c) : p}
+        ${t ? p : this._renderScrollIndicator()}
       </div>
     `;
   }
@@ -12279,9 +12279,9 @@ let D = class extends te {
    * and the remaining items (default 3) as a compact, height-locked queue beside it.
    */
   _renderFeatured(e, t) {
-    const i = this._getEffectiveItemsPerPage(), o = this._config.max_pages, s = o ? Number(o) : 0, a = s > 0 ? s : 1 / 0, r = Math.min(Math.ceil(e.length / i), a), n = this._currentPage * i, c = e.slice(n, n + i), [p, ...u] = c;
-    if (!p) return d``;
-    const _ = Math.max(1, this._config.columns || 1), g = Math.max(2, Math.min(3, this._config.rows || 3)), f = _ >= 3 || this._isFeaturedCramped;
+    const i = this._getEffectiveItemsPerPage(), o = this._config.max_pages, a = o ? Number(o) : 0, s = a > 0 ? a : 1 / 0, r = Math.min(Math.ceil(e.length / i), s), n = this._currentPage * i, c = e.slice(n, n + i), [h, ...u] = c;
+    if (!h) return d``;
+    const _ = Math.max(1, this._config.columns || 1), m = Math.max(2, Math.min(3, this._config.rows || 3)), g = _ >= 3 || this._isFeaturedCramped;
     return d`
       <div 
         class="featured-wrapper"
@@ -12292,39 +12292,39 @@ let D = class extends te {
         @pointermove="${this._handlePointerMove}"
         @pointerup="${this._handlePointerUp}"
       >
-        <div class="featured ${u.length === 0 ? "single" : ""} ${_ > 1 ? "multi-column" : ""} rows-${g}">
+        <div class="featured ${u.length === 0 ? "single" : ""} ${_ > 1 ? "multi-column" : ""} rows-${m}">
             <div class="featured-hero-container">
               <jellyha-media-item
                 class="featured-main"
                 .hass=${this.hass}
                 .config=${this._config}
-                .item=${p}
+                .item=${h}
                 .layout=${"featured-hero"}
-                .isNextUpHighlight=${this._config.media_type === "next_up" && p.id === this._mostRecentNextUpItemId}
+                .isNextUpHighlight=${this._config.media_type === "next_up" && h.id === this._mostRecentNextUpItemId}
                 @jellyha-action=${this._handleItemAction}
               ></jellyha-media-item>
             </div>
             ${u.length > 0 ? d`
               <div 
-                class="featured-side columns-${_} rows-${g} ${f ? "cramped" : ""}"
-                style="--jf-featured-columns: ${_}; --jf-featured-rows: ${g};"
+                class="featured-side columns-${_} rows-${m} ${g ? "cramped" : ""}"
+                style="--jf-featured-columns: ${_}; --jf-featured-rows: ${m};"
               >
-                ${u.map((m) => d`
+                ${u.map((b) => d`
                   <jellyha-media-item
-                    class="${f ? "cramped" : ""}"
+                    class="${g ? "cramped" : ""}"
                     .hass=${this.hass}
                     .config=${this._config}
-                    .item=${m}
+                    .item=${b}
                     .layout=${"featured-queue"}
-                    .isCramped=${f}
-                    .isNextUpHighlight=${this._config.media_type === "next_up" && m.id === this._mostRecentNextUpItemId}
+                    .isCramped=${g}
+                    .isNextUpHighlight=${this._config.media_type === "next_up" && b.id === this._mostRecentNextUpItemId}
                     @jellyha-action=${this._handleItemAction}
                   ></jellyha-media-item>
                 `)}
               </div>
-            ` : h}
+            ` : p}
           </div>
-        ${t && r > 1 ? this._renderPagination(r) : h}
+        ${t && r > 1 ? this._renderPagination(r) : p}
       </div>
     `;
   }
@@ -12365,17 +12365,17 @@ let D = class extends te {
           class="pagination-track" 
           style="transform: translateX(${n}px); width: ${e * 16}px"
         >
-          ${Array.from({ length: e }, (c, p) => {
-      const u = Math.abs(p - this._currentPage);
+          ${Array.from({ length: e }, (c, h) => {
+      const u = Math.abs(h - this._currentPage);
       let _ = "smart-dot";
-      return p === this._currentPage ? _ += " active" : u > 2 ? _ += " hidden" : u === 2 && (_ += " small"), d`
+      return h === this._currentPage ? _ += " active" : u > 2 ? _ += " hidden" : u === 2 && (_ += " small"), d`
               <button
                 type="button"
                 class="${_}"
-                data-page="${p}"
+                data-page="${h}"
                 @click="${this._onDotClick}"
-                aria-label="${p === this._currentPage ? `Page ${p + 1} of ${e}, current page` : `Go to page ${p + 1} of ${e}`}"
-                aria-current="${p === this._currentPage ? "true" : "false"}"
+                aria-label="${h === this._currentPage ? `Page ${h + 1} of ${e}, current page` : `Go to page ${h + 1} of ${e}`}"
+                aria-current="${h === this._currentPage ? "true" : "false"}"
               ></button>
             `;
     })}
@@ -12428,7 +12428,7 @@ let D = class extends te {
   async _callCustomService(e, t) {
     let i = "", o = {};
     t === "click" ? (i = this._config.click_service || this._config.service || "", o = this._config.click_service_data || this._config.service_data || {}) : t === "hold" ? (i = this._config.hold_service || this._config.service || "", o = this._config.hold_service_data || this._config.service_data || {}) : t === "double_tap" && (i = this._config.double_tap_service || this._config.service || "", o = this._config.double_tap_service_data || this._config.service_data || {});
-    const s = {
+    const a = {
       ...o,
       item_id: e.id,
       title: e.name,
@@ -12469,13 +12469,13 @@ let D = class extends te {
       config_entry_id: e.config_entry_id || e.entry_id || null,
       action_type: t
     };
-    if (Re(this, "jellyha_item_clicked", s), !i) {
+    if (Re(this, "jellyha_item_clicked", a), !i) {
       console.warn('JellyHA: "call-service" action selected but no action/service configured.'), Re(this, "hass-notification", {
         message: 'No script configured for "Run Script" action. Please select a script in the card editor.'
       });
       return;
     }
-    const a = i.trim().split("."), r = a[0], n = a.slice(1).join(".");
+    const s = i.trim().split("."), r = s[0], n = s.slice(1).join(".");
     if (!r || !n) {
       console.error(`JellyHA: Invalid service name "${i}". Expected format: domain.service (e.g. script.my_script)`), Re(this, "hass-notification", {
         message: `Invalid script/service name: "${i}". Expected format: script.your_script_name`
@@ -12483,7 +12483,7 @@ let D = class extends te {
       return;
     }
     try {
-      await this.hass.callService(r, n, s);
+      await this.hass.callService(r, n, a);
     } catch (c) {
       console.error(`JellyHA: Failed to call service ${i}`, c), Re(this, "hass-notification", {
         message: `Failed to call ${i}: ${c?.message || c}`
@@ -12496,8 +12496,8 @@ let D = class extends te {
       console.warn("JellyHA: No default cast device configured");
       return;
     }
-    let o = this._config.subtitle_mode || "auto", s = this._config.subtitle_language;
-    t === "click" ? (this._config.click_subtitle_mode && (o = this._config.click_subtitle_mode), this._config.click_subtitle_language && (s = this._config.click_subtitle_language)) : t === "hold" ? (this._config.hold_subtitle_mode && (o = this._config.hold_subtitle_mode), this._config.hold_subtitle_language && (s = this._config.hold_subtitle_language)) : t === "double_tap" && (this._config.double_tap_subtitle_mode && (o = this._config.double_tap_subtitle_mode), this._config.double_tap_subtitle_language && (s = this._config.double_tap_subtitle_language));
+    let o = this._config.subtitle_mode || "auto", a = this._config.subtitle_language;
+    t === "click" ? (this._config.click_subtitle_mode && (o = this._config.click_subtitle_mode), this._config.click_subtitle_language && (a = this._config.click_subtitle_language)) : t === "hold" ? (this._config.hold_subtitle_mode && (o = this._config.hold_subtitle_mode), this._config.hold_subtitle_language && (a = this._config.hold_subtitle_language)) : t === "double_tap" && (this._config.double_tap_subtitle_mode && (o = this._config.double_tap_subtitle_mode), this._config.double_tap_subtitle_language && (a = this._config.double_tap_subtitle_language));
     try {
       await this.hass.callService("jellyha", "play_on_chromecast", {
         entity_id: i,
@@ -12505,10 +12505,10 @@ let D = class extends te {
         server_entity_id: this._config.entity,
         ...e.config_entry_id ? { config_entry_id: e.config_entry_id } : {},
         subtitle_mode: o,
-        ...s ? { subtitle_language: s } : {}
+        ...a ? { subtitle_language: a } : {}
       });
-    } catch (a) {
-      console.error("JellyHA: Failed to cast media", a);
+    } catch (s) {
+      console.error("JellyHA: Failed to cast media", s);
     }
   }
   async _playOnClient(e, t) {
@@ -12533,28 +12533,28 @@ let D = class extends te {
   _openExternalUrl(e, t) {
     let i = e;
     if (!i && t?.id) {
-      const a = this.hass?.states[this._config?.entity], r = a?.attributes?.config_external_url || a?.attributes?.server_url;
+      const s = this.hass?.states[this._config?.entity], r = s?.attributes?.config_external_url || s?.attributes?.server_url;
       r && r.trim() !== "" && (i = `${r.replace(/\/$/, "")}/web/index.html#!/details?id=${t.id}`);
     }
     if (!i) return;
     try {
-      const a = new URL(i);
-      if (a.hostname.includes("youtube.com") || a.hostname.includes("youtu.be") || a.hostname.includes("vimeo.com")) {
+      const s = new URL(i);
+      if (s.hostname.includes("youtube.com") || s.hostname.includes("youtu.be") || s.hostname.includes("vimeo.com")) {
         le(i, "_blank");
         return;
       }
     } catch {
     }
-    const s = this.hass?.states[this._config?.entity]?.attributes?.config_external_url;
-    if (s && s.trim() !== "")
+    const a = this.hass?.states[this._config?.entity]?.attributes?.config_external_url;
+    if (a && a.trim() !== "")
       try {
-        const a = new URL(i), r = new URL(s);
-        a.protocol = r.protocol, a.host = r.host, a.port = r.port || "";
+        const s = new URL(i), r = new URL(a);
+        s.protocol = r.protocol, s.host = r.host, s.port = r.port || "";
         const n = r.pathname === "/" ? "" : r.pathname;
-        n && !a.pathname.startsWith(n) && (a.pathname = n + a.pathname), le(a.toString(), "_blank");
+        n && !s.pathname.startsWith(n) && (s.pathname = n + s.pathname), le(s.toString(), "_blank");
         return;
-      } catch (a) {
-        console.warn("JellyHA: Failed to parse URLs to inject external URL override, falling back to original", a);
+      } catch (s) {
+        console.warn("JellyHA: Failed to parse URLs to inject external URL override, falling back to original", s);
       }
     le(i, "_blank");
   }
@@ -12716,7 +12716,7 @@ let D = class extends te {
         aria-label="${i}"
       >
         <ha-icon icon="mdi:dice-multiple"></ha-icon>
-        ${e ? h : d`<span>${l(t, "roulette.button") || "Roulette"}</span>`}
+        ${e ? p : d`<span>${l(t, "roulette.button") || "Roulette"}</span>`}
       </button>
     `;
   }
@@ -12752,17 +12752,17 @@ let D = class extends te {
         </div>
         ${this._config.show_title !== !1 ? d`
               <div class="roulette-tile-title">${t}</div>
-              ${this._config.show_year !== !1 ? d`<div class="roulette-tile-subtitle">${i}</div>` : h}
-            ` : h}
+              ${this._config.show_year !== !1 ? d`<div class="roulette-tile-subtitle">${i}</div>` : p}
+            ` : p}
       </div>
     `;
   }
   _renderSearchBar(e, t = !1) {
     const i = /* @__PURE__ */ new Set();
-    (this._items || []).forEach((a) => {
-      a.genres && a.genres.forEach((r) => i.add(r));
+    (this._items || []).forEach((s) => {
+      s.genres && s.genres.forEach((r) => i.add(r));
     });
-    const o = Array.from(i).sort(), s = this.hass.locale?.language || this.hass.language;
+    const o = Array.from(i).sort(), a = this.hass.locale?.language || this.hass.language;
     return d`
       <div class="search-container">
         <div class="search-input-wrapper">
@@ -12770,7 +12770,7 @@ let D = class extends te {
           <input 
             type="text" 
             class="search-input" 
-            placeholder="${l(s, "search.placeholder_title")}"
+            placeholder="${l(a, "search.placeholder_title")}"
             .value="${this._searchQuery}"
             @input="${this._handleSearchInput}"
           />
@@ -12780,19 +12780,19 @@ let D = class extends te {
     }}">
               <ha-icon icon="mdi:close"></ha-icon>
             </button>
-          ` : h}
+          ` : p}
         </div>
         
         <div class="search-select-wrapper">
           <select class="search-select" @change="${this._handleGenreChange}" .value="${this._searchGenre}">
-             <option value="">${l(s, "search.all_genres")}</option>
-             ${o.map((a) => d`
-               <option value="${a}">${a}</option>
+             <option value="">${l(a, "search.all_genres")}</option>
+             ${o.map((s) => d`
+               <option value="${s}">${s}</option>
              `)}
           </select>
           <ha-icon icon="mdi:chevron-down" class="select-icon"></ha-icon>
         </div>
-        ${t ? this._renderRouletteTriggerButton(!0) : h}
+        ${t ? this._renderRouletteTriggerButton(!0) : p}
       </div>
     `;
   }
@@ -12802,66 +12802,66 @@ O([
   Q({ attribute: !1 })
 ], D.prototype, "hass", 2);
 O([
-  b()
+  f()
 ], D.prototype, "_config", 2);
 O([
-  b()
+  f()
 ], D.prototype, "_currentPage", 2);
 O([
-  b()
+  f()
 ], D.prototype, "_itemsPerPage", 2);
 O([
-  b()
+  f()
 ], D.prototype, "_pressStartTime", 2);
 O([
-  b()
+  f()
 ], D.prototype, "_holdTimer", 2);
 O([
-  b()
+  f()
 ], D.prototype, "_isHoldActive", 2);
 O([
-  b()
+  f()
 ], D.prototype, "_rewindActive", 2);
 O([
-  b()
+  f()
 ], D.prototype, "_items", 2);
 O([
-  b()
+  f()
 ], D.prototype, "_error", 2);
 O([
-  b()
+  f()
 ], D.prototype, "_lastUpdate", 2);
 O([
-  b()
+  f()
 ], D.prototype, "_mostRecentNextUpItemId", 2);
 O([
-  b()
+  f()
 ], D.prototype, "_searchQuery", 2);
 O([
-  b()
+  f()
 ], D.prototype, "_searchGenre", 2);
 O([
   Ki("jellyha-item-details-modal")
 ], D.prototype, "_modal", 2);
 O([
-  b()
+  f()
 ], D.prototype, "_effectiveListColumns", 2);
 O([
-  b()
+  f()
 ], D.prototype, "_isFeaturedCramped", 2);
 O([
-  b()
+  f()
 ], D.prototype, "_scrollProgress", 2);
 O([
-  b()
+  f()
 ], D.prototype, "_hasScrollableContent", 2);
 D = O([
   be("jellyha-library-card")
 ], D);
 var $a = Object.defineProperty, Sa = Object.getOwnPropertyDescriptor, Ot = (e, t, i, o) => {
-  for (var s = o > 1 ? void 0 : o ? Sa(t, i) : t, a = e.length - 1, r; a >= 0; a--)
-    (r = e[a]) && (s = (o ? r(t, i, s) : r(s)) || s);
-  return o && s && $a(t, i, s), s;
+  for (var a = o > 1 ? void 0 : o ? Sa(t, i) : t, s = e.length - 1, r; s >= 0; s--)
+    (r = e[s]) && (a = (o ? r(t, i, a) : r(a)) || a);
+  return o && a && $a(t, i, a), a;
 };
 function Ca(e, t, i) {
   const o = new CustomEvent(t, {
@@ -12890,8 +12890,8 @@ let ot = class extends te {
       if (!i || i.state === "unavailable" || i.state === "unknown") return !1;
       const o = this.hass?.entities?.[t];
       if (o?.disabled_by) return !1;
-      const s = o?.unique_id || "";
-      return s.includes("_media_browser") || t.includes("library_browser") || t.includes("media_browser") || s.includes("_media_player_") && !s.includes("_device_player_") ? !1 : o?.platform === "jellyha" || t.startsWith("media_player.jellyha_");
+      const a = o?.unique_id || "";
+      return a.includes("_media_browser") || t.includes("library_browser") || t.includes("media_browser") || a.includes("_media_player_") && !a.includes("_device_player_") ? !1 : o?.platform === "jellyha" || t.startsWith("media_player.jellyha_");
     };
   }
   setConfig(e) {
@@ -12900,46 +12900,40 @@ let ot = class extends te {
   render() {
     if (!this.hass || !this._config)
       return d``;
-    const e = (m, y) => {
-      const x = String(this.hass.states[m]?.attributes?.friendly_name || m), v = String(this.hass.states[y]?.attributes?.friendly_name || y);
-      return x.localeCompare(v);
+    const e = (g, b) => {
+      const y = String(this.hass.states[g]?.attributes?.friendly_name || g), x = String(this.hass.states[b]?.attributes?.friendly_name || b);
+      return y.localeCompare(x);
     }, t = Object.keys(this.hass.states).filter(
-      (m) => m.startsWith("media_player.jellyha_") && !m.includes("_library_browser") && !m.endsWith("_browser")
+      (g) => g.startsWith("media_player.jellyha_") && !g.includes("_library_browser") && !g.endsWith("_browser")
     ).sort(e), i = Object.keys(this.hass.states).filter(
-      (m) => m.startsWith("media_player.") && !m.startsWith("media_player.jellyha_") && !m.includes("_library_browser") && !m.endsWith("_browser")
-    ).sort(e), o = Object.keys(this.hass.states).filter(
-      (m) => m.startsWith("sensor.jellyha_") && m.includes("now_playing")
-    ).sort(e), s = [
-      ...t.map((m) => ({
-        entity: m,
-        label: `${this.hass.states[m]?.attributes?.friendly_name || m} (JellyHA)`
+      (g) => g.startsWith("media_player.") && !g.startsWith("media_player.jellyha_") && !g.includes("_library_browser") && !g.endsWith("_browser")
+    ).sort(e), o = [
+      ...t.map((g) => ({
+        entity: g,
+        label: `${this.hass.states[g]?.attributes?.friendly_name || g} (JellyHA)`
       })),
-      ...i.map((m) => ({
-        entity: m,
-        label: `${this.hass.states[m]?.attributes?.friendly_name || m} (Media Player)`
-      })),
-      ...o.map((m) => ({
-        entity: m,
-        label: `${this.hass.states[m]?.attributes?.friendly_name || m} (Legacy Sensor)`
+      ...i.map((g) => ({
+        entity: g,
+        label: `${this.hass.states[g]?.attributes?.friendly_name || g} (Media Player)`
       }))
     ];
-    this._config.entity && !s.some((m) => m.entity === this._config.entity) && s.unshift({
+    this._config.entity && !o.some((g) => g.entity === this._config.entity) && o.unshift({
       entity: this._config.entity,
       label: String(this.hass.states[this._config.entity]?.attributes?.friendly_name || this._config.entity)
     });
-    const a = this.hass.locale?.language || this.hass.language, r = l(a, "editor.media_player") || "Media Player", c = [
+    const a = this.hass.locale?.language || this.hass.language, s = l(a, "editor.media_player") || "Media Player", n = [
       this._config.playing_display_mode === "full_art" ? l(a, "editor.playing_display_mode_full_art") || "Full Artwork" : l(a, "editor.playing_display_mode_card") || "Card Layout",
       this._config.show_background !== !1 ? "Backdrop" : "No backdrop",
       this._config.show_media_type_badge !== !1 ? `Badge: ${this._config.badge_style || this._config.media_type_badge_style || "poster"}` : "No badge"
-    ].join(" · "), p = [];
-    this._config.show_controls !== !1 && p.push("Playback"), this._config.show_skip_segment !== !1 && p.push("Skip Intro"), this._config.show_power_button !== !1 && this._config.show_power !== !1 && p.push("Power"), (this._config.show_volume === !0 || this._config.show_volume !== !1 && this._config.volume_entity) && p.push("Volume");
-    const u = p.length > 0 ? p.join(" · ") : "Minimal", _ = this._config.idle_backdrop_cycle === !0 ? [
+    ].join(" · "), c = [];
+    this._config.show_controls !== !1 && c.push("Playback"), this._config.show_skip_segment !== !1 && c.push("Skip Intro"), this._config.show_power_button !== !1 && this._config.show_power !== !1 && c.push("Power"), (this._config.show_volume === !0 || this._config.show_volume !== !1 && this._config.volume_entity) && c.push("Volume");
+    const h = c.length > 0 ? c.join(" · ") : "Minimal", u = this._config.idle_backdrop_cycle === !0 ? [
       this._config.idle_content_source || "random",
       this._config.idle_display_mode || "backdrop",
       ...this._config.idle_content_source !== "latest_movie" && this._config.idle_content_source !== "latest_episode" ? [`${this._config.idle_cycle_interval || 20}s`] : []
-    ].join(" · ") : l(a, "editor.idle_off") || "Off", g = [];
-    this._config.enable_custom_play_actions ? g.push(`Custom (${this._config.modal_play_actions?.length || 0})`) : (this._config.default_cast_device && g.push("Cast"), this._config.default_client_device && g.push("Client"), this._config.enable_browser_player !== !1 && g.push("Browser"), this._config.modal_service && g.push("Script"));
-    const f = this._config.show_roulette === !1 ? l(a, "editor.idle_off") || "Off" : ["Idle", ...g].join(" · ");
+    ].join(" · ") : l(a, "editor.idle_off") || "Off", _ = [];
+    this._config.enable_custom_play_actions ? _.push(`Custom (${this._config.modal_play_actions?.length || 0})`) : (this._config.default_cast_device && _.push("Cast"), this._config.default_client_device && _.push("Client"), this._config.enable_browser_player !== !1 && _.push("Browser"), this._config.modal_service && _.push("Script"));
+    const m = this._config.show_roulette === !1 ? l(a, "editor.idle_off") || "Off" : ["Idle", ..._].join(" · ");
     return d`
       <div class="card-config">
         <!-- Essentials (always visible) -->
@@ -12950,15 +12944,15 @@ let ot = class extends te {
       select: {
         mode: "dropdown",
         custom_value: !0,
-        options: s.map((m) => ({
-          value: m.entity,
-          label: m.label
+        options: o.map((g) => ({
+          value: g.entity,
+          label: g.label
         }))
       }
     }}
             .value=${this._config.entity || ""}
-            .label=${r}
-            label="${r}"
+            .label=${s}
+            label="${s}"
             @value-changed=${this._entityChanged}
           ></ha-selector>
         </div>
@@ -12980,7 +12974,7 @@ let ot = class extends te {
             <ha-icon icon="mdi:palette"></ha-icon>
             <div class="panel-header-text">
               <span class="panel-title">${l(a, "editor.section_appearance") || "Appearance & Display"}</span>
-              <span class="panel-summary">${c}</span>
+              <span class="panel-summary">${n}</span>
             </div>
           </div>
           <div class="panel-content">
@@ -13193,7 +13187,7 @@ let ot = class extends te {
             <ha-icon icon="mdi:remote"></ha-icon>
             <div class="panel-header-text">
               <span class="panel-title">${l(a, "editor.section_controls") || "Controls, Power & Volume"}</span>
-              <span class="panel-summary">${u}</span>
+              <span class="panel-summary">${h}</span>
             </div>
           </div>
           <div class="panel-content">
@@ -13209,14 +13203,14 @@ let ot = class extends te {
               <div class="checkbox-row">
                 <ha-switch
                   .checked=${this._config.show_skip_segment !== !1}
-                  @change=${(m) => this._updateConfig("show_skip_segment", m.target.checked)}
+                  @change=${(g) => this._updateConfig("show_skip_segment", g.target.checked)}
                 ></ha-switch>
                 <span>${l(a, "editor.show_skip_segment") || "Show Skip Intro Button"}</span>
               </div>
               <div class="checkbox-row">
                 <ha-switch
                   .checked=${this._config.show_transfer_button !== !1}
-                  @change=${(m) => this._updateConfig("show_transfer_button", m.target.checked)}
+                  @change=${(g) => this._updateConfig("show_transfer_button", g.target.checked)}
                 ></ha-switch>
                 <span>${l(a, "editor.show_transfer_button") || "Show Transfer Playback"}</span>
               </div>
@@ -13347,7 +13341,7 @@ let ot = class extends te {
             <ha-icon icon="mdi:image-multiple"></ha-icon>
             <div class="panel-header-text">
               <span class="panel-title">${l(a, "editor.idle_section_title") || "Ambient Showcase (When Idle)"}</span>
-              <span class="panel-summary">${_}</span>
+              <span class="panel-summary">${u}</span>
             </div>
           </div>
           <div class="panel-content">
@@ -13476,7 +13470,7 @@ let ot = class extends te {
             <ha-icon icon="mdi:dice-multiple"></ha-icon>
             <div class="panel-header-text">
               <span class="panel-title">${l(a, "editor.section_roulette") || "Movie Roulette & Details"}</span>
-              <span class="panel-summary">${f}</span>
+              <span class="panel-summary">${m}</span>
             </div>
           </div>
           <div class="panel-content">
@@ -13946,15 +13940,15 @@ Ot([
   Q({ attribute: !1 })
 ], ot.prototype, "hass", 2);
 Ot([
-  b()
+  f()
 ], ot.prototype, "_config", 2);
 ot = Ot([
   be("jellyha-now-playing-editor")
 ], ot);
 var Pa = Object.defineProperty, ja = Object.getOwnPropertyDescriptor, E = (e, t, i, o) => {
-  for (var s = o > 1 ? void 0 : o ? ja(t, i) : t, a = e.length - 1, r; a >= 0; a--)
-    (r = e[a]) && (s = (o ? r(t, i, s) : r(s)) || s);
-  return o && s && Pa(t, i, s), s;
+  for (var a = o > 1 ? void 0 : o ? ja(t, i) : t, s = e.length - 1, r; s >= 0; s--)
+    (r = e[s]) && (a = (o ? r(t, i, a) : r(a)) || a);
+  return o && a && Pa(t, i, a), a;
 };
 typeof window < "u" && (window.customCards = window.customCards || [], window.customCards.some((e) => e.type === "jellyha-now-playing-card") || window.customCards.push({
   type: "jellyha-now-playing-card",
@@ -14002,9 +13996,8 @@ let T = class extends te {
     return document.createElement("jellyha-now-playing-editor");
   }
   static getStubConfig(e) {
-    const t = Object.keys(e.states);
     return {
-      entity: t.find((o) => o.startsWith("media_player.jellyha_") && !o.includes("_library_browser") && !o.endsWith("_browser")) || t.find((o) => o.startsWith("sensor.jellyha_now_playing_")) || "",
+      entity: Object.keys(e.states).find((o) => o.startsWith("media_player.jellyha_") && !o.includes("_library_browser") && !o.endsWith("_browser")) || "",
       show_title: !0,
       show_subtitle: !0,
       show_media_type_badge: !0,
@@ -14052,16 +14045,16 @@ let T = class extends te {
     const t = this.hass.states[e];
     if (!t)
       return this._renderError(l(this.hass.locale?.language || this.hass.language, "entity_not_found") || "Entity not found");
-    const i = e.startsWith("media_player."), o = t.attributes, s = i && (t.state === "playing" || t.state === "paused" || t.state === "buffering") || !!o.item_id;
-    if (s && (this._lastActiveStateObj = t), !(s || this._isSeeking && !!this._lastActiveStateObj))
+    const i = e.startsWith("media_player."), o = t.attributes, a = i && (t.state === "playing" || t.state === "paused" || t.state === "buffering") || !!o.item_id;
+    if (a && (this._lastActiveStateObj = t), !(a || this._isSeeking && !!this._lastActiveStateObj))
       return this._config.idle_backdrop_cycle ? this._renderIdleShowcase() : (this._stopIdleTimer(), this._renderEmpty());
     this._stopIdleTimer();
-    const r = !s && this._isSeeking && this._lastActiveStateObj ? this._lastActiveStateObj : t, n = r.attributes, c = this._extractItemId(r), p = c ? null : this._extractHlsToken(r), u = c || p;
-    u && !this._resolvedMetadata[u] && (!n.community_rating || !n.year || !n.genres || !n.media_type || !r.attributes.entity_picture) && (c ? this._fetchMissingMetadata(c) : p && this._fetchMissingMetadataByHlsToken(p));
-    const _ = u ? this._resolvedMetadata[u] : null, g = this._getDurationSeconds(r), f = this._getCurrentPositionSeconds(r);
-    let m = 0;
-    this._optimisticSeekPercent !== null ? m = this._optimisticSeekPercent : g > 0 ? m = Math.min(100, Math.max(0, f / g * 100)) : typeof n.progress_percent == "number" && (m = n.progress_percent);
-    const y = this._isDragging && g > 0 ? this._dragPercentage / 100 * g : this._optimisticSeekPercent !== null && g > 0 ? this._optimisticSeekPercent / 100 * g : f, x = this._isDragging ? this._dragPercentage : m, v = this._isDragging ? 8 : 6, S = `calc(${x}% + (50 - ${x}) * ${v * 2 / 100}px)`, { seriesImageUrl: k, episodeImageUrl: j } = this._resolveImages(r, _), w = this._config.use_series_image && k ? k : j || n.image_url || r.attributes.entity_picture || _?.poster_url, C = w, $ = c || n.item_id || r.attributes.media_content_id, L = n.backdrop_url || _?.backdrop_url || w, X = L ? V(L, 640) : void 0, U = `${$}_${this._config.use_series_image ? "series" : "item"}`;
+    const r = !a && this._isSeeking && this._lastActiveStateObj ? this._lastActiveStateObj : t, n = r.attributes, c = this._extractItemId(r), h = c ? null : this._extractHlsToken(r), u = c || h;
+    u && !this._resolvedMetadata[u] && (!n.community_rating || !n.year || !n.genres || !n.media_type || !r.attributes.entity_picture) && (c ? this._fetchMissingMetadata(c) : h && this._fetchMissingMetadataByHlsToken(h));
+    const _ = u ? this._resolvedMetadata[u] : null, m = this._getDurationSeconds(r), g = this._getCurrentPositionSeconds(r);
+    let b = 0;
+    this._optimisticSeekPercent !== null ? b = this._optimisticSeekPercent : m > 0 ? b = Math.min(100, Math.max(0, g / m * 100)) : typeof n.progress_percent == "number" && (b = n.progress_percent);
+    const y = this._isDragging && m > 0 ? this._dragPercentage / 100 * m : this._optimisticSeekPercent !== null && m > 0 ? this._optimisticSeekPercent / 100 * m : g, x = this._isDragging ? this._dragPercentage : b, v = this._isDragging ? 8 : 6, S = `calc(${x}% + (50 - ${x}) * ${v * 2 / 100}px)`, { seriesImageUrl: k, episodeImageUrl: j } = this._resolveImages(r, _), w = this._config.use_series_image && k ? k : j || n.image_url || r.attributes.entity_picture || _?.poster_url, C = w, $ = c || n.item_id || r.attributes.media_content_id, L = n.backdrop_url || _?.backdrop_url || w, X = L ? V(L, 640) : void 0, U = `${$}_${this._config.use_series_image ? "series" : "item"}`;
     (U !== this._cachedItemId || X && X !== this._cachedBackdropUrl) && (this._cachedItemId = U, this._cachedBackdropUrl = X);
     const B = `${U}_${C || ""}`;
     B !== this._cachedColorItemId && C && (this._cachedColorItemId = B, this._extractDominantColor(V(C, 80)));
@@ -14070,7 +14063,7 @@ let T = class extends te {
     const q = this._config.show_subtitle !== !1, de = n.series_title || r.attributes.media_series_title || _?.series_name || "", Te = q && (n.artist_name || r.attributes.media_artist || de || _?.artist_name) || "", Fe = n.year ?? _?.year, ce = this._config.show_year !== !1 && Fe ? String(Fe) : "", rt = n.season !== void 0 && n.season !== null ? n.season : r.attributes.media_season !== void 0 && r.attributes.media_season !== null ? r.attributes.media_season : _?.season, ye = n.episode !== void 0 && n.episode !== null ? n.episode : r.attributes.media_episode !== void 0 && r.attributes.media_episode !== null ? r.attributes.media_episode : _?.episode, He = Number(rt), Ae = Number(ye), nt = rt != null && ye != null && !isNaN(He) && !isNaN(Ae) && He >= 0 && Ae >= 0, pe = (I === "episode" || I === "tvshow") && nt ? `S${String(He).padStart(2, "0")}E${String(Ae).padStart(2, "0")}` : I === "movie" ? "MOVIE" : I === "episode" ? "EPISODE" : I === "tvshow" ? "SERIES" : n.media_type || _?.type || "", K = this._config.badge_style || this._config.media_type_badge_style || "poster", ve = this._config.show_media_type_badge !== !1 && !!pe, se = K === "inline", qe = ve && se && !!pe;
     let lt = !1, Ve = !1;
     ve && K !== "none" && (K === "poster" ? lt = !0 : K === "header" && (Ve = !0));
-    const dt = n.runtime_minutes || (g > 0 ? Math.round(g / 60) : _?.runtime_minutes || 0), ct = I === "audio" && g > 0 ? `${Math.floor(g / 60)}m ${Math.floor(g % 60)}s` : dt > 0 ? Se(dt) : "", Ie = this._config.show_runtime !== !1 && ct ? ct : "", We = n.community_rating ?? _?.community_rating ?? _?.rating, Ee = Number(We), Je = !isNaN(Ee) && Ee > 0 ? Ee.toFixed(1) : We ? String(We) : "", he = this._config.show_ratings !== !1 && Je ? Je : "", Ye = n.genres && n.genres.length > 0 ? n.genres : _?.genres || [], Ge = this._config.show_genres !== !1 && Ye?.length ? Ye.slice(0, 3) : [];
+    const dt = n.runtime_minutes || (m > 0 ? Math.round(m / 60) : _?.runtime_minutes || 0), ct = I === "audio" && m > 0 ? `${Math.floor(m / 60)}m ${Math.floor(m % 60)}s` : dt > 0 ? Se(dt) : "", Ie = this._config.show_runtime !== !1 && ct ? ct : "", We = n.community_rating ?? _?.community_rating ?? _?.rating, Ee = Number(We), Je = !isNaN(Ee) && Ee > 0 ? Ee.toFixed(1) : We ? String(We) : "", he = this._config.show_ratings !== !1 && Je ? Je : "", Ye = n.genres && n.genres.length > 0 ? n.genres : _?.genres || [], Ge = this._config.show_genres !== !1 && Ye?.length ? Ye.slice(0, 3) : [];
     se ? qe || ce || Ie || he || Ge.length > 0 : ce || Ge.length > 0;
     const Me = n.user_name || this.hass?.user?.name || "", oe = this._config.show_user !== !1 ? Me : "", re = n.client || r.attributes.app_name || r.attributes.friendly_name || "", we = this._config.show_client !== !1 ? re : "", Xe = this._config.show_device_name === !0 && n.device_name || "", ne = [...new Set([Xe, we].filter(Boolean))].join(" · "), ue = $ && this._optimisticFavorites[$] !== void 0 ? this._optimisticFavorites[$] : n.is_favorite || _?.is_favorite || !1, ze = 125.66, Ut = ze * (1 - this._longPressProgress), ae = this._supportsRemote(r);
     return this._config.playing_display_mode === "full_art" ? this._renderFullArtPlayingMode({
@@ -14098,7 +14091,7 @@ let T = class extends te {
       supportsRemote: ae,
       isPaused: A,
       isMusic: M,
-      durationSeconds: g,
+      durationSeconds: m,
       displayPositionSeconds: y,
       curProgress: x,
       handleLeft: S,
@@ -14109,12 +14102,12 @@ let T = class extends te {
                 ${P ? d`
                     <div class="card-background" style="background-image: url('${N}')"></div>
                     <div class="card-overlay"></div>
-                ` : h}
+                ` : p}
                 
                 <div class="card-content">
                     ${this._config.title ? d`
                         <div class="card-header">${this._config.title}</div>
-                    ` : h}
+                    ` : p}
                     
                     <div class="main-container">
                         ${C ? d`
@@ -14123,50 +14116,50 @@ let T = class extends te {
                                 
                                 ${lt ? d`
                                     <span class="poster-badge media-type-badge ${I}">${pe}</span>
-                                ` : h}
+                                ` : p}
                                 ${!se && he ? d`
                                     <span class="poster-badge rating-badge rating-pill">
                                         <ha-icon icon="mdi:star"></ha-icon>
                                         <span>${he}</span>
                                     </span>
-                                ` : h}
+                                ` : p}
                                 ${!se && Ie ? d`
                                     <span class="poster-badge runtime-badge genre-pill">
                                         <span>${Ie}</span>
                                     </span>
-                                ` : h}
+                                ` : p}
 
                                 ${this._rewindActive ? d`
                                     <div class="rewind-overlay">
                                         <span>${l(this.hass.locale?.language || this.hass.language, "rewinding")}</span>
                                     </div>
-                                ` : h}
+                                ` : p}
                             </div>
-                        ` : h}
+                        ` : p}
                         
                         <div class="info-container">
                             <div class="title-row">
-                                ${this._config.show_title !== !1 ? d`<div class="title">${H}</div>` : h}
+                                ${this._config.show_title !== !1 ? d`<div class="title">${H}</div>` : p}
                                 <div class="header-actions">
                                     ${Ve ? d`
                                         <span class="media-type-badge header-badge ${I}">${pe}</span>
-                                    ` : h}
+                                    ` : p}
                                     ${this._renderTransferButton(r)}
                                     ${this._renderPowerButton()}
                                 </div>
                             </div>
 
                             <div class="info-top info-middle">
-                                ${this._overflowState < 4 && Te ? d`<div class="subtitle">${Te}</div>` : h}
+                                ${this._overflowState < 4 && Te ? d`<div class="subtitle">${Te}</div>` : p}
                                 ${this._overflowState < 3 ? this._renderMetaRow({
-      badge: qe ? d`<span class="media-type-badge inline-badge ${I}">${pe}</span>` : h,
+      badge: qe ? d`<span class="media-type-badge inline-badge ${I}">${pe}</span>` : p,
       year: ce,
       runtime: se ? Ie : void 0,
       rating: se ? he : void 0,
       genres: this._overflowState < 2 ? Ge : [],
       isInline: se
-    }) : h}
-                                ${this._overflowState < 1 && (oe || ne) ? d`<div class="client-line">${oe ? d`<strong>${oe}</strong>` : h}${oe && ne ? " · " : ""}${ne || h}</div>` : h}
+    }) : p}
+                                ${this._overflowState < 1 && (oe || ne) ? d`<div class="client-line">${oe ? d`<strong>${oe}</strong>` : p}${oe && ne ? " · " : ""}${ne || p}</div>` : p}
                             </div>
 
                             <div class="info-bottom">
@@ -14225,7 +14218,7 @@ let T = class extends te {
                                                         stroke-linecap="round"
                                                         transform="rotate(-90 22 22)" />
                                                 </svg>
-                                            ` : h}
+                                            ` : p}
                                         </div>
 
                                         ${M ? d`
@@ -14240,10 +14233,10 @@ let T = class extends te {
                                                 <ha-icon icon="mdi:fast-forward-30"></ha-icon>
                                             </ha-icon-button>
                                         `}
-                                        ${this._renderSkipSegmentPill(r, _, f, ae)}
+                                        ${this._renderSkipSegmentPill(r, _, g, ae)}
                                     </div>
                                 ` : d`
-                                    ${this._renderSkipSegmentPill(r, _, f, ae, !0)}
+                                    ${this._renderSkipSegmentPill(r, _, g, ae, !0)}
                                 `}
 
                                 ${this._renderVolumeControls()}
@@ -14260,12 +14253,12 @@ let T = class extends te {
                                     </div>
                                 </div>
 
-                                ${this._config.show_time && g > 0 ? d`
+                                ${this._config.show_time && m > 0 ? d`
                                     <div class="timestamps">
                                         <span class="time-elapsed">${this._formatSeconds(y)}</span>
-                                        <span class="time-remaining">${this._formatSeconds(-(g - y))}</span>
+                                        <span class="time-remaining">${this._formatSeconds(-(m - y))}</span>
                                     </div>
-                                ` : h}
+                                ` : p}
                             </div>
                         </div>
                     </div>
@@ -14276,43 +14269,43 @@ let T = class extends te {
   }
   _renderFullArtPlayingMode(e) {
     const t = this._config.playing_artwork_source === "poster", o = this._config.playing_artwork_fit === "contain" ? "fit-contain" : "fit-cover";
-    let s, a = "backdrop-source";
-    t ? (s = e.imageUrl || e.backdropUrl, a = "poster-source") : (s = e.backdropUrl || e.imageUrl, a = "backdrop-source");
-    const r = s ? V(s, t ? 640 : 960) : "";
+    let a, s = "backdrop-source";
+    t ? (a = e.imageUrl || e.backdropUrl, s = "poster-source") : (a = e.backdropUrl || e.imageUrl, s = "backdrop-source");
+    const r = a ? V(a, t ? 640 : 960) : "";
     return d`
             <ha-card class="jellyha-now-playing has-background full-art-playing-card ${o} ${this._config.title ? "has-title" : ""}" style="--card-dominant-color: ${this._dominantColor};">
                 <div class="full-art-backdrop-container">
                     ${r ? d`
-                        <img class="full-art-hero-img ${a} ${o}" src="${r}" alt="${e.displayTitle}" />
-                    ` : h}
+                        <img class="full-art-hero-img ${s} ${o}" src="${r}" alt="${e.displayTitle}" />
+                    ` : p}
                     <div class="full-art-scrim"></div>
                 </div>
 
                 <div class="full-art-top-overlay">
                     ${this._config.title ? d`
                         <div class="card-header">${this._config.title}</div>
-                    ` : h}
+                    ` : p}
 
                     <div class="full-art-header-row">
                         <div class="title-row">
                             ${this._config.show_title !== !1 ? d`<div class="title">${e.displayTitle}</div>` : d`<div></div>`}
                             ${e.showBadge && e.badgeStyle === "poster" ? d`
                                 <span class="media-type-badge header-badge ${e.mediaType}">${e.badgeText}</span>
-                            ` : h}
+                            ` : p}
                         </div>
                         <div class="header-actions">
                             ${e.showHeaderBadge ? d`
                                 <span class="media-type-badge header-badge ${e.mediaType}">${e.badgeText}</span>
-                            ` : h}
+                            ` : p}
                             ${this._renderTransferButton(e.stateObj)}
                             ${this._renderPowerButton()}
                         </div>
                     </div>
 
-                    ${e.subtitle ? d`<div class="subtitle">${e.subtitle}</div>` : h}
+                    ${e.subtitle ? d`<div class="subtitle">${e.subtitle}</div>` : p}
 
                     ${this._renderMetaRow({
-      badge: e.showInlineBadge ? d`<span class="media-type-badge inline-badge ${e.mediaType}">${e.badgeText}</span>` : h,
+      badge: e.showInlineBadge ? d`<span class="media-type-badge inline-badge ${e.mediaType}">${e.badgeText}</span>` : p,
       year: e.yearStr,
       runtime: e.runtimeStr,
       rating: e.ratingStr,
@@ -14321,12 +14314,12 @@ let T = class extends te {
     })}
 
                     ${e.userName || e.sourceInfo ? d`
-                        <div class="client-line">${e.userName ? d`<strong>${e.userName}</strong>` : h}${e.userName && e.sourceInfo ? " · " : ""}${e.sourceInfo || h}</div>
-                    ` : h}
+                        <div class="client-line">${e.userName ? d`<strong>${e.userName}</strong>` : p}${e.userName && e.sourceInfo ? " · " : ""}${e.sourceInfo || p}</div>
+                    ` : p}
 
                     ${this._config.show_description !== !1 && (e.attributes.overview || e.cachedItem?.description) ? d`
                         <div class="full-art-overview">${e.attributes.overview || e.cachedItem?.description}</div>
-                    ` : h}
+                    ` : p}
                 </div>
 
                 <div class="full-art-bottom-overlay">
@@ -14386,7 +14379,7 @@ let T = class extends te {
                                             stroke-linecap="round"
                                             transform="rotate(-90 22 22)" />
                                     </svg>
-                                ` : h}
+                                ` : p}
                             </div>
 
                             ${e.isMusic ? d`
@@ -14426,7 +14419,7 @@ let T = class extends te {
                             <span class="time-elapsed">${this._formatSeconds(e.displayPositionSeconds)}</span>
                             <span class="time-remaining">${this._formatSeconds(-(e.durationSeconds - e.displayPositionSeconds))}</span>
                         </div>
-                    ` : h}
+                    ` : p}
                 </div>
                 ${this._renderTransferPopover(e.stateObj)}
             </ha-card>
@@ -14446,12 +14439,12 @@ let T = class extends te {
     const t = this.hass.themes?.darkMode ? "https://raw.githubusercontent.com/home-assistant/brands/master/custom_integrations/jellyha/dark_logo.png" : "https://raw.githubusercontent.com/home-assistant/brands/master/custom_integrations/jellyha/logo.png", i = "https://raw.githubusercontent.com/home-assistant/brands/master/custom_integrations/jellyha/icon.png";
     let o = l(this.hass.locale?.language || this.hass.language, "nothing_playing");
     if (this._phrases.length > 0) {
-      const a = Math.floor(Date.now() / 864e5) % this._phrases.length;
-      o = this._phrases[a];
+      const s = Math.floor(Date.now() / 864e5) % this._phrases.length;
+      o = this._phrases[s];
       const r = this._config?.entity || "", n = Qt(r), c = n ? `${n}_unwatched` : "";
-      let p = c && this.hass.states[c] ? c : "";
-      p || (p = Object.keys(this.hass.states).find((_) => _.startsWith("sensor.") && _.endsWith("_unwatched")) || "");
-      const u = p ? this.hass.states[p].state : "0";
+      let h = c && this.hass.states[c] ? c : "";
+      h || (h = Object.keys(this.hass.states).find((_) => _.startsWith("sensor.") && _.endsWith("_unwatched")) || "");
+      const u = h ? this.hass.states[h].state : "0";
       o = o.replace(/\[number\]/g, u);
     }
     return d`
@@ -14490,58 +14483,58 @@ let T = class extends te {
       const r = t.replace(/^media_player\./, "");
       i = r.includes("_") ? r.substring(0, r.lastIndexOf("_")) : r;
     }
-    const o = e === "movie" ? `sensor.${i}_latest_movie` : `sensor.${i}_latest_episode`, s = this.hass.states[o] || this.hass.states[`sensor.jellyha_latest_${e}`];
-    if (!s || !s.attributes || s.state === "unavailable" || s.state === "unknown")
+    const o = e === "movie" ? `sensor.${i}_latest_movie` : `sensor.${i}_latest_episode`, a = this.hass.states[o] || this.hass.states[`sensor.jellyha_latest_${e}`];
+    if (!a || !a.attributes || a.state === "unavailable" || a.state === "unknown")
       return null;
-    const a = s.attributes;
+    const s = a.attributes;
     return {
-      id: a.item_id || s.state,
-      name: a.title || a.name || s.state,
+      id: s.item_id || a.state,
+      name: s.title || s.name || a.state,
       type: e === "movie" ? "Movie" : "Episode",
-      year: a.year,
-      description: a.overview || a.description,
-      genres: a.genres || [],
-      rating: a.rating,
-      community_rating: a.community_rating,
-      official_rating: a.official_rating,
-      critic_rating: a.critic_rating,
-      runtime_minutes: a.runtime_minutes,
-      poster_url: a.poster_url,
-      series_poster_url: a.series_poster_url,
-      backdrop_url: a.backdrop_url,
-      series_name: a.series_name,
-      season: a.season,
-      episode: a.episode,
-      date_added: a.date_added,
-      dynamic_range: a.dynamic_range,
-      resolution: a.resolution,
-      jellyfin_url: a.jellyfin_url || ""
+      year: s.year,
+      description: s.overview || s.description,
+      genres: s.genres || [],
+      rating: s.rating,
+      community_rating: s.community_rating,
+      official_rating: s.official_rating,
+      critic_rating: s.critic_rating,
+      runtime_minutes: s.runtime_minutes,
+      poster_url: s.poster_url,
+      series_poster_url: s.series_poster_url,
+      backdrop_url: s.backdrop_url,
+      series_name: s.series_name,
+      season: s.season,
+      episode: s.episode,
+      date_added: s.date_added,
+      dynamic_range: s.dynamic_range,
+      resolution: s.resolution,
+      jellyfin_url: s.jellyfin_url || ""
     };
   }
   _renderIdleBackdropMode(e, t, i) {
-    const o = V(e.backdrop_url || e.poster_url, 960), s = t ? V(t.backdrop_url || t.poster_url, 960) : "", a = e.community_rating ?? e.rating, r = typeof a == "number" && !isNaN(a) && a > 0 ? a.toFixed(1) : a ? String(a) : "", n = e.runtime_minutes ? Se(e.runtime_minutes) : "", c = e.genres && e.genres.length > 0 ? e.genres.slice(0, 3) : [], p = this._config.show_genres !== !1 ? c : [], u = this._config.show_media_type_badge !== !1 && this._config.badge_style !== "none", _ = this._config.badge_style || this._config.media_type_badge_style || "poster", g = u && _ === "inline", f = u && !g, m = e.type === "Movie", y = e.type === "Episode";
+    const o = V(e.backdrop_url || e.poster_url, 960), a = t ? V(t.backdrop_url || t.poster_url, 960) : "", s = e.community_rating ?? e.rating, r = typeof s == "number" && !isNaN(s) && s > 0 ? s.toFixed(1) : s ? String(s) : "", n = e.runtime_minutes ? Se(e.runtime_minutes) : "", c = e.genres && e.genres.length > 0 ? e.genres.slice(0, 3) : [], h = this._config.show_genres !== !1 ? c : [], u = this._config.show_media_type_badge !== !1 && this._config.badge_style !== "none", _ = this._config.badge_style || this._config.media_type_badge_style || "poster", m = u && _ === "inline", g = u && !m, b = e.type === "Movie", y = e.type === "Episode";
     e.type;
     const x = e.season, v = e.episode, S = Number(x), k = Number(v), j = x != null && v != null && !isNaN(S) && !isNaN(k) && S >= 0 && k >= 0, C = y && j ? `S${String(S).padStart(2, "0")}E${String(k).padStart(2, "0")}` : "";
     let $ = "", L = "";
     y ? ($ = e.name || e.series_name || "", L = this._config.show_subtitle !== !1 && (e.series_name || e.tagline) || "") : ($ = e.name || "", L = this._config.show_subtitle !== !1 && e.tagline || "");
-    const X = this._idleItems.findIndex((A) => m ? A.type === "Movie" : y ? A.type === "Episode" : A.type === "Series" || A.type !== "Movie" && A.type !== "Episode") === this._currentIdleIndex, U = this._config.idle_content_source === "latest_movie" || this._config.idle_content_source === "latest_episode" || this._config.idle_content_source === "latest_both" || this._config.idle_content_source === "recent" && X, B = y && !!C, N = U && B ? C : null, P = m ? "movie" : y ? "episode" : "series", F = U ? m ? l(i, "card.latest_movie_badge") || "LATEST MOVIE" : y ? l(i, "card.latest_episode_badge") || "LATEST EPISODE" : l(i, "card.latest_series_badge") || "LATEST SERIES" : m ? l(i, "movie") || "Movie" : B ? C : l(i, "episode") || "Episode";
+    const X = this._idleItems.findIndex((A) => b ? A.type === "Movie" : y ? A.type === "Episode" : A.type === "Series" || A.type !== "Movie" && A.type !== "Episode") === this._currentIdleIndex, U = this._config.idle_content_source === "latest_movie" || this._config.idle_content_source === "latest_episode" || this._config.idle_content_source === "latest_both" || this._config.idle_content_source === "recent" && X, B = y && !!C, N = U && B ? C : null, P = b ? "movie" : y ? "episode" : "series", F = U ? b ? l(i, "card.latest_movie_badge") || "LATEST MOVIE" : y ? l(i, "card.latest_episode_badge") || "LATEST EPISODE" : l(i, "card.latest_series_badge") || "LATEST SERIES" : b ? l(i, "movie") || "Movie" : B ? C : l(i, "episode") || "Episode";
     return d`
             <ha-card class="jellyha-now-playing has-background idle-showcase-card">
                 <div class="idle-backdrop-container">
                     <img class="idle-backdrop-img" src="${o}" alt="${e.name}" />
-                    ${s ? d`
-                        <img class="idle-backdrop-img prev-backdrop ${this._idleFadeOut ? "fade-out" : ""}" src="${s}" alt="" />
-                    ` : h}
+                    ${a ? d`
+                        <img class="idle-backdrop-img prev-backdrop ${this._idleFadeOut ? "fade-out" : ""}" src="${a}" alt="" />
+                    ` : p}
                     <div class="idle-backdrop-scrim"></div>
                 </div>
 
                 <div class="idle-backdrop-top-actions">
-                    ${f ? d`
+                    ${g ? d`
                         <span class="media-type-badge idle-backdrop-top-badge ${U ? "latest-badge" : ""} ${P}">${F}</span>
                         ${N ? d`
                             <span class="media-type-badge idle-backdrop-top-badge ${P}">${N}</span>
-                        ` : h}
-                    ` : h}
+                        ` : p}
+                    ` : p}
                     ${this._renderRouletteButton()}
                     ${this._renderPowerButton()}
                 </div>
@@ -14550,35 +14543,35 @@ let T = class extends te {
                     <div class="title-row">
                         ${this._config.show_title !== !1 ? d`
                             <h2 class="idle-title">${$}</h2>
-                        ` : h}
+                        ` : p}
                     </div>
                     ${L ? d`
                         <div class="subtitle-row">
                             <span class="subtitle">${L}</span>
                         </div>
-                    ` : h}
+                    ` : p}
                     ${this._renderMetaRow({
-      badge: g ? d`
+      badge: m ? d`
                             <span class="media-type-badge inline-badge ${U ? "latest-badge" : ""} ${P}">${F}</span>
                             ${N ? d`
                                 <span class="media-type-badge inline-badge ${P}">${N}</span>
-                            ` : h}
-                        ` : h,
+                            ` : p}
+                        ` : p,
       year: this._config.show_year !== !1 && e.year ? e.year : void 0,
       runtime: this._config.show_runtime !== !1 && n ? n : void 0,
       rating: this._config.show_ratings !== !1 && r ? r : void 0,
-      genres: p,
+      genres: h,
       isInline: !0
     })}
                     ${this._config.show_description !== !1 && e.description ? d`
                         <p class="idle-overview">${e.description}</p>
-                    ` : h}
+                    ` : p}
                 </div>
             </ha-card>
         `;
   }
   _renderIdleCardMode(e, t, i) {
-    const o = V(e.backdrop_url || e.poster_url, 960), s = t ? V(t.backdrop_url || t.poster_url, 960) : "", a = this._config.use_series_image && e.series_poster_url ? e.series_poster_url : e.poster_url || e.backdrop_url, r = V(a, 320), n = t && this._config.use_series_image && t.series_poster_url ? t.series_poster_url : t?.poster_url || t?.backdrop_url, c = n ? V(n, 320) : "", p = e.community_rating ?? e.rating, u = typeof p == "number" && !isNaN(p) && p > 0 ? p.toFixed(1) : p ? String(p) : "", _ = e.runtime_minutes ? Se(e.runtime_minutes) : "", g = this._config.show_runtime !== !1 && _ ? _ : "", f = this._config.show_ratings !== !1 && u ? u : "", m = e.genres && e.genres.length > 0 ? e.genres.slice(0, 3) : [], y = this._config.show_genres !== !1 ? m : [], x = this._config.badge_style || this._config.media_type_badge_style || "poster", v = this._config.show_media_type_badge !== !1 && x !== "none", S = v && x === "inline", k = e.type === "Movie", j = e.type === "Episode";
+    const o = V(e.backdrop_url || e.poster_url, 960), a = t ? V(t.backdrop_url || t.poster_url, 960) : "", s = this._config.use_series_image && e.series_poster_url ? e.series_poster_url : e.poster_url || e.backdrop_url, r = V(s, 320), n = t && this._config.use_series_image && t.series_poster_url ? t.series_poster_url : t?.poster_url || t?.backdrop_url, c = n ? V(n, 320) : "", h = e.community_rating ?? e.rating, u = typeof h == "number" && !isNaN(h) && h > 0 ? h.toFixed(1) : h ? String(h) : "", _ = e.runtime_minutes ? Se(e.runtime_minutes) : "", m = this._config.show_runtime !== !1 && _ ? _ : "", g = this._config.show_ratings !== !1 && u ? u : "", b = e.genres && e.genres.length > 0 ? e.genres.slice(0, 3) : [], y = this._config.show_genres !== !1 ? b : [], x = this._config.badge_style || this._config.media_type_badge_style || "poster", v = this._config.show_media_type_badge !== !1 && x !== "none", S = v && x === "inline", k = e.type === "Movie", j = e.type === "Episode";
     e.type;
     const w = e.season, C = e.episode, $ = Number(w), L = Number(C), X = w != null && C != null && !isNaN($) && !isNaN(L) && $ >= 0 && L >= 0, B = j && X ? `S${String($).padStart(2, "0")}E${String(L).padStart(2, "0")}` : "";
     let N = "", P = "";
@@ -14589,10 +14582,10 @@ let T = class extends te {
                 <div class="idle-card-bg-container">
                     ${o ? d`
                         <img class="idle-card-bg-img" src="${o}" alt="" />
-                    ` : h}
-                    ${s ? d`
-                        <img class="idle-card-bg-img prev-bg ${this._idleFadeOut ? "fade-out" : ""}" src="${s}" alt="" />
-                    ` : h}
+                    ` : p}
+                    ${a ? d`
+                        <img class="idle-card-bg-img prev-bg ${this._idleFadeOut ? "fade-out" : ""}" src="${a}" alt="" />
+                    ` : p}
                     <div class="card-overlay"></div>
                 </div>
 
@@ -14602,26 +14595,26 @@ let T = class extends te {
                             <img class="idle-poster-img" src="${r}" alt="${e.name}" loading="eager" />
                             ${c ? d`
                                 <img class="idle-poster-img prev-poster ${this._idleFadeOut ? "fade-out" : ""}" src="${c}" alt="" />
-                            ` : h}
+                            ` : p}
                             ${v && x === "poster" ? d`
                                 <div class="poster-badge-group">
                                     <span class="poster-badge media-type-badge ${A ? "latest-badge" : ""} ${M}">${H}</span>
                                     ${I ? d`
                                         <span class="poster-badge media-type-badge ${M}">${I}</span>
-                                    ` : h}
+                                    ` : p}
                                 </div>
-                            ` : h}
-                            ${!S && f ? d`
+                            ` : p}
+                            ${!S && g ? d`
                                 <span class="poster-badge rating-badge rating-pill">
                                     <ha-icon icon="mdi:star"></ha-icon>
-                                    <span>${f}</span>
-                                </span>
-                            ` : h}
-                            ${!S && g ? d`
-                                <span class="poster-badge runtime-badge genre-pill">
                                     <span>${g}</span>
                                 </span>
-                            ` : h}
+                            ` : p}
+                            ${!S && m ? d`
+                                <span class="poster-badge runtime-badge genre-pill">
+                                    <span>${m}</span>
+                                </span>
+                            ` : p}
                         </div>
 
                         <div class="info-container">
@@ -14629,14 +14622,14 @@ let T = class extends te {
                                 <div class="title-row">
                                     ${this._config.show_title !== !1 ? d`
                                         <span class="title" title="${e.series_name ? `${e.series_name} - ${e.name}` : N}">${N}</span>
-                                    ` : h}
+                                    ` : p}
                                     <div class="header-actions">
                                         ${v && x === "header" ? d`
                                             <span class="media-type-badge header-badge ${A ? "latest-badge" : ""} ${M}">${H}</span>
                                             ${I ? d`
                                                 <span class="media-type-badge header-badge ${M}">${I}</span>
-                                            ` : h}
-                                        ` : h}
+                                            ` : p}
+                                        ` : p}
                                         ${this._renderRouletteButton()}
                                         ${this._renderPowerButton()}
                                     </div>
@@ -14645,23 +14638,23 @@ let T = class extends te {
                                     <div class="subtitle-row">
                                         <span class="subtitle">${P}</span>
                                     </div>
-                                ` : h}
+                                ` : p}
                                 ${this._renderMetaRow({
       badge: v && S ? d`
                                         <span class="media-type-badge inline-badge ${A ? "latest-badge" : ""} ${M}">${H}</span>
                                         ${I ? d`
                                             <span class="media-type-badge inline-badge ${M}">${I}</span>
-                                        ` : h}
-                                    ` : h,
+                                        ` : p}
+                                    ` : p,
       year: this._config.show_year !== !1 && e.year ? e.year : void 0,
-      runtime: S ? g : void 0,
-      rating: S ? f : void 0,
+      runtime: S ? m : void 0,
+      rating: S ? g : void 0,
       genres: y,
       isInline: S
     })}
                                 ${this._config.show_description !== !1 && e.description ? d`
                                     <div class="idle-card-desc">${e.description}</div>
-                                ` : h}
+                                ` : p}
                             </div>
                         </div>
                     </div>
@@ -14670,31 +14663,31 @@ let T = class extends te {
         `;
   }
   _renderMetaRow(e) {
-    const { badge: t, year: i, runtime: o, rating: s, genres: a = [], isInline: r = !0 } = e, n = i ? String(i) : "", c = o ? String(o) : "", p = s ? String(s) : "", u = a && a.length > 0, _ = t && t !== h;
-    if (!(_ || !!n || !!c || !!p || u))
-      return h;
-    const f = !!n || !!c || !!p || u, m = !!c || !!p || u, y = !!p || u;
+    const { badge: t, year: i, runtime: o, rating: a, genres: s = [], isInline: r = !0 } = e, n = i ? String(i) : "", c = o ? String(o) : "", h = a ? String(a) : "", u = s && s.length > 0, _ = t && t !== p;
+    if (!(_ || !!n || !!c || !!h || u))
+      return p;
+    const g = !!n || !!c || !!h || u, b = !!c || !!h || u, y = !!h || u;
     return d`
             <div class="meta-line ${r ? "idle-meta-row" : ""}">
                 ${_ ? d`
                     ${t}
-                    ${f ? d`<span class="idle-dot meta-dot">•</span>` : h}
-                ` : h}
+                    ${g ? d`<span class="idle-dot meta-dot">•</span>` : p}
+                ` : p}
                 ${n ? d`
                     <span class="idle-meta-text meta-text meta-year">${n}</span>
-                    ${m ? d`<span class="idle-dot meta-dot">•</span>` : h}
-                ` : h}
+                    ${b ? d`<span class="idle-dot meta-dot">•</span>` : p}
+                ` : p}
                 ${c ? d`
                     <span class="idle-meta-text meta-text meta-runtime">${c}</span>
-                    ${y ? d`<span class="idle-dot meta-dot">•</span>` : h}
-                ` : h}
-                ${p ? d`
+                    ${y ? d`<span class="idle-dot meta-dot">•</span>` : p}
+                ` : p}
+                ${h ? d`
                     <span class="idle-rating-pill rating-pill">
                         <ha-icon icon="mdi:star"></ha-icon>
-                        <span>${p}</span>
+                        <span>${h}</span>
                     </span>
-                ` : h}
-                ${u ? a.map((x) => d`<span class="genre-pill idle-genre-pill">${x}</span>`) : h}
+                ` : p}
+                ${u ? s.map((x) => d`<span class="genre-pill idle-genre-pill">${x}</span>`) : p}
             </div>
         `;
   }
@@ -14714,13 +14707,13 @@ let T = class extends te {
     const e = (this._currentIdleIndex + 1) % this._idleItems.length, t = this._idleItems[e];
     if (t) {
       if (this._config?.idle_display_mode === "card" && t.poster_url) {
-        const s = new Image();
-        s.src = V(t.poster_url, 320);
+        const a = new Image();
+        a.src = V(t.poster_url, 320);
       }
       const o = t.backdrop_url || t.poster_url;
       if (o) {
-        const s = new Image();
-        s.src = V(o, 960);
+        const a = new Image();
+        a.src = V(o, 960);
       }
     }
     setTimeout(() => {
@@ -14752,10 +14745,10 @@ let T = class extends te {
           (n) => n.startsWith("sensor.jellyha") && n.endsWith("_library")
         );
         if (t.startsWith("media_player.")) {
-          const n = t.replace(/^media_player\./, ""), p = `sensor.${n.includes("_") ? n.substring(0, n.lastIndexOf("_")) : n}_library`;
-          this.hass?.states[p] && (i = p);
+          const n = t.replace(/^media_player\./, ""), h = `sensor.${n.includes("_") ? n.substring(0, n.lastIndexOf("_")) : n}_library`;
+          this.hass?.states[h] && (i = h);
         }
-        const o = e === "movies" || e === "series" ? e : this._config.idle_media_type || "both", s = this._config.idle_display_mode === "card", a = Math.max(1, this._config.idle_recent_limit || 15);
+        const o = e === "movies" || e === "series" ? e : this._config.idle_media_type || "both", a = this._config.idle_display_mode === "card", s = Math.max(1, this._config.idle_recent_limit || 15);
         let r = null;
         if (e === "recent") {
           let n = ["Movie", "Series"];
@@ -14764,7 +14757,7 @@ let T = class extends te {
             const c = {
               type: "jellyha/get_latest_items",
               item_types: n,
-              limit: Math.max(a * 3, 100)
+              limit: Math.max(s * 3, 100)
             };
             i && (c.server_entity_id = i), t && (c.entity_id = t), r = await this.hass.callWS(c);
           } catch (c) {
@@ -14778,42 +14771,42 @@ let T = class extends te {
           i && (n.server_entity_id = i), t && (n.entity_id = t), r = await this.hass.callWS(n);
         }
         if (r && Array.isArray(r.items) && r.items.length > 0) {
-          let n = r.items.filter((c) => s && !!c.poster_url || !!c.backdrop_url);
+          let n = r.items.filter((c) => a && !!c.poster_url || !!c.backdrop_url);
           if (o === "movies" ? n = n.filter((c) => c.type === "Movie") : o === "series" ? n = n.filter((c) => c.type === "Series" || c.type === "Episode") : o === "movies_episodes" ? n = n.filter((c) => c.type === "Movie" || c.type === "Episode") : o === "episodes" && (n = n.filter((c) => c.type === "Episode")), n.length > 0) {
             if (e === "recent") {
               n.sort((u, _) => {
-                const g = u.date_added ? new Date(u.date_added).getTime() : 0;
-                return (_.date_added ? new Date(_.date_added).getTime() : 0) - g;
+                const m = u.date_added ? new Date(u.date_added).getTime() : 0;
+                return (_.date_added ? new Date(_.date_added).getTime() : 0) - m;
               });
               const c = Math.max(1, this._config.idle_recent_limit || 15);
-              let p = n.slice(0, c);
+              let h = n.slice(0, c);
               if (o === "movies_episodes") {
-                const u = p.some((g) => g.type === "Movie"), _ = p.some((g) => g.type === "Episode");
+                const u = h.some((m) => m.type === "Movie"), _ = h.some((m) => m.type === "Episode");
                 if (!u) {
-                  const g = n.find((f) => f.type === "Movie");
-                  g && p.push(g);
+                  const m = n.find((g) => g.type === "Movie");
+                  m && h.push(m);
                 }
                 if (!_) {
-                  const g = n.find((f) => f.type === "Episode");
-                  g && p.push(g);
+                  const m = n.find((g) => g.type === "Episode");
+                  m && h.push(m);
                 }
               } else if (o === "both") {
-                const u = p.some((g) => g.type === "Movie"), _ = p.some((g) => g.type === "Series");
+                const u = h.some((m) => m.type === "Movie"), _ = h.some((m) => m.type === "Series");
                 if (!u) {
-                  const g = n.find((f) => f.type === "Movie");
-                  g && p.push(g);
+                  const m = n.find((g) => g.type === "Movie");
+                  m && h.push(m);
                 }
                 if (!_) {
-                  const g = n.find((f) => f.type === "Series");
-                  g && p.push(g);
+                  const m = n.find((g) => g.type === "Series");
+                  m && h.push(m);
                 }
               }
-              this._idleItems = p;
+              this._idleItems = h;
             } else if (e === "latest_movie") {
-              const c = n.find((p) => p.type === "Movie");
+              const c = n.find((h) => h.type === "Movie");
               this._idleItems = c ? [c] : n.slice(0, 1);
             } else if (e === "latest_episode") {
-              const c = n.find((p) => p.type === "Episode" || p.type === "Series");
+              const c = n.find((h) => h.type === "Episode" || h.type === "Series");
               this._idleItems = c ? [c] : n.slice(0, 1);
             } else
               this._idleItems = this._shuffleArray(n);
@@ -14847,12 +14840,12 @@ let T = class extends te {
   _extractItemId(e) {
     const t = e.attributes;
     if (t.item_id) return String(t.item_id);
-    const i = e.attributes.media_content_id || "", o = e.attributes.entity_picture || "", s = "[0-9a-f]{32}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", a = i.match(
-      new RegExp(`(?:Videos|Items|Audio|stream\\/[a-zA-Z0-9_-]+(?:\\/(?:Videos|Audio))?)\\/(${s})`, "i")
+    const i = e.attributes.media_content_id || "", o = e.attributes.entity_picture || "", a = "[0-9a-f]{32}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", s = i.match(
+      new RegExp(`(?:Videos|Items|Audio|stream\\/[a-zA-Z0-9_-]+(?:\\/(?:Videos|Audio))?)\\/(${a})`, "i")
     );
-    if (a && a[1]) return a[1];
+    if (s && s[1]) return s[1];
     const r = o.match(
-      new RegExp(`(?:Items|image\\/[a-zA-Z0-9_-]+)\\/(${s})`, "i")
+      new RegExp(`(?:Items|image\\/[a-zA-Z0-9_-]+)\\/(${a})`, "i")
     );
     return r && r[1] ? r[1] : null;
   }
@@ -14865,7 +14858,7 @@ let T = class extends te {
       this._fetchingMetadataId = e;
       try {
         const t = Object.keys(this.hass?.states || {}).find(
-          (s) => s.startsWith("sensor.jellyha") && s.endsWith("_library")
+          (a) => a.startsWith("sensor.jellyha") && a.endsWith("_library")
         ), i = {
           type: "jellyha/get_item",
           item_id: e
@@ -14896,31 +14889,31 @@ let T = class extends te {
   }
   _resolveImages(e, t) {
     const i = e.attributes;
-    let o = i.series_image_url || t?.series_poster_url, s = i.image_url || t?.poster_url || t?.image_url;
-    const a = (i.media_type || t?.type || e.attributes.media_content_type || "").toLowerCase(), r = i.series_title || e.attributes.media_series_title || t?.series_name, n = i.title || e.attributes.media_title || t?.name, c = a === "episode" || a === "tvshow" || !!r || e.attributes.media_season !== void 0 || t?.season !== void 0, p = e.attributes.media_content_id || "", u = e.attributes.entity_picture || "", _ = i.item_id || t?.id || p || r || e.entity_id;
-    if (_ && this._resolvedImages[_] && (o || (o = this._resolvedImages[_].seriesImageUrl), s || (s = this._resolvedImages[_].episodeImageUrl)), !c || o && s)
-      return { seriesImageUrl: o, episodeImageUrl: s };
-    t && (t.series_poster_url && !o && (o = t.series_poster_url), (t.poster_url || t.image_url) && !s && (s = t.poster_url || t.image_url));
-    const g = u.match(/(?:Items|image\/[a-zA-Z0-9_-]+)\/([a-zA-Z0-9_-]+)/i), f = g ? g[1] : null, m = i.item_id || null;
-    return g && (f && m && f !== m && !o ? o = u : s || (s = u)), _ && (o || s) && (this._resolvedImages[_] = {
+    let o = i.series_image_url || t?.series_poster_url, a = i.image_url || t?.poster_url || t?.image_url;
+    const s = (i.media_type || t?.type || e.attributes.media_content_type || "").toLowerCase(), r = i.series_title || e.attributes.media_series_title || t?.series_name, n = i.title || e.attributes.media_title || t?.name, c = s === "episode" || s === "tvshow" || !!r || e.attributes.media_season !== void 0 || t?.season !== void 0, h = e.attributes.media_content_id || "", u = e.attributes.entity_picture || "", _ = i.item_id || t?.id || h || r || e.entity_id;
+    if (_ && this._resolvedImages[_] && (o || (o = this._resolvedImages[_].seriesImageUrl), a || (a = this._resolvedImages[_].episodeImageUrl)), !c || o && a)
+      return { seriesImageUrl: o, episodeImageUrl: a };
+    t && (t.series_poster_url && !o && (o = t.series_poster_url), (t.poster_url || t.image_url) && !a && (a = t.poster_url || t.image_url));
+    const m = u.match(/(?:Items|image\/[a-zA-Z0-9_-]+)\/([a-zA-Z0-9_-]+)/i), g = m ? m[1] : null, b = i.item_id || null;
+    return m && (g && b && g !== b && !o ? o = u : a || (a = u)), _ && (o || a) && (this._resolvedImages[_] = {
       ...this._resolvedImages[_],
       ...o ? { seriesImageUrl: o } : {},
-      ...s ? { episodeImageUrl: s } : {}
-    }), c && (!o || !s) && this._fetchingImageKey !== _ && this._fetchMissingImages(r, n, _), { seriesImageUrl: o, episodeImageUrl: s };
+      ...a ? { episodeImageUrl: a } : {}
+    }), c && (!o || !a) && this._fetchingImageKey !== _ && this._fetchMissingImages(r, n, _), { seriesImageUrl: o, episodeImageUrl: a };
   }
   async _fetchMissingImages(e, t, i) {
     if (i) {
       this._fetchingImageKey = i;
       try {
         if (t) {
-          const s = (await this.hass.callWS({
+          const a = (await this.hass.callWS({
             type: "jellyha/search_media",
             query: t,
             media_type: "Episode",
             limit: 1
           }))?.items;
-          if (s && s.length > 0) {
-            const a = s[0], r = a.poster_url || a.image_url, n = a.series_poster_url;
+          if (a && a.length > 0) {
+            const s = a[0], r = s.poster_url || s.image_url, n = s.series_poster_url;
             if (r || n) {
               this._resolvedImages[i] = {
                 ...this._resolvedImages[i],
@@ -14932,17 +14925,17 @@ let T = class extends te {
           }
         }
         if (e && !this._resolvedImages[i]?.seriesImageUrl) {
-          const s = (await this.hass.callWS({
+          const a = (await this.hass.callWS({
             type: "jellyha/search_media",
             query: e,
             media_type: "Series",
             limit: 1
           }))?.items;
-          if (s && s.length > 0) {
-            const a = s[0].poster_url || s[0].series_poster_url || s[0].image_url;
-            a && (this._resolvedImages[i] = {
+          if (a && a.length > 0) {
+            const s = a[0].poster_url || a[0].series_poster_url || a[0].image_url;
+            s && (this._resolvedImages[i] = {
               ...this._resolvedImages[i],
-              seriesImageUrl: a
+              seriesImageUrl: s
             }, this.requestUpdate());
           }
         }
@@ -14963,38 +14956,38 @@ let T = class extends te {
     if (!i || !this._supportsRemote(i)) return;
     const o = t.startsWith("media_player.");
     if (e === "Pause" || e === "Unpause" || e === "Play" || e === "PlayPause") {
-      const a = o ? i.state === "paused" : !!i.attributes.is_paused, r = e === "Pause" ? !0 : e === "PlayPause" ? !a : !1, n = r ? this._getCurrentPositionSeconds(i) : null;
+      const s = o ? i.state === "paused" : !!i.attributes.is_paused, r = e === "Pause" ? !0 : e === "PlayPause" ? !s : !1, n = r ? this._getCurrentPositionSeconds(i) : null;
       this._setOptimisticPaused(r, n);
     }
     if (o) {
-      let a = "";
-      if (e === "Pause" ? a = "media_pause" : e === "Unpause" || e === "Play" ? a = "media_play" : e === "PlayPause" ? a = "media_play_pause" : e === "Stop" ? a = "media_stop" : e === "NextTrack" ? a = "media_next_track" : e === "PreviousTrack" && (a = "media_previous_track"), a) {
-        await this.hass.callService("media_player", a, {
+      let s = "";
+      if (e === "Pause" ? s = "media_pause" : e === "Unpause" || e === "Play" ? s = "media_play" : e === "PlayPause" ? s = "media_play_pause" : e === "Stop" ? s = "media_stop" : e === "NextTrack" ? s = "media_next_track" : e === "PreviousTrack" && (s = "media_previous_track"), s) {
+        await this.hass.callService("media_player", s, {
           entity_id: t
         });
         return;
       }
     }
-    const s = i?.attributes.session_id;
-    s && await this.hass.callService("jellyha", "session_control", {
+    const a = i?.attributes.session_id;
+    a && await this.hass.callService("jellyha", "session_control", {
       entity_id: t,
-      session_id: s,
+      session_id: a,
       command: e
     });
   }
   async _handleRepeatMode(e, t) {
     let i = "RepeatAll", o = "all";
     t === "RepeatAll" || t === "all" ? (i = "RepeatOne", o = "one") : (t === "RepeatOne" || t === "one") && (i = "RepeatNone", o = "off");
-    const s = this._config.entity;
-    if (s.startsWith("media_player.")) {
+    const a = this._config.entity;
+    if (a.startsWith("media_player.")) {
       await this.hass.callService("media_player", "repeat_set", {
-        entity_id: s,
+        entity_id: a,
         repeat: o
       });
       return;
     }
     await this.hass.callService("jellyha", "session_general_command", {
-      entity_id: s,
+      entity_id: a,
       session_id: e,
       command: "SetRepeatMode",
       arguments: { RepeatMode: i }
@@ -15021,51 +15014,51 @@ let T = class extends te {
     return da(this._config);
   }
   _getActiveSegment(e, t, i) {
-    const o = e.attributes, s = {
+    const o = e.attributes, a = {
       intro: "Skip Intro",
       outro: "Skip Outro"
-    }, a = o.media_segment_type, r = o.segment_end_seconds;
-    if (a && typeof r == "number" && r > 0) {
-      const c = String(a).toLowerCase();
-      if (s[c])
-        return { type: a, label: s[c], endSeconds: r };
+    }, s = o.media_segment_type, r = o.segment_end_seconds;
+    if (s && typeof r == "number" && r > 0) {
+      const c = String(s).toLowerCase();
+      if (a[c])
+        return { type: s, label: a[c], endSeconds: r };
     }
     const n = t?.media_segments;
     if (Array.isArray(n) && i >= 0)
       for (const c of n) {
-        const p = Number(c?.start_seconds ?? -1), u = Number(c?.end_seconds ?? -1), _ = String(c?.type || "").toLowerCase();
-        if (s[_] && p >= 0 && u > p && i >= p && i < u)
-          return { type: c.type, label: s[_], endSeconds: u };
+        const h = Number(c?.start_seconds ?? -1), u = Number(c?.end_seconds ?? -1), _ = String(c?.type || "").toLowerCase();
+        if (a[_] && h >= 0 && u > h && i >= h && i < u)
+          return { type: c.type, label: a[_], endSeconds: u };
       }
     return null;
   }
-  _renderSkipSegmentPill(e, t, i, o, s = !1) {
-    if (!o || this._config.show_skip_segment === !1) return h;
-    const a = this._getActiveSegment(e, t, i);
-    if (!a) return h;
+  _renderSkipSegmentPill(e, t, i, o, a = !1) {
+    if (!o || this._config.show_skip_segment === !1) return p;
+    const s = this._getActiveSegment(e, t, i);
+    if (!s) return p;
     const r = d`
             <button
                 type="button"
                 class="skip-segment-pill ${this._skippingSegment ? "skipping" : ""}"
                 ?disabled=${this._skippingSegment}
-                @click=${(n) => this._handleSkipSegment(n, e, a.endSeconds)}
-                title="${a.label}"
+                @click=${(n) => this._handleSkipSegment(n, e, s.endSeconds)}
+                title="${s.label}"
             >
-                ${this._skippingSegment ? d`<ha-icon icon="mdi:loading"></ha-icon>` : h}
-                <span>${a.label}</span>
+                ${this._skippingSegment ? d`<ha-icon icon="mdi:loading"></ha-icon>` : p}
+                <span>${s.label}</span>
             </button>
         `;
-    return s ? d`<div class="skip-segment-row">${r}</div>` : r;
+    return a ? d`<div class="skip-segment-row">${r}</div>` : r;
   }
   async _handleSkipSegment(e, t, i) {
     if (e.stopPropagation(), !this._skippingSegment) {
       this._haptic("light"), this._skippingSegment = !0;
       try {
-        const o = t.attributes, s = {
+        const o = t.attributes, a = {
           entity_id: t.entity_id,
           end_seconds: i
         };
-        o.session_id && (s.session_id = o.session_id), await this.hass.callService("jellyha", "skip_segment", s);
+        o.session_id && (a.session_id = o.session_id), await this.hass.callService("jellyha", "skip_segment", a);
       } catch (o) {
         console.warn("[JellyHA] Skip segment failed:", o);
       } finally {
@@ -15077,31 +15070,31 @@ let T = class extends te {
   }
   _getTransferTargets(e) {
     if (!this.hass?.states) return [];
-    const t = this.hass.states[e], i = String(t?.attributes?.media_content_type || "").toLowerCase(), o = i === "music" || i === "audio", s = this._config.transfer_targets;
-    let a;
-    Array.isArray(s) && s.length > 0 ? a = s.filter((c) => c && c !== e && !!this.hass.states[c]) : a = Object.keys(this.hass.states).filter((c) => {
+    const t = this.hass.states[e], i = String(t?.attributes?.media_content_type || "").toLowerCase(), o = i === "music" || i === "audio", a = this._config.transfer_targets;
+    let s;
+    Array.isArray(a) && a.length > 0 ? s = a.filter((c) => c && c !== e && !!this.hass.states[c]) : s = Object.keys(this.hass.states).filter((c) => {
       if (!c.startsWith("media_player.") || c === e || c.endsWith("_library_browser") || c.endsWith("_media_browser")) return !1;
-      const p = this.hass.states[c];
-      if (!p || p.state === "unavailable") return !1;
-      const u = p.attributes || {}, _ = u.mass_player_type !== void 0 || u.app_id === "music_assistant";
+      const h = this.hass.states[c];
+      if (!h || h.state === "unavailable") return !1;
+      const u = h.attributes || {}, _ = u.mass_player_type !== void 0 || u.app_id === "music_assistant";
       if (!o && _) return !1;
-      const g = c.startsWith("media_player.jellyha_device_"), f = u.app_id !== void 0 || u.device_class === "tv" || u.device_class === "speaker" || !!((u.supported_features || 0) & 512);
-      return g || f;
+      const m = c.startsWith("media_player.jellyha_device_"), g = u.app_id !== void 0 || u.device_class === "tv" || u.device_class === "speaker" || !!((u.supported_features || 0) & 512);
+      return m || g;
     });
-    const r = a.map((c) => {
-      const p = this.hass.states[c], u = p?.attributes || {}, _ = String(u.friendly_name || u.device_name || c), g = c.startsWith("media_player.jellyha_"), f = u.app_id !== void 0 || c.toLowerCase().includes("chromecast") || c.toLowerCase().includes("cast"), m = u.icon || (g ? "mdi:television-play" : f ? "mdi:cast" : u.device_class === "tv" ? "mdi:television" : "mdi:cast");
-      return { entity_id: c, name: _, state: p?.state || "unknown", icon: m, subtitle: void 0 };
-    }).sort((c, p) => c.name.localeCompare(p.name)), n = /* @__PURE__ */ new Map();
+    const r = s.map((c) => {
+      const h = this.hass.states[c], u = h?.attributes || {}, _ = String(u.friendly_name || u.device_name || c), m = c.startsWith("media_player.jellyha_"), g = u.app_id !== void 0 || c.toLowerCase().includes("chromecast") || c.toLowerCase().includes("cast"), b = u.icon || (m ? "mdi:television-play" : g ? "mdi:cast" : u.device_class === "tv" ? "mdi:television" : "mdi:cast");
+      return { entity_id: c, name: _, state: h?.state || "unknown", icon: b, subtitle: void 0 };
+    }).sort((c, h) => c.name.localeCompare(h.name)), n = /* @__PURE__ */ new Map();
     for (const c of r) {
-      const p = c.name.toLowerCase();
-      n.set(p, (n.get(p) || 0) + 1);
+      const h = c.name.toLowerCase();
+      n.set(h, (n.get(h) || 0) + 1);
     }
     for (const c of r)
       (n.get(c.name.toLowerCase()) || 0) > 1 && (c.subtitle = c.entity_id.replace(/^media_player\./, ""));
     return r;
   }
   _renderTransferButton(e) {
-    return this._config.show_transfer_button === !1 || this._getTransferTargets(e.entity_id).length === 0 ? h : d`
+    return this._config.show_transfer_button === !1 || this._getTransferTargets(e.entity_id).length === 0 ? p : d`
             <button
                 type="button"
                 class="header-action-btn transfer-btn ${this._transferMenuOpen ? "active" : ""}"
@@ -15115,15 +15108,15 @@ let T = class extends te {
         `;
   }
   _renderTransferPopover(e) {
-    if (!this._transferMenuOpen) return h;
+    if (!this._transferMenuOpen) return p;
     const t = this._getTransferTargets(e.entity_id);
-    return t.length === 0 ? h : d`
+    return t.length === 0 ? p : d`
             <div class="transfer-backdrop" @click=${(i) => {
       i.stopPropagation(), this._transferMenuOpen = !1, this._transferError = null;
     }}></div>
             <div class="transfer-popover" @click=${(i) => i.stopPropagation()}>
                 <div class="transfer-popover-header">Move playback to</div>
-                ${this._transferError ? d`<div class="transfer-error">${this._transferError}</div>` : h}
+                ${this._transferError ? d`<div class="transfer-error">${this._transferError}</div>` : p}
                 <div class="transfer-target-list">
                     ${t.map((i) => d`
                         <button
@@ -15135,7 +15128,7 @@ let T = class extends te {
                             <ha-icon icon="${this._transferringTarget === i.entity_id ? "mdi:loading" : i.icon}"></ha-icon>
                             <span class="transfer-target-text">
                                 <span class="transfer-target-name">${i.name}</span>
-                                ${i.subtitle ? d`<span class="transfer-target-sub">${i.subtitle}</span>` : h}
+                                ${i.subtitle ? d`<span class="transfer-target-sub">${i.subtitle}</span>` : p}
                             </span>
                             <span class="transfer-status-dot ${i.state === "playing" ? "playing" : i.state === "idle" || i.state === "paused" ? "ready" : "off"}"></span>
                         </button>
@@ -15167,8 +15160,8 @@ let T = class extends te {
     if (!t || !this.hass) return;
     const i = Tt(this.hass, t, this._config?.power_state_entity);
     if ((i.isOn || !i.isStateless) && this._config.stop_on_power_off !== !1) {
-      const o = this._config.entity, s = this.hass.states[o];
-      s && (s.state === "playing" || s.state === "paused") && await this._handleControl("Stop");
+      const o = this._config.entity, a = this.hass.states[o];
+      a && (a.state === "playing" || a.state === "paused") && await this._handleControl("Stop");
     }
     this._powerActivating = !0, this.requestUpdate(), setTimeout(() => {
       this._powerActivating = !1, this.requestUpdate();
@@ -15179,21 +15172,21 @@ let T = class extends te {
   }
   _renderPowerButton() {
     const e = this._targetPowerEntity, t = this._config?.show_power_button !== !1 && this._config?.show_power !== !1;
-    if (!e || !t || !this.hass) return h;
-    const i = Tt(this.hass, e, this._config?.power_state_entity), o = i.isStateless ? "stateless-ready" : i.isOn ? "is-on" : "is-off", s = this._powerActivating ? "activating" : "", a = i.isOn ? "Power Off" : "Power On";
+    if (!e || !t || !this.hass) return p;
+    const i = Tt(this.hass, e, this._config?.power_state_entity), o = i.isStateless ? "stateless-ready" : i.isOn ? "is-on" : "is-off", a = this._powerActivating ? "activating" : "", s = i.isOn ? "Power Off" : "Power On";
     return d`
             <div
                 class="power-btn-hit-area"
                 role="button"
                 tabindex="0"
-                aria-label=${a}
-                title=${a}
+                aria-label=${s}
+                title=${s}
                 @click=${this._handlePowerClick}
                 @keydown=${this._handlePowerKeydown}
             >
                 <ha-icon-button
-                    class="power-btn ${o} ${s}"
-                    .label=${a}
+                    class="power-btn ${o} ${a}"
+                    .label=${s}
                     tabindex="-1"
                 >
                     <ha-icon icon="mdi:power"></ha-icon>
@@ -15202,7 +15195,7 @@ let T = class extends te {
         `;
   }
   _renderRouletteButton() {
-    if (!this.hass || this._config?.show_roulette === !1) return h;
+    if (!this.hass || this._config?.show_roulette === !1) return p;
     const e = this.hass.locale?.language || this.hass.language || "en", t = l(e, "roulette.title") || "Movie Roulette";
     return d`
             <div
@@ -15260,19 +15253,19 @@ let T = class extends te {
       device: this._config.default_client_device,
       icon: "mdi:television-play"
     }), !this._config?.default_cast_device && !this._config?.default_client_device && this._config?.entity?.startsWith("media_player.")) {
-      const i = this._config.entity, o = this.hass?.entities?.[i], s = o?.platform, a = this.hass?.states?.[i]?.attributes?.friendly_name;
-      if (s === "cast")
+      const i = this._config.entity, o = this.hass?.entities?.[i], a = o?.platform, s = this.hass?.states?.[i]?.attributes?.friendly_name;
+      if (a === "cast")
         t.push({
           type: "cast",
-          name: a ? `Cast to ${a}` : "Cast to Chromecast",
+          name: s ? `Cast to ${s}` : "Cast to Chromecast",
           device: i,
           icon: "mdi:cast"
         });
-      else if (s === "jellyha" || i.startsWith("media_player.jellyha_")) {
+      else if (a === "jellyha" || i.startsWith("media_player.jellyha_")) {
         const r = o?.unique_id || "";
         (r.includes("_device_player_") || !r.includes("_media_browser") && !r.includes("_media_player_")) && t.push({
           type: "client",
-          name: a || l(e, "editor.action_play_client") || "Play on Jellyfin Client",
+          name: s || l(e, "editor.action_play_client") || "Play on Jellyfin Client",
           device: i,
           icon: "mdi:television-play"
         });
@@ -15299,19 +15292,19 @@ let T = class extends te {
       i = this._rouletteItemsCache.items;
     else
       try {
-        const s = { type: "jellyha/get_items" };
-        e && (s.server_entity_id = e), (e || t) && (s.entity_id = e || t);
-        const a = await this.hass.callWS(s);
-        a?.items?.length && (i = a.items, this._rouletteItemsCache = { fetchedAt: o, items: a.items });
-      } catch (s) {
-        console.warn("[JellyHA] Failed to fetch library items for Movie Roulette:", s);
+        const a = { type: "jellyha/get_items" };
+        e && (a.server_entity_id = e), (e || t) && (a.entity_id = e || t);
+        const s = await this.hass.callWS(a);
+        s?.items?.length && (i = s.items, this._rouletteItemsCache = { fetchedAt: o, items: s.items });
+      } catch (a) {
+        console.warn("[JellyHA] Failed to fetch library items for Movie Roulette:", a);
       }
     vi({
       items: i,
       playTargets: this._getEffectivePlayTargets(),
       lang: this.hass.locale?.language || this.hass.language || "en",
-      onDetails: (s) => {
-        this._showItemDetails(s, !0);
+      onDetails: (a) => {
+        this._showItemDetails(a, !0);
       }
     });
   }
@@ -15359,8 +15352,8 @@ let T = class extends te {
     this._haptic("light");
     const t = this._config?.volume_entity || this._config?.entity;
     if (!t || !this.hass) return;
-    const i = this._optimisticVolume[t], o = At(this.hass, this._config?.volume_entity, this._config?.entity, i), s = this._optimisticVolume[t] ?? o.volumePercent, a = Math.max(0, Math.min(100, Math.round(s + e)));
-    this._setOptimisticVolume(t, a), await ha(this.hass, t, e / 100, s / 100);
+    const i = this._optimisticVolume[t], o = At(this.hass, this._config?.volume_entity, this._config?.entity, i), a = this._optimisticVolume[t] ?? o.volumePercent, s = Math.max(0, Math.min(100, Math.round(a + e)));
+    this._setOptimisticVolume(t, s), await ha(this.hass, t, e / 100, a / 100);
   }
   _startVolumeDrag(e) {
     e.stopPropagation(), e.preventDefault();
@@ -15369,8 +15362,8 @@ let T = class extends te {
     t.setPointerCapture(e.pointerId), this._isVolumeDragging = !0, this._haptic("selection");
     const i = t.getBoundingClientRect(), o = Math.min(100, Math.max(0, Math.round((e.clientX - i.left) / i.width * 100)));
     this._dragVolumePercent = o;
-    const s = this._config?.volume_entity || this._config?.entity;
-    s && (this._optimisticVolume = { ...this._optimisticVolume, [s]: o }), this._lastHapticVolumeTick = Math.floor(o / 5);
+    const a = this._config?.volume_entity || this._config?.entity;
+    a && (this._optimisticVolume = { ...this._optimisticVolume, [a]: o }), this._lastHapticVolumeTick = Math.floor(o / 5);
   }
   _handleVolumeDrag(e) {
     if (!this._isVolumeDragging) return;
@@ -15379,10 +15372,10 @@ let T = class extends te {
     if (!t) return;
     const i = t.getBoundingClientRect(), o = Math.min(100, Math.max(0, Math.round((e.clientX - i.left) / i.width * 100)));
     this._dragVolumePercent = o;
-    const s = this._config?.volume_entity || this._config?.entity;
-    s && (this._optimisticVolume = { ...this._optimisticVolume, [s]: o });
-    const a = Math.floor(o / 5);
-    a !== this._lastHapticVolumeTick && (this._lastHapticVolumeTick = a, this._haptic("selection"));
+    const a = this._config?.volume_entity || this._config?.entity;
+    a && (this._optimisticVolume = { ...this._optimisticVolume, [a]: o });
+    const s = Math.floor(o / 5);
+    s !== this._lastHapticVolumeTick && (this._lastHapticVolumeTick = s, this._haptic("selection"));
   }
   async _endVolumeDrag(e) {
     if (!this._isVolumeDragging) return;
@@ -15402,17 +15395,17 @@ let T = class extends te {
     i && this._clearOptimisticVolume(i), this.requestUpdate();
   }
   _renderVolumeControls() {
-    if (!(this._config?.show_volume === !0 || this._config?.show_volume !== !1 && !!this._config?.volume_entity) || !this.hass) return h;
-    const t = this._config?.volume_entity || this._config?.entity, i = t ? this._optimisticVolume[t] : void 0, o = At(this.hass, this._config?.volume_entity, this._config?.entity, i), s = o.isMuted;
-    let a;
-    this._isVolumeDragging && this._dragVolumePercent !== null ? a = this._dragVolumePercent : t && this._optimisticVolume[t] !== void 0 ? a = this._optimisticVolume[t] : a = o.volumePercent;
-    const r = this._config?.show_volume_step_buttons !== !1, n = typeof this._config?.volume_step == "number" && this._config.volume_step > 0 ? this._config.volume_step : 5, c = s ? "mdi:volume-mute" : a === 0 ? "mdi:volume-off" : a < 50 ? "mdi:volume-medium" : "mdi:volume-high";
+    if (!(this._config?.show_volume === !0 || this._config?.show_volume !== !1 && !!this._config?.volume_entity) || !this.hass) return p;
+    const t = this._config?.volume_entity || this._config?.entity, i = t ? this._optimisticVolume[t] : void 0, o = At(this.hass, this._config?.volume_entity, this._config?.entity, i), a = o.isMuted;
+    let s;
+    this._isVolumeDragging && this._dragVolumePercent !== null ? s = this._dragVolumePercent : t && this._optimisticVolume[t] !== void 0 ? s = this._optimisticVolume[t] : s = o.volumePercent;
+    const r = this._config?.show_volume_step_buttons !== !1, n = typeof this._config?.volume_step == "number" && this._config.volume_step > 0 ? this._config.volume_step : 5, c = a ? "mdi:volume-mute" : s === 0 ? "mdi:volume-off" : s < 50 ? "mdi:volume-medium" : "mdi:volume-high";
     return d`
             <div class="volume-capsule ${r ? "" : "no-step-buttons"}">
                 <ha-icon-button
-                    class="volume-btn mute-btn ${s ? "muted" : ""}"
-                    .label=${s ? "Unmute" : "Mute"}
-                    title=${s ? "Unmute" : "Mute"}
+                    class="volume-btn mute-btn ${a ? "muted" : ""}"
+                    .label=${a ? "Unmute" : "Mute"}
+                    title=${a ? "Unmute" : "Mute"}
                     @click=${this._handleToggleMute}
                 >
                     <ha-icon icon="${c}"></ha-icon>
@@ -15427,15 +15420,15 @@ let T = class extends te {
                 >
                     <div
                         class="volume-slider-fill"
-                        style="width: ${a}%; background: ${this._dominantColor}; transition: ${this._isVolumeDragging ? "none" : "width 200ms cubic-bezier(0.34, 1.28, 0.64, 1)"};"
+                        style="width: ${s}%; background: ${this._dominantColor}; transition: ${this._isVolumeDragging ? "none" : "width 200ms cubic-bezier(0.34, 1.28, 0.64, 1)"};"
                     ></div>
                     <div
                         class="volume-slider-thumb"
-                        style="left: ${a}%; background: ${this._dominantColor}; transition: ${this._isVolumeDragging ? "transform 0.1s ease" : "left 200ms cubic-bezier(0.34, 1.28, 0.64, 1), transform 0.1s ease"};"
+                        style="left: ${s}%; background: ${this._dominantColor}; transition: ${this._isVolumeDragging ? "transform 0.1s ease" : "left 200ms cubic-bezier(0.34, 1.28, 0.64, 1), transform 0.1s ease"};"
                     ></div>
                 </div>
 
-                <span class="volume-pct">${a}%</span>
+                <span class="volume-pct">${s}%</span>
 
                 ${r ? d`
                     <ha-icon-button
@@ -15454,7 +15447,7 @@ let T = class extends te {
                     >
                         <ha-icon icon="mdi:plus"></ha-icon>
                     </ha-icon-button>
-                ` : h}
+                ` : p}
             </div>
         `;
   }
@@ -15493,14 +15486,14 @@ let T = class extends te {
     if (this._optimisticPaused === !0 && this._optimisticPausedPosition !== null)
       return this._optimisticPausedPosition;
     const t = e.attributes, i = this._getDurationSeconds(e);
-    let o = 0, s;
-    const a = e.attributes.media_position;
-    typeof a == "number" ? (o = a, s = e.attributes.media_position_updated_at || e.last_updated) : typeof t.position_ticks == "number" ? (o = t.position_ticks / 1e7, s = e.last_updated) : typeof t.progress_percent == "number" && i > 0 && (o = t.progress_percent / 100 * i, s = e.last_updated);
+    let o = 0, a;
+    const s = e.attributes.media_position;
+    typeof s == "number" ? (o = s, a = e.attributes.media_position_updated_at || e.last_updated) : typeof t.position_ticks == "number" ? (o = t.position_ticks / 1e7, a = e.last_updated) : typeof t.progress_percent == "number" && i > 0 && (o = t.progress_percent / 100 * i, a = e.last_updated);
     const r = e.entity_id.startsWith("media_player.");
-    if ((this._optimisticPaused === !0 ? !1 : r ? e.state === "playing" : !t.is_paused && !!t.item_id) && s) {
-      const c = new Date(s).getTime();
+    if ((this._optimisticPaused === !0 ? !1 : r ? e.state === "playing" : !t.is_paused && !!t.item_id) && a) {
+      const c = new Date(a).getTime();
       if (!isNaN(c)) {
-        const p = Math.max(0, (Date.now() - c) / 1e3), u = o + p;
+        const h = Math.max(0, (Date.now() - c) / 1e3), u = o + h;
         return i > 0 ? Math.min(i, Math.max(0, u)) : Math.max(0, u);
       }
     }
@@ -15517,21 +15510,21 @@ let T = class extends te {
     this._isDragging = !1;
     const i = this._getDragPercent(e);
     this._setOptimisticSeek(i);
-    const o = this._config.entity, s = this.hass.states[o];
-    if (!s) return;
-    const a = this._getDurationSeconds(s);
-    if (a <= 0) return;
-    const n = s.attributes.session_id;
+    const o = this._config.entity, a = this.hass.states[o];
+    if (!a) return;
+    const s = this._getDurationSeconds(a);
+    if (s <= 0) return;
+    const n = a.attributes.session_id;
     if (o.startsWith("media_player.")) {
-      const p = Math.round(a * (i / 100));
+      const h = Math.round(s * (i / 100));
       await this.hass.callService("media_player", "media_seek", {
         entity_id: o,
-        seek_position: p
+        seek_position: h
       });
       return;
     }
     if (!n) return;
-    const c = Math.round(a * 1e7 * (i / 100));
+    const c = Math.round(s * 1e7 * (i / 100));
     await this.hass.callService("jellyha", "session_seek", {
       entity_id: o,
       session_id: n,
@@ -15560,14 +15553,14 @@ let T = class extends te {
     this._haptic("light");
     const t = this._config.entity, i = this.hass.states[t];
     if (!i || !this._supportsRemote(i)) return;
-    const o = this._getDurationSeconds(i), s = this._getCurrentPositionSeconds(i), a = Math.max(
+    const o = this._getDurationSeconds(i), a = this._getCurrentPositionSeconds(i), s = Math.max(
       0,
-      o > 0 ? Math.min(o, s + e) : s + e
+      o > 0 ? Math.min(o, a + e) : a + e
     );
-    if (o > 0 && this._setOptimisticSeek(a / o * 100), t.startsWith("media_player.")) {
+    if (o > 0 && this._setOptimisticSeek(s / o * 100), t.startsWith("media_player.")) {
       await this.hass.callService("media_player", "media_seek", {
         entity_id: t,
-        seek_position: Math.round(a)
+        seek_position: Math.round(s)
       });
       return;
     }
@@ -15575,7 +15568,7 @@ let T = class extends te {
     n && await this.hass.callService("jellyha", "session_seek", {
       entity_id: t,
       session_id: n,
-      position_ticks: Math.round(a * 1e7)
+      position_ticks: Math.round(s * 1e7)
     });
   }
   async _handlePosterRewind() {
@@ -15643,25 +15636,25 @@ let T = class extends te {
         if (i) {
           const o = this._getDurationSeconds(i);
           if (o > 0) {
-            const s = this._getCurrentPositionSeconds(i), a = Math.min(100, Math.max(0, s / o * 100));
-            Math.abs(a - this._optimisticSeekPercent) <= 2.5 && this._clearOptimisticSeek();
+            const a = this._getCurrentPositionSeconds(i), s = Math.min(100, Math.max(0, a / o * 100));
+            Math.abs(s - this._optimisticSeekPercent) <= 2.5 && this._clearOptimisticSeek();
           }
         }
       }
       const t = this._config?.volume_entity || this._config?.entity;
       if (t && this._optimisticVolume[t] !== void 0 && !this._isVolumeDragging) {
-        const o = e.get("hass")?.states[t]?.attributes?.volume_level, s = this.hass?.states[t]?.attributes?.volume_level;
-        if (s != null && typeof s == "number") {
-          const a = Math.round(s * 100), r = this._optimisticBaseVolume[t], n = this._optimisticVolume[t];
-          (a === n || r !== void 0 && a !== r || o !== void 0 && s !== o) && this._clearOptimisticVolume(t);
+        const o = e.get("hass")?.states[t]?.attributes?.volume_level, a = this.hass?.states[t]?.attributes?.volume_level;
+        if (a != null && typeof a == "number") {
+          const s = Math.round(a * 100), r = this._optimisticBaseVolume[t], n = this._optimisticVolume[t];
+          (s === n || r !== void 0 && s !== r || o !== void 0 && a !== o) && this._clearOptimisticVolume(t);
         }
       }
       if (this._config?.idle_backdrop_cycle) {
         if (this._idleItems.length === 0 && !this._fetchingIdleItems)
           this._fetchIdleLibraryItems();
         else if (this._config.idle_content_source === "latest_movie" || this._config.idle_content_source === "latest_episode" || this._config.idle_content_source === "latest_both") {
-          const i = this._config.idle_content_source === "latest_movie" || this._config.idle_content_source === "latest_both" ? this._getItemFromLatestSensor("movie") : null, o = this._config.idle_content_source === "latest_episode" || this._config.idle_content_source === "latest_both" ? this._getItemFromLatestSensor("episode") : null, s = this._idleItems.map((r) => r.id).join(","), a = [i?.id, o?.id].filter(Boolean).join(",");
-          a && a !== s && !this._fetchingIdleItems && this._fetchIdleLibraryItems();
+          const i = this._config.idle_content_source === "latest_movie" || this._config.idle_content_source === "latest_both" ? this._getItemFromLatestSensor("movie") : null, o = this._config.idle_content_source === "latest_episode" || this._config.idle_content_source === "latest_both" ? this._getItemFromLatestSensor("episode") : null, a = this._idleItems.map((r) => r.id).join(","), s = [i?.id, o?.id].filter(Boolean).join(",");
+          s && s !== a && !this._fetchingIdleItems && this._fetchIdleLibraryItems();
         }
       }
     }
@@ -15671,8 +15664,8 @@ let T = class extends te {
       if (!this._config?.idle_backdrop_cycle)
         this._stopIdleTimer();
       else {
-        const i = !t || t.idle_display_mode !== this._config.idle_display_mode, o = !t || t.idle_media_type !== this._config.idle_media_type, s = !t || t.idle_content_source !== this._config.idle_content_source, a = !t || t.idle_recent_limit !== this._config.idle_recent_limit;
-        i || o || s || a || this._idleItems.length === 0 ? (this._idleItems = [], this._stopIdleTimer(), this._fetchIdleLibraryItems()) : (t?.idle_cycle_interval !== this._config.idle_cycle_interval || !this._idleTimer) && this._startIdleTimer();
+        const i = !t || t.idle_display_mode !== this._config.idle_display_mode, o = !t || t.idle_media_type !== this._config.idle_media_type, a = !t || t.idle_content_source !== this._config.idle_content_source, s = !t || t.idle_recent_limit !== this._config.idle_recent_limit;
+        i || o || a || s || this._idleItems.length === 0 ? (this._idleItems = [], this._stopIdleTimer(), this._fetchIdleLibraryItems()) : (t?.idle_cycle_interval !== this._config.idle_cycle_interval || !this._idleTimer) && this._startIdleTimer();
       }
     }
   }
@@ -15688,21 +15681,21 @@ let T = class extends te {
       t.classList.remove("compact-height", "micro-height", "tall-narrow", "very-tall-narrow", "compact-width");
       return;
     }
-    const i = e.height, o = e.width, s = t.classList.contains("compact-height") ? i <= 215 : i <= 205;
-    t.classList.toggle("compact-height", s);
-    const a = t.classList.contains("micro-height") ? i <= 135 : i <= 125;
-    t.classList.toggle("micro-height", a);
+    const i = e.height, o = e.width, a = t.classList.contains("compact-height") ? i <= 215 : i <= 205;
+    t.classList.toggle("compact-height", a);
+    const s = t.classList.contains("micro-height") ? i <= 135 : i <= 125;
+    t.classList.toggle("micro-height", s);
     const r = t.classList.contains("tall-narrow") ? i >= 235 && o <= 405 : i >= 245 && o <= 395;
     t.classList.toggle("tall-narrow", r);
     const n = t.classList.contains("very-tall-narrow") ? i >= 295 && o <= 455 : i >= 305 && o <= 445;
     t.classList.toggle("very-tall-narrow", n);
     const c = t.classList.contains("compact-width") ? o <= 310 : o <= 300;
     t.classList.toggle("compact-width", c);
-    const p = this.shadowRoot?.querySelector(".title-row") || this.shadowRoot?.querySelector(".title"), u = this.shadowRoot?.querySelector(".info-middle") || this.shadowRoot?.querySelector(".info-top"), _ = this.shadowRoot?.querySelector(".info-bottom"), g = this.shadowRoot?.querySelector(".info-container");
+    const h = this.shadowRoot?.querySelector(".title-row") || this.shadowRoot?.querySelector(".title"), u = this.shadowRoot?.querySelector(".info-middle") || this.shadowRoot?.querySelector(".info-top"), _ = this.shadowRoot?.querySelector(".info-bottom"), m = this.shadowRoot?.querySelector(".info-container");
     if (!_) return;
-    const f = _.getBoundingClientRect(), m = p ? p.getBoundingClientRect() : null, y = g ? g.getBoundingClientRect() : null, x = m ? m.bottom : y ? y.top + 32 : e.top + 32, v = f.top - x, S = f.bottom - (e.bottom - 2), k = S > 0 ? Math.max(0, v - S) : v, j = this._config?.entity ? this.hass?.states[this._config.entity] : null, w = j?.attributes, C = j ? this._extractItemId(j) : null, $ = C ? this._resolvedMetadata[C] : null, L = this._config?.show_subtitle !== !1, X = w?.series_title || w?.media_series_title || $?.series_name || "", B = !!(L && (w?.artist_name || w?.media_artist || X || $?.artist_name) || ""), N = this._config?.badge_style || this._config?.media_type_badge_style || "poster", F = this._config?.show_media_type_badge !== !1 && N !== "none" && N === "inline", A = this._config?.show_year !== !1 ? w?.release_year || w?.year || $?.year : "", ee = w?.runtime_minutes || $?.runtime_minutes || 0, I = ee > 0 ? Se(ee) : "", M = this._config?.show_runtime !== !1 && F && I ? I : "", H = w?.community_rating ?? $?.community_rating ?? $?.rating, q = Number(H), de = !isNaN(q) && q > 0 ? q.toFixed(1) : H ? String(H) : "", Te = this._config?.show_ratings !== !1 && F && de ? de : "", Fe = w?.genres && w.genres.length > 0 ? w.genres : $?.genres || [], ce = this._config?.show_genres !== !1 && Fe?.length ? Fe.slice(0, 3) : [], rt = ce.length > 0, ye = F || !!A || !!M || !!Te, He = B ? s ? 20 : 22 : 0, Ae = s ? 26 : 29, nt = s ? 25 : 27, Nt = ye ? Ae : 0, pe = Math.max(
+    const g = _.getBoundingClientRect(), b = h ? h.getBoundingClientRect() : null, y = m ? m.getBoundingClientRect() : null, x = b ? b.bottom : y ? y.top + 32 : e.top + 32, v = g.top - x, S = g.bottom - (e.bottom - 2), k = S > 0 ? Math.max(0, v - S) : v, j = this._config?.entity ? this.hass?.states[this._config.entity] : null, w = j?.attributes, C = j ? this._extractItemId(j) : null, $ = C ? this._resolvedMetadata[C] : null, L = this._config?.show_subtitle !== !1, X = w?.series_title || w?.media_series_title || $?.series_name || "", B = !!(L && (w?.artist_name || w?.media_artist || X || $?.artist_name) || ""), N = this._config?.badge_style || this._config?.media_type_badge_style || "poster", F = this._config?.show_media_type_badge !== !1 && N !== "none" && N === "inline", A = this._config?.show_year !== !1 ? w?.release_year || w?.year || $?.year : "", ee = w?.runtime_minutes || $?.runtime_minutes || 0, I = ee > 0 ? Se(ee) : "", M = this._config?.show_runtime !== !1 && F && I ? I : "", H = w?.community_rating ?? $?.community_rating ?? $?.rating, q = Number(H), de = !isNaN(q) && q > 0 ? q.toFixed(1) : H ? String(H) : "", Te = this._config?.show_ratings !== !1 && F && de ? de : "", Fe = w?.genres && w.genres.length > 0 ? w.genres : $?.genres || [], ce = this._config?.show_genres !== !1 && Fe?.length ? Fe.slice(0, 3) : [], rt = ce.length > 0, ye = F || !!A || !!M || !!Te, He = B ? a ? 20 : 22 : 0, Ae = a ? 26 : 29, nt = a ? 25 : 27, Nt = ye ? Ae : 0, pe = Math.max(
       120,
-      y && y.width > 0 ? y.width : f.width > 0 ? f.width : e.width - 140
+      y && y.width > 0 ? y.width : g.width > 0 ? g.width : e.width - 140
     );
     let K = 0;
     F && (K += 60), A && (K += (K > 0 ? 18 : 0) + 36), M && (K += (K > 0 ? 18 : 0) + 48), Te && (K += (K > 0 ? 18 : 0) + 48);
@@ -15715,13 +15708,13 @@ let T = class extends te {
       }
       ye ? ve = Xe * nt : ve = Ae + Math.max(0, Xe - 1) * nt;
     }
-    const se = w?.user_name || this.hass?.user?.name || "", qe = this._config?.show_user !== !1 ? se : "", lt = w?.client || j?.attributes?.app_name || j?.attributes?.friendly_name || "", Ve = this._config?.show_client !== !1 ? lt : "", dt = this._config?.show_device_name === !0 && w?.device_name || "", ct = [...new Set([dt, Ve].filter(Boolean))].join(" · "), We = !!(qe || ct) ? s ? 18 : 22 : 0, Ee = He, Je = Ee + Nt, he = Je + ve, Ye = he + We, Me = this._overflowState === 0 && S <= 0 && u && u.clientHeight > 0 && u.scrollHeight <= u.clientHeight + 1 ? Math.max(k, Ye) : k - 2, oe = this._overflowState;
+    const se = w?.user_name || this.hass?.user?.name || "", qe = this._config?.show_user !== !1 ? se : "", lt = w?.client || j?.attributes?.app_name || j?.attributes?.friendly_name || "", Ve = this._config?.show_client !== !1 ? lt : "", dt = this._config?.show_device_name === !0 && w?.device_name || "", ct = [...new Set([dt, Ve].filter(Boolean))].join(" · "), We = !!(qe || ct) ? a ? 18 : 22 : 0, Ee = He, Je = Ee + Nt, he = Je + ve, Ye = he + We, Me = this._overflowState === 0 && S <= 0 && u && u.clientHeight > 0 && u.scrollHeight <= u.clientHeight + 1 ? Math.max(k, Ye) : k - 2, oe = this._overflowState;
     let re = 4;
     Ye + (oe > 0 ? 4 : 0) <= Me ? re = 0 : he + (oe > 1 ? 4 : 0) <= Me ? re = 1 : Je + (oe > 2 ? 4 : 0) <= Me ? re = 2 : Ee + (oe > 3 ? 4 : 0) <= Me ? re = 3 : re = 4, this._overflowState !== re && (this._overflowState = re);
   }
   _formatSeconds(e) {
-    const t = e < 0, i = Math.floor(Math.abs(e)), o = Math.floor(i / 3600), s = Math.floor(i % 3600 / 60), a = i % 60, r = t ? "-" : "";
-    return o > 0 ? `${r}${o}:${String(s).padStart(2, "0")}:${String(a).padStart(2, "0")}` : `${r}${s}:${String(a).padStart(2, "0")}`;
+    const t = e < 0, i = Math.floor(Math.abs(e)), o = Math.floor(i / 3600), a = Math.floor(i % 3600 / 60), s = i % 60, r = t ? "-" : "";
+    return o > 0 ? `${r}${o}:${String(a).padStart(2, "0")}:${String(s).padStart(2, "0")}` : `${r}${a}:${String(s).padStart(2, "0")}`;
   }
   _formatTicks(e) {
     return this._formatSeconds(e / 1e7);
@@ -18254,73 +18247,73 @@ E([
   Q({ attribute: !1 })
 ], T.prototype, "hass", 2);
 E([
-  b()
+  f()
 ], T.prototype, "_config", 2);
 E([
-  b()
+  f()
 ], T.prototype, "_rewindActive", 2);
 E([
-  b()
+  f()
 ], T.prototype, "_overflowState", 2);
 E([
-  b()
+  f()
 ], T.prototype, "_dominantColor", 2);
 E([
-  b()
+  f()
 ], T.prototype, "_longPressProgress", 2);
 E([
-  b()
+  f()
 ], T.prototype, "_stopPulse", 2);
 E([
-  b()
+  f()
 ], T.prototype, "_isDragging", 2);
 E([
-  b()
+  f()
 ], T.prototype, "_dragPercentage", 2);
 E([
-  b()
+  f()
 ], T.prototype, "_optimisticSeekPercent", 2);
 E([
-  b()
+  f()
 ], T.prototype, "_optimisticPaused", 2);
 E([
-  b()
+  f()
 ], T.prototype, "_isSeeking", 2);
 E([
-  b()
+  f()
 ], T.prototype, "_powerActivating", 2);
 E([
-  b()
+  f()
 ], T.prototype, "_skippingSegment", 2);
 E([
-  b()
+  f()
 ], T.prototype, "_transferMenuOpen", 2);
 E([
-  b()
+  f()
 ], T.prototype, "_transferringTarget", 2);
 E([
-  b()
+  f()
 ], T.prototype, "_transferError", 2);
 E([
-  b()
+  f()
 ], T.prototype, "_isVolumeDragging", 2);
 E([
-  b()
+  f()
 ], T.prototype, "_dragVolumePercent", 2);
 E([
-  b()
+  f()
 ], T.prototype, "_optimisticVolume", 2);
 E([
-  b()
+  f()
 ], T.prototype, "_idleItems", 2);
 E([
-  b()
+  f()
 ], T.prototype, "_currentIdleIndex", 2);
 E([
-  b()
+  f()
 ], T.prototype, "_prevIdleIndex", 2);
 E([
-  b()
+  f()
 ], T.prototype, "_idleFadeOut", 2);
 T = E([
   be("jellyha-now-playing-card")
@@ -18334,39 +18327,39 @@ function Oe(e) {
     i.shadowRoot.querySelectorAll("[disabled]").forEach((r) => {
       r.removeAttribute("disabled"), r.disabled = !1;
     });
-    const a = i.shadowRoot.querySelector("#slider");
-    a && a.classList.contains("disabled") && a.classList.remove("disabled");
+    const s = i.shadowRoot.querySelector("#slider");
+    s && s.classList.contains("disabled") && s.classList.remove("disabled");
   }
   const o = e._browserPlayer?.player;
   if (o && Number.isFinite(o.duration) && o.duration > 0 && (i.max = o.duration), e._browserPlayer) {
-    const s = e._browserPlayer.constructor;
-    s && !s.prototype.seek && (s.prototype.seek = function(a) {
-      this.player && (this.player.currentTime = a);
+    const a = e._browserPlayer.constructor;
+    a && !a.prototype.seek && (a.prototype.seek = function(s) {
+      this.player && (this.player.currentTime = s);
     });
   }
   if (!i._jellyhaObserver) {
-    const s = new MutationObserver((a) => {
-      for (const r of a)
+    const a = new MutationObserver((s) => {
+      for (const r of s)
         if (r.type === "attributes" && r.attributeName === "disabled" && (i.hasAttribute("disabled") && (i.removeAttribute("disabled"), i.disabled = !1), i.shadowRoot)) {
           const n = i.shadowRoot.querySelector("#slider");
           n && n.classList.contains("disabled") && n.classList.remove("disabled");
         }
     });
-    s.observe(i, { attributes: !0, attributeFilter: ["disabled"] }), i._jellyhaObserver = s;
+    a.observe(i, { attributes: !0, attributeFilter: ["disabled"] }), i._jellyhaObserver = a;
   }
   if (!i._jellyhaEventsAttached) {
     i._jellyhaEventsAttached = !0;
-    let s = !1;
-    i._isJellyHaDragging = () => s;
-    const a = () => {
-      s = !0;
+    let a = !1;
+    i._isJellyHaDragging = () => a;
+    const s = () => {
+      a = !0;
     }, r = (n) => {
-      if (!s) return;
-      s = !1;
+      if (!a) return;
+      a = !1;
       const c = Number(n.detail?.value ?? i.value ?? n.target?.value);
       Number.isFinite(c) && e._browserPlayer?.player && (e._browserPlayer.player.currentTime = c);
     };
-    i.addEventListener("pointerdown", a, { passive: !0 }), i.addEventListener("touchstart", a, { passive: !0 }), i.addEventListener("mousedown", a, { passive: !0 }), i.addEventListener("pointerup", r, { passive: !0 }), i.addEventListener("touchend", r, { passive: !0 }), i.addEventListener("mouseup", r, { passive: !0 }), i.addEventListener("change", (n) => {
+    i.addEventListener("pointerdown", s, { passive: !0 }), i.addEventListener("touchstart", s, { passive: !0 }), i.addEventListener("mousedown", s, { passive: !0 }), i.addEventListener("pointerup", r, { passive: !0 }), i.addEventListener("touchend", r, { passive: !0 }), i.addEventListener("mouseup", r, { passive: !0 }), i.addEventListener("change", (n) => {
       const c = Number(n.detail?.value ?? i.value ?? n.target?.value);
       Number.isFinite(c) && e._browserPlayer?.player && (e._browserPlayer.player.currentTime = c);
     }), i.addEventListener("click", (n) => {
@@ -18377,10 +18370,10 @@ function Oe(e) {
     }), i.addEventListener("input", (n) => {
       const c = Number(n.detail?.value ?? i.value ?? n.target?.value);
       if (Number.isFinite(c)) {
-        const p = e.shadowRoot?.querySelector("#CurrentProgress");
-        if (p) {
+        const h = e.shadowRoot?.querySelector("#CurrentProgress");
+        if (h) {
           const u = Math.floor(c / 60), _ = Math.floor(c % 60);
-          p.textContent = `${u}:${_ < 10 ? "0" : ""}${_}`;
+          h.textContent = `${u}:${_ < 10 ? "0" : ""}${_}`;
         }
       }
     });
@@ -18394,8 +18387,8 @@ function gt(e) {
     if (this.entityId === "browser" && this._browserPlayer?.player) {
       const c = Number(n.detail?.value ?? n.target?.value);
       if (Number.isFinite(c) && (this._browserPlayer.player.currentTime = c, this._currentProgress)) {
-        const p = Math.floor(c / 60), u = Math.floor(c % 60);
-        this._currentProgress.textContent = `${p}:${u < 10 ? "0" : ""}${u}`;
+        const h = Math.floor(c / 60), u = Math.floor(c % 60);
+        this._currentProgress.textContent = `${h}:${u < 10 ? "0" : ""}${u}`;
       }
       return;
     }
@@ -18418,13 +18411,13 @@ function gt(e) {
     const n = this._progressBar;
     n?._isJellyHaDragging && n._isJellyHaDragging() || (o && o.call(this), this.entityId === "browser" && Oe(this));
   };
-  const s = e.prototype.updated;
+  const a = e.prototype.updated;
   e.prototype.updated = function(n) {
-    s && s.call(this, n), this.entityId === "browser" && Oe(this);
+    a && a.call(this, n), this.entityId === "browser" && Oe(this);
   };
-  const a = e.prototype.render;
-  a && (e.prototype.render = function() {
-    const n = a.call(this);
+  const s = e.prototype.render;
+  s && (e.prototype.render = function() {
+    const n = s.call(this);
     return this.entityId === "browser" && (queueMicrotask(() => Oe(this)), requestAnimationFrame(() => Oe(this))), n;
   });
   const r = Object.getOwnPropertyDescriptor(e.prototype, "_progressBar");
@@ -18449,14 +18442,14 @@ else if (typeof customElements.whenDefined == "function" && customElements.whenD
   e && gt(e);
 }).catch(() => {
 }), !customElements.define.__jellyha_bar_patched) {
-  const e = customElements, t = e.define.bind(e), i = e.get.bind(e), o = function(s, a, r) {
-    if (s !== "ha-bar-media-player")
-      return t(s, a, r);
-    if (i(s)) {
-      gt(a);
+  const e = customElements, t = e.define.bind(e), i = e.get.bind(e), o = function(a, s, r) {
+    if (a !== "ha-bar-media-player")
+      return t(a, s, r);
+    if (i(a)) {
+      gt(s);
       return;
     }
-    t(s, a, r), gt(a);
+    t(a, s, r), gt(s);
   };
   o.__jellyha_bar_patched = !0, customElements.define = o;
 }

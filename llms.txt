@@ -406,9 +406,9 @@ When generating automations for JellyHA, you **MUST NEVER** make the following c
      * *For next unplayed episode*: Pass the Series ID directly to `jellyha.play_on_chromecast`!
      * *For a specific episode name*: Search the Series first to get its ID, then search `media_type: Episode` with `parent_id: series_id` and `query: episode_title`.
 
-3. **`sensor.jellyha_now_playing_<user>` is DEPRECATED**:
-   * *The Mistake*: Directing playback controls or state checks to the legacy sensor.
-   * *The Reality*: Always use `media_player.jellyha_user_<user>` (or legacy `media_player.jellyha_<user>`). Standard HA actions (`media_player.media_play`, `media_player.media_pause`, `media_player.media_seek`, `media_player.shuffle_set`, `media_player.repeat_set`) work out-of-the-box.
+3. **`sensor.jellyha_now_playing_<user>` was REMOVED in v2.0.0**:
+   * *The Mistake*: Directing playback controls or state checks to the removed v1.x sensor.
+   * *The Reality*: Always use `media_player.jellyha_user_<user>` (or `media_player.jellyha_device_<device>`). Standard HA actions (`media_player.media_play`, `media_player.media_pause`, `media_player.media_seek`, `media_player.shuffle_set`, `media_player.repeat_set`) work out-of-the-box.
 
 4. **Series Playback on Chromecast**:
    * *The Mistake*: Writing complex scripts to fetch all episodes, filter watched ones, and pick one.

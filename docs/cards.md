@@ -511,7 +511,7 @@ show_background: true
 
 ### Migrating from Legacy Now Playing Sensors (`sensor.jellyha_now_playing_*`)
 
-Starting in **v1.3.0**, `sensor.jellyha_now_playing_<user>` is deprecated in favor of native media player entities (such as `media_player.jellyha_user_<user>` or per-device `media_player.jellyha_device_<device>`) and scheduled for removal in **v2.0.0**.
+Starting in **v1.3.0**, `sensor.jellyha_now_playing_<user>` was deprecated in favor of native media player entities (such as `media_player.jellyha_user_<user>` or per-device `media_player.jellyha_device_<device>`) and has been **removed in v2.0.0**.
 
 **You do NOT need to replace `custom:jellyha-now-playing-card` or switch to third-party cards.** The card natively supports all JellyHA `media_player` entities (`media_player.jellyha_user_*`, `media_player.jellyha_device_*`, and legacy `media_player.jellyha_*`) with 100% visual and functional parity.
 

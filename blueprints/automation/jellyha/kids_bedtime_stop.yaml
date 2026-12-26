@@ -1,0 +1,197 @@
+blueprint:
+  name: "JellyHA — Kids Bedtime Stop"
+  description: >
+    Stops Jellyfin playback on chosen user(s) or device(s) at bedtime, with
+    day-of-week scheduling, optional bedtime window enforcement, and optional
+    warning notifications or TTS announcements.
+  domain: automation
+  homeassistant:
+    min_version: "2024.6.0"
+  source_url: https://github.com/zupancicmarko/JellyHA/blob/main/blueprints/automation/jellyha/kids_bedtime_stop.yaml
+  input:
+    media_player_entities:
+      name: JellyHA Media Player(s)
+      description: One or more JellyHA media players to stop at bedtime.
+      selector:
+        entity:
+          filter:
+            - integration: jellyha
+              domain: media_player
+          multiple: true
+    bedtime:
+      name: Bedtime
+      description: Time to send the bedtime warning (or stop immediately if Warning Delay is 0).
+      default: "20:30:00"
+      selector:
+        time: {}
+    schedule_options:
+      name: Days & Bedtime Enforcement
+      icon: mdi:calendar-clock
+      collapsed: true
+      input:
+        active_days:
+          name: Active Days
+          description: Days of the week when this bedtime rule applies.
+          default:
+            - mon
+            - tue
+            - wed
+            - thu
+            - fri
+            - sat
+            - sun
+          selector:
+            select:
+              multiple: true
+              options:
+                - label: Monday
+                  value: mon
+                - label: Tuesday
+                  value: tue
+                - label: Wednesday
+                  value: wed
+                - label: Thursday
+                  value: thu
+                - label: Friday
+                  value: fri
+                - label: Saturday
+                  value: sat
+                - label: Sunday
+                  value: sun
+        enforce_bedtime_window:
+          name: Enforce Bedtime Window
+          description: Automatically stop playback again if someone presses Play between Bedtime and Wake-Up Time.
+          default: false
+          selector:
+            boolean: {}
+        wake_up_time:
+          name: Wake-Up Time
+          description: End of the bedtime enforcement window (only used when Enforce Bedtime Window is enabled).
+          default: "07:00:00"
+          selector:
+            time: {}
+    warning_options:
+      name: Warning Notification & Custom Actions
+      icon: mdi:bell-alert-outline
+      collapsed: true
+      input:
+        warning_minutes:
+          name: Warning Delay (minutes)
+          description: Minutes to wait after sending the bedtime warning before stopping playback (0 for immediate stop).
+          default: 5
+          selector:
+            number:
+              min: 0
+              max: 30
+              unit_of_measurement: "min"
+        notify_devices:
+          name: Mobile App Device(s) to Notify (Optional)
+          description: Optional Companion App devices to receive a bedtime warning notification.
+          default: []
+          selector:
+            device:
+              filter:
+                - integration: mobile_app
+              multiple: true
+        warning_message:
+          name: Warning Message
+          default: "Bedtime soon — Jellyfin will stop in a few minutes."
+          selector:
+            text: {}
+        warning_actions:
+          name: Custom Warning Actions (Optional)
+          description: Optional extra actions when warning triggers (e.g., TTS announcement on a smart speaker or flashing a lamp).
+          default: []
+          selector:
+            action: {}
+
+mode: single
+
+variables:
+  media_player_entities: !input media_player_entities
+  warning_minutes: !input warning_minutes
+  notify_devices: !input notify_devices
+  warning_message: !input warning_message
+  enforce_bedtime_window: !input enforce_bedtime_window
+
+triggers:
+  - trigger: time
+    at: !input bedtime
+    id: bedtime
+  - trigger: state
+    entity_id: !input media_player_entities
+    to: "playing"
+    id: resumed_during_bedtime
+
+conditions:
+  - condition: time
+    weekday: !input active_days
+
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: bedtime
+        sequence:
+          - variables:
+              active_players: >
+                {{ expand(media_player_entities)
+                   | selectattr('state', 'in', ['playing', 'paused'])
+                   | map(attribute='entity_id')
+                   | list }}
+          - if:
+              - condition: template
+                value_template: "{{ active_players | length > 0 }}"
+            then:
+              - if:
+                  - condition: template
+                    value_template: "{{ notify_devices | length > 0 }}"
+                then:
+                  - repeat:
+                      for_each: "{{ notify_devices }}"
+                      sequence:
+                        - variables:
+                            device_slug: "{{ device_attr(repeat.item, 'name') | slugify }}"
+                        - if:
+                            - condition: template
+                              value_template: "{{ device_slug | length > 0 }}"
+                          then:
+                            - action: "notify.mobile_app_{{ device_slug }}"
+                              data:
+                                title: "Bedtime"
+                                message: "{{ warning_message }}"
+              - choose:
+                  - conditions: "{{ true }}"
+                    sequence: !input warning_actions
+              - if:
+                  - condition: template
+                    value_template: "{{ warning_minutes | int > 0 }}"
+                then:
+                  - delay:
+                      minutes: "{{ warning_minutes | int }}"
+              - variables:
+                  still_active: >
+                    {{ expand(media_player_entities)
+                       | selectattr('state', 'in', ['playing', 'paused'])
+                       | map(attribute='entity_id')
+                       | list }}
+              - if:
+                  - condition: template
+                    value_template: "{{ still_active | length > 0 }}"
+                then:
+                  - action: media_player.media_stop
+                    target:
+                      entity_id: "{{ still_active }}"
+
+      - conditions:
+          - condition: trigger
+            id: resumed_during_bedtime
+          - condition: template
+            value_template: "{{ enforce_bedtime_window }}"
+          - condition: time
+            after: !input bedtime
+            before: !input wake_up_time
+        sequence:
+          - action: media_player.media_stop
+            target:
+              entity_id: "{{ trigger.entity_id }}"

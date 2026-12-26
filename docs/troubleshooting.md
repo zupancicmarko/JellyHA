@@ -108,13 +108,13 @@ If Live TV channels do not appear in the Media Browser or under `sensor.jellyha_
 
 If your existing dashboard cards show an error for the legacy now playing sensor:
 
-- Legacy `sensor.jellyha_now_playing_<user>` entities have been deprecated in favor of native `media_player.jellyha_<user>` entities.
+- Legacy `sensor.jellyha_now_playing_<user>` entities were deprecated in v1.3.0 and **removed in v2.0.0** in favor of native `media_player.jellyha_user_<user>` entities.
 - In your `custom:jellyha-now-playing-card` or dashboard configuration, simply update:
   ```yaml
-  # Old:
+  # Old (removed in v2.0.0):
   entity: sensor.jellyha_now_playing_admin
   # New:
-  entity: media_player.jellyha_admin
+  entity: media_player.jellyha_user_admin
   ```
 - All visual badges, artwork, ratings, scrub bars, and transport controls are 100% identical and fully supported.
 

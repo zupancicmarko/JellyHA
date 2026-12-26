@@ -5,6 +5,24 @@ All notable changes to JellyHA will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] - Unreleased
+
+### Added / Improved
+- **Redesigned Official Home Assistant Blueprints Pack (6 Blueprints):**
+  - Rebuilt and re-enabled all 6 official blueprints ([docs/blueprints.md](docs/blueprints.md)) with `integration: jellyha` filtered entity pickers, native collapsible **Advanced** sections (`Home Assistant 2024.6+`), multi-entity/multi-device support, and zero raw service-name typing:
+    - **Pause on Doorbell & Auto-Resume:** Multi-sensor & multi-player support, resumes only players that were actually paused, plus optional custom actions.
+    - **Auto-Skip Intro, Recap & Outro:** Added Outro/Credits toggle and multi-player filtering.
+    - **New Movie / Episode Notification:** Multi-sensor picker (`Latest Movie` + `Latest Episode`), native Companion App device picker, rich rating/4K/HDR badges, tap-to-open dashboard URL, and custom action hooks (Telegram/Discord/TTS).
+    - **Poster Ambient Lighting Sync:** Primary (`poster_dominant_rgb`) or secondary (`poster_palette_rgb`) color choice, stop debouncing, and full stop behavior options (Turn Off, Warm White 2700K, Restore Previous State, or Do Nothing).
+    - **Movie Time Lights:** Automatic `scene.create` state snapshot & restore, Video-only filter (ignores music), and pause/stop debouncing so episode transitions never flash lights.
+    - **Kids Bedtime Stop:** Day-of-week scheduling, optional bedtime window enforcement, Companion App device picker, and custom warning actions (e.g. TTS speaker announcements).
+
+### Removed (Breaking Changes)
+- **Retired Legacy Now Playing Sensors (`sensor.jellyha_now_playing_<user>`):**
+  - Removed the deprecated `JellyHAUserSensor` entities (deprecated since `v1.3.0`) in favor of native `media_player.jellyha_user_<user>` and `media_player.jellyha_device_<device>` entities.
+  - Existing stale `sensor.jellyha_now_playing_*` entries are automatically cleaned up from Home Assistant's entity registry on startup so upgrades leave no orphaned `unavailable` sensors.
+  - Removed legacy sensor options from the Now Playing Card entity picker and default stub config. If any dashboard card or automation still references `sensor.jellyha_now_playing_<user>`, update the entity ID to `media_player.jellyha_user_<user>`.
+
 ## [1.9.0] - 2026-12-26
 
 ### Added

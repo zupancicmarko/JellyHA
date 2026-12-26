@@ -3,8 +3,7 @@
 # ==============================================================================
 # Below are curated examples for custom:jellyha-now-playing-card.
 #
-# Note: Starting in v1.3.0, media_player.jellyha_<user> is the preferred entity.
-# Legacy sensor.jellyha_now_playing_<user> remains supported for backward compatibility.
+# Note: Use media_player.jellyha_user_<user> or media_player.jellyha_device_<device>.
 # ==============================================================================
 
 # ------------------------------------------------------------------------------

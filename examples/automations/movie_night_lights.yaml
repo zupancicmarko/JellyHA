@@ -11,7 +11,7 @@ mode: single
 
 trigger:
   - trigger: state
-    entity_id: media_player.jellyha_admin # Preferred in v1.3.0+ (or legacy sensor.jellyha_now_playing_admin)
+    entity_id: media_player.jellyha_user_admin # Replace with your JellyHA media_player entity
     to: "playing"
 
 conditions: []

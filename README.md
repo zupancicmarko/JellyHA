@@ -39,6 +39,7 @@ Jellyfin for Home Assistant
 - 📺 Dedicated per-device media players with custom Jellyfin nicknames
 - 🌈 Real-time Dynamic Range detection: Reporting of `SDR`, `HDR10`, `HDR10+`, `Dolby Vision`, and `HLG`
 - 🎨 Four Library Card layouts: Carousel, Grid, List, Featured
+- 🎲 Movie Roulette: Casino-style random movie picker with filters, sound, and haptic feedback
 - 🔍 Built-in Search Bar with Title and Genre filtering
 - 🤖 Advanced automation triggers via custom sensors & services
 - 🌍 8 languages: English, German, French, Spanish, Italian, Dutch, Slovenian, Russian
@@ -148,13 +149,13 @@ items_per_page: 3
 max_pages: 5
 ```
 
-Supports custom click, hold, and double-tap actions (Play in Browser, Play on Jellyfin Client, Cast, More Info, Open in Jellyfin, Play Trailer, or Run Script with complete item metadata passed automatically), plus configurable More Information dialog play actions (`modal_play_actions`). *(Note: "Play on Jellyfin Client" requires a remote-control capable client such as Android TV, Google TV, Fire TV, Moonfin for Android, Jellyfin Web, Desktop, Wholphin, Roku, etc).*
+Supports custom click, hold, and double-tap actions (Play in Browser, Play on Jellyfin Client, Cast, More Info, Open in Jellyfin, Play Trailer, or Run Script with complete item metadata passed automatically), configurable More Information dialog play actions (`modal_play_actions`), and **Movie Roulette** (as a Smart Inline Button or a mystery `?` Poster Tile). *(Note: "Play on Jellyfin Client" requires a remote-control capable client such as Android TV, Google TV, Fire TV, Moonfin for Android, Jellyfin Web, Desktop, Wholphin, Roku, etc).*
 
 👉 **[See full Library Card configuration and script variables in docs/cards.md](docs/cards.md)**
 
 ### Now Playing Card (`custom:jellyha-now-playing-card`)
 
-Display active playback status, interactive progress bars, and transport controls with dynamic blurred backdrops. Supports customizable media type badge styles (`poster`, `header`, `inline`, or `none`).
+Display active playback status, interactive progress bars, and transport controls with dynamic blurred backdrops. Supports customizable media type badge styles (`poster`, `header`, `inline`, or `none`) and a quick **Movie Roulette** dice button while idle.
 
 ```yaml
 type: custom:jellyha-now-playing-card
@@ -172,7 +173,7 @@ idle_backdrop_cycle: true # Enable ambient media slideshow when nothing is playi
 
 <br>
 
-Starting in **JellyHA v1.3.0**, per-user `media_player.jellyha_user_<user>` entities (and per-device `media_player.jellyha_device_<device>`) are the primary entities for tracking and controlling playback. Legacy `sensor.jellyha_now_playing_<user>` entities remain active for backward compatibility until **v2.0.0**.
+Starting in **JellyHA v1.3.0**, per-user `media_player.jellyha_user_<user>` entities (and per-device `media_player.jellyha_device_<device>`) replaced the legacy `sensor.jellyha_now_playing_<user>` entities, which were **removed in v2.0.0**.
 
 **Migrating existing cards requires changing only one line:**
 

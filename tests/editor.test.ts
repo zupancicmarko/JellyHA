@@ -329,7 +329,7 @@ describe('Library Card Editor - Jellyfin Client Device Filtering', () => {
         expect((editor as any)._hasConfiguredClientDevices()).toBe(false);
     });
 
-    it('populates availableEntities with JellyHA players, other media players (Chromecast), and legacy sensors', async () => {
+    it('populates availableEntities with JellyHA players and other media players (excluding legacy sensors)', async () => {
         const { JellyHANowPlayingEditor } = await import('../src/editors/jellyha-now-playing-editor');
         const editor = new JellyHANowPlayingEditor();
         editor.setConfig({
@@ -373,7 +373,6 @@ describe('Library Card Editor - Jellyfin Client Device Filtering', () => {
             { value: 'media_player.jellyha_user', label: 'Marko JellyHA (JellyHA)' },
             { value: 'media_player.chromecast_ultra', label: 'Chromecast Ultra (Media Player)' },
             { value: 'media_player.living_room_tv', label: 'Living Room TV (Media Player)' },
-            { value: 'sensor.jellyha_user_now_playing', label: 'Marko Now Playing (Legacy Sensor)' },
         ]);
     });
 

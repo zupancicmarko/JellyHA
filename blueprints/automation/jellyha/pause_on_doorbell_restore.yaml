@@ -1,45 +1,79 @@
 blueprint:
   name: "JellyHA — Pause on Doorbell & Auto-Resume"
   description: >
-    Automatically pauses Jellyfin playback when a doorbell or binary sensor triggers,
-    and optionally resumes playback once the sensor clears.
+    Automatically pauses active Jellyfin playback whenever a doorbell or binary
+    sensor triggers, and optionally resumes only the players that were paused
+    once the sensor clears.
   domain: automation
+  homeassistant:
+    min_version: "2024.6.0"
   source_url: https://github.com/zupancicmarko/JellyHA/blob/main/blueprints/automation/jellyha/pause_on_doorbell_restore.yaml
   input:
     trigger_sensor:
-      name: Doorbell / Trigger Sensor
-      description: Binary sensor that turns on when the doorbell rings (or motion/door opens).
+      name: Doorbell / Trigger Sensor(s)
+      description: Binary sensor(s) that turn on when the doorbell rings (or motion/door opens).
       selector:
         entity:
-          domain: binary_sensor
-    media_player_entity:
-      name: JellyHA Media Player
-      description: The JellyHA media_player entity to pause and optionally resume.
+          filter:
+            - domain: binary_sensor
+          multiple: true
+    media_player_entities:
+      name: JellyHA Media Player(s)
+      description: One or more JellyHA media players to pause when triggered.
       selector:
         entity:
-          domain: media_player
-    auto_resume:
-      name: Auto-Resume Playback
-      description: Automatically resume playback after the sensor turns off and the wait period elapses.
-      default: false
-      selector:
-        boolean: {}
-    resume_delay_seconds:
-      name: Resume Delay (seconds)
-      description: Seconds to wait after the sensor clears before resuming playback.
-      default: 15
-      selector:
-        number:
-          min: 5
-          max: 300
-          unit_of_measurement: "s"
+          filter:
+            - integration: jellyha
+              domain: media_player
+          multiple: true
+    resume_options:
+      name: Auto-Resume & Advanced Options
+      icon: mdi:play-pause
+      collapsed: true
+      input:
+        auto_resume:
+          name: Auto-Resume Playback
+          description: Automatically resume playback after the sensor clears and the wait delay elapses.
+          default: false
+          selector:
+            boolean: {}
+        resume_delay_seconds:
+          name: Resume Delay (seconds)
+          description: Seconds to wait after the sensor turns off before resuming playback.
+          default: 15
+          selector:
+            number:
+              min: 5
+              max: 300
+              unit_of_measurement: "s"
+        resume_timeout_minutes:
+          name: Auto-Resume Timeout (minutes)
+          description: Give up waiting to auto-resume if the sensor stays on longer than this.
+          default: 10
+          selector:
+            number:
+              min: 1
+              max: 60
+              unit_of_measurement: "min"
+        additional_actions:
+          name: Additional Actions on Trigger (Optional)
+          description: Optional extra actions to run when playback is paused (e.g., turn on porch light or send a camera snapshot).
+          default: []
+          selector:
+            action: {}
 
 mode: single
 
 variables:
+  media_player_entities: !input media_player_entities
   auto_resume: !input auto_resume
   resume_delay_seconds: !input resume_delay_seconds
-  media_player_entity: !input media_player_entity
+  resume_timeout_minutes: !input resume_timeout_minutes
+  playing_targets: >
+    {{ expand(media_player_entities)
+       | selectattr('state', 'eq', 'playing')
+       | map(attribute='entity_id')
+       | list }}
 
 triggers:
   - trigger: state
@@ -47,32 +81,39 @@ triggers:
     to: "on"
 
 conditions:
-  - condition: state
-    entity_id: !input media_player_entity
-    state: "playing"
+  - condition: template
+    value_template: "{{ playing_targets | length > 0 }}"
 
 actions:
   - action: media_player.media_pause
     target:
-      entity_id: !input media_player_entity
+      entity_id: "{{ playing_targets }}"
+  - choose:
+      - conditions: "{{ true }}"
+        sequence: !input additional_actions
   - if:
       - condition: template
         value_template: "{{ auto_resume }}"
     then:
       - wait_for_trigger:
           - trigger: state
-            entity_id: !input trigger_sensor
+            entity_id: "{{ trigger.entity_id }}"
             to: "off"
             for:
-              seconds: !input resume_delay_seconds
+              seconds: "{{ resume_delay_seconds | int }}"
         timeout:
-          minutes: 10
+          minutes: "{{ resume_timeout_minutes | int }}"
         continue_on_timeout: false
+      - variables:
+          still_paused: >
+            {{ expand(playing_targets)
+               | selectattr('state', 'eq', 'paused')
+               | map(attribute='entity_id')
+               | list }}
       - if:
-          - condition: state
-            entity_id: !input media_player_entity
-            state: "paused"
+          - condition: template
+            value_template: "{{ still_paused | length > 0 }}"
         then:
           - action: media_player.media_play
             target:
-              entity_id: !input media_player_entity
+              entity_id: "{{ still_paused }}"

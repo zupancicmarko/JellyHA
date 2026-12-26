@@ -20,7 +20,6 @@ from custom_components.jellyha.coordinator import (
 from custom_components.jellyha.media_player import JellyHAUserMediaPlayer
 from custom_components.jellyha.sensor import (
     JellyHAActiveSessionsSensor,
-    JellyHAUserSensor,
 )
 
 
@@ -343,15 +342,6 @@ class TestRemuxSessionCompatibility(unittest.IsolatedAsyncioTestCase):
         self.assertIsNotNone(active)
         self.assertEqual(active["Id"], "sess_active")
         self.assertEqual(user_mp.media_title, "Arrival")
-
-        user_sensor = JellyHAUserSensor(
-            mock_coord,
-            mock_entry,
-            "01234567-89AB-CDEF-0123-456789ABCDEF",
-            "gareth",
-            "JellyHA",
-        )
-        self.assertEqual(user_sensor._get_active_session()["Id"], "sess_active")
 
         active_sessions_sensor = JellyHAActiveSessionsSensor(mock_coord, mock_entry, "JellyHA")
         self.assertEqual(active_sessions_sensor.native_value, 1)
