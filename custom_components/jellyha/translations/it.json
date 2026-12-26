@@ -263,6 +263,24 @@
             "name": "Aggiorna libreria",
             "description": "Forza l'aggiornamento dei dati della libreria da Jellyfin"
         },
+        "scan_library": {
+            "name": "Scansiona libreria",
+            "description": "Chiedi a Jellyfin di cercare file nuovi e modificati in una libreria o in tutte le librerie di un tipo. Gli elementi non modificati conservano metadati e immagini.",
+            "fields": {
+                "library_type": {
+                    "name": "Tipo di libreria",
+                    "description": "Scansiona tutte le librerie di questo tipo (obbligatorio se non è indicato un ID libreria)."
+                },
+                "library_id": {
+                    "name": "ID libreria",
+                    "description": "Scansiona solo la libreria con questo ID Jellyfin (obbligatorio se non è indicato un tipo di libreria)."
+                },
+                "wait": {
+                    "name": "Attendi il completamento",
+                    "description": "Attendi che Jellyfin completi la scansione (al massimo 60 minuti), poi aggiorna i dati della libreria in JellyHA."
+                }
+            }
+        },
         "delete_item": {
             "name": "Elimina elemento",
             "description": "Elimina un elemento dalla libreria Jellyfin",

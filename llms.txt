@@ -216,7 +216,8 @@ Sends arbitrary general commands to a Jellyfin playback session (e.g. subtitle s
 * `jellyha.mark_watched`: `item_id` (Required, string), `is_played` (Required, boolean), `entity_id` / `server_entity_id` / `config_entry_id` (Optional, string).
 * `jellyha.update_favorite`: `item_id` (Required, string), `is_favorite` (Required, boolean), `entity_id` / `server_entity_id` / `config_entry_id` (Optional, string).
 
-### 8. `jellyha.delete_item`, `jellyha.get_item`, `jellyha.get_recommendations`
+### 8. `jellyha.scan_library`, `jellyha.delete_item`, `jellyha.get_item`, `jellyha.get_recommendations`
+* `jellyha.scan_library`: `library_type` (`movies`, `tvshows`, `music`, `musicvideos`, `homevideos`, `boxsets`, `books`, `mixed`) or `library_id` (one Required, string), `wait` (Optional, boolean, default `false`), `entity_id` / `server_entity_id` / `config_entry_id` (Optional, string) — makes Jellyfin look for new and updated files on disk; `wait: true` ends when the scan is finished and refreshes JellyHA, or fails after 60 minutes. Needs an API key or administrator login. Do not confuse with `jellyha.refresh_library`, which only re-reads existing library data.
 * `jellyha.delete_item`: `item_id` (Required, string) — deletes item from library/disk.
 * `jellyha.get_item`: `item_id` (Required, string) — returns full item metadata into `response_variable`.
 * `jellyha.get_recommendations`: `item_id` (Required, string), `limit` (Optional, integer) — returns similar items into `response_variable`.

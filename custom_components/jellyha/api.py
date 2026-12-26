@@ -398,6 +398,27 @@ class JellyfinApiClient:
         result = await self._request("GET", "/UserViews", params={"UserId": user_id})
         return result.get("Items", [])
 
+    async def get_virtual_folders(self) -> list[dict[str, Any]]:
+        """Get the server's libraries, including their type and scan status."""
+        return await self._request("GET", "/Library/VirtualFolders") or []
+
+    async def scan_library(self, library_id: str) -> None:
+        """Queue a scan for new and updated files in one library.
+
+        Same request as "Scan for new and updated files" in the Jellyfin dashboard:
+        unchanged items keep their metadata and images.
+        """
+        await self._request(
+            "POST",
+            f"/Items/{library_id}/Refresh",
+            params={
+                "metadataRefreshMode": "Default",
+                "imageRefreshMode": "Default",
+                "replaceAllMetadata": "false",
+                "replaceAllImages": "false",
+            },
+        )
+
     async def _fetch_items_paginated(
         self,
         endpoint: str,

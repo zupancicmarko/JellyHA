@@ -10,6 +10,7 @@ JellyHA exposes custom Home Assistant actions/services under the `jellyha` domai
 |---|---|---|
 | `jellyha.play_on_chromecast` | Cast media to Google Cast device. Passing a TV Series ID automatically resolves and casts the next unplayed episode (or Season 1 Episode 1). Supports subtitle burn-in transcoding and language priority selection. | `entity_id` (Req), `item_id` (Req), `subtitle_mode` (Opt), `subtitle_language` (Opt), `use_series_image` (Opt), `config_entry_id` (Opt) |
 | `jellyha.refresh_library` | Force refresh library data directly from Jellyfin. | `entity_id` (Opt), `server_entity_id` (Opt), `config_entry_id` (Opt) |
+| `jellyha.scan_library` | Ask Jellyfin to look for new and updated files in one library or in all libraries of one type (e.g. only movies or only TV shows). Unchanged items keep their metadata and images. Requires an API key or an administrator login. | `library_type` or `library_id` (one Req), `wait` (Opt), `entity_id` (Opt), `server_entity_id` (Opt), `config_entry_id` (Opt) |
 | `jellyha.delete_item` | Permanently delete an item from library and disk. Use with caution. | `item_id` (Req), `entity_id` (Opt), `config_entry_id` (Opt) |
 | `jellyha.mark_watched` | Mark an item as watched (`true`) or unwatched (`false`). | `item_id` (Req), `is_played` (Req), `config_entry_id` (Opt) |
 | `jellyha.update_favorite` | Add (`true`) or remove (`false`) an item from favorites. | `item_id` (Req), `is_favorite` (Req), `config_entry_id` (Opt) |
@@ -39,6 +40,18 @@ If omitted, the action automatically targets the first available JellyHA instanc
 ---
 
 ## Action Examples
+
+### Scan Only the Movie Libraries
+
+`jellyha.refresh_library` re-reads what Jellyfin already knows. `jellyha.scan_library` makes Jellyfin look for new files on disk.
+With `wait: true` the action ends when Jellyfin has finished and then refreshes the JellyHA library data, so a script that calls it stays `on` during the scan. It ends about 30 seconds after the scan. After 60 minutes the action fails with an error, while the scan continues in Jellyfin:
+
+```yaml
+action: jellyha.scan_library
+data:
+  library_type: movies
+  wait: true
+```
 
 ### Search & List Live TV Channels
 
