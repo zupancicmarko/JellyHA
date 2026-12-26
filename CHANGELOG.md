@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [2.0.0] - Unreleased
 
 ### Added / Improved
+- **Native Client Audio Track Selection** ([#95](https://github.com/zupancicmarko/JellyHA/pull/95), thanks [@anubhavvs](https://github.com/anubhavvs)!):
+  - Added Home Assistant `sound_mode` and `sound_mode_list` support to JellyHA user and device media players, backed by the active session's Jellyfin audio streams (`MediaStreams` / `MediaSourceId`-matched `MediaSources`) and `PlayState.AudioStreamIndex`.
+  - Added `media_player.select_sound_mode` support through Jellyfin's `SetAudioStreamIndex` session command, including stream-index validation and failure reporting for unavailable tracks or non-controllable sessions.
+  - Added an automatic audio-track selector to the Now Playing card in both classic and full-art playback layouts, with stable duplicate-label handling, smooth in-flight selection display, and server-confirmed state.
 - **Redesigned Official Home Assistant Blueprints Pack (6 Blueprints):**
   - Rebuilt and re-enabled all 6 official blueprints ([docs/blueprints.md](docs/blueprints.md)) with `integration: jellyha` filtered entity pickers, native collapsible **Advanced** sections (`Home Assistant 2024.6+`), multi-entity/multi-device support, and zero raw service-name typing:
     - **Pause on Doorbell & Auto-Resume:** Multi-sensor & multi-player support, resumes only players that were actually paused, plus optional custom actions.

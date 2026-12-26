@@ -235,6 +235,9 @@ export interface NowPlayingSensorData {
     shuffle_mode?: string;
     is_favorite?: boolean;
     supports_remote_control?: boolean;
+    sound_mode?: string;
+    sound_mode_list?: string[];
+    overview?: string;
     media_segment_type?: string;
     segment_end_seconds?: number;
 }
@@ -280,6 +283,7 @@ export interface JellyHANowPlayingCardConfig extends LovelaceCardConfig {
     volume_step?: number;
     show_skip_segment?: boolean;
     show_transfer_button?: boolean;
+    show_audio_track_selector?: boolean;
     transfer_targets?: string[];
     show_roulette?: boolean;
     roulette_entity?: string;

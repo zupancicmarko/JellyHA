@@ -34,7 +34,7 @@ Jellyfin for Home Assistant
 - 📡 Live TV Support: Visual channel browsing in Media Browser
 - 🎵 Music Support
 - 📂 Full integration with Home Assistant Media Browser
-- ⏯️ Full playback control: Play, Pause, Stop, Seek, Next/Previous Track, Shuffle, Repeat
+- ⏯️ Full playback control: Play, Pause, Stop, Seek, Next/Previous Track, Shuffle, Repeat, Audio Track Selection on Supported Native Clients
 - 🎮 Per-user media players with transport and volume controls
 - 📺 Dedicated per-device media players with custom Jellyfin nicknames
 - 🌈 Real-time Dynamic Range detection: Reporting of `SDR`, `HDR10`, `HDR10+`, `Dolby Vision`, and `HLG`
