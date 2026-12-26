@@ -58,7 +58,7 @@ if (typeof window < "u") {
  * Copyright 2019 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const nt = globalThis, wt = nt.ShadowRoot && (nt.ShadyCSS === void 0 || nt.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, xt = Symbol(), At = /* @__PURE__ */ new WeakMap();
+const nt = globalThis, wt = nt.ShadowRoot && (nt.ShadyCSS === void 0 || nt.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, xt = Symbol(), It = /* @__PURE__ */ new WeakMap();
 let Yt = class {
   constructor(t, i, o) {
     if (this._$cssResult$ = !0, o !== xt) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
@@ -69,7 +69,7 @@ let Yt = class {
     const i = this.t;
     if (wt && t === void 0) {
       const o = i !== void 0 && i.length === 1;
-      o && (t = At.get(i)), t === void 0 && ((this.o = t = new CSSStyleSheet()).replaceSync(this.cssText), o && At.set(i, t));
+      o && (t = It.get(i)), t === void 0 && ((this.o = t = new CSSStyleSheet()).replaceSync(this.cssText), o && It.set(i, t));
     }
     return t;
   }
@@ -589,7 +589,7 @@ const ye = (e) => (t, i) => {
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const Ti = { attribute: !0, type: String, converter: dt, reflect: !1, hasChanged: kt }, Ii = (e = Ti, t, i) => {
+const Ti = { attribute: !0, type: String, converter: dt, reflect: !1, hasChanged: kt }, Ai = (e = Ti, t, i) => {
   const { kind: o, metadata: s } = i;
   let a = globalThis.litPropertyMetadata.get(s);
   if (a === void 0 && globalThis.litPropertyMetadata.set(s, a = /* @__PURE__ */ new Map()), o === "setter" && ((e = Object.create(e)).wrapped = !0), a.set(i.name, e), o === "accessor") {
@@ -611,7 +611,7 @@ const Ti = { attribute: !0, type: String, converter: dt, reflect: !1, hasChanged
   throw Error("Unsupported decorator location: " + o);
 };
 function Y(e) {
-  return (t, i) => typeof i == "object" ? Ii(e, t, i) : ((o, s, a) => {
+  return (t, i) => typeof i == "object" ? Ai(e, t, i) : ((o, s, a) => {
     const r = s.hasOwnProperty(a);
     return s.constructor.createProperty(a, o), r ? Object.getOwnPropertyDescriptor(s, a) : void 0;
   })(e, t, i);
@@ -629,7 +629,7 @@ function f(e) {
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const Ai = (e, t, i) => (i.configurable = !0, i.enumerable = !0, Reflect.decorate && typeof t != "object" && Object.defineProperty(e, t, i), i);
+const Ii = (e, t, i) => (i.configurable = !0, i.enumerable = !0, Reflect.decorate && typeof t != "object" && Object.defineProperty(e, t, i), i);
 /**
  * @license
  * Copyright 2017 Google LLC
@@ -638,7 +638,7 @@ const Ai = (e, t, i) => (i.configurable = !0, i.enumerable = !0, Reflect.decorat
 function Ei(e, t) {
   return (i, o, s) => {
     const a = (r) => r.renderRoot?.querySelector(e) ?? null;
-    return Ai(i, o, { get() {
+    return Ii(i, o, { get() {
       return a(this);
     } });
   };
@@ -672,7 +672,7 @@ function N(e, t) {
   const i = e.includes("?") ? "&" : "?";
   return `${e}${i}width=${t}`;
 }
-function Ie(e, t) {
+function Ae(e, t) {
   if (!t) return "Run Script";
   const i = t.includes(".") ? t : `script.${t}`, o = e?.states?.[i]?.attributes?.friendly_name;
   if (typeof o == "string" && o.trim())
@@ -5903,26 +5903,26 @@ function Ht(e, t, i) {
       if ($ && a && $ !== a)
         w = !1;
       else {
-        const P = !e.series_name || !b || ce(e.series_name, b), S = !!(e.name && (ce(m, e.name) || Bt(m, e.name))), L = e.season != null && e.episode != null && y != null && k != null && Number(e.season) === Number(y) && Number(e.episode) === Number(k);
-        !(e.season != null && y != null && Number(e.season) !== Number(y) || e.episode != null && k != null && Number(e.episode) !== Number(k)) && P && (S || L) && (w = !0);
+        const C = !e.series_name || !b || ce(e.series_name, b), S = !!(e.name && (ce(m, e.name) || Bt(m, e.name))), L = e.season != null && e.episode != null && y != null && k != null && Number(e.season) === Number(y) && Number(e.episode) === Number(k);
+        !(e.season != null && y != null && Number(e.season) !== Number(y) || e.episode != null && k != null && Number(e.episode) !== Number(k)) && C && (S || L) && (w = !0);
       }
     else if (d) {
-      const P = !!(T && a && T === a || $ && a && $ === a), S = !!(e.name && (ce(b, e.name) || ce(m, e.name)));
-      (P || S) && (w = !0);
+      const C = !!(T && a && T === a || $ && a && $ === a), S = !!(e.name && (ce(b, e.name) || ce(m, e.name)));
+      (C || S) && (w = !0);
     } else if (p) {
-      const P = !e.series_name || !b || ce(e.series_name, b), S = e.season != null && y != null && Number(e.season) === Number(y), L = !!(e.name && ce(m, e.name));
-      P && (S || L) && (w = !0);
+      const C = !e.series_name || !b || ce(e.series_name, b), S = e.season != null && y != null && Number(e.season) === Number(y), L = !!(e.name && ce(m, e.name));
+      C && (S || L) && (w = !0);
     } else
       e.name && (m || b) && (w = !!(m && (ce(m, e.name) || Bt(m, e.name)) || b && ce(b, e.name)));
     if (w) {
-      const P = {
+      const C = {
         entityId: u,
         state: g,
         friendlyName: _.attributes?.friendly_name || u
       };
       if (g === "playing")
-        return P;
-      s || (s = P);
+        return C;
+      s || (s = C);
     }
   }
   return s;
@@ -5963,7 +5963,7 @@ var Wi = Object.defineProperty, Ji = Object.getOwnPropertyDescriptor, M = (e, t,
     (r = e[a]) && (s = (o ? r(t, i, s) : r(s)) || s);
   return o && s && Wi(t, i, s), s;
 };
-let I = class extends ee {
+let A = class extends ee {
   constructor() {
     super(...arguments), this._playTargets = [], this._showTargetPicker = !1, this._open = !1, this._confirmDelete = !1, this._viewMode = "default", this._episodes = [], this._selectedSeason = "all", this._touchStartY = 0, this._currentTranslateY = 0, this._isDragging = !1, this._swipeClosingThreshold = 100, this._rowTouchStartX = 0, this._rowTouchStartY = 0, this._portalContainer = null, this._handleKeyDown = (e) => {
       if (e.key === "Escape") {
@@ -7727,7 +7727,7 @@ let I = class extends ee {
       const t = this.hass?.locale?.language || this.hass?.language || "en";
       return c(t, "modal.play_in_browser") || "Play in Browser";
     }
-    return Ie(this.hass, e.service);
+    return Ae(this.hass, e.service);
   }
   _renderPrimaryPlayButton(e) {
     if (this._playTargets.length === 0) return h;
@@ -7883,72 +7883,72 @@ let I = class extends ee {
     return null;
   }
 };
-I.styles = ze`
+A.styles = ze`
         /* Styles handled in _getPortalStyles */
     `;
 M([
   Y({ attribute: !1 })
-], I.prototype, "hass", 2);
+], A.prototype, "hass", 2);
 M([
   f()
-], I.prototype, "_item", 2);
+], A.prototype, "_item", 2);
 M([
   f()
-], I.prototype, "_nextUpItem", 2);
+], A.prototype, "_nextUpItem", 2);
 M([
   f()
-], I.prototype, "_defaultCastDevice", 2);
+], A.prototype, "_defaultCastDevice", 2);
 M([
   f()
-], I.prototype, "_defaultClientDevice", 2);
+], A.prototype, "_defaultClientDevice", 2);
 M([
   f()
-], I.prototype, "_serverEntityId", 2);
+], A.prototype, "_serverEntityId", 2);
 M([
   f()
-], I.prototype, "_subtitleMode", 2);
+], A.prototype, "_subtitleMode", 2);
 M([
   f()
-], I.prototype, "_subtitleLanguage", 2);
+], A.prototype, "_subtitleLanguage", 2);
 M([
   f()
-], I.prototype, "_playTargets", 2);
+], A.prototype, "_playTargets", 2);
 M([
   f()
-], I.prototype, "_showTargetPicker", 2);
+], A.prototype, "_showTargetPicker", 2);
 M([
   f()
-], I.prototype, "_pendingPlayItem", 2);
+], A.prototype, "_pendingPlayItem", 2);
 M([
   f()
-], I.prototype, "_showEntityName", 2);
+], A.prototype, "_showEntityName", 2);
 M([
   f()
-], I.prototype, "_open", 2);
+], A.prototype, "_open", 2);
 M([
   f()
-], I.prototype, "_confirmDelete", 2);
+], A.prototype, "_confirmDelete", 2);
 M([
   f()
-], I.prototype, "_viewMode", 2);
+], A.prototype, "_viewMode", 2);
 M([
   f()
-], I.prototype, "_episodes", 2);
+], A.prototype, "_episodes", 2);
 M([
   f()
-], I.prototype, "_selectedSeason", 2);
+], A.prototype, "_selectedSeason", 2);
 M([
   f()
-], I.prototype, "_touchStartY", 2);
+], A.prototype, "_touchStartY", 2);
 M([
   f()
-], I.prototype, "_currentTranslateY", 2);
+], A.prototype, "_currentTranslateY", 2);
 M([
   f()
-], I.prototype, "_isDragging", 2);
-I = M([
+], A.prototype, "_isDragging", 2);
+A = M([
   ye("jellyha-item-details-modal")
-], I);
+], A);
 var Yi = Object.defineProperty, Gi = Object.getOwnPropertyDescriptor, Ct = (e, t, i, o) => {
   for (var s = o > 1 ? void 0 : o ? Gi(t, i) : t, a = e.length - 1, r; a >= 0; a--)
     (r = e[a]) && (s = (o ? r(t, i, s) : r(s)) || s);
@@ -8905,7 +8905,7 @@ let Xe = class extends ee {
         const a = this._config.modal_service || (this._config.click_action === "call-service" ? this._config.click_service || this._config.service : void 0) || (this._config.hold_action === "call-service" ? this._config.hold_service : void 0) || (this._config.double_tap_action === "call-service" ? this._config.double_tap_service : void 0) || this._config.click_service || this._config.service;
         a && s.push({
           type: "script",
-          name: Ie(this.hass, a),
+          name: Ae(this.hass, a),
           service: a,
           icon: "mdi:play"
         }), s.length > 0 && (o.modal_play_actions = s);
@@ -8998,13 +8998,13 @@ Ct([
 Xe = Ct([
   ye("jellyha-library-editor")
 ], Xe);
-const Ae = /* @__PURE__ */ new Map(), Xi = 100;
+const Ie = /* @__PURE__ */ new Map(), Xi = 100;
 function oi(e, t) {
-  if (Ae.size >= Xi) {
-    const i = Ae.keys().next().value;
-    i && Ae.delete(i);
+  if (Ie.size >= Xi) {
+    const i = Ie.keys().next().value;
+    i && Ie.delete(i);
   }
-  Ae.set(e, t);
+  Ie.set(e, t);
 }
 function si(e, t) {
   if (typeof document > "u") return null;
@@ -9036,7 +9036,7 @@ function si(e, t) {
 }
 function Ki(e, t, i = "var(--primary-color)") {
   if (!t) return null;
-  const o = Ae.get(t);
+  const o = Ie.get(t);
   if (o) return o;
   if (!e || !e.complete || !e.naturalWidth) return null;
   const s = si(e, i);
@@ -9044,7 +9044,7 @@ function Ki(e, t, i = "var(--primary-color)") {
 }
 function ri(e, t, i = "var(--primary-color)") {
   if (!e) return null;
-  const o = Ae.get(e);
+  const o = Ie.get(e);
   if (o)
     return o;
   if (typeof Image > "u" || typeof document > "u")
@@ -9118,7 +9118,7 @@ let V = class extends ee {
     const e = this.item, t = lt(e, this.config.new_badge_days || 0), i = this._getRating(e), o = this.config.show_media_type_badge !== !1, s = this._isItemPlaying(e), r = this.config.show_ratings !== !1 && this.config.show_rating !== !1 && i ? i.toFixed(1) : "", n = e.year ?? (e.date_added ? new Date(e.date_added).getFullYear() : void 0), d = this.config.show_year !== !1 && n ? String(n) : "", p = this._isRuntimeVisible() && e.runtime_minutes ? fe(e.runtime_minutes) : "", _ = this.config.show_date_added === !0 && e.date_added ? gt(e.date_added, this.hass?.locale?.language || this.hass?.language) : "", g = e.series_name && e.season != null && e.episode != null && !isNaN(Number(e.season)) && !isNaN(Number(e.episode)) ? `S${String(Number(e.season)).padStart(2, "0")}E${String(Number(e.episode)).padStart(2, "0")}` : e.type === "Movie" ? "MOVIE" : "SERIES", m = e.series_name ? "series" : e.type === "Movie" ? "movie" : "series", b = this.config.show_subtitle !== !1, v = e.type === "Episode" || !!(e.series_name && e.name !== e.series_name), x = b && v && e.series_name && e.name !== e.series_name ? e.series_name : "", y = this.config.show_genres !== !1 && e.genres && e.genres.length > 0 ? e.genres.slice(0, 3) : [], k = y.length > 0, $ = this.config.show_card_backdrop !== void 0 ? !!this.config.show_card_backdrop : this.config.featured_queue_backdrop !== !1, T = $ ? N(
       e.backdrop_url || (this.config.use_series_image && e.series_poster_url ? e.series_poster_url : e.poster_url),
       600
-    ) : "", w = this.config.show_watched_status !== !1, P = w && e.is_played, S = w && e.type === "Series" && (e.unplayed_count || 0) > 0, G = (o || (t || P || S)) && !s, F = this.layout === "featured-queue" && (this.isCramped !== void 0 ? this.isCramped : !!this.classList?.contains("cramped") || (this.config.columns || 1) >= 3);
+    ) : "", w = this.config.show_watched_status !== !1, C = w && e.is_played, S = w && e.type === "Series" && (e.unplayed_count || 0) > 0, G = (o || (t || C || S)) && !s, F = this.layout === "featured-queue" && (this.isCramped !== void 0 ? this.isCramped : !!this.classList?.contains("cramped") || (this.config.columns || 1) >= 3);
     return l`
       <div
         class="media-item list-item ${this.layout === "featured-queue" ? "featured-queue-item" : ""} ${$ ? "has-backdrop" : ""} ${s ? "playing" : ""} ${this.config.show_title === !1 ? "no-title" : ""} ${x ? "has-subtitle" : ""} ${F ? "cramped" : ""}"
@@ -10763,7 +10763,7 @@ let E = class extends ee {
     if (this._config.modal_service)
       e.push({
         type: "script",
-        name: Ie(this.hass, this._config.modal_service),
+        name: Ae(this.hass, this._config.modal_service),
         service: this._config.modal_service,
         service_data: this._config.modal_service_data,
         icon: "mdi:play"
@@ -10773,7 +10773,7 @@ let E = class extends ee {
         const t = this._config.click_service || this._config.service;
         e.push({
           type: "script",
-          name: Ie(this.hass, t),
+          name: Ae(this.hass, t),
           service: t,
           service_data: this._config.click_service_data || this._config.service_data,
           icon: "mdi:play"
@@ -10781,13 +10781,13 @@ let E = class extends ee {
       }
       this._config.hold_action === "call-service" && this._config.hold_service && (e.some((t) => t.type === "script" && t.service === this._config.hold_service) || e.push({
         type: "script",
-        name: Ie(this.hass, this._config.hold_service),
+        name: Ae(this.hass, this._config.hold_service),
         service: this._config.hold_service,
         service_data: this._config.hold_service_data,
         icon: "mdi:play"
       })), this._config.double_tap_action === "call-service" && this._config.double_tap_service && (e.some((t) => t.type === "script" && t.service === this._config.double_tap_service) || e.push({
         type: "script",
-        name: Ie(this.hass, this._config.double_tap_service),
+        name: Ae(this.hass, this._config.double_tap_service),
         service: this._config.double_tap_service,
         service_data: this._config.double_tap_service_data,
         icon: "mdi:play"
@@ -11675,9 +11675,9 @@ typeof window < "u" && (window.customCards = window.customCards || [], window.cu
   description: "Display currently playing media from Jellyfin",
   preview: !0
 }));
-let C = class extends ee {
+let P = class extends ee {
   constructor() {
-    super(...arguments), this._rewindActive = !1, this._overflowState = 0, this._dominantColor = "var(--primary-color)", this._longPressProgress = 0, this._stopPulse = !1, this._isDragging = !1, this._dragPercentage = 0, this._optimisticSeekPercent = null, this._optimisticPaused = null, this._isSeeking = !1, this._powerActivating = !1, this._skippingSegment = !1, this._transferMenuOpen = !1, this._transferringTarget = null, this._transferError = null, this._isVolumeDragging = !1, this._dragVolumePercent = null, this._optimisticVolume = {}, this._idleItems = [], this._currentIdleIndex = 0, this._prevIdleIndex = null, this._idleFadeOut = !1, this._lastHapticVolumeTick = 0, this._fetchingIdleItems = !1, this._optimisticPausedPosition = null, this._optimisticVolumeTimers = {}, this._optimisticBaseVolume = {}, this._longPressRaf = null, this._longPressConsumed = !1, this._layoutCheckRaf = null, this._optimisticFavorites = {}, this._resolvedImages = {}, this._fetchingImageKey = null, this._resolvedMetadata = {}, this._fetchingMetadataId = null, this._phrases = [];
+    super(...arguments), this._rewindActive = !1, this._overflowState = 0, this._dominantColor = "var(--primary-color)", this._longPressProgress = 0, this._stopPulse = !1, this._isDragging = !1, this._dragPercentage = 0, this._optimisticSeekPercent = null, this._optimisticPaused = null, this._isSeeking = !1, this._powerActivating = !1, this._skippingSegment = !1, this._transferMenuOpen = !1, this._transferringTarget = null, this._transferError = null, this._selectingAudioMode = null, this._isVolumeDragging = !1, this._dragVolumePercent = null, this._optimisticVolume = {}, this._idleItems = [], this._currentIdleIndex = 0, this._prevIdleIndex = null, this._idleFadeOut = !1, this._lastHapticVolumeTick = 0, this._fetchingIdleItems = !1, this._optimisticPausedPosition = null, this._optimisticVolumeTimers = {}, this._optimisticBaseVolume = {}, this._longPressRaf = null, this._longPressConsumed = !1, this._layoutCheckRaf = null, this._optimisticFavorites = {}, this._resolvedImages = {}, this._fetchingImageKey = null, this._resolvedMetadata = {}, this._fetchingMetadataId = null, this._phrases = [];
   }
   setConfig(e) {
     const t = e.show_power_button ?? e.show_power ?? !0, i = e.show_volume ?? !!e.volume_entity;
@@ -11774,28 +11774,28 @@ let C = class extends ee {
     const _ = u ? this._resolvedMetadata[u] : null, g = this._getDurationSeconds(r), m = this._getCurrentPositionSeconds(r);
     let b = 0;
     this._optimisticSeekPercent !== null ? b = this._optimisticSeekPercent : g > 0 ? b = Math.min(100, Math.max(0, m / g * 100)) : typeof n.progress_percent == "number" && (b = n.progress_percent);
-    const v = this._isDragging && g > 0 ? this._dragPercentage / 100 * g : this._optimisticSeekPercent !== null && g > 0 ? this._optimisticSeekPercent / 100 * g : m, x = this._isDragging ? this._dragPercentage : b, y = this._isDragging ? 8 : 6, k = `calc(${x}% + (50 - ${x}) * ${y * 2 / 100}px)`, { seriesImageUrl: $, episodeImageUrl: T } = this._resolveImages(r, _), w = this._config.use_series_image && $ ? $ : T || n.image_url || r.attributes.entity_picture || _?.poster_url, P = w, S = d || n.item_id || r.attributes.media_content_id, L = n.backdrop_url || _?.backdrop_url || w, G = L ? N(L, 640) : void 0, F = `${S}_${this._config.use_series_image ? "series" : "item"}`;
+    const v = this._isDragging && g > 0 ? this._dragPercentage / 100 * g : this._optimisticSeekPercent !== null && g > 0 ? this._optimisticSeekPercent / 100 * g : m, x = this._isDragging ? this._dragPercentage : b, y = this._isDragging ? 8 : 6, k = `calc(${x}% + (50 - ${x}) * ${y * 2 / 100}px)`, { seriesImageUrl: $, episodeImageUrl: T } = this._resolveImages(r, _), w = this._config.use_series_image && $ ? $ : T || n.image_url || r.attributes.entity_picture || _?.poster_url, C = w, S = d || n.item_id || r.attributes.media_content_id, L = n.backdrop_url || _?.backdrop_url || w, G = L ? N(L, 640) : void 0, F = `${S}_${this._config.use_series_image ? "series" : "item"}`;
     (F !== this._cachedItemId || G && G !== this._cachedBackdropUrl) && (this._cachedItemId = F, this._cachedBackdropUrl = G);
-    const B = `${F}_${P || ""}`;
-    B !== this._cachedColorItemId && P && (this._cachedColorItemId = B, this._extractDominantColor(N(P, 80)));
-    const R = this._cachedBackdropUrl, W = this._config.show_background !== !1 && R, K = i ? r.state === "paused" : !!n.is_paused, D = this._optimisticPaused !== null ? this._optimisticPaused : K, A = (n.media_type || (_?.type ? _.type : null) || r.attributes.media_content_type || "").toLowerCase(), H = A === "audio" || A === "music";
+    const B = `${F}_${C || ""}`;
+    B !== this._cachedColorItemId && C && (this._cachedColorItemId = B, this._extractDominantColor(N(C, 80)));
+    const R = this._cachedBackdropUrl, W = this._config.show_background !== !1 && R, K = i ? r.state === "paused" : !!n.is_paused, D = this._optimisticPaused !== null ? this._optimisticPaused : K, I = (n.media_type || (_?.type ? _.type : null) || r.attributes.media_content_type || "").toLowerCase(), H = I === "audio" || I === "music";
     let Z = n.title || r.attributes.media_title || _?.name || "";
-    const J = this._config.show_subtitle !== !1, Qe = n.series_title || r.attributes.media_series_title || _?.series_name || "", we = J && (n.artist_name || r.attributes.media_artist || Qe || _?.artist_name) || "", De = n.year ?? _?.year, re = this._config.show_year !== !1 && De ? String(De) : "", et = n.season !== void 0 && n.season !== null ? n.season : r.attributes.media_season !== void 0 && r.attributes.media_season !== null ? r.attributes.media_season : _?.season, he = n.episode !== void 0 && n.episode !== null ? n.episode : r.attributes.media_episode !== void 0 && r.attributes.media_episode !== null ? r.attributes.media_episode : _?.episode, Le = Number(et), xe = Number(he), tt = et != null && he != null && !isNaN(Le) && !isNaN(xe) && Le >= 0 && xe >= 0, ne = (A === "episode" || A === "tvshow") && tt ? `S${String(Le).padStart(2, "0")}E${String(xe).padStart(2, "0")}` : A === "movie" ? "MOVIE" : A === "episode" ? "EPISODE" : A === "tvshow" ? "SERIES" : n.media_type || _?.type || "", q = this._config.badge_style || this._config.media_type_badge_style || "poster", ue = this._config.show_media_type_badge !== !1 && !!ne, ie = q === "inline", Ne = ue && ie && !!ne;
+    const J = this._config.show_subtitle !== !1, Qe = n.series_title || r.attributes.media_series_title || _?.series_name || "", we = J && (n.artist_name || r.attributes.media_artist || Qe || _?.artist_name) || "", De = n.year ?? _?.year, re = this._config.show_year !== !1 && De ? String(De) : "", et = n.season !== void 0 && n.season !== null ? n.season : r.attributes.media_season !== void 0 && r.attributes.media_season !== null ? r.attributes.media_season : _?.season, he = n.episode !== void 0 && n.episode !== null ? n.episode : r.attributes.media_episode !== void 0 && r.attributes.media_episode !== null ? r.attributes.media_episode : _?.episode, Le = Number(et), xe = Number(he), tt = et != null && he != null && !isNaN(Le) && !isNaN(xe) && Le >= 0 && xe >= 0, ne = (I === "episode" || I === "tvshow") && tt ? `S${String(Le).padStart(2, "0")}E${String(xe).padStart(2, "0")}` : I === "movie" ? "MOVIE" : I === "episode" ? "EPISODE" : I === "tvshow" ? "SERIES" : n.media_type || _?.type || "", q = this._config.badge_style || this._config.media_type_badge_style || "poster", ue = this._config.show_media_type_badge !== !1 && !!ne, ie = q === "inline", Ne = ue && ie && !!ne;
     let it = !1, Re = !1;
     ue && q !== "none" && (q === "poster" ? it = !0 : q === "header" && (Re = !0));
-    const at = n.runtime_minutes || (g > 0 ? Math.round(g / 60) : _?.runtime_minutes || 0), ot = A === "audio" && g > 0 ? `${Math.floor(g / 60)}m ${Math.floor(g % 60)}s` : at > 0 ? fe(at) : "", ke = this._config.show_runtime !== !1 && ot ? ot : "", Oe = n.community_rating ?? _?.community_rating ?? _?.rating, $e = Number(Oe), Ue = !isNaN($e) && $e > 0 ? $e.toFixed(1) : Oe ? String(Oe) : "", le = this._config.show_ratings !== !1 && Ue ? Ue : "", Fe = n.genres && n.genres.length > 0 ? n.genres : _?.genres || [], Be = this._config.show_genres !== !1 && Fe?.length ? Fe.slice(0, 3) : [];
+    const at = n.runtime_minutes || (g > 0 ? Math.round(g / 60) : _?.runtime_minutes || 0), ot = I === "audio" && g > 0 ? `${Math.floor(g / 60)}m ${Math.floor(g % 60)}s` : at > 0 ? fe(at) : "", ke = this._config.show_runtime !== !1 && ot ? ot : "", Oe = n.community_rating ?? _?.community_rating ?? _?.rating, $e = Number(Oe), Ue = !isNaN($e) && $e > 0 ? $e.toFixed(1) : Oe ? String(Oe) : "", le = this._config.show_ratings !== !1 && Ue ? Ue : "", Fe = n.genres && n.genres.length > 0 ? n.genres : _?.genres || [], Be = this._config.show_genres !== !1 && Fe?.length ? Fe.slice(0, 3) : [];
     ie ? Ne || re || ke || le || Be.length > 0 : re || Be.length > 0;
-    const Se = n.user_name || this.hass?.user?.name || "", te = this._config.show_user !== !1 ? Se : "", ae = n.client || r.attributes.app_name || r.attributes.friendly_name || "", _e = this._config.show_client !== !1 ? ae : "", He = this._config.show_device_name === !0 && n.device_name || "", oe = [...new Set([He, _e].filter(Boolean))].join(" · "), de = S && this._optimisticFavorites[S] !== void 0 ? this._optimisticFavorites[S] : n.is_favorite || _?.is_favorite || !1, Pe = 125.66, It = Pe * (1 - this._longPressProgress), Q = this._supportsRemote(r);
+    const Se = n.user_name || this.hass?.user?.name || "", te = this._config.show_user !== !1 ? Se : "", ae = n.client || r.attributes.app_name || r.attributes.friendly_name || "", _e = this._config.show_client !== !1 ? ae : "", He = this._config.show_device_name === !0 && n.device_name || "", oe = [...new Set([He, _e].filter(Boolean))].join(" · "), de = S && this._optimisticFavorites[S] !== void 0 ? this._optimisticFavorites[S] : n.is_favorite || _?.is_favorite || !1, Pe = 125.66, At = Pe * (1 - this._longPressProgress), Q = this._supportsRemote(r);
     return this._config.playing_display_mode === "full_art" ? this._renderFullArtPlayingMode({
       stateObj: r,
       rawStateObj: t,
       attributes: n,
       cachedItem: _,
-      imageUrl: P,
+      imageUrl: C,
       backdropUrl: R,
       displayTitle: Z,
       subtitle: we,
-      mediaType: A,
+      mediaType: I,
       badgeText: ne,
       showBadge: ue,
       badgeStyle: q,
@@ -11816,7 +11816,7 @@ let C = class extends ee {
       curProgress: x,
       handleLeft: k,
       ringCircumference: Pe,
-      ringOffset: It
+      ringOffset: At
     }) : l`
             <ha-card class="jellyha-now-playing ${W ? "has-background" : ""} ${this._config.title ? "has-title" : ""}" style="--card-dominant-color: ${this._dominantColor};">
                 ${W ? l`
@@ -11830,12 +11830,12 @@ let C = class extends ee {
                     ` : h}
                     
                     <div class="main-container">
-                        ${P ? l`
+                        ${C ? l`
                             <div class="poster-container ${Q ? "" : "no-rewind"}" @click=${Q ? this._handlePosterRewind : void 0}>
-                                <img src="${N(P, 160)}" alt="${Z}" loading="eager" fetchpriority="high" />
+                                <img src="${N(C, 160)}" alt="${Z}" loading="eager" fetchpriority="high" />
                                 
                                 ${it ? l`
-                                    <span class="poster-badge media-type-badge ${A}">${ne}</span>
+                                    <span class="poster-badge media-type-badge ${I}">${ne}</span>
                                 ` : h}
                                 ${!ie && le ? l`
                                     <span class="poster-badge rating-badge rating-pill">
@@ -11862,8 +11862,9 @@ let C = class extends ee {
                                 ${this._config.show_title !== !1 ? l`<div class="title">${Z}</div>` : h}
                                 <div class="header-actions">
                                     ${Re ? l`
-                                        <span class="media-type-badge header-badge ${A}">${ne}</span>
+                                        <span class="media-type-badge header-badge ${I}">${ne}</span>
                                     ` : h}
+                                    ${this._renderAudioTrackSelector(r)}
                                     ${this._renderTransferButton(r)}
                                     ${this._renderPowerButton()}
                                 </div>
@@ -11872,7 +11873,7 @@ let C = class extends ee {
                             <div class="info-top info-middle">
                                 ${this._overflowState < 4 && we ? l`<div class="subtitle">${we}</div>` : h}
                                 ${this._overflowState < 3 ? this._renderMetaRow({
-      badge: Ne ? l`<span class="media-type-badge inline-badge ${A}">${ne}</span>` : h,
+      badge: Ne ? l`<span class="media-type-badge inline-badge ${I}">${ne}</span>` : h,
       year: re,
       runtime: ie ? ke : void 0,
       rating: ie ? le : void 0,
@@ -11934,7 +11935,7 @@ let C = class extends ee {
                                                     <circle cx="22" cy="22" r="20"
                                                         stroke="#ef4444" stroke-width="3" fill="none"
                                                         stroke-dasharray="${Pe}"
-                                                        stroke-dashoffset="${It}"
+                                                        stroke-dashoffset="${At}"
                                                         stroke-linecap="round"
                                                         transform="rotate(-90 22 22)" />
                                                 </svg>
@@ -12017,6 +12018,7 @@ let C = class extends ee {
                             ${e.showHeaderBadge ? l`
                                 <span class="media-type-badge header-badge ${e.mediaType}">${e.badgeText}</span>
                             ` : h}
+                            ${this._renderAudioTrackSelector(e.stateObj)}
                             ${this._renderTransferButton(e.stateObj)}
                             ${this._renderPowerButton()}
                         </div>
@@ -12233,10 +12235,10 @@ let C = class extends ee {
   _renderIdleBackdropMode(e, t, i) {
     const o = N(e.backdrop_url || e.poster_url, 960), s = t ? N(t.backdrop_url || t.poster_url, 960) : "", a = e.community_rating ?? e.rating, r = typeof a == "number" && !isNaN(a) && a > 0 ? a.toFixed(1) : a ? String(a) : "", n = e.runtime_minutes ? fe(e.runtime_minutes) : "", d = e.genres && e.genres.length > 0 ? e.genres.slice(0, 3) : [], p = this._config.show_genres !== !1 ? d : [], u = this._config.show_media_type_badge !== !1 && this._config.badge_style !== "none", _ = this._config.badge_style || this._config.media_type_badge_style || "poster", g = u && _ === "inline", m = u && !g, b = e.type === "Movie", v = e.type === "Episode";
     e.type;
-    const x = e.season, y = e.episode, k = Number(x), $ = Number(y), T = x != null && y != null && !isNaN(k) && !isNaN($) && k >= 0 && $ >= 0, P = v && T ? `S${String(k).padStart(2, "0")}E${String($).padStart(2, "0")}` : "";
+    const x = e.season, y = e.episode, k = Number(x), $ = Number(y), T = x != null && y != null && !isNaN(k) && !isNaN($) && k >= 0 && $ >= 0, C = v && T ? `S${String(k).padStart(2, "0")}E${String($).padStart(2, "0")}` : "";
     let S = "", L = "";
     v ? (S = e.name || e.series_name || "", L = this._config.show_subtitle !== !1 && (e.series_name || e.tagline) || "") : (S = e.name || "", L = this._config.show_subtitle !== !1 && e.tagline || "");
-    const G = this._idleItems.findIndex((D) => b ? D.type === "Movie" : v ? D.type === "Episode" : D.type === "Series" || D.type !== "Movie" && D.type !== "Episode") === this._currentIdleIndex, F = this._config.idle_content_source === "latest_movie" || this._config.idle_content_source === "latest_episode" || this._config.idle_content_source === "latest_both" || this._config.idle_content_source === "recent" && G, B = v && !!P, R = F && B ? P : null, W = b ? "movie" : v ? "episode" : "series", K = F ? b ? c(i, "card.latest_movie_badge") || "LATEST MOVIE" : v ? c(i, "card.latest_episode_badge") || "LATEST EPISODE" : c(i, "card.latest_series_badge") || "LATEST SERIES" : b ? c(i, "movie") || "Movie" : B ? P : c(i, "episode") || "Episode";
+    const G = this._idleItems.findIndex((D) => b ? D.type === "Movie" : v ? D.type === "Episode" : D.type === "Series" || D.type !== "Movie" && D.type !== "Episode") === this._currentIdleIndex, F = this._config.idle_content_source === "latest_movie" || this._config.idle_content_source === "latest_episode" || this._config.idle_content_source === "latest_both" || this._config.idle_content_source === "recent" && G, B = v && !!C, R = F && B ? C : null, W = b ? "movie" : v ? "episode" : "series", K = F ? b ? c(i, "card.latest_movie_badge") || "LATEST MOVIE" : v ? c(i, "card.latest_episode_badge") || "LATEST EPISODE" : c(i, "card.latest_series_badge") || "LATEST SERIES" : b ? c(i, "movie") || "Movie" : B ? C : c(i, "episode") || "Episode";
     return l`
             <ha-card class="jellyha-now-playing has-background idle-showcase-card">
                 <div class="idle-backdrop-container">
@@ -12291,10 +12293,10 @@ let C = class extends ee {
   _renderIdleCardMode(e, t, i) {
     const o = N(e.backdrop_url || e.poster_url, 960), s = t ? N(t.backdrop_url || t.poster_url, 960) : "", a = this._config.use_series_image && e.series_poster_url ? e.series_poster_url : e.poster_url || e.backdrop_url, r = N(a, 320), n = t && this._config.use_series_image && t.series_poster_url ? t.series_poster_url : t?.poster_url || t?.backdrop_url, d = n ? N(n, 320) : "", p = e.community_rating ?? e.rating, u = typeof p == "number" && !isNaN(p) && p > 0 ? p.toFixed(1) : p ? String(p) : "", _ = e.runtime_minutes ? fe(e.runtime_minutes) : "", g = this._config.show_runtime !== !1 && _ ? _ : "", m = this._config.show_ratings !== !1 && u ? u : "", b = e.genres && e.genres.length > 0 ? e.genres.slice(0, 3) : [], v = this._config.show_genres !== !1 ? b : [], x = this._config.badge_style || this._config.media_type_badge_style || "poster", y = this._config.show_media_type_badge !== !1 && x !== "none", k = y && x === "inline", $ = e.type === "Movie", T = e.type === "Episode";
     e.type;
-    const w = e.season, P = e.episode, S = Number(w), L = Number(P), G = w != null && P != null && !isNaN(S) && !isNaN(L) && S >= 0 && L >= 0, B = T && G ? `S${String(S).padStart(2, "0")}E${String(L).padStart(2, "0")}` : "";
+    const w = e.season, C = e.episode, S = Number(w), L = Number(C), G = w != null && C != null && !isNaN(S) && !isNaN(L) && S >= 0 && L >= 0, B = T && G ? `S${String(S).padStart(2, "0")}E${String(L).padStart(2, "0")}` : "";
     let R = "", W = "";
     T ? (R = e.name || e.series_name || "", W = this._config.show_subtitle !== !1 && (e.series_name || e.tagline) || "") : (R = e.name || "", W = this._config.show_subtitle !== !1 && e.tagline || "");
-    const K = this._idleItems.findIndex((J) => $ ? J.type === "Movie" : T ? J.type === "Episode" : J.type === "Series" || J.type !== "Movie" && J.type !== "Episode") === this._currentIdleIndex, D = this._config.idle_content_source === "latest_movie" || this._config.idle_content_source === "latest_episode" || this._config.idle_content_source === "latest_both" || this._config.idle_content_source === "recent" && K, ve = T && !!B, A = D && ve ? B : null, H = $ ? "movie" : T ? "episode" : "series", Z = D ? $ ? c(i, "card.latest_movie_badge") || "LATEST MOVIE" : T ? c(i, "card.latest_episode_badge") || "LATEST EPISODE" : c(i, "card.latest_series_badge") || "LATEST SERIES" : $ ? c(i, "movie") || "Movie" : ve ? B : c(i, "episode") || "Episode";
+    const K = this._idleItems.findIndex((J) => $ ? J.type === "Movie" : T ? J.type === "Episode" : J.type === "Series" || J.type !== "Movie" && J.type !== "Episode") === this._currentIdleIndex, D = this._config.idle_content_source === "latest_movie" || this._config.idle_content_source === "latest_episode" || this._config.idle_content_source === "latest_both" || this._config.idle_content_source === "recent" && K, ve = T && !!B, I = D && ve ? B : null, H = $ ? "movie" : T ? "episode" : "series", Z = D ? $ ? c(i, "card.latest_movie_badge") || "LATEST MOVIE" : T ? c(i, "card.latest_episode_badge") || "LATEST EPISODE" : c(i, "card.latest_series_badge") || "LATEST SERIES" : $ ? c(i, "movie") || "Movie" : ve ? B : c(i, "episode") || "Episode";
     return l`
             <ha-card class="jellyha-now-playing has-background idle-card-mode">
                 <div class="idle-card-bg-container">
@@ -12317,8 +12319,8 @@ let C = class extends ee {
                             ${y && x === "poster" ? l`
                                 <div class="poster-badge-group">
                                     <span class="poster-badge media-type-badge ${D ? "latest-badge" : ""} ${H}">${Z}</span>
-                                    ${A ? l`
-                                        <span class="poster-badge media-type-badge ${H}">${A}</span>
+                                    ${I ? l`
+                                        <span class="poster-badge media-type-badge ${H}">${I}</span>
                                     ` : h}
                                 </div>
                             ` : h}
@@ -12344,8 +12346,8 @@ let C = class extends ee {
                                     <div class="header-actions">
                                         ${y && x === "header" ? l`
                                             <span class="media-type-badge header-badge ${D ? "latest-badge" : ""} ${H}">${Z}</span>
-                                            ${A ? l`
-                                                <span class="media-type-badge header-badge ${H}">${A}</span>
+                                            ${I ? l`
+                                                <span class="media-type-badge header-badge ${H}">${I}</span>
                                             ` : h}
                                         ` : h}
                                         ${this._renderPowerButton()}
@@ -12359,8 +12361,8 @@ let C = class extends ee {
                                 ${this._renderMetaRow({
       badge: y && k ? l`
                                         <span class="media-type-badge inline-badge ${D ? "latest-badge" : ""} ${H}">${Z}</span>
-                                        ${A ? l`
-                                            <span class="media-type-badge inline-badge ${H}">${A}</span>
+                                        ${I ? l`
+                                            <span class="media-type-badge inline-badge ${H}">${I}</span>
                                         ` : h}
                                     ` : h,
       year: this._config.show_year !== !1 && e.year ? e.year : void 0,
@@ -12809,6 +12811,52 @@ let C = class extends ee {
     for (const d of r)
       (n.get(d.name.toLowerCase()) || 0) > 1 && (d.subtitle = d.entity_id.replace(/^media_player\./, ""));
     return r;
+  }
+  _renderAudioTrackSelector(e) {
+    const t = e.attributes, i = Array.isArray(t.sound_mode_list) ? t.sound_mode_list : [], o = String(
+      t.media_type || e.attributes.media_content_type || ""
+    ).toLowerCase();
+    if (!e.entity_id.startsWith("media_player.") || !t.session_id || i.length < 2 || t.supports_remote_control === !1 || o === "audio" || o === "music" || !this._supportsRemote(e))
+      return h;
+    const s = t.sound_mode, a = !!(s && i.includes(s)), r = this._selectingAudioMode !== null;
+    return l`
+            <div class="audio-track-selector">
+                <ha-icon class="audio-track-icon" icon="mdi:headphones"></ha-icon>
+                <select
+                    class="audio-track-select"
+                    aria-label="Audio track"
+                    title="${s ? `Audio track: ${s}` : "Select audio track"}"
+                    .value=${a && s ? s : ""}
+                    ?disabled=${r}
+                    @click=${(n) => n.stopPropagation()}
+                    @change=${(n) => this._handleAudioTrackSelection(n, e)}
+                >
+                    ${a ? h : l`<option value="" ?selected=${!a} disabled>Audio track</option>`}
+                    ${i.map((n) => l`<option value=${n} ?selected=${n === s}>${n}</option>`)}
+                </select>
+                <ha-icon class="audio-track-chevron" icon="mdi:chevron-down"></ha-icon>
+            </div>
+        `;
+  }
+  async _handleAudioTrackSelection(e, t) {
+    const i = e.currentTarget;
+    if (!i) return;
+    const s = t.attributes.sound_mode || "", a = i.value;
+    if (!a || a === s || this._selectingAudioMode !== null) {
+      i.value = s;
+      return;
+    }
+    this._haptic("light"), this._selectingAudioMode = a;
+    try {
+      await this.hass.callService("media_player", "select_sound_mode", {
+        entity_id: t.entity_id,
+        sound_mode: a
+      });
+    } catch (r) {
+      console.warn("JellyHA: Failed to select audio track", r), i.value = s;
+    } finally {
+      this._selectingAudioMode = null;
+    }
   }
   _renderTransferButton(e) {
     return this._config.show_transfer_button === !1 || this._getTransferTargets(e.entity_id).length === 0 ? h : l`
@@ -13276,7 +13324,7 @@ let C = class extends ee {
     t.classList.toggle("compact-width", d);
     const p = this.shadowRoot?.querySelector(".title-row") || this.shadowRoot?.querySelector(".title"), u = this.shadowRoot?.querySelector(".info-middle") || this.shadowRoot?.querySelector(".info-top"), _ = this.shadowRoot?.querySelector(".info-bottom"), g = this.shadowRoot?.querySelector(".info-container");
     if (!_) return;
-    const m = _.getBoundingClientRect(), b = p ? p.getBoundingClientRect() : null, v = g ? g.getBoundingClientRect() : null, x = b ? b.bottom : v ? v.top + 32 : e.top + 32, y = m.top - x, k = m.bottom - (e.bottom - 2), $ = k > 0 ? Math.max(0, y - k) : y, T = this._config?.entity ? this.hass?.states[this._config.entity] : null, w = T?.attributes, P = T ? this._extractItemId(T) : null, S = P ? this._resolvedMetadata[P] : null, L = this._config?.show_subtitle !== !1, G = w?.series_title || w?.media_series_title || S?.series_name || "", B = !!(L && (w?.artist_name || w?.media_artist || G || S?.artist_name) || ""), R = this._config?.badge_style || this._config?.media_type_badge_style || "poster", K = this._config?.show_media_type_badge !== !1 && R !== "none" && R === "inline", D = this._config?.show_year !== !1 ? w?.release_year || w?.year || S?.year : "", ve = w?.runtime_minutes || S?.runtime_minutes || 0, A = ve > 0 ? fe(ve) : "", H = this._config?.show_runtime !== !1 && K && A ? A : "", Z = w?.community_rating ?? S?.community_rating ?? S?.rating, J = Number(Z), Qe = !isNaN(J) && J > 0 ? J.toFixed(1) : Z ? String(Z) : "", we = this._config?.show_ratings !== !1 && K && Qe ? Qe : "", De = w?.genres && w.genres.length > 0 ? w.genres : S?.genres || [], re = this._config?.show_genres !== !1 && De?.length ? De.slice(0, 3) : [], et = re.length > 0, he = K || !!D || !!H || !!we, Le = B ? s ? 20 : 22 : 0, xe = s ? 26 : 29, tt = s ? 25 : 27, Tt = he ? xe : 0, ne = Math.max(
+    const m = _.getBoundingClientRect(), b = p ? p.getBoundingClientRect() : null, v = g ? g.getBoundingClientRect() : null, x = b ? b.bottom : v ? v.top + 32 : e.top + 32, y = m.top - x, k = m.bottom - (e.bottom - 2), $ = k > 0 ? Math.max(0, y - k) : y, T = this._config?.entity ? this.hass?.states[this._config.entity] : null, w = T?.attributes, C = T ? this._extractItemId(T) : null, S = C ? this._resolvedMetadata[C] : null, L = this._config?.show_subtitle !== !1, G = w?.series_title || w?.media_series_title || S?.series_name || "", B = !!(L && (w?.artist_name || w?.media_artist || G || S?.artist_name) || ""), R = this._config?.badge_style || this._config?.media_type_badge_style || "poster", K = this._config?.show_media_type_badge !== !1 && R !== "none" && R === "inline", D = this._config?.show_year !== !1 ? w?.release_year || w?.year || S?.year : "", ve = w?.runtime_minutes || S?.runtime_minutes || 0, I = ve > 0 ? fe(ve) : "", H = this._config?.show_runtime !== !1 && K && I ? I : "", Z = w?.community_rating ?? S?.community_rating ?? S?.rating, J = Number(Z), Qe = !isNaN(J) && J > 0 ? J.toFixed(1) : Z ? String(Z) : "", we = this._config?.show_ratings !== !1 && K && Qe ? Qe : "", De = w?.genres && w.genres.length > 0 ? w.genres : S?.genres || [], re = this._config?.show_genres !== !1 && De?.length ? De.slice(0, 3) : [], et = re.length > 0, he = K || !!D || !!H || !!we, Le = B ? s ? 20 : 22 : 0, xe = s ? 26 : 29, tt = s ? 25 : 27, Tt = he ? xe : 0, ne = Math.max(
       120,
       v && v.width > 0 ? v.width : m.width > 0 ? m.width : e.width - 140
     );
@@ -13303,7 +13351,7 @@ let C = class extends ee {
     return this._formatSeconds(e / 1e7);
   }
 };
-C.styles = ze`
+P.styles = ze`
         :host {
             display: block;
             height: 100%;
@@ -13854,6 +13902,70 @@ C.styles = ze`
         .header-actions .media-type-badge.header-badge {
             margin-top: 0 !important;
             align-self: center !important;
+        }
+        .audio-track-selector {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            height: 26px;
+            min-width: 0;
+            flex-shrink: 1;
+            color-scheme: dark;
+        }
+        .audio-track-selector .audio-track-icon,
+        .audio-track-selector .audio-track-chevron {
+            position: absolute;
+            z-index: 2;
+            color: rgba(255, 255, 255, 0.9);
+            pointer-events: none;
+            --mdc-icon-size: 16px;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+        }
+        .audio-track-selector .audio-track-icon {
+            left: 7px;
+        }
+        .audio-track-selector .audio-track-chevron {
+            right: 5px;
+            --mdc-icon-size: 14px;
+        }
+        .audio-track-select {
+            appearance: none;
+            -webkit-appearance: none;
+            height: 26px;
+            box-sizing: border-box;
+            min-width: 84px;
+            max-width: 150px;
+            padding: 0 22px 0 26px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            color: #ffffff;
+            font: inherit;
+            font-size: 0.74rem;
+            font-weight: 600;
+            line-height: 24px;
+            cursor: pointer;
+            outline: none;
+            text-overflow: ellipsis;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+        }
+        .audio-track-select:hover,
+        .audio-track-select:focus-visible {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.32);
+        }
+        .audio-track-select:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+        .audio-track-select option {
+            background: #202534;
+            color: #ffffff;
+        }
+        ha-card.compact-width .audio-track-select {
+            max-width: 105px;
         }
         .idle-backdrop-top-actions {
             position: absolute;
@@ -15813,79 +15925,82 @@ C.styles = ze`
     `;
 j([
   Y({ attribute: !1 })
-], C.prototype, "hass", 2);
+], P.prototype, "hass", 2);
 j([
   f()
-], C.prototype, "_config", 2);
+], P.prototype, "_config", 2);
 j([
   f()
-], C.prototype, "_rewindActive", 2);
+], P.prototype, "_rewindActive", 2);
 j([
   f()
-], C.prototype, "_overflowState", 2);
+], P.prototype, "_overflowState", 2);
 j([
   f()
-], C.prototype, "_dominantColor", 2);
+], P.prototype, "_dominantColor", 2);
 j([
   f()
-], C.prototype, "_longPressProgress", 2);
+], P.prototype, "_longPressProgress", 2);
 j([
   f()
-], C.prototype, "_stopPulse", 2);
+], P.prototype, "_stopPulse", 2);
 j([
   f()
-], C.prototype, "_isDragging", 2);
+], P.prototype, "_isDragging", 2);
 j([
   f()
-], C.prototype, "_dragPercentage", 2);
+], P.prototype, "_dragPercentage", 2);
 j([
   f()
-], C.prototype, "_optimisticSeekPercent", 2);
+], P.prototype, "_optimisticSeekPercent", 2);
 j([
   f()
-], C.prototype, "_optimisticPaused", 2);
+], P.prototype, "_optimisticPaused", 2);
 j([
   f()
-], C.prototype, "_isSeeking", 2);
+], P.prototype, "_isSeeking", 2);
 j([
   f()
-], C.prototype, "_powerActivating", 2);
+], P.prototype, "_powerActivating", 2);
 j([
   f()
-], C.prototype, "_skippingSegment", 2);
+], P.prototype, "_skippingSegment", 2);
 j([
   f()
-], C.prototype, "_transferMenuOpen", 2);
+], P.prototype, "_transferMenuOpen", 2);
 j([
   f()
-], C.prototype, "_transferringTarget", 2);
+], P.prototype, "_transferringTarget", 2);
 j([
   f()
-], C.prototype, "_transferError", 2);
+], P.prototype, "_transferError", 2);
 j([
   f()
-], C.prototype, "_isVolumeDragging", 2);
+], P.prototype, "_selectingAudioMode", 2);
 j([
   f()
-], C.prototype, "_dragVolumePercent", 2);
+], P.prototype, "_isVolumeDragging", 2);
 j([
   f()
-], C.prototype, "_optimisticVolume", 2);
+], P.prototype, "_dragVolumePercent", 2);
 j([
   f()
-], C.prototype, "_idleItems", 2);
+], P.prototype, "_optimisticVolume", 2);
 j([
   f()
-], C.prototype, "_currentIdleIndex", 2);
+], P.prototype, "_idleItems", 2);
 j([
   f()
-], C.prototype, "_prevIdleIndex", 2);
+], P.prototype, "_currentIdleIndex", 2);
 j([
   f()
-], C.prototype, "_idleFadeOut", 2);
-C = j([
+], P.prototype, "_prevIdleIndex", 2);
+j([
+  f()
+], P.prototype, "_idleFadeOut", 2);
+P = j([
   ye("jellyha-now-playing-card")
-], C);
+], P);
 function Te(e) {
   const t = e.shadowRoot;
   if (!t) return;

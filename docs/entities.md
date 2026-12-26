@@ -14,7 +14,7 @@ JellyHA provides three classes of `media_player` entities:
 
 | Entity ID Pattern | UI Display Name | Description | Supported Features |
 |---|---|---|---|
-| `media_player.jellyha_user_[username]`<br>*(legacy: `media_player.jellyha_[username]`)* | `JellyHA User [username]` | Tracks and controls active playback for a specific user | **Transport:** Play, Pause, Stop, Seek, Next Track, Previous Track<br>**Volume:** Volume Set, Mute/Unmute<br>**Controls:** Shuffle, Repeat<br>**Metadata:** Title, Series/Season/Episode, Poster, Backdrop, Position, Chapters, Segments |
+| `media_player.jellyha_user_[username]`<br>*(legacy: `media_player.jellyha_[username]`)* | `JellyHA User [username]` | Tracks and controls active playback for a specific user | **Transport:** Play, Pause, Stop, Seek, Next Track, Previous Track<br>**Volume:** Volume Set, Mute/Unmute<br>**Controls:** Shuffle, Repeat, Sound Mode<br>**Metadata:** Title, Series/Season/Episode, Poster, Backdrop, Position, Chapters, Segments |
 
 > **Naming Convention (v1.6.0+):** Display names in the Home Assistant UI are explicitly prefixed with `User` (e.g. `JellyHA User admin`) to clearly distinguish them from hardware device players. Existing installations retain their existing entity IDs without breaking automations or scripts.
 
@@ -22,7 +22,7 @@ JellyHA provides three classes of `media_player` entities:
 
 | Entity ID Pattern | UI Display Name | Description | Supported Features |
 |---|---|---|---|
-| `media_player.jellyha_device_[device_name]`<br>*(legacy: `media_player.jellyha_[device_name]`)* | `JellyHA Device [device_name]` | Tracks playback on a specific physical device (e.g. Living Room TV, Bedroom Android Box) regardless of which user is watching | Full transport, volume, and metadata parity with per-user players, plus active `user_name`, `user_id`, and client device context |
+| `media_player.jellyha_device_[device_name]`<br>*(legacy: `media_player.jellyha_[device_name]`)* | `JellyHA Device [device_name]` | Tracks playback on a specific physical device (e.g. Living Room TV, Bedroom Android Box) regardless of which user is watching | Full transport, sound mode, volume, and metadata parity with per-user players, plus active `user_name`, `user_id`, and client device context |
 
 > **Setup:** Client devices can be selected directly during the initial onboarding configuration wizard (**Select Client Devices** step) or configured anytime in **Settings -> Devices & Services -> JellyHA -> Configure** under **Client Devices**.
 
@@ -46,7 +46,9 @@ Integrates directly with Home Assistant's Media Browser panel in the sidebar, su
   3. Under **App**, select **Client Settings**.
   4. Tap **Video player type** and select **Web player**.
 
-In Web player mode, playback maintains a full two-way WebSocket connection, allowing Home Assistant and dashboard cards to pause, resume, seek, and adjust volume seamlessly.
+In Web player mode, playback maintains a full two-way WebSocket connection, allowing Home Assistant and dashboard cards to pause, resume, seek, adjust volume, and switch audio tracks seamlessly.
+
+Audio-track switching uses Jellyfin's `SetAudioStreamIndex` command. The integration sends the selected stream index to the client, so the client must support receiving that remote command.
 
 ---
 
@@ -71,6 +73,8 @@ In Web player mode, playback maintains a full two-way WebSocket connection, allo
 | `backdrop_url` | string | Authenticated backdrop/fanart image URL |
 | `media_duration` | number | Total duration in seconds |
 | `media_position` | number | Current position in seconds |
+| `sound_mode` | string | Active audio-track label (for example, `English - AAC - Stereo`) |
+| `sound_mode_list` | list | Available audio-track labels for the active video item |
 | `progress_percent` | number | Playback progress (0 - 100 %) |
 | `runtime_minutes` | number | Total duration in minutes |
 | `session_id` | string | Active Jellyfin session ID |
@@ -117,7 +121,16 @@ target:
   entity_id: media_player.jellyha_admin
 data:
   volume_level: 0.5
+
+# Switch audio track using a label from sound_mode_list
+action: media_player.select_sound_mode
+target:
+  entity_id: media_player.jellyha_admin
+data:
+  sound_mode: "English - AAC - Stereo"
 ```
+
+Audio-track labels are generated from the playing item's Jellyfin `MediaStreams` metadata. Read `sound_mode_list` from the current entity state before building an automation; duplicate labels receive a stable `(Index N)` suffix to keep each stream distinct.
 
 ---
 

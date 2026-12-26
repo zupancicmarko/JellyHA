@@ -5,6 +5,14 @@ All notable changes to JellyHA will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- **Native Client Audio Track Selection:**
+  - Added Home Assistant `sound_mode` and `sound_mode_list` support to JellyHA user and device media players, backed by the active session's Jellyfin audio streams and `PlayState.AudioStreamIndex`.
+  - Added `media_player.select_sound_mode` support through Jellyfin's `SetAudioStreamIndex` session command, including stream-index validation and failure reporting for unavailable tracks or non-controllable sessions.
+  - Added an automatic audio-track selector to the Now Playing card in both classic and full-art playback layouts, with stable duplicate-label handling and server-confirmed selection.
+
 ## [1.8.6] - 2026-12-19
 
 ### Fixed

@@ -232,6 +232,9 @@ export interface NowPlayingSensorData {
     shuffle_mode?: string;
     is_favorite?: boolean;
     supports_remote_control?: boolean;
+    sound_mode?: string;
+    sound_mode_list?: string[];
+    overview?: string;
     media_segment_type?: string;
     segment_end_seconds?: number;
 }

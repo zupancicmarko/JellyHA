@@ -57,6 +57,7 @@ export class JellyHANowPlayingCard extends LitElement {
     @state() private _transferMenuOpen: boolean = false;
     @state() private _transferringTarget: string | null = null;
     @state() private _transferError: string | null = null;
+    @state() private _selectingAudioMode: string | null = null;
     @state() private _isVolumeDragging: boolean = false;
     @state() private _dragVolumePercent: number | null = null;
     @state() private _optimisticVolume: Record<string, number> = {};
@@ -447,6 +448,7 @@ export class JellyHANowPlayingCard extends LitElement {
                                     ${showHeaderBadge ? html`
                                         <span class="media-type-badge header-badge ${mediaType}">${badgeText}</span>
                                     ` : nothing}
+                                    ${this._renderAudioTrackSelector(stateObj)}
                                     ${this._renderTransferButton(stateObj)}
                                     ${this._renderPowerButton()}
                                 </div>
@@ -632,6 +634,7 @@ export class JellyHANowPlayingCard extends LitElement {
                             ${p.showHeaderBadge ? html`
                                 <span class="media-type-badge header-badge ${p.mediaType}">${p.badgeText}</span>
                             ` : nothing}
+                            ${this._renderAudioTrackSelector(p.stateObj)}
                             ${this._renderTransferButton(p.stateObj)}
                             ${this._renderPowerButton()}
                         </div>
@@ -1871,6 +1874,79 @@ export class JellyHANowPlayingCard extends LitElement {
         }
 
         return mapped;
+    }
+
+    private _renderAudioTrackSelector(stateObj: HassEntity): TemplateResult | typeof nothing {
+        const attributes = stateObj.attributes as unknown as NowPlayingSensorData;
+        const modes = Array.isArray(attributes.sound_mode_list) ? attributes.sound_mode_list : [];
+        const mediaType = String(
+            attributes.media_type || (stateObj.attributes as any).media_content_type || ''
+        ).toLowerCase();
+
+        if (
+            !stateObj.entity_id.startsWith('media_player.') ||
+            !attributes.session_id ||
+            modes.length < 2 ||
+            attributes.supports_remote_control === false ||
+            mediaType === 'audio' ||
+            mediaType === 'music' ||
+            !this._supportsRemote(stateObj)
+        ) {
+            return nothing;
+        }
+
+        const selectedMode = attributes.sound_mode;
+        const hasSelectedMode = Boolean(selectedMode && modes.includes(selectedMode));
+        const busy = this._selectingAudioMode !== null;
+
+        return html`
+            <div class="audio-track-selector">
+                <ha-icon class="audio-track-icon" icon="mdi:headphones"></ha-icon>
+                <select
+                    class="audio-track-select"
+                    aria-label="Audio track"
+                    title="${selectedMode ? `Audio track: ${selectedMode}` : 'Select audio track'}"
+                    .value=${hasSelectedMode && selectedMode ? selectedMode : ''}
+                    ?disabled=${busy}
+                    @click=${(event: Event) => event.stopPropagation()}
+                    @change=${(event: Event) => this._handleAudioTrackSelection(event, stateObj)}
+                >
+                    ${!hasSelectedMode ? html`<option value="" ?selected=${!hasSelectedMode} disabled>Audio track</option>` : nothing}
+                    ${modes.map((mode) => html`<option value=${mode} ?selected=${mode === selectedMode}>${mode}</option>`)}
+                </select>
+                <ha-icon class="audio-track-chevron" icon="mdi:chevron-down"></ha-icon>
+            </div>
+        `;
+    }
+
+    private async _handleAudioTrackSelection(
+        event: Event,
+        stateObj: HassEntity
+    ): Promise<void> {
+        const select = event.currentTarget as HTMLSelectElement | null;
+        if (!select) return;
+
+        const attributes = stateObj.attributes as unknown as NowPlayingSensorData;
+        const previousMode = attributes.sound_mode || '';
+        const nextMode = select.value;
+        if (!nextMode || nextMode === previousMode || this._selectingAudioMode !== null) {
+            select.value = previousMode;
+            return;
+        }
+
+        this._haptic('light');
+        this._selectingAudioMode = nextMode;
+        try {
+            await this.hass.callService('media_player', 'select_sound_mode', {
+                entity_id: stateObj.entity_id,
+                sound_mode: nextMode,
+            });
+        } catch (error) {
+            console.warn('JellyHA: Failed to select audio track', error);
+            select.value = previousMode;
+        } finally {
+            this._selectingAudioMode = null;
+        }
     }
 
     private _renderTransferButton(stateObj: HassEntity): TemplateResult | typeof nothing {
@@ -3429,6 +3505,70 @@ export class JellyHANowPlayingCard extends LitElement {
         .header-actions .media-type-badge.header-badge {
             margin-top: 0 !important;
             align-self: center !important;
+        }
+        .audio-track-selector {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            height: 26px;
+            min-width: 0;
+            flex-shrink: 1;
+            color-scheme: dark;
+        }
+        .audio-track-selector .audio-track-icon,
+        .audio-track-selector .audio-track-chevron {
+            position: absolute;
+            z-index: 2;
+            color: rgba(255, 255, 255, 0.9);
+            pointer-events: none;
+            --mdc-icon-size: 16px;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+        }
+        .audio-track-selector .audio-track-icon {
+            left: 7px;
+        }
+        .audio-track-selector .audio-track-chevron {
+            right: 5px;
+            --mdc-icon-size: 14px;
+        }
+        .audio-track-select {
+            appearance: none;
+            -webkit-appearance: none;
+            height: 26px;
+            box-sizing: border-box;
+            min-width: 84px;
+            max-width: 150px;
+            padding: 0 22px 0 26px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            color: #ffffff;
+            font: inherit;
+            font-size: 0.74rem;
+            font-weight: 600;
+            line-height: 24px;
+            cursor: pointer;
+            outline: none;
+            text-overflow: ellipsis;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+        }
+        .audio-track-select:hover,
+        .audio-track-select:focus-visible {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.32);
+        }
+        .audio-track-select:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+        .audio-track-select option {
+            background: #202534;
+            color: #ffffff;
+        }
+        ha-card.compact-width .audio-track-select {
+            max-width: 105px;
         }
         .idle-backdrop-top-actions {
             position: absolute;

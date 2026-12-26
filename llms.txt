@@ -20,6 +20,8 @@ Each configured Jellyfin user gets a dedicated media player entity (e.g., `media
   * `media_content_type`: `movie`, `tvshow`, `music`, or `video`
   * `media_duration`: Total duration in seconds
   * `media_position`: Current playback position in seconds
+  * `sound_mode`: Active audio-track label, derived from the current Jellyfin stream index
+  * `sound_mode_list`: Available audio-track labels for the playing video item
   * `shuffle`: Boolean (True if shuffle is active)
   * `repeat`: String (`off`, `all`, `one`)
   * `entity_picture`: Authenticated, signed proxy image URL
@@ -53,6 +55,18 @@ Each configured Jellyfin user gets a dedicated media player entity (e.g., `media
   * `video_codec`: String (e.g. `hevc`, `av1`, `h264`)
   * `video_bit_depth`: Integer (`10`, `8`)
   * `supports_remote_control`: Boolean (True if remote controllable, False if non-controllable like mobile ExoPlayer)
+
+Audio tracks use Home Assistant's standard `sound_mode_list` attribute and `media_player.select_sound_mode` action. The selected value must match the current entity's label exactly. The native client must support Jellyfin's `SetAudioStreamIndex` command:
+
+```yaml
+action: media_player.select_sound_mode
+target:
+  entity_id: media_player.jellyha_device_living_room_tv
+data:
+  sound_mode: "English - AAC - Stereo"
+```
+
+The JellyHA Now Playing card automatically displays these tracks when a video session exposes multiple audio streams.
   * `entry_id` / `config_entry_id`: String (JellyHA integration instance GUID)
 
 ### Client / Device Playback Entity: `media_player.jellyha_device_<device_name>` (or legacy `media_player.jellyha_<device_name>`)

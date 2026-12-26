@@ -487,7 +487,7 @@ class JellyHABasePlaybackMediaPlayer(
     @property
     def supported_features(self) -> MediaPlayerEntityFeature:
         """Flag media player features that are supported."""
-        return (
+        features = (
             MediaPlayerEntityFeature.PAUSE
             | MediaPlayerEntityFeature.PLAY
             | MediaPlayerEntityFeature.STOP
@@ -502,6 +502,14 @@ class JellyHABasePlaybackMediaPlayer(
             | MediaPlayerEntityFeature.PLAY_MEDIA
             | MediaPlayerEntityFeature.SEARCH_MEDIA
         )
+        session = self._get_active_session()
+        if (
+            len(self._get_audio_stream_options()) > 1
+            and session
+            and self._is_session_remote_controllable(session)
+        ):
+            features |= MediaPlayerEntityFeature.SELECT_SOUND_MODE
+        return features
 
     def __init__(
         self,
@@ -805,6 +813,90 @@ class JellyHABasePlaybackMediaPlayer(
         return RepeatMode.OFF
 
     # ------------------------------------------------------------------
+    # Audio track selection
+    # ------------------------------------------------------------------
+
+    @staticmethod
+    def _parse_stream_index(value: Any) -> int | None:
+        """Return a non-negative Jellyfin stream index, or None when invalid."""
+        if value is None or isinstance(value, bool):
+            return None
+        if isinstance(value, float) and not value.is_integer():
+            return None
+        try:
+            index = int(value)
+        except (TypeError, ValueError):
+            return None
+        return index if index >= 0 else None
+
+    def _get_audio_stream_options(self) -> list[tuple[str, int]]:
+        """Return unique (sound mode label, Jellyfin stream index) options."""
+        session = self._get_active_session()
+        if not session or not isinstance(session.get("NowPlayingItem"), dict):
+            return []
+
+        item = session["NowPlayingItem"]
+        streams = item.get("MediaStreams") or []
+        if not streams:
+            sources = item.get("MediaSources") or []
+            if sources and isinstance(sources[0], dict):
+                streams = sources[0].get("MediaStreams") or []
+        if not isinstance(streams, (list, tuple)):
+            return []
+
+        options: list[tuple[str, int]] = []
+        used_indices: set[int] = set()
+        used_labels: set[str] = set()
+        for stream in streams:
+            if not isinstance(stream, dict):
+                continue
+            if str(stream.get("Type") or "").lower() != "audio":
+                continue
+            index = self._parse_stream_index(stream.get("Index"))
+            if index is None or index in used_indices:
+                continue
+
+            display_title = str(stream.get("DisplayTitle") or stream.get("Title") or "").strip()
+            language = str(stream.get("Language") or "").strip()
+            if language.lower() == "und":
+                language = ""
+            base_label = display_title or language.upper() or f"Audio {index}"
+            label = base_label
+            if label in used_labels:
+                label = f"{base_label} (Index {index})"
+            suffix = 2
+            while label in used_labels:
+                label = f"{base_label} (Index {index}) {suffix}"
+                suffix += 1
+
+            used_indices.add(index)
+            used_labels.add(label)
+            options.append((label, index))
+        return options
+
+    @property
+    def sound_mode_list(self) -> list[str] | None:
+        """Return selectable audio track labels for the active session."""
+        options = self._get_audio_stream_options()
+        return [label for label, _index in options] if options else None
+
+    @property
+    def sound_mode(self) -> str | None:
+        """Return the label for the active Jellyfin audio stream."""
+        session = self._get_active_session()
+        if not session:
+            return None
+        current_index = self._parse_stream_index(
+            (session.get("PlayState") or {}).get("AudioStreamIndex")
+        )
+        if current_index is None:
+            return None
+        for label, index in self._get_audio_stream_options():
+            if index == current_index:
+                return label
+        return None
+
+    # ------------------------------------------------------------------
     # Volume
     # ------------------------------------------------------------------
 
@@ -1032,15 +1124,33 @@ class JellyHABasePlaybackMediaPlayer(
 
     async def _send_session_general_command(
         self, command: str, arguments: dict[str, str] | None = None
-    ) -> None:
-        """Send general command to target sessions."""
+    ) -> bool:
+        """Send general command to target sessions; return True only if all succeed."""
         target_ids = self._get_target_session_ids()
         if not target_ids:
             _LOGGER.debug("No active session for %s, cannot send %s", self.name, command)
-            return
+            return False
         _LOGGER.debug("%s: sending general command %s to session(s): %s", self.name, command, target_ids)
-        for sid in target_ids:
+        results = [
             await self.coordinator.api.session_general_command(sid, command, arguments)
+            for sid in target_ids
+        ]
+        return all(results)
+
+    async def async_select_sound_mode(self, sound_mode: str) -> None:
+        """Select a Jellyfin audio stream via Home Assistant's sound-mode API."""
+        selected_index = next(
+            (index for label, index in self._get_audio_stream_options() if label == sound_mode),
+            None,
+        )
+        if selected_index is None:
+            raise HomeAssistantError(f"Audio track '{sound_mode}' is not available")
+        if not self._get_target_session_ids():
+            raise HomeAssistantError("No remote-controllable active Jellyfin session")
+        if not await self._send_session_general_command(
+            "SetAudioStreamIndex", {"Index": str(selected_index)}
+        ):
+            raise HomeAssistantError(f"Failed to select audio track '{sound_mode}'")
 
     async def async_play_media(
         self,

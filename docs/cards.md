@@ -336,6 +336,7 @@ Control audio levels directly within the card without relying on external mini-p
 - **Continuous Scrubber**: Dragging the slider dynamically updates volume with real-time percentage feedback.
 - **Mute Toggle**: Tapping the speaker icon toggles mute state with visual red indication when muted.
 - **Discrete Step Buttons**: Quick `−` and `+` buttons adjust volume in configurable percentage intervals (`volume_step: 5` for ±5%).
+- **Audio Track Selection**: Multi-audio video sessions display an automatic header selector populated from the entity's `sound_mode_list`. Choosing a track uses the standard `media_player.select_sound_mode` action without changing the card configuration. The control appears in both classic and full-art playback layouts, and remains hidden when fewer than two tracks are available, during music playback, or for legacy Now Playing sensors.
 
 ```yaml
 type: custom:jellyha-now-playing-card
