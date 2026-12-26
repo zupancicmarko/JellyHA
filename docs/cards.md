@@ -63,6 +63,9 @@ max_pages: 5
 | `show_media_type_badge` | boolean | `true` | Display Movie / Series badge |
 | `show_watched_status` | boolean | `true` | Display watched checkmarks on movies and unplayed episode counts on series |
 | `show_search` | boolean | `false` | Display search bar for real-time filtering by title and genre |
+| `show_roulette` | boolean | `false` | Enable the **Movie Roulette** picker (available when `media_type` is `movies` or `both`) |
+| `roulette_style` | string | `'button'` | Roulette placement: `'button'` (Smart Inline Button — shares title row, search bar, or floats cleanly) or `'tile'` (Movie Roulette poster tile in Grid/Carousel) |
+| `show_spotlight` | boolean | `true` | Display subtle sweeping warm-gold spotlight beams behind Library Card posters |
 | `metadata_position` | string | `below` | Position of metadata text relative to poster: `below` or `above` |
 | `sort_option` | string | `date_added_desc` | Sort order (`date_added_desc`, `date_added_asc`, `name_asc`, `name_desc`, `rating_desc`, `year_desc`) |
 | `enable_pagination` | boolean | `true` | Enable pagination controls |
@@ -285,6 +288,17 @@ show_background: true
 | `idle_cycle_interval` | number | `20` | Interval in seconds between slide transitions (min: 5, max: 120, disabled when spotlighting a single static item) |
 | `idle_display_mode` | string | `'backdrop'` | Idle display presentation: `'backdrop'` (full-bleed fanart screensaver) or `'card'` (poster + backdrop spotlight) |
 | `idle_media_type` | string | `'all'` | Media types to cycle during idle: `'all'` (Movies & TV Shows), `'movies'` (Movies only), `'tvshows'` (TV Shows only), or `'movies_episodes'` (Movies & Episodes) |
+| `show_roulette` | boolean | `true` | Display the top-right dice icon button next to the Power button when idle to open **Movie Roulette** |
+| `roulette_entity` | string | `undefined` | Optional JellyHA library sensor for the Roulette movie pool (auto-detected if omitted) |
+| `default_cast_device` | string | `undefined` | Default Chromecast `media_player` target for the More Information modal |
+| `default_client_device` | string | `undefined` | Default JellyHA client `media_player` target for the More Information modal |
+| `subtitle_mode` | string | `'auto'` | Subtitle strategy when casting from the More Info modal (`'auto'`, `'none'`, `'forced_only'`, `'custom'`) |
+| `subtitle_language` | string | `''` | Comma-separated subtitle language priority when `subtitle_mode` is `'custom'` |
+| `enable_browser_player` | boolean | `true` | Enable "Play in Browser" in the More Information modal |
+| `modal_service` | string | `undefined` | Optional Home Assistant script entity shown in the More Info play menu |
+| `enable_custom_play_actions` | boolean | `false` | Override More Information play targets via `modal_play_actions` in YAML |
+| `modal_play_actions` | list | `[]` | Custom play targets (`cast`, `client`, `browser`, `script`) for the More Information modal |
+| `show_modal_entity_name` | boolean | `true` | Display entity ID subtitles in the More Information play target picker |
 
 ### Ambient Idle Showcase (Poster or Fanart)
 

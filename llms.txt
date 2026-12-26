@@ -52,6 +52,9 @@ Each configured Jellyfin user gets a dedicated media player entity (e.g., `media
   * `dv_profile`: Integer or null (Dolby Vision profile number, e.g. `7`, `8`, `5`)
   * `video_codec`: String (e.g. `hevc`, `av1`, `h264`)
   * `video_bit_depth`: Integer (`10`, `8`)
+  * `poster_dominant_rgb`: List of 3 integers `[R, G, B]` (Dominant vibrant color extracted from the active poster for RGB / WLED / Hue ambient lighting)
+  * `poster_dominant_hex`: String (e.g. `"#e85d22"`, hex representation of `poster_dominant_rgb`)
+  * `poster_palette_rgb`: List of `[R, G, B]` tuples (Top vibrant palette colors from the active poster)
   * `supports_remote_control`: Boolean (True if remote controllable, False if non-controllable like mobile ExoPlayer)
   * `entry_id` / `config_entry_id`: String (JellyHA integration instance GUID)
 
@@ -100,7 +103,7 @@ Users can opt-in to dedicated media player entities per physical client device (
 ### Native Media Browser Support (`/media-browser`)
 JellyHA registers a native Home Assistant Media Browser provider for each server instance. When browsing `media_player` entities or the sidebar Media Browser:
 * All per-user (`media_player.jellyha_user_<user>`) and per-device (`media_player.jellyha_device_<device>`) media players expose `BROWSE_MEDIA` and direct library navigation (legacy `media_player.jellyha_<name>` entities are also supported).
-* Displays top-level library folders (Movies, TV Shows, Music), **📦 Collections / BoxSets**, and a dedicated **📡 Live TV** category (when `enable_live_tv` is enabled in Options).
+* Displays top-level library folders (Movies, TV Shows, Music, **📷 Photos**), **🎭 Genres** (`/Genres` and `/MusicGenres`), **📦 Collections / BoxSets**, and a dedicated **📡 Live TV** category (when `enable_live_tv` is enabled in Options).
 * Inside **📦 Collections**, tapping Play on any BoxSet automatically resolves and plays its first movie.
 * Inside **📡 Live TV**, channels are rendered with authenticated signed channel logos, channel numbers, and titles, sorted numerically/alphabetically.
 * Tapping any track, album, playlist, or movie starts instant playback directly on the selected media player.
@@ -136,7 +139,7 @@ Casts media to a Google Cast / Chromecast / Android TV device with automatic dir
 Searches the Jellyfin library and returns structured media objects into an automation `response_variable`.
 * **Fields**:
   * `query` (Optional, string): Text query searching item titles.
-  * `media_type` (Optional, select): `Movie`, `Series`, `Episode`, `Audio`, `MusicAlbum`, `MusicArtist`, `MusicVideo`, `Video`, `Playlist`, `BoxSet`.
+  * `media_type` (Optional, select or list): `Movie`, `Series`, `Season`, `Episode`, `Audio`, `MusicAlbum`, `MusicArtist`, `MusicVideo`, `Video`, `Playlist`, `BoxSet` (accepts a single value or list of types, e.g. `["Movie", "Season", "Episode"]`).
   * `sort_by` (Optional, select): `DateCreated` (default), `SortName` (A-Z), `PremiereDate`, `CommunityRating`, `IndexNumber` (Episode/Track number), `DatePlayed`, `PlayCount`, `Random` (Shuffle picker).
   * `sort_order` (Optional, select): `Descending` (default), `Ascending`.
   * `parent_id` or `series_id` (Optional, string): Restricts search *inside* a specific TV series, season, or album GUID.
@@ -701,6 +704,11 @@ action:
 
 The `jellyha-library-card` and `jellyha-now-playing-card` provide rich UI and automation integration:
 
+### Library Card Movie Roulette & Spotlight Options (v1.9.0+)
+* `show_roulette`: Boolean (default: `false`). Enables the casino-inspired **Movie Roulette** picker on movie-capable Library Cards (`media_type: movies` or `both`).
+* `roulette_style`: `'button'` (default, Smart Inline Button — shares title row, fits inside search bar, or floats in bottom-right with zero extra rows) or `'tile'` (renders a `?` Movie Roulette poster tile in slot 1 of Grid/Carousel layouts).
+* `show_spotlight`: Boolean (default: `true`). Displays subtle sweeping warm-gold spotlight beams behind Library Card posters.
+
 ### Library Card TV Content Options
 * `tv_content`: `'series'` (default) or `'episodes'`. Choose whether TV show libraries display full series poster cards or individual Next Up / latest episodes.
 * `use_series_image`: `true` or `false` (default). When viewing episodes, toggle between episode screen-capture thumbnails and parent series portrait cover art.
@@ -849,7 +857,22 @@ idle_content_source: random        # (String, default 'random') 'random', 'recen
 idle_display_mode: backdrop       # (String, default 'backdrop') 'backdrop' (full fanart screensaver) or 'card' (poster + backdrop spotlight)
 idle_cycle_interval: 20           # (Integer, default 20) Time in seconds per slide (min: 5, max: 120)
 idle_media_type: both             # (String, default 'both') 'both', 'movies', or 'tvshows'
+# Movie Roulette & Details Modal Options (v1.9.0+)
+show_roulette: true               # (Boolean, default true) Dice icon button next to Power button when idle
+roulette_entity: sensor.jellyha_library # (Optional, string) Library sensor for Roulette pool (auto-detected if omitted)
+default_cast_device: media_player.living_room_tv # (Optional, string) Cast target for More Information modal
+default_client_device: media_player.jellyha_device_living_room_tv # (Optional, string) Jellyfin client target
+subtitle_mode: auto               # (String, default 'auto') 'auto', 'none', 'forced_only', 'custom'
+subtitle_language: "sl, en"       # (Optional, string) Subtitle priority when subtitle_mode is 'custom'
+enable_browser_player: true       # (Boolean, default true) Enable Play in Browser in More Info modal
+modal_service: script.play_movie  # (Optional, string) Script entity for More Info play menu
+enable_custom_play_actions: false # (Boolean, default false) Override More Info play targets via modal_play_actions
+modal_play_actions: []            # (Optional, list) Custom play targets (same schema as Library Card)
+show_modal_entity_name: true      # (Boolean, default true) Show entity ID subtitle in More Info play menu
 ```
+
+### Official Automation Blueprints
+JellyHA includes official Home Assistant automation blueprints under `blueprints/automation/jellyha/` (documented in `docs/blueprints.md`), including **JellyHA — Pause on Doorbell & Auto-Resume** (`pause_on_doorbell_restore.yaml`).
 
 ### Ambient Idle Showcase (Screensaver Mode)
 When nothing is actively playing, the Now Playing Card can automatically cycle through your Jellyfin library media covers and fanart backdrops:
