@@ -87,30 +87,30 @@ export const cardStyles = css`
 
   @keyframes cardSpotlightLeft {
     0% {
-      transform: rotate(4deg);
+      transform: rotate(-4deg);
       opacity: 0.78;
     }
     50% {
-      transform: rotate(22deg);
+      transform: rotate(20deg);
       opacity: 1;
     }
     100% {
-      transform: rotate(36deg);
+      transform: rotate(38deg);
       opacity: 0.85;
     }
   }
 
   @keyframes cardSpotlightRight {
     0% {
-      transform: rotate(-4deg);
+      transform: rotate(4deg);
       opacity: 0.85;
     }
     50% {
-      transform: rotate(-22deg);
+      transform: rotate(-20deg);
       opacity: 1;
     }
     100% {
-      transform: rotate(-36deg);
+      transform: rotate(-38deg);
       opacity: 0.78;
     }
   }
