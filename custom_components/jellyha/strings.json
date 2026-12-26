@@ -282,6 +282,24 @@
             "name": "Refresh Library",
             "description": "Force refresh library data from Jellyfin"
         },
+        "scan_library": {
+            "name": "Scan Library",
+            "description": "Ask Jellyfin to look for new and updated files in one library or in all libraries of one type. Unchanged items keep their metadata and images.",
+            "fields": {
+                "library_type": {
+                    "name": "Library Type",
+                    "description": "Scan all libraries of this type (required if no library ID is given)."
+                },
+                "library_id": {
+                    "name": "Library ID",
+                    "description": "Scan only the library with this Jellyfin ID (required if no library type is given)."
+                },
+                "wait": {
+                    "name": "Wait Until Finished",
+                    "description": "Wait until Jellyfin has finished the scan (up to 60 minutes), then refresh the JellyHA library data."
+                }
+            }
+        },
         "delete_item": {
             "name": "Delete Item",
             "description": "Delete an item from Jellyfin library",

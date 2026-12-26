@@ -250,6 +250,24 @@
             "name": "Osveži knjižnico",
             "description": "Prisili osvežitev podatkov knjižnice iz Jellyfina"
         },
+        "scan_library": {
+            "name": "Preišči knjižnico",
+            "description": "Jellyfin poišče nove in spremenjene datoteke v eni knjižnici ali v vseh knjižnicah izbrane vrste. Metapodatki in slike nespremenjenih elementov ostanejo.",
+            "fields": {
+                "library_type": {
+                    "name": "Vrsta knjižnice",
+                    "description": "Preišči vse knjižnice te vrste (obvezno, če ID knjižnice ni podan)."
+                },
+                "library_id": {
+                    "name": "ID knjižnice",
+                    "description": "Preišči samo knjižnico s tem Jellyfin ID-jem (obvezno, če vrsta knjižnice ni podana)."
+                },
+                "wait": {
+                    "name": "Počakaj do konca",
+                    "description": "Počakaj, da Jellyfin konča iskanje (največ 60 minut), nato osveži podatke knjižnice v JellyHA."
+                }
+            }
+        },
         "delete_item": {
             "name": "Izbriši element",
             "description": "Izbriši element iz knjižnice Jellyfin",

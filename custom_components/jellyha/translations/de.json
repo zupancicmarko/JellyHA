@@ -265,6 +265,24 @@
             "name": "Bibliothek aktualisieren",
             "description": "Aktualisierung der Bibliotheksdaten von Jellyfin erzwingen"
         },
+        "scan_library": {
+            "name": "Bibliothek scannen",
+            "description": "Jellyfin nach neuen und geänderten Dateien in einer Bibliothek oder in allen Bibliotheken eines Typs suchen lassen. Metadaten und Bilder unveränderter Elemente bleiben erhalten.",
+            "fields": {
+                "library_type": {
+                    "name": "Bibliothekstyp",
+                    "description": "Alle Bibliotheken dieses Typs scannen (erforderlich, wenn keine Bibliotheks-ID angegeben ist)."
+                },
+                "library_id": {
+                    "name": "Bibliotheks-ID",
+                    "description": "Nur die Bibliothek mit dieser Jellyfin-ID scannen (erforderlich, wenn kein Bibliothekstyp angegeben ist)."
+                },
+                "wait": {
+                    "name": "Bis zum Ende warten",
+                    "description": "Warten, bis Jellyfin den Scan abgeschlossen hat (höchstens 60 Minuten), und dann die JellyHA-Bibliotheksdaten aktualisieren."
+                }
+            }
+        },
         "delete_item": {
             "name": "Element löschen",
             "description": "Ein Element aus der Jellyfin-Bibliothek löschen",

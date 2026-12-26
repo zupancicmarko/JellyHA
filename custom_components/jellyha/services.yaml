@@ -81,6 +81,69 @@ refresh_library:
         config_entry:
           integration: jellyha
 
+scan_library:
+  name: Scan Library
+  description: Ask Jellyfin to look for new and updated files in one library or in all libraries of one type. Unchanged items keep their metadata and images.
+  fields:
+    library_type:
+      name: Library Type
+      description: Scan all libraries of this type (required if no library ID is given)
+      required: false
+      example: movies
+      selector:
+        select:
+          options:
+            - label: Movies
+              value: movies
+            - label: TV Shows
+              value: tvshows
+            - label: Music
+              value: music
+            - label: Music Videos
+              value: musicvideos
+            - label: Home Videos & Photos
+              value: homevideos
+            - label: Collections
+              value: boxsets
+            - label: Books
+              value: books
+            - label: Mixed Movies & Shows
+              value: mixed
+    library_id:
+      name: Library ID
+      description: Scan only the library with this Jellyfin ID (required if no library type is given)
+      required: false
+      selector:
+        text:
+    wait:
+      name: Wait Until Finished
+      description: Wait until Jellyfin has finished the scan (up to 60 minutes), then refresh the JellyHA library data
+      required: false
+      default: false
+      selector:
+        boolean:
+    config_entry_id:
+      name: JellyHA Instance
+      description: The JellyHA instance to use (defaults to first available)
+      required: false
+      selector:
+        config_entry:
+          integration: jellyha
+    entity_id:
+      name: JellyHA Entity
+      description: The JellyHA entity to target (optional, alternative to config_entry_id)
+      required: false
+      selector:
+        entity:
+          integration: jellyha
+    server_entity_id:
+      name: JellyHA Server Entity
+      description: The JellyHA entity to target (optional, alternative to config_entry_id)
+      required: false
+      selector:
+        entity:
+          integration: jellyha
+
 delete_item:
   name: Delete Item
   description: Delete an item from Jellyfin library

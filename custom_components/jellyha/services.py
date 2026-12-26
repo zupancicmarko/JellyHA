@@ -26,6 +26,7 @@ try:
 except Exception:  # pragma: no cover
     get_url = None
 
+from .api import JellyfinApiClient, JellyfinAuthError
 from .const import DOMAIN
 from .security import (
     ALLOWED_GENERAL_COMMANDS,
@@ -48,6 +49,7 @@ def _sign_path(hass: HomeAssistant, path: str, expiration: timedelta) -> str:
 # Service Constants
 SERVICE_PLAY_ON_CHROMECAST = "play_on_chromecast"
 SERVICE_REFRESH_LIBRARY = "refresh_library"
+SERVICE_SCAN_LIBRARY = "scan_library"
 SERVICE_DELETE_ITEM = "delete_item"
 SERVICE_SESSION_CONTROL = "session_control"
 SERVICE_SESSION_PLAY = "session_play"
@@ -67,6 +69,21 @@ SERVICE_GET_PLAYLISTS = "get_playlists"
 SERVICE_GET_COLLECTIONS = "get_collections"
 SERVICE_SKIP_SEGMENT = "skip_segment"
 SERVICE_TRANSFER_PLAYBACK = "transfer_playback"
+
+# Library scan (jellyha.scan_library with wait: true)
+SCAN_LIBRARY_TYPES = [
+    "movies",
+    "tvshows",
+    "music",
+    "musicvideos",
+    "homevideos",
+    "boxsets",
+    "books",
+    "mixed",
+]
+SCAN_POLL_INTERVAL = 5  # seconds
+SCAN_IDLE_POLLS = 6
+SCAN_TIMEOUT = 60 * 60  # seconds
 
 def _get_coordinator(
     hass: HomeAssistant,
@@ -204,6 +221,17 @@ PLAY_ON_CHROMECAST_SCHEMA = vol.Schema(
         vol.Optional("subtitle_language"): vol.Any(cv.string, None),
         vol.Optional("subtitle_index"): vol.Any(vol.Coerce(int), None),
         vol.Optional("start_position_seconds"): vol.All(vol.Coerce(float), vol.Range(min=0)),
+    }
+)
+
+SCAN_LIBRARY_SCHEMA = vol.Schema(
+    {
+        vol.Optional("library_type"): vol.In(SCAN_LIBRARY_TYPES),
+        vol.Optional("library_id"): cv.string,
+        vol.Optional("wait", default=False): cv.boolean,
+        vol.Optional("entity_id"): cv.entity_id,
+        vol.Optional("server_entity_id"): cv.entity_id,
+        vol.Optional("config_entry_id"): cv.string,
     }
 )
 
@@ -449,6 +477,34 @@ TRANSFER_PLAYBACK_SCHEMA = vol.Schema(
     }
 )
 
+def _library_id(folder: dict[str, Any]) -> str:
+    """Return the normalized ID of a Jellyfin virtual folder."""
+    return str(folder.get("ItemId") or "").replace("-", "").lower()
+
+
+async def _async_wait_for_scan(api: JellyfinApiClient, library_ids: list[str]) -> None:
+    """Wait until Jellyfin has finished scanning the given libraries.
+
+    Jellyfin briefly reports "Idle" right after a scan leaves the queue and between
+    two folders of the same library, so one idle answer does not mean it is done.
+    """
+    idle_polls = 0
+    try:
+        async with asyncio.timeout(SCAN_TIMEOUT):
+            while idle_polls < SCAN_IDLE_POLLS:
+                await asyncio.sleep(SCAN_POLL_INTERVAL)
+                busy = any(
+                    folder.get("RefreshStatus") in ("Active", "Queued")
+                    for folder in await api.get_virtual_folders()
+                    if _library_id(folder) in library_ids
+                )
+                idle_polls = 0 if busy else idle_polls + 1
+    except TimeoutError as err:
+        raise HomeAssistantError(
+            f"Jellyfin is still scanning after {SCAN_TIMEOUT // 60} minutes"
+        ) from err
+
+
 async def async_register_services(hass: HomeAssistant) -> None:
     """Register services for JellyHA."""
 
@@ -471,6 +527,55 @@ async def async_register_services(hass: HomeAssistant) -> None:
         for entry in jellyha_entries:
             if hasattr(entry, "runtime_data") and entry.runtime_data:
                 await entry.runtime_data.library.async_refresh()
+
+    async def async_scan_library(call: ServiceCall) -> None:
+        """Ask Jellyfin to look for new and updated files in selected libraries."""
+        library_type = call.data.get("library_type")
+        library_id = call.data.get("library_id")
+        if not library_type and not library_id:
+            raise HomeAssistantError("Either library_type or library_id is required")
+        if library_id:
+            try:
+                library_id = validate_item_id(library_id)
+            except ValueError as err:
+                raise HomeAssistantError(f"Invalid library ID: {err}") from err
+
+        config_entry_id = call.data.get("config_entry_id")
+        entity_id = call.data.get("entity_id") or call.data.get("server_entity_id")
+        try:
+            api = _get_coordinator(hass, config_entry_id, entity_id).api
+            library_ids = [
+                _library_id(folder)
+                for folder in await api.get_virtual_folders()
+                if folder.get("ItemId")
+                and (folder.get("LibraryOptions") or {}).get("Enabled", True)
+                # Jellyfin leaves the type out for mixed libraries
+                and (
+                    not library_type
+                    or (folder.get("CollectionType") or "mixed") == library_type
+                )
+                and (not library_id or _library_id(folder) == library_id)
+            ]
+            if not library_ids:
+                raise HomeAssistantError("No matching Jellyfin library found")
+
+            for matched_id in library_ids:
+                await api.scan_library(matched_id)
+
+            if call.data.get("wait"):
+                await _async_wait_for_scan(api, library_ids)
+                # Look it up again: JellyHA may have been reloaded in the meantime
+                await _get_coordinator(hass, config_entry_id, entity_id).async_refresh()
+        except HomeAssistantError:
+            raise
+        except JellyfinAuthError as err:
+            raise HomeAssistantError(
+                "Library scan failed: JellyHA needs an API key or an administrator "
+                f"login for this action ({err})"
+            ) from err
+        except Exception as err:
+            _LOGGER.error("Library scan failed: %s", err)
+            raise HomeAssistantError(f"Library scan failed: {err}") from err
 
     async def async_play_on_device(call: ServiceCall) -> None:
         """Play a Jellyfin item using Tuned 2026 Strategy."""
@@ -2044,6 +2149,7 @@ async def async_register_services(hass: HomeAssistant) -> None:
     # Register all services properly
     service_map = [
         (SERVICE_REFRESH_LIBRARY, async_refresh_library, None),
+        (SERVICE_SCAN_LIBRARY, async_scan_library, SCAN_LIBRARY_SCHEMA),
         (SERVICE_PLAY_ON_CHROMECAST, async_play_on_device, PLAY_ON_CHROMECAST_SCHEMA),
         (SERVICE_DELETE_ITEM, async_delete_item, DELETE_ITEM_SCHEMA),
         (SERVICE_SESSION_CONTROL, async_session_control, SESSION_CONTROL_SCHEMA),
