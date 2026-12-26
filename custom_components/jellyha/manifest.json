@@ -4,6 +4,10 @@
   "after_dependencies": [
     "zeroconf"
   ],
+  "categories": [
+    "media_entertainment.tv_streaming",
+    "media_entertainment.music_radio_services"
+  ],
   "codeowners": [
     "@zupancicmarko"
   ],
@@ -19,5 +23,5 @@
   "requirements": [
     "pychromecast"
   ],
-  "version": "1.8.6"
+  "version": "1.9.0"
 }

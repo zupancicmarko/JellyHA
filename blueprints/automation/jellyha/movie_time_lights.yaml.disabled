@@ -1,0 +1,152 @@
+blueprint:
+  name: "JellyHA — Movie Time Lights"
+  description: >
+    Automatically dim room lights when Jellyfin playback starts, gently brighten
+    them on pause or credits (last chapter), and restore brightness when playback stops.
+  domain: automation
+  source_url: https://github.com/zupancicmarko/JellyHA/blob/main/blueprints/automation/jellyha/movie_time_lights.yaml
+  input:
+    media_player_entity:
+      name: JellyHA Media Player
+      description: The JellyHA media_player entity to monitor.
+      selector:
+        entity:
+          domain: media_player
+    target_lights:
+      name: Lights to Control
+      description: Lights or areas to dim during playback.
+      selector:
+        target:
+          entity:
+            domain: light
+    play_brightness_pct:
+      name: Playing Brightness (%)
+      description: Brightness percentage when playing (0 turns lights off).
+      default: 10
+      selector:
+        number:
+          min: 0
+          max: 100
+          unit_of_measurement: "%"
+    pause_brightness_pct:
+      name: Paused / Credits Brightness (%)
+      description: Brightness percentage when paused or when closing credits start.
+      default: 40
+      selector:
+        number:
+          min: 5
+          max: 100
+          unit_of_measurement: "%"
+    stop_brightness_pct:
+      name: Stopped Brightness (%)
+      description: Brightness percentage when playback stops.
+      default: 80
+      selector:
+        number:
+          min: 0
+          max: 100
+          unit_of_measurement: "%"
+    transition_seconds:
+      name: Transition Duration (seconds)
+      default: 3
+      selector:
+        number:
+          min: 0
+          max: 30
+          unit_of_measurement: "s"
+    only_after_sunset:
+      name: Only After Sunset
+      description: Only adjust lights between sunset and sunrise.
+      default: true
+      selector:
+        boolean: {}
+
+mode: restart
+
+variables:
+  only_after_sunset: !input only_after_sunset
+  play_brightness_pct: !input play_brightness_pct
+  pause_brightness_pct: !input pause_brightness_pct
+  stop_brightness_pct: !input stop_brightness_pct
+  transition_seconds: !input transition_seconds
+
+triggers:
+  - trigger: state
+    entity_id: !input media_player_entity
+    to: "playing"
+    id: play
+  - trigger: state
+    entity_id: !input media_player_entity
+    to: "paused"
+    id: pause
+  - trigger: state
+    entity_id: !input media_player_entity
+    from:
+      - "playing"
+      - "paused"
+    to:
+      - "idle"
+      - "off"
+    id: stop
+  - trigger: state
+    entity_id: !input media_player_entity
+    attribute: is_last_chapter
+    to: true
+    id: credits
+
+conditions:
+  - condition: template
+    value_template: >
+      {{ not only_after_sunset or is_state('sun.sun', 'below_horizon') }}
+
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: play
+        sequence:
+          - if:
+              - condition: template
+                value_template: "{{ play_brightness_pct | int == 0 }}"
+            then:
+              - action: light.turn_off
+                target: !input target_lights
+                data:
+                  transition: "{{ transition_seconds }}"
+            else:
+              - action: light.turn_on
+                target: !input target_lights
+                data:
+                  brightness_pct: "{{ play_brightness_pct }}"
+                  transition: "{{ transition_seconds }}"
+
+      - conditions:
+          - condition: trigger
+            id:
+              - pause
+              - credits
+        sequence:
+          - action: light.turn_on
+            target: !input target_lights
+            data:
+              brightness_pct: "{{ pause_brightness_pct }}"
+              transition: "{{ transition_seconds }}"
+
+      - conditions:
+          - condition: trigger
+            id: stop
+        sequence:
+          - if:
+              - condition: template
+                value_template: "{{ stop_brightness_pct | int == 0 }}"
+            then:
+              - action: light.turn_off
+                target: !input target_lights
+                data:
+                  transition: "{{ transition_seconds }}"
+            else:
+              - action: light.turn_on
+                target: !input target_lights
+                data:
+                  brightness_pct: "{{ stop_brightness_pct }}"
+                  transition: "{{ transition_seconds }}"

@@ -5,10 +5,11 @@ import {
     HassEntity,
     JellyHANowPlayingCardConfig,
     NowPlayingSensorData,
-    MediaItem
+    MediaItem,
+    PlayTarget
 } from '../shared/types';
 import { localize } from '../shared/localize';
-import { formatRuntime, addImageParams } from '../shared/utils';
+import { formatRuntime, addImageParams, getScriptDefaultName } from '../shared/utils';
 import { extractDominantColor } from '../shared/color-utils';
 import {
     resolvePowerState,
@@ -21,9 +22,14 @@ import {
     resolveInstanceSensorBase
 } from '../shared/power-volume-helpers';
 import { sharedMetaRowStyles } from '../styles/jellyha-shared-styles';
+import { JellyHAItemDetailsModal } from '../components/jellyha-item-details-modal';
+import { showJellyHARouletteModal, resumeJellyHARouletteModal } from '../components/jellyha-roulette-modal';
 
-// Import editor for side effects
+// Import editor and modals for side effects
 import '../editors/jellyha-now-playing-editor';
+import '../components/jellyha-item-details-modal';
+import '../components/jellyha-roulette-modal';
+import '../components/jellyha-browser-player';
 
 // Register card in the custom cards array
 if (typeof window !== 'undefined') {
@@ -63,6 +69,8 @@ export class JellyHANowPlayingCard extends LitElement {
     @state() private _idleItems: MediaItem[] = [];
     @state() private _currentIdleIndex: number = 0;
     @state() private _prevIdleIndex: number | null = null;
+    private _rouletteItemsCache: { fetchedAt: number; items: MediaItem[] } | null = null;
+    private _detailsModal: JellyHAItemDetailsModal | null = null;
     @state() private _idleFadeOut: boolean = false;
     private _lastHapticVolumeTick: number = 0;
     private _idleTimer?: number;
@@ -796,6 +804,7 @@ export class JellyHANowPlayingCard extends LitElement {
         return html`
             <ha-card class="jellyha-now-playing empty-state">
                 <div class="empty-top-actions">
+                    ${this._renderRouletteButton()}
                     ${this._renderPowerButton()}
                 </div>
                 <div class="card-content">
@@ -960,6 +969,7 @@ export class JellyHANowPlayingCard extends LitElement {
                             <span class="media-type-badge idle-backdrop-top-badge ${badgeTypeClass}">${episodeBadgeText}</span>
                         ` : nothing}
                     ` : nothing}
+                    ${this._renderRouletteButton()}
                     ${this._renderPowerButton()}
                 </div>
 
@@ -1115,6 +1125,7 @@ export class JellyHANowPlayingCard extends LitElement {
                                                 <span class="media-type-badge header-badge ${badgeTypeClass}">${episodeBadgeText}</span>
                                             ` : nothing}
                                         ` : nothing}
+                                        ${this._renderRouletteButton()}
                                         ${this._renderPowerButton()}
                                     </div>
                                 </div>
@@ -2012,6 +2023,203 @@ export class JellyHANowPlayingCard extends LitElement {
         `;
     }
 
+    private _renderRouletteButton(): TemplateResult | typeof nothing {
+        if (!this.hass || this._config?.show_roulette === false) return nothing;
+        const lang = this.hass.locale?.language || this.hass.language || 'en';
+        const titleText = localize(lang, 'roulette.title') || 'Movie Roulette';
+
+        return html`
+            <div
+                class="power-btn-hit-area roulette-btn-hit-area"
+                role="button"
+                tabindex="0"
+                aria-label=${titleText}
+                title=${titleText}
+                @click=${(e: Event) => {
+                    e.stopPropagation();
+                    this._haptic('light');
+                    void this._openRoulette();
+                }}
+                @keydown=${(e: KeyboardEvent) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        this._haptic('light');
+                        void this._openRoulette();
+                    }
+                }}
+            >
+                <ha-icon-button
+                    class="power-btn roulette-btn"
+                    .label=${titleText}
+                    tabindex="-1"
+                >
+                    <ha-icon icon="mdi:dice-multiple"></ha-icon>
+                </ha-icon-button>
+            </div>
+        `;
+    }
+
+    private _resolveRouletteLibraryEntity(): string | undefined {
+        if (!this.hass) return undefined;
+        if (this._config?.roulette_entity && this.hass.states[this._config.roulette_entity]) {
+            return this._config.roulette_entity;
+        }
+        const configEntity = this._config?.entity || '';
+        const entityBase = resolveInstanceSensorBase(configEntity);
+        if (entityBase) {
+            const scoped = [
+                `${entityBase}_library`,
+                `${entityBase}_movies`,
+                `${entityBase}_media_library`,
+            ].find((id) => Boolean(this.hass.states[id]));
+            if (scoped) return scoped;
+        }
+        return Object.keys(this.hass.states).find(
+            (id) =>
+                id.startsWith('sensor.') &&
+                (id.endsWith('_library') || id.endsWith('_movies')) &&
+                Boolean(this.hass.states[id]?.attributes?.entry_id)
+        );
+    }
+
+    private _getEffectivePlayTargets(): PlayTarget[] {
+        if (this._config?.enable_custom_play_actions) {
+            return this._config.modal_play_actions || [];
+        }
+
+        const lang = this.hass?.locale?.language || this.hass?.language || 'en';
+        const targets: PlayTarget[] = [];
+
+        if (this._config?.default_cast_device) {
+            targets.push({
+                type: 'cast',
+                name: 'Cast to Chromecast',
+                device: this._config.default_cast_device,
+                icon: 'mdi:cast',
+            });
+        }
+
+        if (this._config?.default_client_device) {
+            targets.push({
+                type: 'client',
+                name: localize(lang, 'editor.action_play_client') || 'Play on Jellyfin Client',
+                device: this._config.default_client_device,
+                icon: 'mdi:television-play',
+            });
+        }
+
+        // Smart default: if neither cast nor client device is explicitly set, auto-target this card's own media_player
+        if (!this._config?.default_cast_device && !this._config?.default_client_device && this._config?.entity?.startsWith('media_player.')) {
+            const eid = this._config.entity;
+            const entityEntry = (this.hass as any)?.entities?.[eid];
+            const platform = entityEntry?.platform;
+            const friendlyName = this.hass?.states?.[eid]?.attributes?.friendly_name;
+            if (platform === 'cast') {
+                targets.push({
+                    type: 'cast',
+                    name: friendlyName ? `Cast to ${friendlyName}` : 'Cast to Chromecast',
+                    device: eid,
+                    icon: 'mdi:cast',
+                });
+            } else if (platform === 'jellyha' || eid.startsWith('media_player.jellyha_')) {
+                const uniqueId: string = entityEntry?.unique_id || '';
+                if (uniqueId.includes('_device_player_') || (!uniqueId.includes('_media_browser') && !uniqueId.includes('_media_player_'))) {
+                    targets.push({
+                        type: 'client',
+                        name: friendlyName || localize(lang, 'editor.action_play_client') || 'Play on Jellyfin Client',
+                        device: eid,
+                        icon: 'mdi:television-play',
+                    });
+                }
+            }
+        }
+
+        if (this._config?.enable_browser_player !== false) {
+            targets.push({
+                type: 'browser',
+                name: localize(lang, 'modal.play_in_browser') || 'Play in Browser',
+                icon: 'mdi:monitor',
+            });
+        }
+
+        if (this._config?.modal_service) {
+            targets.push({
+                type: 'script',
+                name: getScriptDefaultName(this.hass, this._config.modal_service),
+                service: this._config.modal_service,
+                service_data: this._config.modal_service_data,
+                icon: 'mdi:play',
+            });
+        }
+
+        return targets;
+    }
+
+    private async _openRoulette(): Promise<void> {
+        if (!this.hass) return;
+        const libraryEntity = this._resolveRouletteLibraryEntity();
+        const configEntity = this._config?.entity || '';
+
+        let allItems: MediaItem[] = [];
+        const now = Date.now();
+        if (this._rouletteItemsCache && now - this._rouletteItemsCache.fetchedAt < 300_000) {
+            allItems = this._rouletteItemsCache.items;
+        } else {
+            try {
+                const wsMsg: Record<string, unknown> = { type: 'jellyha/get_items' };
+                if (libraryEntity) wsMsg.server_entity_id = libraryEntity;
+                if (libraryEntity || configEntity) wsMsg.entity_id = libraryEntity || configEntity;
+                const res = await this.hass.callWS<{ items: MediaItem[] }>(wsMsg);
+                if (res?.items?.length) {
+                    allItems = res.items;
+                    this._rouletteItemsCache = { fetchedAt: now, items: res.items };
+                }
+            } catch (e) {
+                console.warn('[JellyHA] Failed to fetch library items for Movie Roulette:', e);
+            }
+        }
+
+        showJellyHARouletteModal({
+            items: allItems,
+            playTargets: this._getEffectivePlayTargets(),
+            lang: this.hass.locale?.language || this.hass.language || 'en',
+            onDetails: (item) => {
+                this._showItemDetails(item, true);
+            },
+        });
+    }
+
+    private _showItemDetails(item: MediaItem, fromRoulette = false): void {
+        if (!this.hass) return;
+        if (!this._detailsModal || !this._detailsModal.isConnected) {
+            this._detailsModal = document.createElement('jellyha-item-details-modal') as JellyHAItemDetailsModal;
+            document.body.appendChild(this._detailsModal);
+        }
+        this._detailsModal.hass = this.hass;
+
+        if (fromRoulette) {
+            this._detailsModal.addEventListener(
+                'closed',
+                () => resumeJellyHARouletteModal(),
+                { once: true }
+            );
+        }
+
+        const libraryEntity = this._resolveRouletteLibraryEntity();
+        this._detailsModal.showDialog({
+            item,
+            hass: this.hass,
+            defaultCastDevice: this._config?.default_cast_device,
+            defaultClientDevice: this._config?.default_client_device,
+            serverEntityId: libraryEntity || this._config?.entity,
+            subtitleMode: this._config?.subtitle_mode || 'auto',
+            subtitleLanguage: this._config?.subtitle_language,
+            playTargets: this._getEffectivePlayTargets(),
+            showEntityName: this._config?.show_entity_name ?? this._config?.show_modal_entity_name,
+        });
+    }
+
     private async _handleToggleMute(): Promise<void> {
         this._haptic('light');
         const targetEntity = this._config?.volume_entity || this._config?.entity;
@@ -2557,6 +2765,10 @@ export class JellyHANowPlayingCard extends LitElement {
         this._stopProgressTimer();
         this._endLongPress();
         this._stopIdleTimer();
+        if (this._detailsModal && this._detailsModal.isConnected) {
+            this._detailsModal.remove();
+            this._detailsModal = null;
+        }
         if (this._seekingTimer) {
             clearTimeout(this._seekingTimer);
             this._seekingTimer = undefined;
@@ -3448,6 +3660,21 @@ export class JellyHANowPlayingCard extends LitElement {
             top: 14px;
             right: 16px;
             z-index: 5;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .roulette-btn-hit-area .roulette-btn {
+            color: #f5d27a;
+            border-color: rgba(245, 200, 92, 0.38);
+        }
+
+        .roulette-btn-hit-area:hover .roulette-btn {
+            color: #ffe082;
+            background: rgba(245, 200, 92, 0.2);
+            border-color: rgba(245, 200, 92, 0.65);
+            box-shadow: none;
         }
 
         .power-btn-hit-area {

@@ -5,6 +5,35 @@ All notable changes to JellyHA will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.9.0] - 2026-12-26
+
+### Added
+- **Movie Roulette (Library Card & Now Playing Card):**
+  - Added a casino-inspired **Movie Roulette** picker with a smooth spinning poster reel, audio ticks, mobile haptic feedback, quick filters (`Unwatched`, `Favorites`, `New`, `< 90m`, `< 120m`, `★ 7+`, `★ 8+`, Genre, and Decade), a brushed-gold **Tonight's Pick** ticket stub, and seamless handoff to the More Information modal.
+  - **Library Card:** Enable Movie Roulette under **Appearance & Metadata** and choose between **Smart Inline Button** (shares the title row, fits inline in the Search bar, or floats cleanly with no extra rows) or **Roulette Poster Tile** (a mystery `?` poster slot directly in Grid and Carousel layouts).
+  - **Now Playing Card:** Adds a compact dice icon button next to the Power button while idle (enabled by default), along with a new **Movie Roulette & Details** editor panel for Cast, Jellyfin Client, Browser, Script, and Custom Play Actions.
+- **Scan Specific Library Action (`jellyha.scan_library`)** ([#93](https://github.com/zupancicmarko/JellyHA/pull/93), thanks [@vednolacni](https://github.com/vednolacni)!):
+  - Added the `jellyha.scan_library` action to scan a single Jellyfin library (`library_id`) or all libraries of a specific type (`library_type`, e.g., `movies`, `tvshows`, `music`) for new and updated files without scanning your entire server.
+  - Supports `wait: true` to wait until the scan finishes and automatically refresh JellyHA's library data afterward.
+- **Spotlight Effect on Library Card:**
+  - Added subtle sweeping warm-gold spotlight beams behind Library Card posters (enabled by default; toggleable under **Appearance & Metadata → Show Spotlight Effect**).
+- **Poster Ambient Lighting Attributes:**
+  - Media player entities now expose `poster_dominant_rgb`, `poster_dominant_hex`, and `poster_palette_rgb` extracted from the currently playing poster for RGB / WLED / Hue ambient lighting automations.
+- **Photos & Genre Browsing in Media Browser:**
+  - Added **Photos** (`PhotoAlbum` → `Photo`) and **Genres** (`/Genres` and `/MusicGenres`) browsing to the Home Assistant Media Browser.
+- **Official Automation Blueprint:**
+  - Added the **JellyHA — Pause on Doorbell & Auto-Resume** blueprint ([docs/blueprints.md](docs/blueprints.md)) to automatically pause playback when a doorbell or sensor triggers and optionally resume afterward.
+
+### Improved
+- **Redesigned Grouped Card Editors:**
+  - Reorganized both the Library Card and Now Playing Card visual editors into native collapsible Home Assistant sections with live summaries for a cleaner configuration experience.
+- **Memory & HACS Metadata Improvements:**
+  - Bounded the internal signed-URL caches (`10,000` library / `500` session entries) to prevent unbounded memory growth, and added official Home Assistant integration categories to `manifest.json`.
+
+### Fixed
+- **Expired Poster / Backdrop Image Signatures (`401 Unauthorized`):**
+  - Automatically detects and re-signs stale or expired `authSig` image URLs on fast startup and over WebSocket, and signs URLs with `+2h` headroom above the configured `refresh_interval` so 24-hour+ refresh schedules never serve expired artwork links.
+
 ## [1.8.6] - 2026-12-19
 
 ### Fixed

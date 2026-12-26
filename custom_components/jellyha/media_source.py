@@ -174,6 +174,18 @@ class JellyHAMediaSource(MediaSource):
                     mime = "audio/wav"
                 else:
                     mime = "audio/mpeg"
+            elif item_type == "Photo":
+                photo_ext = (item_info.get("Container") or "").lower().lstrip(".")
+                if photo_ext == "png":
+                    mime = "image/png"
+                elif photo_ext == "webp":
+                    mime = "image/webp"
+                elif photo_ext == "gif":
+                    mime = "image/gif"
+                elif photo_ext == "bmp":
+                    mime = "image/bmp"
+                else:
+                    mime = "image/jpeg"
             
             # Construct friendly filename for stream URL so players display Title & Artist
             filename = self._build_friendly_filename(item_info)
@@ -182,6 +194,19 @@ class JellyHAMediaSource(MediaSource):
                 filename = f"{filename}.{ext}"
         except Exception:
             pass
+
+        # Photo items resolve directly to the signed image proxy (no video transcoding)
+        if item_type == "Photo":
+            image_path = f"/api/jellyha/image/{entry_id}/{item_id}/Primary"
+            try:
+                signed_image_url = async_sign_path(
+                    self.hass, image_path, timedelta(hours=24), use_content_user=True
+                )
+            except TypeError:
+                signed_image_url = async_sign_path(
+                    self.hass, image_path, timedelta(hours=24)
+                )
+            return PlayMedia(signed_image_url, mime)
 
         # Live TV channels require opening a live stream and serving HLS (not static ?static=true)
         if is_live_tv_item(item_info):

@@ -1,0 +1,75 @@
+blueprint:
+  name: "JellyHA — Auto-Skip Intro & Recap"
+  description: >
+    Automatically skips Intro and/or Recap segments on Jellyfin playback using
+    JellyHA's media_segment_change events and jellyha.skip_segment action.
+  domain: automation
+  source_url: https://github.com/zupancicmarko/JellyHA/blob/main/blueprints/automation/jellyha/auto_skip_intro.yaml
+  input:
+    media_player_entity:
+      name: JellyHA Media Player (Optional Filter)
+      description: >
+        Leave empty to auto-skip on all JellyHA sessions, or pick a specific
+        JellyHA media player entity to restrict auto-skipping to that user/device.
+      default: ""
+      selector:
+        entity:
+          domain: media_player
+    skip_intro:
+      name: Skip Intro Segments
+      default: true
+      selector:
+        boolean: {}
+    skip_recap:
+      name: Skip Recap Segments
+      default: true
+      selector:
+        boolean: {}
+    skip_delay_seconds:
+      name: Delay Before Skipping (seconds)
+      description: Optional brief delay before skipping (0 for immediate).
+      default: 1
+      selector:
+        number:
+          min: 0
+          max: 15
+          unit_of_measurement: "s"
+
+mode: parallel
+max: 5
+
+variables:
+  target_entity: !input media_player_entity
+  skip_intro: !input skip_intro
+  skip_recap: !input skip_recap
+  skip_delay_seconds: !input skip_delay_seconds
+
+triggers:
+  - trigger: event
+    event_type: jellyha_event
+    event_data:
+      type: media_segment_change
+
+conditions:
+  - condition: template
+    value_template: >
+      {% set seg = trigger.event.data.segment_type | default('') %}
+      {{ (skip_intro and seg == 'Intro') or (skip_recap and seg == 'Recap') }}
+  - condition: template
+    value_template: >
+      {% if not target_entity %}
+        true
+      {% else %}
+        {{ state_attr(target_entity, 'session_id') == trigger.event.data.session_id }}
+      {% endif %}
+
+actions:
+  - if:
+      - condition: template
+        value_template: "{{ skip_delay_seconds | int > 0 }}"
+    then:
+      - delay:
+          seconds: "{{ skip_delay_seconds }}"
+  - action: jellyha.skip_segment
+    data:
+      session_id: "{{ trigger.event.data.session_id }}"

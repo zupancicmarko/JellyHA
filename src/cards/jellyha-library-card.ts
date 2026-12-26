@@ -10,6 +10,7 @@ import { customElement, property, state, query } from 'lit/decorators.js';
 import { HomeAssistant, LovelaceCard, MediaItem, SensorData, JellyHALibraryCardConfig, PlayTarget } from '../shared/types';
 import { isNewItem, getScriptDefaultName } from '../shared/utils';
 import { JellyHAItemDetailsModal } from '../components/jellyha-item-details-modal';
+import { showJellyHARouletteModal, resumeJellyHARouletteModal } from '../components/jellyha-roulette-modal';
 import { showJellyHABrowserPlayer } from '../components/jellyha-browser-player';
 import { cardStyles } from '../styles/jellyha-library-styles';
 import { localize } from '../shared/localize';
@@ -18,6 +19,7 @@ import { safeOpenWindow } from '../shared/safe-url';
 
 // Import modal for side effects (registration)
 import '../components/jellyha-item-details-modal';
+import '../components/jellyha-roulette-modal';
 import '../components/jellyha-browser-player';
 
 // Import editor for side effects
@@ -27,7 +29,7 @@ import '../editors/jellyha-library-editor';
 import '../components/jellyha-media-item';
 
 // Register card in the custom cards array
-const CARD_VERSION = '1.8.6';
+const CARD_VERSION = '1.9.0';
 
 console.info(
   `%c JELLYHA-LIBRARY-CARD %c v${CARD_VERSION} `,
@@ -80,8 +82,10 @@ const DEFAULT_CONFIG: Partial<JellyHALibraryCardConfig> = {
   show_now_playing: true,
   use_series_image: false,
   show_search: false,
+  show_roulette: false,
   show_card_backdrop: true,
   featured_queue_backdrop: true,
+  show_spotlight: true,
   filter_favorites: false,
   status_filter: 'all',
   filter_newly_added: false,
@@ -115,6 +119,7 @@ export class JellyHALibraryCard extends LitElement {
   @state() private _items: MediaItem[] = [];
   @state() private _error?: string;
   @state() private _lastUpdate: string = '';
+  private _rouletteItemsCache: { lastUpdate: string; items: MediaItem[] } | null = null;
   @state() private _mostRecentNextUpItemId?: string;
   @state() private _searchQuery = '';
   @state() private _searchGenre = '';
@@ -1070,24 +1075,30 @@ export class JellyHALibraryCard extends LitElement {
 
 
     const items = this._filterItems(this._items || []);
+    const roulettePlacement = this._getRouletteButtonPlacement();
 
     return html`
       <ha-card>
+        ${this._config.show_spotlight !== false
+          ? html`<div class="card-spotlight" aria-hidden="true"></div>`
+          : nothing}
         <div class="card-inner">
             ${this._config.title
         ? html`
                   <div class="card-header">
                     <h2>${this._config.title}</h2>
+                    ${roulettePlacement === 'header' ? this._renderRouletteTriggerButton() : nothing}
                   </div>
                 `
         : nothing}
-            ${this._config.show_search ? this._renderSearchBar(items) : nothing}
+            ${this._config.show_search ? this._renderSearchBar(items, roulettePlacement === 'search') : nothing}
             <div class="card-content">
               ${items.length === 0
         ? this._renderEmpty()
         : this._renderLayout(items)}
             </div>
         </div>
+        ${roulettePlacement === 'floating' ? this._renderRouletteFloatingButton() : nothing}
         <jellyha-item-details-modal .hass=${this.hass}></jellyha-item-details-modal>
       </ha-card>
     `;
@@ -1252,14 +1263,28 @@ export class JellyHALibraryCard extends LitElement {
     const rawMaxPages = this._config.max_pages;
     const maxPagesNum = rawMaxPages ? Number(rawMaxPages) : 0;
     const effectiveMaxPages = (maxPagesNum > 0) ? maxPagesNum : Infinity;
-    const totalPages = Math.min(Math.ceil(items.length / itemsPerPage), effectiveMaxPages);
+    const hasTile = this._useRouletteTile();
+    const totalCount = hasTile ? items.length + 1 : items.length;
+    const totalPages = Math.min(Math.ceil(totalCount / itemsPerPage), effectiveMaxPages);
 
-    const startIdx = this._currentPage * itemsPerPage;
-    // For Infinite Scroll (no pagination), duplicate items ONLY if auto swipe is enabled
+    // Reserve 1 slot on page 0 for the Roulette tile so total items per page stays exact
     const shouldDuplicate = !showPagination && (this._config.auto_swipe_interval || 0) > 0;
-    const visibleItems = showPagination
-      ? items.slice(startIdx, startIdx + itemsPerPage)
-      : (shouldDuplicate ? [...items, ...items] : items);
+    let visibleItems: MediaItem[];
+    if (showPagination) {
+      if (hasTile) {
+        if (this._currentPage === 0) {
+          visibleItems = items.slice(0, Math.max(0, itemsPerPage - 1));
+        } else {
+          const offset = this._currentPage * itemsPerPage - 1;
+          visibleItems = items.slice(offset, offset + itemsPerPage);
+        }
+      } else {
+        const startIdx = this._currentPage * itemsPerPage;
+        visibleItems = items.slice(startIdx, startIdx + itemsPerPage);
+      }
+    } else {
+      visibleItems = shouldDuplicate ? [...items, ...items] : items;
+    }
 
     return html`
       <div 
@@ -1275,6 +1300,9 @@ export class JellyHALibraryCard extends LitElement {
           class="carousel ${showPagination ? 'paginated' : 'scrollable'}"
           @scroll="${!showPagination ? this._handleScroll : nothing}"
         >
+          ${this._useRouletteTile() && (!showPagination || this._currentPage === 0)
+            ? this._renderRouletteTile()
+            : nothing}
           ${visibleItems.map((item) => html`
             <jellyha-media-item
                 .hass=${this.hass}
@@ -1302,14 +1330,28 @@ export class JellyHALibraryCard extends LitElement {
     const rawMaxPages = this._config.max_pages;
     const maxPagesNum = rawMaxPages ? Number(rawMaxPages) : 0;
     const effectiveMaxPages = (maxPagesNum > 0) ? maxPagesNum : Infinity;
-    const totalPages = Math.min(Math.ceil(items.length / itemsPerPage), effectiveMaxPages);
+    const hasTile = this._useRouletteTile();
+    const totalCount = hasTile ? items.length + 1 : items.length;
+    const totalPages = Math.min(Math.ceil(totalCount / itemsPerPage), effectiveMaxPages);
 
-    const startIdx = this._currentPage * itemsPerPage;
-    // For Infinite Scroll (no pagination), duplicate items ONLY if auto swipe is enabled
+    // Reserve 1 slot on page 0 for the Roulette tile so the grid never spills an extra orphan row
     const shouldDuplicate = !enablePagination && (this._config.auto_swipe_interval || 0) > 0;
-    const visibleItems = enablePagination
-      ? items.slice(startIdx, startIdx + itemsPerPage)
-      : (shouldDuplicate ? [...items, ...items] : items);
+    let visibleItems: MediaItem[];
+    if (enablePagination) {
+      if (hasTile) {
+        if (this._currentPage === 0) {
+          visibleItems = items.slice(0, Math.max(0, itemsPerPage - 1));
+        } else {
+          const offset = this._currentPage * itemsPerPage - 1;
+          visibleItems = items.slice(offset, offset + itemsPerPage);
+        }
+      } else {
+        const startIdx = this._currentPage * itemsPerPage;
+        visibleItems = items.slice(startIdx, startIdx + itemsPerPage);
+      }
+    } else {
+      visibleItems = shouldDuplicate ? [...items, ...items] : items;
+    }
 
     // Use effective columns (calculated based on container width)
     const columns = this._effectiveListColumns;
@@ -1354,14 +1396,28 @@ export class JellyHALibraryCard extends LitElement {
     const rawMaxPages = this._config.max_pages;
     const maxPagesNum = rawMaxPages ? Number(rawMaxPages) : 0;
     const effectiveMaxPages = (maxPagesNum > 0) ? maxPagesNum : Infinity;
-    const totalPages = Math.min(Math.ceil(items.length / itemsPerPage), effectiveMaxPages);
+    const hasTile = this._useRouletteTile();
+    const totalCount = hasTile ? items.length + 1 : items.length;
+    const totalPages = Math.min(Math.ceil(totalCount / itemsPerPage), effectiveMaxPages);
 
-    const startIdx = this._currentPage * itemsPerPage;
-    // For Infinite Scroll (no pagination), duplicate items ONLY if auto swipe is enabled
+    // Reserve 1 slot on page 0 for the Roulette tile so the grid never spills an extra orphan row
     const shouldDuplicate = !enablePagination && (this._config.auto_swipe_interval || 0) > 0;
-    const visibleItems = enablePagination
-      ? items.slice(startIdx, startIdx + itemsPerPage)
-      : (shouldDuplicate ? [...items, ...items] : items);
+    let visibleItems: MediaItem[];
+    if (enablePagination) {
+      if (hasTile) {
+        if (this._currentPage === 0) {
+          visibleItems = items.slice(0, Math.max(0, itemsPerPage - 1));
+        } else {
+          const offset = this._currentPage * itemsPerPage - 1;
+          visibleItems = items.slice(offset, offset + itemsPerPage);
+        }
+      } else {
+        const startIdx = this._currentPage * itemsPerPage;
+        visibleItems = items.slice(startIdx, startIdx + itemsPerPage);
+      }
+    } else {
+      visibleItems = shouldDuplicate ? [...items, ...items] : items;
+    }
 
     const columns = this._config.columns || 1;
     const isAutoColumns = columns === 1;
@@ -1383,6 +1439,9 @@ export class JellyHALibraryCard extends LitElement {
             class="grid ${enablePagination ? 'paginated' : ''} ${isAutoColumns ? 'auto-columns' : ''} ${isHorizontal ? 'horizontal' : ''}"
             style="--jf-columns: ${columns}; --jf-grid-rows: ${columns}"
           >
+            ${this._useRouletteTile() && (!enablePagination || this._currentPage === 0)
+              ? this._renderRouletteTile()
+              : nothing}
             ${visibleItems.map((item) => html`
                 <jellyha-media-item
                     .hass=${this.hass}
@@ -1954,6 +2013,47 @@ export class JellyHALibraryCard extends LitElement {
     return targets;
   }
 
+  private async _openRoulette(): Promise<void> {
+    let allItems = this._items || [];
+    // If this card is displaying episodes/latest_items, fetch the full synced library
+    // (cached per library refresh) so Movie Night Roulette draws from every movie.
+    if (this._config.tv_content === 'episodes' && this.hass && this._config.entity) {
+      if (this._rouletteItemsCache && this._rouletteItemsCache.lastUpdate === this._lastUpdate) {
+        allItems = this._rouletteItemsCache.items;
+      } else {
+        try {
+          const res = await this.hass.callWS<{ items: MediaItem[] }>({
+            type: 'jellyha/get_items',
+            entity_id: this._config.entity,
+            server_entity_id: this._config.entity,
+          });
+          if (res?.items?.length) {
+            allItems = res.items;
+            this._rouletteItemsCache = { lastUpdate: this._lastUpdate, items: res.items };
+          }
+        } catch {
+          // Fallback to currently loaded items
+        }
+      }
+    }
+
+    showJellyHARouletteModal({
+      items: allItems,
+      playTargets: this._getEffectivePlayTargets(),
+      lang: this.hass?.locale?.language || this.hass?.language || 'en',
+      onDetails: (item) => {
+        if (this._modal) {
+          this._modal.addEventListener(
+            'closed',
+            () => resumeJellyHARouletteModal(),
+            { once: true }
+          );
+        }
+        this._showItemDetails(item);
+      },
+    });
+  }
+
   private _showItemDetails(item: MediaItem): void {
     if (this._modal) {
       let subtitleMode = this._config.subtitle_mode || 'auto';
@@ -2006,7 +2106,95 @@ export class JellyHALibraryCard extends LitElement {
     this._currentPage = 0; // Reset to first page
   }
 
-  private _renderSearchBar(allItems: MediaItem[]): TemplateResult {
+  private _isRouletteEnabled(): boolean {
+    return Boolean(
+      this._config?.show_roulette &&
+      this._config.media_type !== 'series' &&
+      this._config.media_type !== 'next_up'
+    );
+  }
+
+  private _useRouletteTile(): boolean {
+    if (!this._isRouletteEnabled()) return false;
+    const layout = this._config.layout || 'carousel';
+    return this._config.roulette_style === 'tile' && (layout === 'carousel' || layout === 'grid');
+  }
+
+  private _getRouletteButtonPlacement(): 'none' | 'header' | 'search' | 'floating' {
+    if (!this._isRouletteEnabled() || this._useRouletteTile()) return 'none';
+    if (this._config.title) return 'header';
+    if (this._config.show_search) return 'search';
+    return 'floating';
+  }
+
+  private _renderRouletteTriggerButton(compact = false): TemplateResult {
+    const lang = this.hass?.locale?.language || this.hass?.language || 'en';
+    const titleText = localize(lang, 'roulette.title') || 'Movie Roulette';
+    return html`
+      <button
+        class="roulette-trigger-btn ${compact ? 'search-inline' : ''}"
+        @click=${() => this._openRoulette()}
+        title="${titleText}"
+        aria-label="${titleText}"
+      >
+        <ha-icon icon="mdi:dice-multiple"></ha-icon>
+        ${compact
+          ? nothing
+          : html`<span>${localize(lang, 'roulette.button') || 'Roulette'}</span>`}
+      </button>
+    `;
+  }
+
+  private _renderRouletteFloatingButton(): TemplateResult {
+    const lang = this.hass?.locale?.language || this.hass?.language || 'en';
+    const titleText = localize(lang, 'roulette.title') || 'Movie Roulette';
+    return html`
+      <button
+        class="roulette-floating-btn"
+        @click=${() => this._openRoulette()}
+        title="${titleText}"
+        aria-label="${titleText}"
+      >
+        <ha-icon icon="mdi:dice-multiple"></ha-icon>
+      </button>
+    `;
+  }
+
+  private _renderRouletteTile(): TemplateResult {
+    const lang = this.hass?.locale?.language || this.hass?.language || 'en';
+    const titleText = localize(lang, 'roulette.title') || 'Movie Roulette';
+    const readyText = localize(lang, 'roulette.ready_title') || 'Ready to Roll?';
+    return html`
+      <div
+        class="roulette-poster-tile"
+        role="button"
+        tabindex="0"
+        title="${titleText}"
+        aria-label="${titleText}"
+        @click=${() => this._openRoulette()}
+        @keydown=${(e: KeyboardEvent) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            void this._openRoulette();
+          }
+        }}
+      >
+        <div class="roulette-tile-poster">
+          <span class="roulette-tile-mark">?</span>
+        </div>
+        ${this._config.show_title !== false
+          ? html`
+              <div class="roulette-tile-title">${titleText}</div>
+              ${this._config.show_year !== false
+                ? html`<div class="roulette-tile-subtitle">${readyText}</div>`
+                : nothing}
+            `
+          : nothing}
+      </div>
+    `;
+  }
+
+  private _renderSearchBar(allItems: MediaItem[], includeRoulette = false): TemplateResult {
     // Collect all unique genres from the current items (before filtering by search/genre)
     // to populate the dropdown.
     // Note: We should probably use 'this._items' (raw items) instead of filtered 'items' passed to renderLayout
@@ -2048,6 +2236,7 @@ export class JellyHALibraryCard extends LitElement {
           </select>
           <ha-icon icon="mdi:chevron-down" class="select-icon"></ha-icon>
         </div>
+        ${includeRoulette ? this._renderRouletteTriggerButton(true) : nothing}
       </div>
     `;
   }

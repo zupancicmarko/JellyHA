@@ -150,6 +150,7 @@ export interface JellyHALibraryCardConfig extends LovelaceCardConfig {
     metadata_position?: 'above' | 'below';
     show_card_backdrop?: boolean;
     featured_queue_backdrop?: boolean;
+    show_spotlight?: boolean;
     rating_source?: 'auto' | 'imdb' | 'tmdb';
     new_badge_days?: number;
     horizontal_alignment?: 'left' | 'center';
@@ -183,6 +184,8 @@ export interface JellyHALibraryCardConfig extends LovelaceCardConfig {
     filter_newly_added?: boolean;
     use_series_image?: boolean;
     show_search?: boolean;
+    show_roulette?: boolean;
+    roulette_style?: 'button' | 'tile';
     sort_option?: 'date_added_asc' | 'date_added_desc' | 'title_asc' | 'title_desc' | 'year_asc' | 'year_desc' | 'last_played_asc' | 'last_played_desc';
     enable_custom_play_actions?: boolean;
     modal_play_actions?: PlayTarget[];
@@ -278,6 +281,19 @@ export interface JellyHANowPlayingCardConfig extends LovelaceCardConfig {
     show_skip_segment?: boolean;
     show_transfer_button?: boolean;
     transfer_targets?: string[];
+    show_roulette?: boolean;
+    roulette_entity?: string;
+    default_cast_device?: string;
+    default_client_device?: string;
+    subtitle_mode?: 'auto' | 'none' | 'forced_only' | 'custom';
+    subtitle_language?: string;
+    enable_browser_player?: boolean;
+    modal_service?: string;
+    modal_service_data?: Record<string, any>;
+    enable_custom_play_actions?: boolean;
+    modal_play_actions?: PlayTarget[];
+    show_entity_name?: boolean;
+    show_modal_entity_name?: boolean;
 }
 
 // Card registration info

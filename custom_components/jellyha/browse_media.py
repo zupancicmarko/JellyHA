@@ -56,6 +56,12 @@ def parse_item_id(content_id: str) -> tuple[str, str]:
                 category = "artist"
             elif category in ("shows", "tvshows"):
                 category = "show"
+            elif category == "photoalbums":
+                category = "photoalbum"
+            elif category == "music_genres":
+                category = "music_genre"
+            elif category == "genres":
+                category = "genre"
         return category, item_id
 
     if not content_id.startswith("jellyha://"):
@@ -85,6 +91,12 @@ def parse_item_id(content_id: str) -> tuple[str, str]:
             media_type = "artist"
         elif media_type in ("shows", "tvshows"):
             media_type = "show"
+        elif media_type == "photoalbums":
+            media_type = "photoalbum"
+        elif media_type == "music_genres":
+            media_type = "music_genre"
+        elif media_type == "genres":
+            media_type = "genre"
 
     return media_type, item_id
 
@@ -141,8 +153,20 @@ async def async_browse_media(
         return await _build_artist_albums(coordinator, entry_id, item_id)
     elif category == "album" and item_id:
         return await _build_album_tracks(coordinator, entry_id, item_id)
+    elif category == "music_genres":
+        return await _build_music_genres_list(coordinator, entry_id)
+    elif category == "music_genre" and item_id:
+        return await _build_music_genre_items(coordinator, entry_id, item_id)
+    elif category == "genres":
+        return await _build_genres_list(coordinator, entry_id)
+    elif category == "genre" and item_id:
+        return await _build_genre_items(coordinator, entry_id, item_id)
     elif category == "homevideos":
         return await _build_homevideos_list(coordinator, entry_id)
+    elif category == "photos":
+        return await _build_photos_list(coordinator, entry_id)
+    elif category == "photoalbum" and item_id:
+        return await _build_photo_album_items(coordinator, entry_id, item_id)
     elif category == "playlists":
         return await _build_playlists_list(coordinator, entry_id)
     elif category == "playlist" and item_id:
@@ -234,6 +258,32 @@ async def _build_root_menu(coordinator, entry_id: str) -> BrowseMedia:
                 media_class=MediaClass.DIRECTORY,
                 media_content_id=build_item_id("homevideos"),
                 media_content_type=MediaType.VIDEO,
+                can_play=False,
+                can_expand=True,
+                thumbnail=None,
+            )
+        )
+
+    if "photos" in collection_types or "homevideos" in collection_types:
+        children.append(
+            BrowseMedia(
+                title="📷 Photos",
+                media_class=MediaClass.DIRECTORY,
+                media_content_id=build_item_id("photos"),
+                media_content_type=MediaType.IMAGE,
+                can_play=False,
+                can_expand=True,
+                thumbnail=None,
+            )
+        )
+
+    if "movies" in collection_types or "tvshows" in collection_types:
+        children.append(
+            BrowseMedia(
+                title="🎭 Genres",
+                media_class=MediaClass.DIRECTORY,
+                media_content_id=build_item_id("genres"),
+                media_content_type=MediaType.CHANNELS,
                 can_play=False,
                 can_expand=True,
                 thumbnail=None,
@@ -559,6 +609,15 @@ async def _build_music_root(coordinator, entry_id: str) -> BrowseMedia:
                 title="💿 Albums",
                 media_class=MediaClass.DIRECTORY,
                 media_content_id=build_item_id("albums"),
+                media_content_type=MediaType.MUSIC,
+                can_play=False,
+                can_expand=True,
+                thumbnail=None,
+            ),
+            BrowseMedia(
+                title="🎭 Genres",
+                media_class=MediaClass.DIRECTORY,
+                media_content_id=build_item_id("music_genres"),
                 media_content_type=MediaType.MUSIC,
                 can_play=False,
                 can_expand=True,
@@ -1160,6 +1219,20 @@ def _audio_mime_type(container: str | None = None) -> str:
     return "audio/mpeg"
 
 
+def _photo_mime_type(container: str | None = None) -> str:
+    """Return the image MIME type for a given photo container/extension."""
+    c = (container or "").lower().lstrip(".")
+    if c == "png":
+        return "image/png"
+    if c == "webp":
+        return "image/webp"
+    if c == "gif":
+        return "image/gif"
+    if c == "bmp":
+        return "image/bmp"
+    return "image/jpeg"
+
+
 def _classify_item(item: dict[str, Any]) -> tuple[MediaClass, str]:
     """Classify a cached item (lowercase 'type' key) into MediaClass and MediaType."""
     item_type = item.get("type", "")
@@ -1171,6 +1244,8 @@ def _classify_raw_item(item_type: str, container: str | None = None) -> tuple[Me
     """Classify a Jellyfin item type string into MediaClass and MediaType."""
     if item_type == "Audio":
         return (MediaClass.TRACK, _audio_mime_type(container))
+    if item_type == "Photo":
+        return (MediaClass.IMAGE, _photo_mime_type(container))
     mapping = {
         "Movie": (MediaClass.MOVIE, MediaType.MOVIE),
         "Series": (MediaClass.TV_SHOW, MediaType.TVSHOW),
@@ -1179,6 +1254,7 @@ def _classify_raw_item(item_type: str, container: str | None = None) -> tuple[Me
         "MusicArtist": (MediaClass.ARTIST, MediaType.ARTIST),
         "MusicVideo": (MediaClass.VIDEO, MediaType.VIDEO),
         "Video": (MediaClass.VIDEO, MediaType.VIDEO),
+        "PhotoAlbum": (MediaClass.DIRECTORY, MediaType.IMAGE),
         "Playlist": (MediaClass.PLAYLIST, MediaType.PLAYLIST),
         "BoxSet": (MediaClass.DIRECTORY, MediaType.CHANNELS),
     }
@@ -1373,6 +1449,382 @@ async def _build_collection_items(coordinator, entry_id: str, collection_id: str
         title=collection_name,
         media_class=MediaClass.DIRECTORY,
         media_content_id=build_item_id("collection", collection_id),
+        media_content_type=MediaType.CHANNELS,
+        can_play=False,
+        can_expand=True,
+        children=children,
+    )
+
+
+
+# ─── Photos browsing ──────────────────────────────────────────────────────────
+
+async def _build_photos_list(coordinator, entry_id: str) -> BrowseMedia:
+    """Build list of photo albums (or loose photos if no albums exist)."""
+    api = coordinator._api
+    user_id = coordinator.entry.data.get("user_id")
+
+    params: dict[str, Any] = {
+        "UserId": user_id,
+        "Recursive": "true",
+        "IncludeItemTypes": "PhotoAlbum",
+        "SortBy": "SortName",
+        "SortOrder": "Ascending",
+        "Limit": 100,
+        "Fields": "PrimaryImageAspectRatio",
+    }
+    result = await api._request("GET", "/Items", params=params)
+    raw_albums = result.get("Items", [])
+
+    children = []
+    if raw_albums:
+        for album in raw_albums:
+            album_id = album.get("Id", "")
+            children.append(
+                BrowseMedia(
+                    title=album.get("Name", "Photo Album"),
+                    media_class=MediaClass.DIRECTORY,
+                    media_content_id=build_item_id("photoalbum", album_id),
+                    media_content_type=MediaType.IMAGE,
+                    can_play=False,
+                    can_expand=True,
+                    thumbnail=_signed_image_url(coordinator.hass, entry_id, album_id),
+                )
+            )
+    else:
+        photo_params: dict[str, Any] = {
+            "UserId": user_id,
+            "Recursive": "true",
+            "IncludeItemTypes": "Photo",
+            "SortBy": "DateCreated",
+            "SortOrder": "Descending",
+            "Limit": 100,
+            "Fields": "PrimaryImageAspectRatio,Container",
+        }
+        photo_result = await api._request("GET", "/Items", params=photo_params)
+        for photo in photo_result.get("Items", []):
+            photo_id = photo.get("Id", "")
+            children.append(
+                BrowseMedia(
+                    title=photo.get("Name", "Photo"),
+                    media_class=MediaClass.IMAGE,
+                    media_content_id=build_item_id("item", photo_id),
+                    media_content_type=_photo_mime_type(photo.get("Container")),
+                    can_play=True,
+                    can_expand=False,
+                    thumbnail=_signed_image_url(coordinator.hass, entry_id, photo_id),
+                )
+            )
+
+    return BrowseMedia(
+        title="Photos",
+        media_class=MediaClass.DIRECTORY,
+        media_content_id=build_item_id("photos"),
+        media_content_type=MediaType.IMAGE,
+        can_play=False,
+        can_expand=True,
+        children=children,
+    )
+
+
+async def _build_photo_album_items(coordinator, entry_id: str, album_id: str) -> BrowseMedia:
+    """Build list of photos and sub-albums inside a PhotoAlbum."""
+    api = coordinator._api
+    user_id = coordinator.entry.data.get("user_id")
+
+    try:
+        album_info = await api._request("GET", f"/Items/{album_id}", params={"UserId": user_id})
+        album_name = album_info.get("Name", "Photo Album")
+    except Exception:
+        album_name = "Photo Album"
+
+    params = {
+        "UserId": user_id,
+        "ParentId": album_id,
+        "IncludeItemTypes": "Photo,PhotoAlbum",
+        "SortBy": "SortName",
+        "SortOrder": "Ascending",
+        "Limit": 200,
+        "Fields": "PrimaryImageAspectRatio,Container",
+    }
+    result = await api._request("GET", "/Items", params=params)
+    raw_items = result.get("Items", [])
+
+    children = []
+    for item in raw_items:
+        item_id = item.get("Id", "")
+        item_type = item.get("Type", "Photo")
+        name = item.get("Name", "Photo")
+
+        if item_type == "PhotoAlbum":
+            children.append(
+                BrowseMedia(
+                    title=name,
+                    media_class=MediaClass.DIRECTORY,
+                    media_content_id=build_item_id("photoalbum", item_id),
+                    media_content_type=MediaType.IMAGE,
+                    can_play=False,
+                    can_expand=True,
+                    thumbnail=_signed_image_url(coordinator.hass, entry_id, item_id),
+                )
+            )
+        else:
+            children.append(
+                BrowseMedia(
+                    title=name,
+                    media_class=MediaClass.IMAGE,
+                    media_content_id=build_item_id("item", item_id),
+                    media_content_type=_photo_mime_type(item.get("Container")),
+                    can_play=True,
+                    can_expand=False,
+                    thumbnail=_signed_image_url(coordinator.hass, entry_id, item_id),
+                )
+            )
+
+    return BrowseMedia(
+        title=album_name,
+        media_class=MediaClass.DIRECTORY,
+        media_content_id=build_item_id("photoalbum", album_id),
+        media_content_type=MediaType.IMAGE,
+        can_play=False,
+        can_expand=True,
+        children=children,
+    )
+
+
+# ─── Genre browsing (Music & Video) ──────────────────────────────────────────
+
+async def _build_music_genres_list(coordinator, entry_id: str) -> BrowseMedia:
+    """Build list of music genres from Jellyfin /MusicGenres endpoint."""
+    api = coordinator._api
+    user_id = coordinator.entry.data.get("user_id")
+
+    params = {
+        "UserId": user_id,
+        "SortBy": "SortName",
+        "SortOrder": "Ascending",
+        "Recursive": "true",
+        "Fields": "PrimaryImageAspectRatio",
+    }
+    result = await api._request("GET", "/MusicGenres", params=params)
+    raw_genres = result.get("Items", [])
+
+    children = []
+    for genre in raw_genres:
+        genre_id = genre.get("Id", "")
+        if not genre_id:
+            continue
+        children.append(
+            BrowseMedia(
+                title=genre.get("Name", "Unknown Genre"),
+                media_class=MediaClass.GENRE,
+                media_content_id=build_item_id("music_genre", genre_id),
+                media_content_type=MediaType.MUSIC,
+                can_play=False,
+                can_expand=True,
+                thumbnail=_signed_image_url(coordinator.hass, entry_id, genre_id),
+            )
+        )
+
+    return BrowseMedia(
+        title="Music Genres",
+        media_class=MediaClass.DIRECTORY,
+        media_content_id=build_item_id("music_genres"),
+        media_content_type=MediaType.MUSIC,
+        can_play=False,
+        can_expand=True,
+        children=children,
+    )
+
+
+async def _build_music_genre_items(coordinator, entry_id: str, genre_id: str) -> BrowseMedia:
+    """Build list of music albums (or tracks if no albums) for a music genre."""
+    api = coordinator._api
+    user_id = coordinator.entry.data.get("user_id")
+
+    try:
+        genre_info = await api._request("GET", f"/Items/{genre_id}", params={"UserId": user_id})
+        genre_name = genre_info.get("Name", "Genre")
+    except Exception:
+        genre_name = "Genre"
+
+    album_params = {
+        "UserId": user_id,
+        "GenreIds": genre_id,
+        "Recursive": "true",
+        "IncludeItemTypes": "MusicAlbum",
+        "SortBy": "SortName",
+        "SortOrder": "Ascending",
+        "Limit": 100,
+        "Fields": "AlbumArtist,Artists,ProductionYear",
+    }
+    result = await api._request("GET", "/Items", params=album_params)
+    raw_albums = result.get("Items", [])
+
+    children = []
+    if raw_albums:
+        for album in raw_albums:
+            album_id = album.get("Id", "")
+            artist_name = album.get("AlbumArtist", "")
+            album_name = album.get("Name", "Unknown Album")
+            title = f"{album_name} — {artist_name}" if artist_name else album_name
+            children.append(
+                BrowseMedia(
+                    title=title,
+                    media_class=MediaClass.ALBUM,
+                    media_content_id=build_item_id("album", album_id),
+                    media_content_type=MediaType.MUSIC,
+                    can_play=True,
+                    can_expand=True,
+                    thumbnail=_signed_image_url(coordinator.hass, entry_id, album_id),
+                )
+            )
+    else:
+        track_params = {
+            "UserId": user_id,
+            "GenreIds": genre_id,
+            "Recursive": "true",
+            "IncludeItemTypes": "Audio",
+            "SortBy": "SortName",
+            "SortOrder": "Ascending",
+            "Limit": 100,
+            "Fields": "AlbumArtist,Artists,Container",
+        }
+        track_result = await api._request("GET", "/Items", params=track_params)
+        for track in track_result.get("Items", []):
+            track_id = track.get("Id", "")
+            track_name = track.get("Name", "Unknown Track")
+            track_artists = track.get("Artists", [])
+            artist = ", ".join(track_artists) if track_artists else track.get("AlbumArtist", "")
+            title = MediaStrategy.format_audio_title(artist, track_name)
+            children.append(
+                BrowseMedia(
+                    title=title,
+                    media_class=MediaClass.TRACK,
+                    media_content_id=build_item_id("item", track_id),
+                    media_content_type=_audio_mime_type(track.get("Container")),
+                    can_play=True,
+                    can_expand=False,
+                    thumbnail=_signed_image_url(coordinator.hass, entry_id, track_id),
+                )
+            )
+
+    return BrowseMedia(
+        title=genre_name,
+        media_class=MediaClass.GENRE,
+        media_content_id=build_item_id("music_genre", genre_id),
+        media_content_type=MediaType.MUSIC,
+        can_play=False,
+        can_expand=True,
+        children=children,
+    )
+
+
+async def _build_genres_list(coordinator, entry_id: str) -> BrowseMedia:
+    """Build list of video/library genres from Jellyfin /Genres endpoint."""
+    api = coordinator._api
+    user_id = coordinator.entry.data.get("user_id")
+
+    params = {
+        "UserId": user_id,
+        "SortBy": "SortName",
+        "SortOrder": "Ascending",
+        "Recursive": "true",
+        "Fields": "PrimaryImageAspectRatio",
+    }
+    result = await api._request("GET", "/Genres", params=params)
+    raw_genres = result.get("Items", [])
+
+    children = []
+    for genre in raw_genres:
+        genre_id = genre.get("Id", "")
+        if not genre_id:
+            continue
+        children.append(
+            BrowseMedia(
+                title=genre.get("Name", "Unknown Genre"),
+                media_class=MediaClass.GENRE,
+                media_content_id=build_item_id("genre", genre_id),
+                media_content_type=MediaType.CHANNELS,
+                can_play=False,
+                can_expand=True,
+                thumbnail=_signed_image_url(coordinator.hass, entry_id, genre_id),
+            )
+        )
+
+    return BrowseMedia(
+        title="Genres",
+        media_class=MediaClass.DIRECTORY,
+        media_content_id=build_item_id("genres"),
+        media_content_type=MediaType.CHANNELS,
+        can_play=False,
+        can_expand=True,
+        children=children,
+    )
+
+
+async def _build_genre_items(coordinator, entry_id: str, genre_id: str) -> BrowseMedia:
+    """Build list of movies and TV series for a genre."""
+    api = coordinator._api
+    user_id = coordinator.entry.data.get("user_id")
+
+    try:
+        genre_info = await api._request("GET", f"/Items/{genre_id}", params={"UserId": user_id})
+        genre_name = genre_info.get("Name", "Genre")
+    except Exception:
+        genre_name = "Genre"
+
+    params = {
+        "UserId": user_id,
+        "GenreIds": genre_id,
+        "Recursive": "true",
+        "IncludeItemTypes": "Movie,Series",
+        "SortBy": "SortName",
+        "SortOrder": "Ascending",
+        "Limit": 100,
+        "Fields": "ProductionYear,PrimaryImageAspectRatio",
+    }
+    result = await api._request("GET", "/Items", params=params)
+    raw_items = result.get("Items", [])
+
+    children = []
+    for item in raw_items:
+        item_id = item.get("Id", "")
+        item_type = item.get("Type", "Movie")
+        name = item.get("Name", "Unknown")
+        year = item.get("ProductionYear", "")
+        title = f"{name} ({year})" if year else name
+        media_class, media_type = _classify_raw_item(item_type)
+
+        if item_type == "Series":
+            children.append(
+                BrowseMedia(
+                    title=title,
+                    media_class=media_class,
+                    media_content_id=build_item_id("show", item_id),
+                    media_content_type=media_type,
+                    can_play=True,
+                    can_expand=True,
+                    thumbnail=_signed_image_url(coordinator.hass, entry_id, item_id),
+                )
+            )
+        else:
+            children.append(
+                BrowseMedia(
+                    title=title,
+                    media_class=media_class,
+                    media_content_id=build_item_id("item", item_id),
+                    media_content_type=media_type,
+                    can_play=True,
+                    can_expand=False,
+                    thumbnail=_signed_image_url(coordinator.hass, entry_id, item_id),
+                )
+            )
+
+    return BrowseMedia(
+        title=genre_name,
+        media_class=MediaClass.GENRE,
+        media_content_id=build_item_id("genre", genre_id),
         media_content_type=MediaType.CHANNELS,
         can_play=False,
         can_expand=True,

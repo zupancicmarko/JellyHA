@@ -38,6 +38,83 @@ export const cardStyles = css`
     box-sizing: border-box;
   }
 
+  .card-spotlight {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+    border-radius: inherit;
+  }
+
+  .card-spotlight::before,
+  .card-spotlight::after {
+    content: '';
+    position: absolute;
+    bottom: -25%;
+    width: 140%;
+    height: 155%;
+    pointer-events: none;
+    will-change: transform, opacity;
+    filter: blur(13px);
+  }
+
+  .card-spotlight::before {
+    left: -30%;
+    transform-origin: 26% 100%;
+    background: conic-gradient(
+      from -12deg at 26% 100%,
+      transparent 0deg,
+      rgba(255, 215, 90, 0.14) 11deg,
+      rgba(255, 232, 140, 0.08) 18deg,
+      transparent 28deg
+    );
+    animation: cardSpotlightLeft 11s ease-in-out infinite alternate;
+  }
+
+  .card-spotlight::after {
+    right: -30%;
+    transform-origin: 74% 100%;
+    background: conic-gradient(
+      from -16deg at 74% 100%,
+      transparent 0deg,
+      rgba(245, 195, 75, 0.13) 11deg,
+      rgba(255, 224, 120, 0.07) 18deg,
+      transparent 28deg
+    );
+    animation: cardSpotlightRight 13s ease-in-out infinite alternate;
+  }
+
+  @keyframes cardSpotlightLeft {
+    0% {
+      transform: rotate(-4deg);
+      opacity: 0.78;
+    }
+    50% {
+      transform: rotate(20deg);
+      opacity: 1;
+    }
+    100% {
+      transform: rotate(38deg);
+      opacity: 0.85;
+    }
+  }
+
+  @keyframes cardSpotlightRight {
+    0% {
+      transform: rotate(4deg);
+      opacity: 0.85;
+    }
+    50% {
+      transform: rotate(-20deg);
+      opacity: 1;
+    }
+    100% {
+      transform: rotate(-38deg);
+      opacity: 0.78;
+    }
+  }
+
   .card-inner {
     border-radius: inherit; /* Inherit from ha-card to match theme */
     overflow: hidden;
@@ -60,6 +137,165 @@ export const cardStyles = css`
     font-size: 1.25rem;
     font-weight: 500;
     color: var(--jf-text);
+  }
+
+  .roulette-trigger-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--jf-text);
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.15s ease;
+    margin-left: auto;
+  }
+
+  .roulette-trigger-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+    transform: translateY(-1px);
+  }
+
+  .roulette-trigger-btn ha-icon {
+    --mdc-icon-size: 18px;
+    color: #f5d27a;
+  }
+
+  .roulette-trigger-btn.search-inline {
+    height: 38px;
+    width: 38px;
+    padding: 0;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: rgba(20, 18, 22, 0.72);
+    border: 1px solid rgba(245, 200, 92, 0.38);
+    color: #f5d27a;
+  }
+
+  .roulette-trigger-btn.search-inline:hover {
+    color: #ffe082;
+    border-color: rgba(245, 200, 92, 0.65);
+    background: rgba(245, 200, 92, 0.18);
+    box-shadow: none;
+  }
+
+  .roulette-floating-btn {
+    position: absolute;
+    right: 12px;
+    bottom: 10px;
+    z-index: 6;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid rgba(245, 200, 92, 0.38);
+    background: rgba(20, 18, 22, 0.82);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: #f5d27a;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
+    transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .roulette-floating-btn ha-icon {
+    --mdc-icon-size: 18px;
+    color: #f5d27a;
+  }
+
+  .roulette-floating-btn:hover {
+    transform: translateY(-1px);
+    color: #ffe082;
+    background: rgba(245, 200, 92, 0.22);
+    border-color: rgba(245, 200, 92, 0.65);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  }
+
+  .roulette-poster-tile {
+    display: flex;
+    flex-direction: column;
+    width: 140px;
+    justify-self: center;
+    cursor: pointer;
+    user-select: none;
+    flex-shrink: 0;
+  }
+
+  .roulette-tile-poster {
+    position: relative;
+    width: 140px;
+    aspect-ratio: 2 / 3;
+    border-radius: var(--jf-poster-radius, 12px);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background:
+      conic-gradient(
+        from 162deg at 50% -10%,
+        transparent 0deg,
+        rgba(255, 224, 130, 0.14) 18deg,
+        transparent 36deg
+      ),
+      radial-gradient(circle at 50% 42%, rgba(245, 200, 92, 0.2) 0%, rgba(20, 18, 28, 0.96) 70%);
+    border: 1px solid rgba(245, 200, 92, 0.45);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), inset 0 0 24px rgba(245, 200, 92, 0.08);
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    box-sizing: border-box;
+  }
+
+  .roulette-tile-poster::before {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border-radius: calc(var(--jf-poster-radius, 12px) - 4px);
+    border: 1px dashed rgba(245, 200, 92, 0.38);
+    pointer-events: none;
+  }
+
+  .roulette-poster-tile:hover .roulette-tile-poster {
+    transform: translateY(-2px);
+    border-color: rgba(245, 200, 92, 0.85);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55), 0 0 20px rgba(245, 200, 92, 0.28);
+  }
+
+  .roulette-tile-mark {
+    font-size: 4.8rem;
+    font-weight: 800;
+    line-height: 1;
+    background: linear-gradient(180deg, #fff8d6 0%, #f5c85c 55%, #b8861f 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 6px 16px rgba(245, 200, 92, 0.42));
+  }
+
+  .roulette-tile-title {
+    margin-top: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--jf-text, #fff);
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .roulette-tile-subtitle {
+    margin-top: 2px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    color: #f5c85c;
+    text-align: center;
   }
 
   /* Search Bar Styles */
@@ -2398,8 +2634,14 @@ export const cardStyles = css`
 
   /* Responsive - smaller screens */
   @media (max-width: 600px) {
-    .poster-container {
+    .poster-container,
+    .roulette-poster-tile,
+    .roulette-tile-poster {
       width: 120px;
+    }
+
+    .roulette-tile-mark {
+      font-size: 4.2rem;
     }
 
     .media-info-below {
