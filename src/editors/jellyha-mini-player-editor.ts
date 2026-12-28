@@ -28,11 +28,30 @@ export class JellyHAMiniPlayerEditor extends LitElement {
         );
     }
 
+    private _renderSwitch(
+        label: string,
+        checked: boolean,
+        key: keyof JellyHAMiniPlayerCardConfig
+    ): TemplateResult {
+        return html`
+            <label class="switch-row">
+                <ha-switch
+                    .checked=${checked}
+                    @change=${(e: Event) =>
+                        this._updateConfig(key, (e.target as HTMLInputElement).checked)}
+                ></ha-switch>
+                <span class="switch-label">${label}</span>
+            </label>
+        `;
+    }
+
     protected render(): TemplateResult {
         if (!this.hass || !this._config) return html``;
 
         const floating = this._config.floating !== false;
         const position = this._config.position === 'top' ? 'top' : 'bottom';
+        const showVolume = Boolean(this._config.show_volume);
+        const showPower = Boolean(this._config.show_power_button);
 
         return html`
             <div class="editor-container">
@@ -60,13 +79,7 @@ export class JellyHAMiniPlayerEditor extends LitElement {
                                 this._updateConfig('entity', e.detail.value || undefined)}
                         ></ha-selector>
 
-                        <ha-formfield label="Floating Sticky Bar (Portal Overlay)">
-                            <ha-switch
-                                .checked=${floating}
-                                @change=${(e: Event) =>
-                                    this._updateConfig('floating', (e.target as HTMLInputElement).checked)}
-                            ></ha-switch>
-                        </ha-formfield>
+                        ${this._renderSwitch('Floating Sticky Bar (Portal Overlay)', floating, 'floating')}
 
                         ${floating
                             ? html`
@@ -87,28 +100,26 @@ export class JellyHAMiniPlayerEditor extends LitElement {
                                         this._updateConfig('position', e.detail.value)}
                                 ></ha-selector>
 
-                                <ha-textfield
-                                    label="Edge Offset (px — increase if you have a bottom navbar)"
-                                    type="number"
-                                    min="0"
-                                    max="200"
-                                    .value=${String(this._config.bottom_offset ?? 16)}
-                                    @input=${(e: Event) =>
-                                        this._updateConfig(
-                                            'bottom_offset',
-                                            Math.max(0, Number((e.target as HTMLInputElement).value) || 0)
-                                        )}
-                                ></ha-textfield>
+                                <ha-selector
+                                    .hass=${this.hass}
+                                    .label=${'Edge Offset (px — increase if you have a bottom navbar)'}
+                                    .value=${this._config.bottom_offset ?? 16}
+                                    .selector=${{
+                                        number: {
+                                            min: 0,
+                                            max: 200,
+                                            step: 2,
+                                            unit_of_measurement: 'px',
+                                            mode: 'box',
+                                        },
+                                    }}
+                                    @value-changed=${(e: CustomEvent) =>
+                                        this._updateConfig('bottom_offset', Number(e.detail.value) || 0)}
+                                ></ha-selector>
                             `
                             : nothing}
 
-                        <ha-formfield label="Hide When Idle">
-                            <ha-switch
-                                .checked=${this._config.hide_when_idle !== false}
-                                @change=${(e: Event) =>
-                                    this._updateConfig('hide_when_idle', (e.target as HTMLInputElement).checked)}
-                            ></ha-switch>
-                        </ha-formfield>
+                        ${this._renderSwitch('Hide When Idle', this._config.hide_when_idle !== false, 'hide_when_idle')}
                     </div>
                 </ha-expansion-panel>
 
@@ -116,20 +127,14 @@ export class JellyHAMiniPlayerEditor extends LitElement {
                     <div slot="header" class="panel-header">
                         <ha-icon icon="mdi:tune"></ha-icon>
                         <div class="panel-header-text">
-                            <span class="panel-title">Controls & Expanded Pop-Up</span>
+                            <span class="panel-title">Mini Bar & Expanded Pop-Up</span>
                             <span class="panel-summary">
                                 ${this._config.tap_to_expand !== false ? 'Tap to expand' : 'Bar only'}
                             </span>
                         </div>
                     </div>
                     <div class="panel-body">
-                        <ha-formfield label="Tap Bar to Expand Full Now Playing Sheet">
-                            <ha-switch
-                                .checked=${this._config.tap_to_expand !== false}
-                                @change=${(e: Event) =>
-                                    this._updateConfig('tap_to_expand', (e.target as HTMLInputElement).checked)}
-                            ></ha-switch>
-                        </ha-formfield>
+                        ${this._renderSwitch('Tap Bar to Expand Full Now Playing Sheet', this._config.tap_to_expand !== false, 'tap_to_expand')}
 
                         <ha-selector
                             .hass=${this.hass}
@@ -148,37 +153,81 @@ export class JellyHAMiniPlayerEditor extends LitElement {
                                 this._updateConfig('expanded_display_mode', e.detail.value)}
                         ></ha-selector>
 
-                        <ha-formfield label="Show Live Progress Bar">
-                            <ha-switch
-                                .checked=${this._config.show_progress !== false}
-                                @change=${(e: Event) =>
-                                    this._updateConfig('show_progress', (e.target as HTMLInputElement).checked)}
-                            ></ha-switch>
-                        </ha-formfield>
+                        ${this._renderSwitch('Show Live Progress Bar', this._config.show_progress !== false, 'show_progress')}
+                        ${this._renderSwitch('Show Stop Button', this._config.show_stop_button !== false, 'show_stop_button')}
+                        ${this._renderSwitch('Show Skip Intro / Outro Pill', this._config.show_skip_segment !== false, 'show_skip_segment')}
+                        ${this._renderSwitch('Poster-Matched Accent Glow', this._config.poster_accent_glow !== false, 'poster_accent_glow')}
+                    </div>
+                </ha-expansion-panel>
 
-                        <ha-formfield label="Show Stop Button">
-                            <ha-switch
-                                .checked=${this._config.show_stop_button !== false}
-                                @change=${(e: Event) =>
-                                    this._updateConfig('show_stop_button', (e.target as HTMLInputElement).checked)}
-                            ></ha-switch>
-                        </ha-formfield>
+                <ha-expansion-panel outlined>
+                    <div slot="header" class="panel-header">
+                        <ha-icon icon="mdi:volume-high"></ha-icon>
+                        <div class="panel-header-text">
+                            <span class="panel-title">Expanded Sheet: Power, Volume & Extras</span>
+                            <span class="panel-summary">
+                                ${showVolume ? 'Volume On' : 'Volume Off'} · ${showPower ? 'Power On' : 'Power Off'}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="panel-body">
+                        ${this._renderSwitch('Show Volume Controls in Expanded Sheet', showVolume, 'show_volume')}
 
-                        <ha-formfield label="Show Skip Intro / Outro Pill">
-                            <ha-switch
-                                .checked=${this._config.show_skip_segment !== false}
-                                @change=${(e: Event) =>
-                                    this._updateConfig('show_skip_segment', (e.target as HTMLInputElement).checked)}
-                            ></ha-switch>
-                        </ha-formfield>
+                        ${showVolume
+                            ? html`
+                                <ha-selector
+                                    .hass=${this.hass}
+                                    .label=${'Volume Entity (Optional — defaults to active player)'}
+                                    .value=${this._config.volume_entity || ''}
+                                    .selector=${{ entity: { domain: 'media_player' } }}
+                                    @value-changed=${(e: CustomEvent) =>
+                                        this._updateConfig('volume_entity', e.detail.value || undefined)}
+                                ></ha-selector>
 
-                        <ha-formfield label="Poster-Matched Accent Glow">
-                            <ha-switch
-                                .checked=${this._config.poster_accent_glow !== false}
-                                @change=${(e: Event) =>
-                                    this._updateConfig('poster_accent_glow', (e.target as HTMLInputElement).checked)}
-                            ></ha-switch>
-                        </ha-formfield>
+                                ${this._renderSwitch('Show Volume +/- Step Buttons', this._config.show_volume_step_buttons !== false, 'show_volume_step_buttons')}
+
+                                <ha-selector
+                                    .hass=${this.hass}
+                                    .label=${'Volume Step (%)'}
+                                    .value=${this._config.volume_step ?? 5}
+                                    .selector=${{
+                                        number: {
+                                            min: 1,
+                                            max: 25,
+                                            step: 1,
+                                            unit_of_measurement: '%',
+                                            mode: 'box',
+                                        },
+                                    }}
+                                    @value-changed=${(e: CustomEvent) =>
+                                        this._updateConfig('volume_step', Number(e.detail.value) || 5)}
+                                ></ha-selector>
+                            `
+                            : nothing}
+
+                        ${this._renderSwitch('Show Power Button in Expanded Sheet', showPower, 'show_power_button')}
+
+                        ${showPower
+                            ? html`
+                                <ha-selector
+                                    .hass=${this.hass}
+                                    .label=${'Power Entity (TV / Switch / Remote)'}
+                                    .value=${this._config.power_entity || ''}
+                                    .selector=${{
+                                        entity: {
+                                            domain: ['media_player', 'switch', 'script', 'button', 'scene', 'input_boolean'],
+                                        },
+                                    }}
+                                    @value-changed=${(e: CustomEvent) =>
+                                        this._updateConfig('power_entity', e.detail.value || undefined)}
+                                ></ha-selector>
+
+                                ${this._renderSwitch('Stop Jellyfin Playback on Power Off', this._config.stop_on_power_off !== false, 'stop_on_power_off')}
+                            `
+                            : nothing}
+
+                        ${this._renderSwitch('Show Follow-Me Transfer Button', this._config.show_transfer_button !== false, 'show_transfer_button')}
+                        ${this._renderSwitch('Show Audio Track Selector', this._config.show_audio_track_selector !== false, 'show_audio_track_selector')}
                     </div>
                 </ha-expansion-panel>
             </div>
@@ -214,8 +263,17 @@ export class JellyHAMiniPlayerEditor extends LitElement {
             gap: 12px;
             padding: 8px 4px 4px;
         }
-        ha-textfield {
-            width: 100%;
+        .switch-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            padding: 2px 0;
+        }
+        .switch-label {
+            font-size: 0.92rem;
+            color: var(--primary-text-color);
+            user-select: none;
         }
     `;
 }

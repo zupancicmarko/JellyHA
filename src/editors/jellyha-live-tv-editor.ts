@@ -28,6 +28,23 @@ export class JellyHALiveTvEditor extends LitElement {
         );
     }
 
+    private _renderSwitch(
+        label: string,
+        checked: boolean,
+        key: keyof JellyHALiveTvCardConfig
+    ): TemplateResult {
+        return html`
+            <label class="switch-row">
+                <ha-switch
+                    .checked=${checked}
+                    @change=${(e: Event) =>
+                        this._updateConfig(key, (e.target as HTMLInputElement).checked)}
+                ></ha-switch>
+                <span class="switch-label">${label}</span>
+            </label>
+        `;
+    }
+
     protected render(): TemplateResult {
         if (!this.hass || !this._config) return html``;
 
@@ -58,12 +75,14 @@ export class JellyHALiveTvEditor extends LitElement {
                                 this._updateConfig('entity', e.detail.value || undefined)}
                         ></ha-selector>
 
-                        <ha-textfield
-                            label="Card Title"
+                        <ha-selector
+                            .hass=${this.hass}
+                            .label=${'Card Title'}
                             .value=${this._config.title ?? 'Live TV'}
-                            @input=${(e: Event) =>
-                                this._updateConfig('title', (e.target as HTMLInputElement).value)}
-                        ></ha-textfield>
+                            .selector=${{ text: {} }}
+                            @value-changed=${(e: CustomEvent) =>
+                                this._updateConfig('title', e.detail.value ?? '')}
+                        ></ha-selector>
 
                         <ha-selector
                             .hass=${this.hass}
@@ -82,17 +101,21 @@ export class JellyHALiveTvEditor extends LitElement {
                                 this._updateConfig('layout', e.detail.value)}
                         ></ha-selector>
 
-                        <ha-textfield
-                            label="Max Channels (0 = All)"
-                            type="number"
-                            min="0"
-                            .value=${String(this._config.max_channels ?? 0)}
-                            @input=${(e: Event) =>
-                                this._updateConfig(
-                                    'max_channels',
-                                    Math.max(0, Number((e.target as HTMLInputElement).value) || 0)
-                                )}
-                        ></ha-textfield>
+                        <ha-selector
+                            .hass=${this.hass}
+                            .label=${'Max Channels (0 = All)'}
+                            .value=${this._config.max_channels ?? 0}
+                            .selector=${{
+                                number: {
+                                    min: 0,
+                                    max: 200,
+                                    step: 1,
+                                    mode: 'box',
+                                },
+                            }}
+                            @value-changed=${(e: CustomEvent) =>
+                                this._updateConfig('max_channels', Math.max(0, Number(e.detail.value) || 0))}
+                        ></ha-selector>
                     </div>
                 </ha-expansion-panel>
 
@@ -108,53 +131,12 @@ export class JellyHALiveTvEditor extends LitElement {
                         </div>
                     </div>
                     <div class="panel-body">
-                        <ha-formfield label="Favorites Only">
-                            <ha-switch
-                                .checked=${Boolean(this._config.favorites_only)}
-                                @change=${(e: Event) =>
-                                    this._updateConfig('favorites_only', (e.target as HTMLInputElement).checked)}
-                            ></ha-switch>
-                        </ha-formfield>
-
-                        <ha-formfield label="Only Show Channels with EPG">
-                            <ha-switch
-                                .checked=${Boolean(this._config.show_epg_only)}
-                                @change=${(e: Event) =>
-                                    this._updateConfig('show_epg_only', (e.target as HTMLInputElement).checked)}
-                            ></ha-switch>
-                        </ha-formfield>
-
-                        <ha-formfield label="Show Up Next Program">
-                            <ha-switch
-                                .checked=${this._config.show_next !== false}
-                                @change=${(e: Event) =>
-                                    this._updateConfig('show_next', (e.target as HTMLInputElement).checked)}
-                            ></ha-switch>
-                        </ha-formfield>
-
-                        <ha-formfield label="Show Live Progress Bar">
-                            <ha-switch
-                                .checked=${this._config.show_progress !== false}
-                                @change=${(e: Event) =>
-                                    this._updateConfig('show_progress', (e.target as HTMLInputElement).checked)}
-                            ></ha-switch>
-                        </ha-formfield>
-
-                        <ha-formfield label="Show Channel Numbers">
-                            <ha-switch
-                                .checked=${this._config.show_channel_number !== false}
-                                @change=${(e: Event) =>
-                                    this._updateConfig('show_channel_number', (e.target as HTMLInputElement).checked)}
-                            ></ha-switch>
-                        </ha-formfield>
-
-                        <ha-formfield label="Show Search Bar">
-                            <ha-switch
-                                .checked=${Boolean(this._config.show_search)}
-                                @change=${(e: Event) =>
-                                    this._updateConfig('show_search', (e.target as HTMLInputElement).checked)}
-                            ></ha-switch>
-                        </ha-formfield>
+                        ${this._renderSwitch('Favorites Only', Boolean(this._config.favorites_only), 'favorites_only')}
+                        ${this._renderSwitch('Only Show Channels with EPG', Boolean(this._config.show_epg_only), 'show_epg_only')}
+                        ${this._renderSwitch('Show Up Next Program', this._config.show_next !== false, 'show_next')}
+                        ${this._renderSwitch('Show Live Progress Bar', this._config.show_progress !== false, 'show_progress')}
+                        ${this._renderSwitch('Show Channel Numbers', this._config.show_channel_number !== false, 'show_channel_number')}
+                        ${this._renderSwitch('Show Search Bar', Boolean(this._config.show_search), 'show_search')}
                     </div>
                 </ha-expansion-panel>
 
@@ -249,8 +231,17 @@ export class JellyHALiveTvEditor extends LitElement {
             gap: 12px;
             padding: 8px 4px 4px;
         }
-        ha-textfield {
-            width: 100%;
+        .switch-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            padding: 2px 0;
+        }
+        .switch-label {
+            font-size: 0.92rem;
+            color: var(--primary-text-color);
+            user-select: none;
         }
     `;
 }

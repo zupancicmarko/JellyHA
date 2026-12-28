@@ -363,6 +363,16 @@ export interface JellyHAMiniPlayerCardConfig {
     tap_to_expand?: boolean;
     expanded_display_mode?: 'card' | 'full_art';
     poster_accent_glow?: boolean;
+    /** Expanded Now Playing Pop-Up: Power, Volume & Extra Controls */
+    show_volume?: boolean;
+    volume_entity?: string;
+    show_volume_step_buttons?: boolean;
+    volume_step?: number;
+    show_power_button?: boolean;
+    power_entity?: string;
+    stop_on_power_off?: boolean;
+    show_transfer_button?: boolean;
+    show_audio_track_selector?: boolean;
 }
 
 // Card registration info

@@ -611,6 +611,16 @@ export class JellyHAMiniPlayerCard extends LitElement {
                             show_background: true,
                             show_controls: true,
                             playing_display_mode: this._config.expanded_display_mode || 'card',
+                            show_volume: this._config.show_volume ?? false,
+                            ...(this._config.volume_entity ? { volume_entity: this._config.volume_entity } : {}),
+                            show_volume_step_buttons: this._config.show_volume_step_buttons ?? true,
+                            volume_step: this._config.volume_step ?? 5,
+                            show_power_button: this._config.show_power_button ?? false,
+                            ...(this._config.power_entity ? { power_entity: this._config.power_entity } : {}),
+                            stop_on_power_off: this._config.stop_on_power_off ?? true,
+                            show_transfer_button: this._config.show_transfer_button ?? true,
+                            show_audio_track_selector: this._config.show_audio_track_selector ?? true,
+                            show_skip_segment: this._config.show_skip_segment ?? true,
                         });
                     }
                     el.hass = this.hass;
