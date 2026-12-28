@@ -540,4 +540,26 @@ card:
 ```
 Because `media_player.jellyha_<user>` outputs the exact same state strings (`playing`, `paused`, `idle`), your existing conditional visibility rules require **no logic changes**.
 
-For curated dashboard designs, see the **[Lovelace Dashboard Examples](../examples/dashboards/)**.
+---
+
+## Live TV EPG Card (`custom:jellyha-live-tv-card`)
+
+Displays Live TV channels from Jellyfin with **On Now** program titles, live progress bars, **Up Next** schedules, category pills (`LIVE`, `SPORTS`, `MOVIE`, `NEWS`, `KIDS`), optional search bar, and 1-tap playback to **Browser Player** (with an in-player Live EPG footer & Up Next timeline), **Chromecast**, or **Native Jellyfin Clients**.
+
+```yaml
+type: custom:jellyha-live-tv-card
+entity: sensor.jellyha_live_tv_channels
+title: Live TV
+layout: list # 'list' or 'grid'
+show_epg_only: false
+show_next: true
+show_progress: true
+show_channel_number: true
+show_search: true
+favorites_only: false
+playback_target: browser # 'browser', 'cast', or 'client'
+# cast_device: media_player.living_room_tv
+# client_device: media_player.jellyha_device_living_room_tv
+```
+
+For curated dashboard designs, see the **[Lovelace Dashboard Examples](../examples/dashboards/)** (including [live_tv_epg_cards.yaml](../examples/dashboards/live_tv_epg_cards.yaml)).

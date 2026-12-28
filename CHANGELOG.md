@@ -5,27 +5,32 @@ All notable changes to JellyHA will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [2.0.0] - Unreleased
+## [2.0.0] - 2026-12-28
 
-### Added / Improved
-- **Native Client Audio Track Selection** ([#95](https://github.com/zupancicmarko/JellyHA/pull/95), thanks [@anubhavvs](https://github.com/anubhavvs)!):
-  - Added Home Assistant `sound_mode` and `sound_mode_list` support to JellyHA user and device media players, backed by the active session's Jellyfin audio streams (`MediaStreams` / `MediaSourceId`-matched `MediaSources`) and `PlayState.AudioStreamIndex`.
-  - Added `media_player.select_sound_mode` support through Jellyfin's `SetAudioStreamIndex` session command, including stream-index validation and failure reporting for unavailable tracks or non-controllable sessions.
-  - Added an automatic audio-track selector to the Now Playing card in both classic and full-art playback layouts, with stable duplicate-label handling, smooth in-flight selection display, and server-confirmed state.
-- **Redesigned Official Home Assistant Blueprints Pack (6 Blueprints):**
-  - Rebuilt and re-enabled all 6 official blueprints ([docs/blueprints.md](docs/blueprints.md)) with `integration: jellyha` filtered entity pickers, native collapsible **Advanced** sections (`Home Assistant 2024.6+`), multi-entity/multi-device support, and zero raw service-name typing:
-    - **Pause on Doorbell & Auto-Resume:** Multi-sensor & multi-player support, resumes only players that were actually paused, plus optional custom actions.
-    - **Auto-Skip Intro, Recap & Outro:** Added Outro/Credits toggle and multi-player filtering.
-    - **New Movie / Episode Notification:** Multi-sensor picker (`Latest Movie` + `Latest Episode`), native Companion App device picker, rich rating/4K/HDR badges, tap-to-open dashboard URL, and custom action hooks (Telegram/Discord/TTS).
-    - **Poster Ambient Lighting Sync:** Primary (`poster_dominant_rgb`) or secondary (`poster_palette_rgb`) color choice, stop debouncing, and full stop behavior options (Turn Off, Warm White 2700K, Restore Previous State, or Do Nothing).
-    - **Movie Time Lights:** Automatic `scene.create` state snapshot & restore, Video-only filter (ignores music), and pause/stop debouncing so episode transitions never flash lights.
-    - **Kids Bedtime Stop:** Day-of-week scheduling, optional bedtime window enforcement, Companion App device picker, and custom warning actions (e.g. TTS speaker announcements).
-
-### Removed (Breaking Changes)
+### Breaking Changes
 - **Retired Legacy Now Playing Sensors (`sensor.jellyha_now_playing_<user>`):**
-  - Removed the deprecated `JellyHAUserSensor` entities (deprecated since `v1.3.0`) in favor of native `media_player.jellyha_user_<user>` and `media_player.jellyha_device_<device>` entities.
-  - Existing stale `sensor.jellyha_now_playing_*` entries are automatically cleaned up from Home Assistant's entity registry on startup so upgrades leave no orphaned `unavailable` sensors.
-  - Removed legacy sensor options from the Now Playing Card entity picker and default stub config. If any dashboard card or automation still references `sensor.jellyha_now_playing_<user>`, update the entity ID to `media_player.jellyha_user_<user>`.
+  - Removed the deprecated per-user `sensor.jellyha_now_playing_<user>` entities (deprecated since `v1.3.0`) in favor of native `media_player.jellyha_user_<user>` and `media_player.jellyha_device_<device>` entities.
+  - Stale `sensor.jellyha_now_playing_*` entries are automatically cleaned up from Home Assistant's entity registry on startup so upgrades leave no orphaned `unavailable` sensors.
+  - Removed legacy sensor options from the Now Playing Card entity picker and default stub config. **Migration:** Update any remaining dashboard cards or automations from `sensor.jellyha_now_playing_<user>` to `media_player.jellyha_user_<user>` (identical `playing` / `paused` / `idle` states).
+
+### Added
+- **Live TV EPG ("On Now & Next") Card (`custom:jellyha-live-tv-card`):**
+  - Added a dedicated **JellyHA Live TV Card** with visual editor (`List` and `Grid` layouts) powered by Jellyfin's Live TV Guide API (`jellyha/get_live_tv_guide` WebSocket endpoint with 60s caching and signed channel/program artwork).
+  - Displays channel logos, channel numbers, **On Now** program titles with live progress bar and remaining minutes, **Up Next** schedule, category badges (`LIVE`, `SPORTS`, `MOVIE`, `NEWS`, `KIDS`), optional search bar, `favorites_only` / `show_epg_only` filters, and 1-tap playback to **Browser Player**, **Chromecast**, or **Native Jellyfin Clients** (gracefully showing clickable channel tiles even for channels without XMLTV guide data).
+- **Native Audio Track Selection** ([#95](https://github.com/zupancicmarko/JellyHA/pull/95), thanks [@anubhavvs](https://github.com/anubhavvs)!):
+  - Added Home Assistant `sound_mode` and `sound_mode_list` support to JellyHA user and device media players, backed by the active session's Jellyfin audio tracks (including multi-version `MediaSourceId` matching).
+  - Switch audio tracks directly via `media_player.select_sound_mode` (Jellyfin `SetAudioStreamIndex` command) from automations, Home Assistant's More Info dialog, or the Now Playing Card.
+  - Added an automatic audio-track dropdown to the **Now Playing Card** header in both classic and full-art layouts (auto-hides for single-track media and music; configurable via `show_audio_track_selector: false`).
+
+### Improved
+- **Redesigned Official Home Assistant Blueprints Pack (6 Blueprints):**
+  - Upgraded and enabled all 6 official automation blueprints ([docs/blueprints.md](docs/blueprints.md)) with JellyHA-filtered entity pickers, native collapsible **Advanced** sections (`Home Assistant 2024.6+`), multi-entity/multi-device support, and no manual `notify.mobile_app_*` typing:
+    - **Pause on Doorbell & Auto-Resume:** Multi-sensor & multi-player support, resumes only players paused by the automation, plus optional custom actions.
+    - **Auto-Skip Intro, Recap & Outro:** Added Outro/Credits skip toggle and optional multi-player filtering.
+    - **New Movie / Episode Notification:** Watch both `Latest Movie` and `Latest Episode` in one automation, pick Companion App devices natively, include rating/4K/HDR badges, tap-to-open dashboard URLs, and custom actions (Telegram/Discord/TTS).
+    - **Poster Ambient Lighting Sync:** Choose primary (`poster_dominant_rgb`) or secondary (`poster_palette_rgb`) poster color, debounced stop, and Turn Off / Warm White (2700K) / Restore Previous State / Do Nothing stop behaviors.
+    - **Movie Time Lights:** Snapshots and restores previous light states (`scene.create`), ignores music by default, and debounces pause/stop so episode transitions never flash lights.
+    - **Kids Bedtime Stop:** Day-of-week schedule, optional bedtime window enforcement, Companion App device picker, and custom warning actions (e.g., TTS speaker announcements).
 
 ## [1.9.0] - 2026-12-26
 

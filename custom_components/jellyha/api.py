@@ -619,12 +619,69 @@ class JellyfinApiClient:
         """Normalize a Live TV channel name for lookup."""
         return re.sub(r"[^a-z0-9]", "", str(name).lower())
 
-    async def get_live_tv_channels(self) -> list[dict[str, Any]]:
-        """Return all Live TV channels from Jellyfin."""
+    async def get_live_tv_channels(
+        self,
+        add_current_program: bool = False,
+        is_favorite: bool | None = None,
+        user_id: str | None = None,
+    ) -> list[dict[str, Any]]:
+        """Return Live TV channels from Jellyfin, optionally with CurrentProgram."""
+        params: dict[str, Any] = {
+            "StartIndex": 0,
+            "Limit": 1000,
+        }
+        if add_current_program:
+            params["AddCurrentProgram"] = "true"
+            params["EnableImageTypes"] = "Primary"
+            params["Fields"] = "PrimaryImageAspectRatio"
+        if is_favorite is not None:
+            params["IsFavorite"] = "true" if is_favorite else "false"
+        resolved_user_id = user_id or self._user_id
+        if resolved_user_id:
+            params["UserId"] = resolved_user_id
+
         result = await self._request(
             "GET",
             "/LiveTv/Channels",
-            params={"StartIndex": 0, "Limit": 1000},
+            params=params,
+        )
+        if isinstance(result, list):
+            return result
+        return result.get("Items", []) if isinstance(result, dict) else []
+
+    async def get_live_tv_programs(
+        self,
+        channel_ids: list[str],
+        min_end_date: str | None = None,
+        max_start_date: str | None = None,
+        user_id: str | None = None,
+        limit: int = 300,
+    ) -> list[dict[str, Any]]:
+        """Return Live TV EPG programs for the given channels."""
+        if not channel_ids:
+            return []
+        body: dict[str, Any] = {
+            "ChannelIds": channel_ids,
+            "SortBy": ["StartDate"],
+            "SortOrder": "Ascending",
+            "EnableImages": True,
+            "ImageTypeLimit": 1,
+            "EnableImageTypes": ["Primary", "Thumb"],
+            "Fields": ["Overview"],
+            "Limit": limit,
+        }
+        resolved_user_id = user_id or self._user_id
+        if resolved_user_id:
+            body["UserId"] = resolved_user_id
+        if min_end_date:
+            body["MinEndDate"] = min_end_date
+        if max_start_date:
+            body["MaxStartDate"] = max_start_date
+
+        result = await self._request(
+            "POST",
+            "/LiveTv/Programs",
+            json=body,
         )
         if isinstance(result, list):
             return result

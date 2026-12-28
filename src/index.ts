@@ -14,6 +14,9 @@ import './cards/jellyha-library-card';
 // Now Playing Card - Display active playback
 import './cards/jellyha-now-playing-card';
 
+// Live TV EPG Card - On Now & Next channel guide
+import './cards/jellyha-live-tv-card';
+
 // Browser media player seek polyfill (fixes HA 2026.9 disabled slider bug)
 import './components/jellyha-seek-polyfill';
 

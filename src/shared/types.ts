@@ -300,6 +300,54 @@ export interface JellyHANowPlayingCardConfig extends LovelaceCardConfig {
     show_modal_entity_name?: boolean;
 }
 
+export interface LiveTvProgram {
+    id?: string;
+    name: string;
+    episode_title?: string | null;
+    overview?: string | null;
+    start_date?: string | null;
+    end_date?: string | null;
+    is_live?: boolean;
+    is_movie?: boolean;
+    is_sports?: boolean;
+    is_news?: boolean;
+    is_kids?: boolean;
+    is_premiere?: boolean;
+    genres?: string[];
+    image_url?: string | null;
+}
+
+export interface LiveTvChannel {
+    id: string;
+    name: string;
+    number?: string | null;
+    channel_type?: string;
+    is_favorite?: boolean;
+    logo_url?: string | null;
+    current_program?: LiveTvProgram | null;
+    next_program?: LiveTvProgram | null;
+    upcoming?: LiveTvProgram[];
+}
+
+export interface JellyHALiveTvCardConfig {
+    type: string;
+    entity?: string;
+    title?: string;
+    layout?: 'list' | 'grid';
+    hours_ahead?: number;
+    favorites_only?: boolean;
+    show_epg_only?: boolean;
+    show_next?: boolean;
+    show_progress?: boolean;
+    show_channel_number?: boolean;
+    show_search?: boolean;
+    max_channels?: number;
+    refresh_interval?: number;
+    playback_target?: 'browser' | 'cast' | 'client';
+    cast_device?: string;
+    client_device?: string;
+}
+
 // Card registration info
 export interface CustomCardInfo {
     type: string;

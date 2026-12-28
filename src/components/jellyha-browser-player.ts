@@ -1,6 +1,6 @@
 import { LitElement, html, render, nothing, TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
-import { HomeAssistant, MediaItem, MediaStreamInfo } from '../shared/types';
+import { HomeAssistant, MediaItem, MediaStreamInfo, LiveTvChannel, LiveTvProgram } from '../shared/types';
 
 export interface BrowserPlayerParams {
     hass: HomeAssistant;
@@ -10,6 +10,7 @@ export interface BrowserPlayerParams {
     subtitleMode?: 'auto' | 'none' | 'forced_only' | 'custom' | string;
     subtitleLanguage?: string;
     audioStreamIndex?: number;
+    liveTvChannel?: LiveTvChannel;
 }
 
 export interface BrowserPlayerSubtitleTrack {
@@ -162,10 +163,12 @@ export class JellyHABrowserPlayer extends LitElement {
     @state() private _audioTracks: BrowserPlayerAudioTrack[] = [];
     @state() private _selectedAudioIndex?: number;
     @state() private _audioMenuOpen = false;
+    @state() private _liveTvChannel?: LiveTvChannel;
 
     private _portalContainer: HTMLElement | null = null;
     private _hlsInstance?: any;
     private _lastParams?: BrowserPlayerParams;
+    private _epgTickTimer: number | null = null;
 
     public connectedCallback(): void {
         super.connectedCallback();
@@ -199,6 +202,7 @@ export class JellyHABrowserPlayer extends LitElement {
         this._lastParams = params;
         this.hass = params.hass;
         this._item = params.item;
+        this._liveTvChannel = params.liveTvChannel;
         this._open = true;
         this._loading = true;
         this._error = undefined;
@@ -208,6 +212,15 @@ export class JellyHABrowserPlayer extends LitElement {
         this._selectedAudioIndex = undefined;
         this._audioMenuOpen = false;
         this._mimeType = params.item.type === 'Audio' ? 'audio/mp4' : 'video/mp4';
+
+        this._stopEpgTickTimer();
+        if (this._liveTvChannel) {
+            this._epgTickTimer = globalThis.setInterval(() => {
+                if (this._open && this._liveTvChannel) {
+                    this._renderPortal();
+                }
+            }, 30000) as unknown as number;
+        }
 
         this._ensurePortal();
         this._renderPortal();
@@ -597,11 +610,19 @@ export class JellyHABrowserPlayer extends LitElement {
         }
     }
 
+    private _stopEpgTickTimer(): void {
+        if (this._epgTickTimer !== null) {
+            globalThis.clearInterval(this._epgTickTimer);
+            this._epgTickTimer = null;
+        }
+    }
+
     public close = () => {
         this._open = false;
         this._loading = false;
         this._error = undefined;
         this._audioMenuOpen = false;
+        this._stopEpgTickTimer();
 
         this._teardownActiveSession();
 
@@ -610,6 +631,7 @@ export class JellyHABrowserPlayer extends LitElement {
         this._audioTracks = [];
         this._selectedAudioIndex = undefined;
         this._item = undefined;
+        this._liveTvChannel = undefined;
         this._renderPortal();
     };
 
@@ -671,12 +693,23 @@ export class JellyHABrowserPlayer extends LitElement {
                         }
                         this._activateDefaultSubtitle();
                     });
+                    let networkRetries = 0;
                     hls.on(Hls.Events.ERROR, (_event: any, data: any) => {
                         if (data.fatal) {
                             console.error('JellyHA: Hls fatal error', data);
                             switch (data.type) {
                                 case Hls.ErrorTypes.NETWORK_ERROR:
-                                    hls.startLoad();
+                                    networkRetries += 1;
+                                    if (networkRetries <= 2) {
+                                        hls.startLoad();
+                                    } else {
+                                        hls.destroy();
+                                        const code = data?.response?.code;
+                                        this._error = code
+                                            ? `Stream unavailable (HTTP ${code})`
+                                            : 'Stream unavailable — Jellyfin failed to open this channel';
+                                        this._renderPortal();
+                                    }
                                     break;
                                 case Hls.ErrorTypes.MEDIA_ERROR:
                                     hls.recoverMediaError();
@@ -1122,6 +1155,149 @@ export class JellyHABrowserPlayer extends LitElement {
             @keyframes jellyhaSpin {
                 to { transform: rotate(360deg); }
             }
+
+            .jellyha-epg-footer {
+                padding: 12px 20px 14px;
+                background: rgba(255, 255, 255, 0.03);
+                border-top: 1px solid rgba(255, 255, 255, 0.08);
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .jellyha-epg-now-row {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                flex-wrap: wrap;
+            }
+
+            .jellyha-epg-now-left {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                min-width: 0;
+                flex: 1;
+            }
+
+            .jellyha-epg-live-pill {
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+                font-size: 0.68rem;
+                font-weight: 700;
+                letter-spacing: 0.06em;
+                padding: 2px 7px;
+                border-radius: 999px;
+                background: rgba(229, 57, 53, 0.22);
+                color: #ff6b6b;
+                border: 1px solid rgba(229, 57, 53, 0.4);
+                flex-shrink: 0;
+            }
+
+            .jellyha-epg-live-dot {
+                width: 6px;
+                height: 6px;
+                border-radius: 50%;
+                background: #ff5252;
+                box-shadow: 0 0 6px #ff5252;
+            }
+
+            .jellyha-epg-now-title {
+                font-size: 0.92rem;
+                font-weight: 600;
+                color: #ffffff;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            .jellyha-epg-time-range {
+                font-size: 0.78rem;
+                color: rgba(255, 255, 255, 0.65);
+                white-space: nowrap;
+                flex-shrink: 0;
+            }
+
+            .jellyha-epg-progress-row {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+
+            .jellyha-epg-progress-track {
+                flex: 1;
+                height: 5px;
+                border-radius: 999px;
+                background: rgba(255, 255, 255, 0.14);
+                overflow: hidden;
+            }
+
+            .jellyha-epg-progress-fill {
+                height: 100%;
+                border-radius: 999px;
+                background: linear-gradient(90deg, #03a9f4, #29b6f6);
+                transition: width 0.3s ease;
+            }
+
+            .jellyha-epg-remaining {
+                font-size: 0.74rem;
+                font-weight: 600;
+                color: rgba(255, 255, 255, 0.7);
+                white-space: nowrap;
+            }
+
+            .jellyha-epg-overview {
+                font-size: 0.8rem;
+                line-height: 1.38;
+                color: rgba(255, 255, 255, 0.68);
+                display: -webkit-box;
+                -webkit-line-clamp: 2;
+                -webkit-box-orient: vertical;
+                overflow: hidden;
+            }
+
+            .jellyha-epg-timeline {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                overflow-x: auto;
+                padding-top: 2px;
+                scrollbar-width: none;
+            }
+
+            .jellyha-epg-timeline::-webkit-scrollbar {
+                display: none;
+            }
+
+            .jellyha-epg-upnext-label {
+                font-size: 0.7rem;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+                color: rgba(255, 255, 255, 0.5);
+                flex-shrink: 0;
+            }
+
+            .jellyha-epg-slot {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                padding: 4px 10px;
+                border-radius: 999px;
+                background: rgba(255, 255, 255, 0.07);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                font-size: 0.76rem;
+                color: rgba(255, 255, 255, 0.88);
+                white-space: nowrap;
+                flex-shrink: 0;
+            }
+
+            .jellyha-epg-slot-time {
+                font-weight: 700;
+                color: #4fc3f7;
+            }
         </style>
         `;
     }
@@ -1140,7 +1316,11 @@ export class JellyHABrowserPlayer extends LitElement {
         let subtitleText = '';
         let titleText = item?.name || 'Playing Media';
 
-        if (item?.type === 'Episode') {
+        if (this._liveTvChannel) {
+            const numPrefix = this._liveTvChannel.number ? `#${this._liveTvChannel.number} · ` : '';
+            subtitleText = `LIVE · ${numPrefix}${this._liveTvChannel.name}`;
+            titleText = this._liveTvChannel.current_program?.name || this._liveTvChannel.name;
+        } else if (item?.type === 'Episode') {
             subtitleText = item.series_name || '';
             const epNum = item.season != null && item.episode != null ? `S${item.season}:E${item.episode} • ` : '';
             titleText = `${epNum}${item.name || 'Episode'}`;
@@ -1263,11 +1443,112 @@ export class JellyHABrowserPlayer extends LitElement {
                             </video>
                         `}
                     </div>
+                    ${this._renderLiveTvEpgFooter()}
                 </div>
             </div>
         `;
 
         render(portalTemplate, this._portalContainer);
+    }
+
+    private _formatEpgTime(iso: string | null | undefined): string {
+        if (!iso) return '';
+        const ms = Date.parse(iso);
+        if (!Number.isFinite(ms)) return '';
+        const locale = this.hass?.locale?.language || this.hass?.language;
+        try {
+            return new Date(ms).toLocaleTimeString(locale || undefined, {
+                hour: '2-digit',
+                minute: '2-digit',
+            });
+        } catch {
+            return '';
+        }
+    }
+
+    private _renderLiveTvEpgFooter(): TemplateResult | typeof nothing {
+        const ch = this._liveTvChannel;
+        if (!ch) return nothing;
+        const curr = ch.current_program;
+        const upcoming: LiveTvProgram[] =
+            Array.isArray(ch.upcoming) && ch.upcoming.length > 0
+                ? ch.upcoming
+                : ch.next_program
+                    ? [ch.next_program]
+                    : [];
+
+        if (!curr && upcoming.length === 0) return nothing;
+
+        let progressPct: number | null = null;
+        let remainingMins: number | null = null;
+        if (curr?.start_date && curr?.end_date) {
+            const startMs = Date.parse(curr.start_date);
+            const endMs = Date.parse(curr.end_date);
+            const nowMs = Date.now();
+            if (Number.isFinite(startMs) && Number.isFinite(endMs) && endMs > startMs) {
+                const total = endMs - startMs;
+                const elapsed = Math.max(0, Math.min(total, nowMs - startMs));
+                progressPct = Math.round((elapsed / total) * 100);
+                remainingMins = Math.max(0, Math.ceil((endMs - nowMs) / 60000));
+            }
+        }
+
+        const startStr = this._formatEpgTime(curr?.start_date);
+        const endStr = this._formatEpgTime(curr?.end_date);
+
+        return html`
+            <div class="jellyha-epg-footer">
+                ${curr
+                    ? html`
+                        <div class="jellyha-epg-now-row">
+                            <div class="jellyha-epg-now-left">
+                                <span class="jellyha-epg-live-pill">
+                                    <span class="jellyha-epg-live-dot"></span>
+                                    ON NOW
+                                </span>
+                                <span class="jellyha-epg-now-title">${curr.name}</span>
+                            </div>
+                            ${startStr && endStr
+                                ? html`<span class="jellyha-epg-time-range">${startStr} – ${endStr}</span>`
+                                : nothing}
+                        </div>
+                        ${progressPct !== null
+                            ? html`
+                                <div class="jellyha-epg-progress-row">
+                                    <div class="jellyha-epg-progress-track">
+                                        <div
+                                            class="jellyha-epg-progress-fill"
+                                            style="width: ${progressPct}%"
+                                        ></div>
+                                    </div>
+                                    <span class="jellyha-epg-remaining">${remainingMins}m left</span>
+                                </div>
+                            `
+                            : nothing}
+                        ${curr.overview
+                            ? html`<div class="jellyha-epg-overview">${curr.overview}</div>`
+                            : nothing}
+                    `
+                    : nothing}
+
+                ${upcoming.length > 0
+                    ? html`
+                        <div class="jellyha-epg-timeline">
+                            <span class="jellyha-epg-upnext-label">Up Next</span>
+                            ${upcoming.slice(0, 3).map((prog) => {
+                                const t = this._formatEpgTime(prog.start_date);
+                                return html`
+                                    <span class="jellyha-epg-slot">
+                                        ${t ? html`<span class="jellyha-epg-slot-time">${t}</span>` : nothing}
+                                        <span>${prog.name}</span>
+                                    </span>
+                                `;
+                            })}
+                        </div>
+                    `
+                    : nothing}
+            </div>
+        `;
     }
 
     protected render(): TemplateResult | typeof nothing {

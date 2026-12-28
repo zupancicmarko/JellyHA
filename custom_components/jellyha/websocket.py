@@ -3,8 +3,9 @@ from __future__ import annotations
 
 import logging
 import asyncio
+import time
 import uuid
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any
 from urllib.parse import parse_qsl, urlencode, urlparse
 
@@ -90,6 +91,7 @@ def async_register_websocket(hass: HomeAssistant) -> None:
         websocket_api.async_register_command(hass, websocket_get_item)
         websocket_api.async_register_command(hass, websocket_resolve_playback)
         websocket_api.async_register_command(hass, websocket_stop_playback)
+        websocket_api.async_register_command(hass, websocket_get_live_tv_guide)
     except HomeAssistantError:
         # Command already registered, which is fine (e.g. multiple entries)
         pass
@@ -578,6 +580,7 @@ async def websocket_resolve_playback(
                 api,
                 profile=BROWSER_DEVICE_PROFILE,
                 device_id="jellyha-browser",
+                direct_live_playlist=True,
             )
             connection.send_result(msg["id"], {
                 "play_method": "Transcode",
@@ -705,3 +708,192 @@ async def websocket_stop_playback(
     if manager and target:
         await manager.terminate_session(target, explicit_stop=True)
     connection.send_result(msg["id"], {"success": True})
+
+
+_LIVE_TV_GUIDE_CACHE_TTL_SECONDS = 60
+
+
+def _parse_iso_utc(value: Any) -> datetime | None:
+    """Parse a Jellyfin ISO-8601 timestamp into an aware UTC datetime."""
+    if not value or not isinstance(value, str):
+        return None
+    raw = value.strip()
+    if raw.endswith("Z"):
+        raw = raw[:-1] + "+00:00"
+    try:
+        dt = datetime.fromisoformat(raw)
+        if dt.tzinfo is None:
+            return dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(timezone.utc)
+    except ValueError:
+        return None
+
+
+def _sign_epg_image(
+    hass: HomeAssistant,
+    entry_id: str,
+    item_id: str | None,
+    image_tags: dict[str, Any] | None,
+) -> str | None:
+    """Sign a JellyHA image proxy URL for a channel logo or program thumbnail."""
+    if not item_id or not isinstance(image_tags, dict):
+        return None
+    img_type = "Primary" if image_tags.get("Primary") else ("Thumb" if image_tags.get("Thumb") else None)
+    if not img_type:
+        return None
+    tag = image_tags[img_type]
+    path = f"/api/jellyha/image/{entry_id}/{item_id}/{img_type}?tag={tag}"
+    return async_sign_path(hass, path, timedelta(hours=24))
+
+
+def _format_epg_program(
+    hass: HomeAssistant,
+    entry_id: str,
+    raw: dict[str, Any],
+) -> dict[str, Any]:
+    """Normalize a Jellyfin Live TV Program payload for the frontend."""
+    prog_id = raw.get("Id")
+    return {
+        "id": prog_id,
+        "name": raw.get("Name") or "",
+        "episode_title": raw.get("EpisodeTitle"),
+        "overview": raw.get("Overview"),
+        "start_date": raw.get("StartDate"),
+        "end_date": raw.get("EndDate"),
+        "is_live": bool(raw.get("IsLive")),
+        "is_movie": bool(raw.get("IsMovie")),
+        "is_sports": bool(raw.get("IsSports")),
+        "is_news": bool(raw.get("IsNews")),
+        "is_kids": bool(raw.get("IsKids")),
+        "is_premiere": bool(raw.get("IsPremiere")),
+        "genres": raw.get("Genres") or [],
+        "image_url": _sign_epg_image(hass, entry_id, prog_id, raw.get("ImageTags")),
+    }
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "jellyha/get_live_tv_guide",
+    vol.Optional("entity_id"): cv.entity_id,
+    vol.Optional("config_entry_id"): cv.string,
+    vol.Optional("hours_ahead", default=4): vol.All(vol.Coerce(int), vol.Range(min=1, max=24)),
+    vol.Optional("favorites_only", default=False): cv.boolean,
+    vol.Optional("force_refresh", default=False): cv.boolean,
+})
+@websocket_api.async_response
+async def websocket_get_live_tv_guide(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Return Live TV channels with On Now & Up Next EPG data."""
+    coordinator, error = _get_coordinator_from_msg(hass, msg)
+    if error:
+        connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, error)
+        return
+
+    hours_ahead: int = msg.get("hours_ahead", 4)
+    favorites_only: bool = bool(msg.get("favorites_only", False))
+    force_refresh: bool = bool(msg.get("force_refresh", False))
+    entry_id: str = coordinator.entry.entry_id
+
+    cache = getattr(coordinator, "_live_tv_guide_cache", None)
+    if cache is None:
+        cache = {}
+        coordinator._live_tv_guide_cache = cache
+
+    cache_key = (hours_ahead, favorites_only)
+    now_mono = time.monotonic()
+    if not force_refresh and cache_key in cache:
+        cached_at, cached_payload = cache[cache_key]
+        if now_mono - cached_at < _LIVE_TV_GUIDE_CACHE_TTL_SECONDS:
+            connection.send_result(msg["id"], cached_payload)
+            return
+
+    try:
+        channels = await coordinator._api.get_live_tv_channels(
+            add_current_program=True,
+            is_favorite=True if favorites_only else None,
+        )
+        channel_ids = [c["Id"] for c in channels if isinstance(c, dict) and c.get("Id")]
+
+        now_utc = datetime.now(timezone.utc)
+        programs_by_channel: dict[str, list[dict[str, Any]]] = {}
+        if channel_ids:
+            try:
+                raw_programs = await coordinator._api.get_live_tv_programs(
+                    channel_ids=channel_ids,
+                    min_end_date=now_utc.isoformat(),
+                    max_start_date=(now_utc + timedelta(hours=hours_ahead)).isoformat(),
+                )
+                for prog in raw_programs:
+                    if not isinstance(prog, dict):
+                        continue
+                    cid = prog.get("ChannelId")
+                    if cid:
+                        programs_by_channel.setdefault(cid, []).append(prog)
+            except Exception as prog_err:
+                _LOGGER.debug("Live TV programs query failed (falling back to CurrentProgram): %s", prog_err)
+
+        formatted_channels: list[dict[str, Any]] = []
+        for ch in channels:
+            if not isinstance(ch, dict) or not ch.get("Id"):
+                continue
+            ch_id = ch["Id"]
+            ch_progs = programs_by_channel.get(ch_id, [])
+
+            # Sort channel programs chronologically
+            ch_progs.sort(key=lambda p: p.get("StartDate") or "")
+
+            current_raw: dict[str, Any] | None = None
+            upcoming_raw: list[dict[str, Any]] = []
+
+            for p in ch_progs:
+                start_dt = _parse_iso_utc(p.get("StartDate"))
+                end_dt = _parse_iso_utc(p.get("EndDate"))
+                if start_dt and end_dt:
+                    if start_dt <= now_utc < end_dt and current_raw is None:
+                        current_raw = p
+                    elif start_dt >= now_utc:
+                        upcoming_raw.append(p)
+
+            # Fallback to embedded CurrentProgram if /LiveTv/Programs had no match
+            if current_raw is None and isinstance(ch.get("CurrentProgram"), dict):
+                current_raw = ch["CurrentProgram"]
+                # Avoid duplicating current_raw in upcoming_raw
+                curr_id = current_raw.get("Id")
+                if curr_id:
+                    upcoming_raw = [p for p in upcoming_raw if p.get("Id") != curr_id]
+
+            current_formatted = (
+                _format_epg_program(hass, entry_id, current_raw) if current_raw else None
+            )
+            upcoming_formatted = [
+                _format_epg_program(hass, entry_id, p) for p in upcoming_raw[:3]
+            ]
+            next_formatted = upcoming_formatted[0] if upcoming_formatted else None
+
+            user_data = ch.get("UserData") if isinstance(ch.get("UserData"), dict) else {}
+            formatted_channels.append({
+                "id": ch_id,
+                "name": ch.get("Name") or "Channel",
+                "number": ch.get("ChannelNumber"),
+                "channel_type": ch.get("ChannelType") or "TV",
+                "is_favorite": bool(user_data.get("IsFavorite", False)),
+                "logo_url": _sign_epg_image(hass, entry_id, ch_id, ch.get("ImageTags")),
+                "current_program": current_formatted,
+                "next_program": next_formatted,
+                "upcoming": upcoming_formatted,
+            })
+
+        payload = {
+            "channels": formatted_channels,
+            "total_channels": len(formatted_channels),
+            "epg_channels": sum(1 for c in formatted_channels if c["current_program"] is not None),
+            "fetched_at": now_utc.isoformat(),
+            "entry_id": entry_id,
+        }
+        cache[cache_key] = (now_mono, payload)
+        connection.send_result(msg["id"], payload)
+    except Exception as err:
+        _LOGGER.exception("Error fetching Live TV guide: %s", err)
+        connection.send_error(msg["id"], websocket_api.ERR_UNKNOWN_ERROR, f"Error: {str(err)}")

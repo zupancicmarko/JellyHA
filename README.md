@@ -31,7 +31,7 @@ Jellyfin for Home Assistant
 - 📱 Native Jellyfin Client Remote Control: 1-tap playback to official Jellyfin apps (Android TV, Google TV, Fire TV, Web, etc.) via native session control without Chromecast transcoding overhead
 - 🎯 Configurable Play Actions: Instant Browser playback, Native Jellyfin Client playback, Chromecast casting, or custom scripts in More Info
 - 📺 Cast media directly to Chromecast (Gen 1 supported) with automatic codec detection & HLS transcoding from both Dashboard Cards and Media Browser
-- 📡 Live TV Support: Visual channel browsing in Media Browser
+- 📡 Live TV Support: Visual channel browsing in Media Browser + **Live TV EPG ("On Now & Next") Card** with live progress and 1-tap playback
 - 🎵 Music Support
 - 📂 Full integration with Home Assistant Media Browser
 - ⏯️ Full playback control: Play, Pause, Stop, Seek, Next/Previous Track, Shuffle, Repeat, Audio Track Selection on Supported Native Clients

@@ -1,0 +1,52 @@
+# ==============================================================================
+# JellyHA Dashboard Examples: Live TV EPG ("On Now & Next") Card
+# ==============================================================================
+# Below are curated examples for custom:jellyha-live-tv-card.
+#
+# Prerequisites:
+# - Live TV tuner (M3U / HDHomeRun) configured in Jellyfin Dashboard -> Live TV
+# - Optional: XMLTV / Schedules Direct guide provider for "On Now", live progress
+#   bar, and "Up Next" schedule (channels without EPG still render as 1-tap tiles)
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# 1. Broadcast Guide List (On Now & Up Next — Play in Browser)
+# ------------------------------------------------------------------------------
+type: custom:jellyha-live-tv-card
+entity: sensor.jellyha_live_tv_channels
+title: Live TV
+layout: list
+show_epg_only: false
+show_next: true
+show_progress: true
+show_channel_number: true
+show_search: true
+playback_target: browser
+
+# ------------------------------------------------------------------------------
+# 2. Compact Channel Grid (EPG Channels Only — 1-Tap Cast to Chromecast)
+# ------------------------------------------------------------------------------
+type: custom:jellyha-live-tv-card
+entity: sensor.jellyha_live_tv_channels
+title: On Air Now
+layout: grid
+show_epg_only: true
+show_next: true
+show_progress: true
+hours_ahead: 4
+max_channels: 8
+playback_target: cast
+cast_device: media_player.living_room_tv # Replace with your Chromecast / Cast entity
+
+# ------------------------------------------------------------------------------
+# 3. Favorites-Only Guide (Play on Native Jellyfin Client)
+# ------------------------------------------------------------------------------
+type: custom:jellyha-live-tv-card
+entity: sensor.jellyha_live_tv_channels
+title: Favorite Channels
+layout: list
+favorites_only: true
+show_next: true
+show_progress: true
+playback_target: client
+client_device: media_player.jellyha_device_living_room_tv # Replace with your JellyHA device player
