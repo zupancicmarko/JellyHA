@@ -1,0 +1,821 @@
+/**
+ * JellyHA Floating Mini-Player Bar Card
+ *
+ * Ultra-compact 1-row sticky bar for mobile and desktop dashboards.
+ * Appears only while playing/paused (zero footprint when idle), floats via a
+ * body portal so HA section/card overflow never clips it, and expands on tap
+ * into a full Now Playing pop-up sheet.
+ */
+
+import { LitElement, html, css, render, TemplateResult, nothing } from 'lit';
+import { customElement, property, state } from 'lit/decorators.js';
+import {
+    HassEntity,
+    HomeAssistant,
+    JellyHAMiniPlayerCardConfig,
+} from '../shared/types';
+import { isSafeExternalUrl } from '../shared/safe-url';
+import '../editors/jellyha-mini-player-editor';
+
+export function resolveActiveMiniPlayer(
+    hass: HomeAssistant | undefined,
+    config: JellyHAMiniPlayerCardConfig | undefined
+): HassEntity | null {
+    if (!hass?.states || !config) return null;
+
+    let candidates: string[] = [];
+    if (Array.isArray(config.entities) && config.entities.length > 0) {
+        candidates = config.entities.filter(Boolean);
+    } else if (config.entity) {
+        candidates = [config.entity];
+    } else {
+        candidates = Object.keys(hass.states)
+            .filter(
+                (id) =>
+                    id.startsWith('media_player.jellyha_') &&
+                    !id.includes('_library_browser') &&
+                    !id.endsWith('_browser')
+            )
+            .sort();
+    }
+
+    let pausedFallback: HassEntity | null = null;
+    for (const id of candidates) {
+        const st = hass.states[id];
+        if (!st) continue;
+        if (st.state === 'playing') return st;
+        if (st.state === 'paused' && !pausedFallback) {
+            pausedFallback = st;
+        }
+    }
+    return pausedFallback;
+}
+
+export function computeMiniPlayerProgress(stateObj: HassEntity | null): number {
+    if (!stateObj?.attributes) return 0;
+    const attrs = stateObj.attributes as Record<string, any>;
+    if (typeof attrs.progress_percent === 'number' && Number.isFinite(attrs.progress_percent)) {
+        return Math.max(0, Math.min(100, Math.round(attrs.progress_percent)));
+    }
+    const pos = Number(attrs.media_position);
+    const dur = Number(attrs.media_duration);
+    if (Number.isFinite(pos) && Number.isFinite(dur) && dur > 0) {
+        return Math.max(0, Math.min(100, Math.round((pos / dur) * 100)));
+    }
+    return 0;
+}
+
+@customElement('jellyha-mini-player-card')
+export class JellyHAMiniPlayerCard extends LitElement {
+    @property({ attribute: false }) public hass!: HomeAssistant;
+    @property({ type: Boolean }) public preview: boolean = false;
+    @state() private _config!: JellyHAMiniPlayerCardConfig;
+    @state() private _expanded: boolean = false;
+    @state() private _expandedEntityId: string | null = null;
+
+    private _portalContainer: HTMLElement | null = null;
+    private _expandedCardEl: any = null;
+
+    public setConfig(config: JellyHAMiniPlayerCardConfig): void {
+        if (!config) {
+            throw new Error('Invalid configuration');
+        }
+        this._config = {
+            floating: true,
+            position: 'bottom',
+            bottom_offset: 16,
+            hide_when_idle: true,
+            show_progress: true,
+            show_stop_button: true,
+            show_skip_segment: true,
+            show_device_name: true,
+            tap_to_expand: true,
+            expanded_display_mode: 'card',
+            poster_accent_glow: true,
+            ...config,
+        };
+    }
+
+    public static getConfigElement(): HTMLElement {
+        return document.createElement('jellyha-mini-player-editor');
+    }
+
+    public static getStubConfig(hass: HomeAssistant): Partial<JellyHAMiniPlayerCardConfig> {
+        const states = hass?.states || {};
+        const entity =
+            Object.keys(states).find(
+                (e) =>
+                    e.startsWith('media_player.jellyha_') &&
+                    !e.includes('_library_browser') &&
+                    !e.endsWith('_browser')
+            ) || '';
+        return {
+            entity,
+            floating: true,
+            position: 'bottom',
+            bottom_offset: 16,
+            hide_when_idle: true,
+            show_progress: true,
+            show_stop_button: true,
+            show_skip_segment: true,
+            tap_to_expand: true,
+        };
+    }
+
+    public getCardSize(): number {
+        return this._config?.floating !== false ? 0 : 1;
+    }
+
+    public connectedCallback(): void {
+        super.connectedCallback();
+        if (typeof globalThis.addEventListener === 'function') {
+            globalThis.addEventListener('keydown', this._handleKeyDown);
+        }
+        this._syncPortal();
+    }
+
+    public disconnectedCallback(): void {
+        super.disconnectedCallback();
+        if (typeof globalThis.removeEventListener === 'function') {
+            globalThis.removeEventListener('keydown', this._handleKeyDown);
+        }
+        this._expanded = false;
+        this._destroyPortal();
+    }
+
+    protected updated(): void {
+        this._syncPortal();
+    }
+
+    private _handleKeyDown = (e: KeyboardEvent): void => {
+        if (e.key === 'Escape' && this._expanded) {
+            this._closeExpanded();
+            e.stopPropagation();
+        }
+    };
+
+    private _isEditMode(): boolean {
+        if (this.preview) return true;
+        if (typeof window !== 'undefined' && window.location?.search?.includes('edit=1')) {
+            return true;
+        }
+        return false;
+    }
+
+    private _ensurePortal(): void {
+        if (typeof document === 'undefined') return;
+        if (!this._portalContainer) {
+            this._portalContainer = document.createElement('div');
+            this._portalContainer.className = 'jellyha-mini-player-portal';
+            document.body.appendChild(this._portalContainer);
+        }
+    }
+
+    private _destroyPortal(): void {
+        this._expandedCardEl = null;
+        if (this._portalContainer) {
+            render(html``, this._portalContainer);
+            this._portalContainer.remove();
+            this._portalContainer = null;
+        }
+    }
+
+    private _getActivePlayer(): HassEntity | null {
+        return resolveActiveMiniPlayer(this.hass, this._config);
+    }
+
+    private _getMediaArtwork(stateObj: HassEntity): string {
+        const attrs = stateObj.attributes as Record<string, any>;
+        const raw = String(attrs.image_url || attrs.entity_picture || attrs.backdrop_url || '').trim();
+        if (!raw) return '';
+        return raw.startsWith('/') || isSafeExternalUrl(raw) ? raw : '';
+    }
+
+    private _getAccentRgb(stateObj: HassEntity): string | null {
+        if (this._config?.poster_accent_glow === false) return null;
+        const rgb = (stateObj.attributes as Record<string, any>)?.poster_dominant_rgb;
+        if (Array.isArray(rgb) && rgb.length === 3) {
+            const [r, g, b] = rgb.map((n) => Math.max(0, Math.min(255, Number(n) || 0)));
+            return `${r}, ${g}, ${b}`;
+        }
+        return null;
+    }
+
+    private _getSubtitle(stateObj: HassEntity): string {
+        const attrs = stateObj.attributes as Record<string, any>;
+        const parts: string[] = [];
+        if (attrs.series_title || attrs.media_series_title) {
+            const series = attrs.series_title || attrs.media_series_title;
+            const s = attrs.season ?? attrs.media_season;
+            const e = attrs.episode ?? attrs.media_episode;
+            if (s != null && e != null) {
+                parts.push(`${series} · S${String(s).padStart(2, '0')}E${String(e).padStart(2, '0')}`);
+            } else {
+                parts.push(String(series));
+            }
+        } else if (attrs.artist_name || attrs.media_artist) {
+            parts.push(String(attrs.artist_name || attrs.media_artist));
+        } else if (attrs.year) {
+            parts.push(String(attrs.year));
+        }
+        if (this._config?.show_device_name !== false && attrs.device_name) {
+            parts.push(String(attrs.device_name));
+        }
+        return parts.join(' · ') || (stateObj.state === 'paused' ? 'Paused' : 'Playing');
+    }
+
+    private async _togglePlayPause(e: Event, stateObj: HassEntity): Promise<void> {
+        e.stopPropagation();
+        if (!this.hass) return;
+        const service = stateObj.state === 'paused' ? 'media_play' : 'media_pause';
+        await this.hass.callService('media_player', service, {
+            entity_id: stateObj.entity_id,
+        });
+    }
+
+    private async _stopPlayback(e: Event, stateObj: HassEntity): Promise<void> {
+        e.stopPropagation();
+        if (!this.hass) return;
+        await this.hass.callService('media_player', 'media_stop', {
+            entity_id: stateObj.entity_id,
+        });
+    }
+
+    private async _skipSegment(e: Event, stateObj: HassEntity): Promise<void> {
+        e.stopPropagation();
+        if (!this.hass) return;
+        await this.hass.callService('jellyha', 'skip_segment', {
+            entity_id: stateObj.entity_id,
+        });
+    }
+
+    private _openExpanded(stateObj: HassEntity): void {
+        if (this._config?.tap_to_expand === false) return;
+        this._expandedEntityId = stateObj.entity_id;
+        this._expanded = true;
+        this._syncPortal();
+    }
+
+    private _closeExpanded = (): void => {
+        this._expanded = false;
+        this._expandedCardEl = null;
+        this._syncPortal();
+    };
+
+    private _renderBarMarkup(stateObj: HassEntity, isFloating: boolean): TemplateResult {
+        const attrs = stateObj.attributes as Record<string, any>;
+        const title = String(attrs.title || attrs.media_title || attrs.friendly_name || 'Playing');
+        const subtitle = this._getSubtitle(stateObj);
+        const artwork = this._getMediaArtwork(stateObj);
+        const isPaused = stateObj.state === 'paused';
+        const progress = this._config?.show_progress !== false ? computeMiniPlayerProgress(stateObj) : null;
+        const segmentType = this._config?.show_skip_segment !== false ? attrs.media_segment_type : null;
+        const accentRgb = this._getAccentRgb(stateObj);
+        const glowStyle = accentRgb
+            ? `--mini-accent: ${accentRgb};`
+            : '--mini-accent: 3, 169, 244;';
+        const pos = this._config?.position === 'top' ? 'top' : 'bottom';
+        const offset = Math.max(0, Number(this._config?.bottom_offset ?? 16));
+
+        return html`
+            <div
+                class="mini-bar ${isFloating ? `floating pos-${pos}` : 'inline'} ${isPaused ? 'is-paused' : ''}"
+                style="${glowStyle} ${isFloating ? `--mini-offset: ${offset}px;` : ''}"
+                role="button"
+                tabindex="0"
+                @click=${() => this._openExpanded(stateObj)}
+                @keydown=${(e: KeyboardEvent) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        this._openExpanded(stateObj);
+                    }
+                }}
+            >
+                ${progress !== null
+                    ? html`
+                        <div class="mini-progress-track">
+                            <div class="mini-progress-fill" style="width: ${progress}%"></div>
+                        </div>
+                    `
+                    : nothing}
+
+                <div class="mini-thumb-wrap">
+                    ${artwork
+                        ? html`<img class="mini-thumb" src=${artwork} alt=${title} />`
+                        : html`<ha-icon icon="mdi:movie-play-outline"></ha-icon>`}
+                </div>
+
+                <div class="mini-meta">
+                    <div class="mini-title">${title}</div>
+                    <div class="mini-subtitle">${subtitle}</div>
+                </div>
+
+                <div class="mini-actions">
+                    ${segmentType
+                        ? html`
+                            <button
+                                type="button"
+                                class="mini-skip-pill"
+                                title="Skip ${segmentType}"
+                                @click=${(e: Event) => this._skipSegment(e, stateObj)}
+                            >
+                                <ha-icon icon="mdi:skip-forward"></ha-icon>
+                                <span>Skip ${segmentType}</span>
+                            </button>
+                        `
+                        : nothing}
+
+                    <button
+                        type="button"
+                        class="mini-btn primary"
+                        aria-label=${isPaused ? 'Play' : 'Pause'}
+                        title=${isPaused ? 'Play' : 'Pause'}
+                        @click=${(e: Event) => this._togglePlayPause(e, stateObj)}
+                    >
+                        <ha-icon icon=${isPaused ? 'mdi:play' : 'mdi:pause'}></ha-icon>
+                    </button>
+
+                    ${this._config?.show_stop_button !== false
+                        ? html`
+                            <button
+                                type="button"
+                                class="mini-btn"
+                                aria-label="Stop"
+                                title="Stop"
+                                @click=${(e: Event) => this._stopPlayback(e, stateObj)}
+                            >
+                                <ha-icon icon="mdi:stop"></ha-icon>
+                            </button>
+                        `
+                        : nothing}
+
+                    ${this._config?.tap_to_expand !== false
+                        ? html`
+                            <span class="mini-expand-hint" aria-hidden="true">
+                                <ha-icon icon="mdi:chevron-up"></ha-icon>
+                            </span>
+                        `
+                        : nothing}
+                </div>
+            </div>
+        `;
+    }
+
+    private _getPortalStyles(): TemplateResult {
+        return html`
+            <style>
+                .mini-bar.floating {
+                    position: fixed;
+                    left: 50%;
+                    transform: translateX(-50%);
+                    z-index: 998;
+                    width: min(560px, calc(100vw - 24px));
+                    display: flex;
+                    align-items: center;
+                    gap: 11px;
+                    padding: 9px 12px;
+                    box-sizing: border-box;
+                    border-radius: 16px;
+                    background:
+                        radial-gradient(circle at 12% 50%, rgba(var(--mini-accent, 3, 169, 244), 0.24), transparent 58%),
+                        rgba(20, 23, 33, 0.88);
+                    backdrop-filter: blur(18px) saturate(150%);
+                    -webkit-backdrop-filter: blur(18px) saturate(150%);
+                    border: 1px solid rgba(255, 255, 255, 0.14);
+                    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(var(--mini-accent, 3, 169, 244), 0.14);
+                    color: #ffffff;
+                    cursor: pointer;
+                    overflow: hidden;
+                    animation: jellyhaMiniSlideIn 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+                    font-family: var(--paper-font-body1_-_font-family, Roboto, sans-serif);
+                }
+                .mini-bar.floating.pos-bottom {
+                    bottom: calc(var(--mini-offset, 16px) + env(safe-area-inset-bottom, 0px));
+                }
+                .mini-bar.floating.pos-top {
+                    top: calc(var(--mini-offset, 16px) + env(safe-area-inset-top, 0px));
+                }
+                @keyframes jellyhaMiniSlideIn {
+                    from { opacity: 0; transform: translate(-50%, 16px); }
+                    to { opacity: 1; transform: translate(-50%, 0); }
+                }
+                .mini-progress-track {
+                    position: absolute;
+                    top: 0;
+                    left: 0;
+                    right: 0;
+                    height: 2.5px;
+                    background: rgba(255, 255, 255, 0.12);
+                }
+                .mini-progress-fill {
+                    height: 100%;
+                    background: rgb(var(--mini-accent, 3, 169, 244));
+                    transition: width 0.35s ease;
+                }
+                .mini-thumb-wrap {
+                    width: 42px;
+                    height: 42px;
+                    border-radius: 10px;
+                    overflow: hidden;
+                    background: rgba(255, 255, 255, 0.08);
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    flex-shrink: 0;
+                    color: rgba(255, 255, 255, 0.7);
+                }
+                .mini-thumb {
+                    width: 100%;
+                    height: 100%;
+                    object-fit: cover;
+                }
+                .mini-meta {
+                    flex: 1;
+                    min-width: 0;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 2px;
+                }
+                .mini-title {
+                    font-size: 0.9rem;
+                    font-weight: 600;
+                    color: #ffffff;
+                    white-space: nowrap;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                }
+                .mini-subtitle {
+                    font-size: 0.75rem;
+                    color: rgba(255, 255, 255, 0.68);
+                    white-space: nowrap;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                }
+                .mini-actions {
+                    display: flex;
+                    align-items: center;
+                    gap: 6px;
+                    flex-shrink: 0;
+                }
+                .mini-btn {
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    width: 34px;
+                    height: 34px;
+                    border-radius: 50%;
+                    border: none;
+                    background: rgba(255, 255, 255, 0.1);
+                    color: #ffffff;
+                    cursor: pointer;
+                    transition: background 0.15s ease, transform 0.1s ease;
+                }
+                .mini-btn.primary {
+                    background: rgba(var(--mini-accent, 3, 169, 244), 0.85);
+                }
+                .mini-btn:hover {
+                    background: rgba(255, 255, 255, 0.2);
+                }
+                .mini-btn.primary:hover {
+                    background: rgb(var(--mini-accent, 3, 169, 244));
+                }
+                .mini-btn:active {
+                    transform: scale(0.92);
+                }
+                .mini-btn ha-icon {
+                    --mdc-icon-size: 19px;
+                }
+                .mini-skip-pill {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 4px;
+                    height: 28px;
+                    padding: 0 9px;
+                    border-radius: 999px;
+                    border: 1px solid rgba(255, 255, 255, 0.25);
+                    background: rgba(255, 255, 255, 0.14);
+                    color: #ffffff;
+                    font-size: 0.72rem;
+                    font-weight: 600;
+                    cursor: pointer;
+                    white-space: nowrap;
+                }
+                .mini-skip-pill ha-icon {
+                    --mdc-icon-size: 15px;
+                }
+                .mini-expand-hint {
+                    display: inline-flex;
+                    color: rgba(255, 255, 255, 0.5);
+                }
+                .mini-expand-hint ha-icon {
+                    --mdc-icon-size: 18px;
+                }
+                .mini-sheet-scrim {
+                    position: fixed;
+                    inset: 0;
+                    z-index: 1001;
+                    background: rgba(0, 0, 0, 0.65);
+                    backdrop-filter: blur(8px);
+                    -webkit-backdrop-filter: blur(8px);
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    padding: 16px;
+                    box-sizing: border-box;
+                }
+                .mini-sheet-wrap {
+                    position: relative;
+                    width: min(560px, 95vw);
+                    max-height: 90vh;
+                    overflow-y: auto;
+                    border-radius: 18px;
+                    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
+                }
+                .mini-sheet-close {
+                    position: absolute;
+                    top: 10px;
+                    right: 10px;
+                    z-index: 20;
+                    width: 32px;
+                    height: 32px;
+                    border-radius: 50%;
+                    border: 1px solid rgba(255, 255, 255, 0.2);
+                    background: rgba(18, 20, 28, 0.78);
+                    color: #ffffff;
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    cursor: pointer;
+                }
+                .mini-sheet-close ha-icon {
+                    --mdc-icon-size: 18px;
+                }
+            </style>
+        `;
+    }
+
+    private _syncPortal(): void {
+        if (typeof document === 'undefined' || !this._config) return;
+        const active = this._getActivePlayer();
+        const useFloating = this._config.floating !== false;
+        const showFloatingBar = useFloating && Boolean(active) && !this._expanded && !this._isEditMode();
+        const showSheet = this._expanded && Boolean(this._expandedEntityId || active);
+
+        if (!showFloatingBar && !showSheet) {
+            if (this._portalContainer) {
+                render(html``, this._portalContainer);
+            }
+            return;
+        }
+
+        this._ensurePortal();
+        if (!this._portalContainer) return;
+
+        const sheetEntity = this._expandedEntityId || active?.entity_id || '';
+
+        const tpl = html`
+            ${this._getPortalStyles()}
+            ${showFloatingBar && active ? this._renderBarMarkup(active, true) : nothing}
+            ${showSheet && sheetEntity
+                ? html`
+                    <div class="mini-sheet-scrim" @click=${this._closeExpanded}>
+                        <div class="mini-sheet-wrap" @click=${(e: Event) => e.stopPropagation()}>
+                            <button
+                                type="button"
+                                class="mini-sheet-close"
+                                aria-label="Close"
+                                @click=${this._closeExpanded}
+                            >
+                                <ha-icon icon="mdi:close"></ha-icon>
+                            </button>
+                            <div class="mini-sheet-card-host"></div>
+                        </div>
+                    </div>
+                `
+                : nothing}
+        `;
+
+        render(tpl, this._portalContainer);
+
+        if (showSheet && sheetEntity) {
+            const host = this._portalContainer.querySelector('.mini-sheet-card-host');
+            if (host) {
+                if (!this._expandedCardEl || this._expandedCardEl.dataset?.entity !== sheetEntity) {
+                    host.innerHTML = '';
+                    const el = document.createElement('jellyha-now-playing-card') as any;
+                    el.dataset.entity = sheetEntity;
+                    if (typeof el.setConfig === 'function') {
+                        el.setConfig({
+                            type: 'custom:jellyha-now-playing-card',
+                            entity: sheetEntity,
+                            show_background: true,
+                            show_controls: true,
+                            playing_display_mode: this._config.expanded_display_mode || 'card',
+                        });
+                    }
+                    el.hass = this.hass;
+                    host.appendChild(el);
+                    this._expandedCardEl = el;
+                } else {
+                    this._expandedCardEl.hass = this.hass;
+                }
+            }
+        }
+    }
+
+    protected render(): TemplateResult | typeof nothing {
+        if (!this._config) return nothing;
+
+        const active = this._getActivePlayer();
+        const isFloating = this._config.floating !== false;
+
+        // In edit/preview mode, show a clean in-card indicator so users can always edit the floating card
+        if (isFloating) {
+            if (this._isEditMode()) {
+                return html`
+                    <ha-card class="edit-placeholder">
+                        <ha-icon icon="mdi:dock-bottom"></ha-icon>
+                        <div class="edit-text">
+                            <strong>JellyHA Floating Mini-Player</strong>
+                            <span>
+                                ${active
+                                    ? `Active: ${(active.attributes as any)?.title || active.entity_id}`
+                                    : `Docked ${this._config.position || 'bottom'} · Appears automatically while playing`}
+                            </span>
+                        </div>
+                    </ha-card>
+                `;
+            }
+            return nothing;
+        }
+
+        // Inline (non-floating) mode
+        if (!active) {
+            if (this._config.hide_when_idle !== false && !this._isEditMode()) {
+                return nothing;
+            }
+            return html`
+                <ha-card class="edit-placeholder">
+                    <ha-icon icon="mdi:television-play"></ha-icon>
+                    <div class="edit-text">
+                        <strong>Nothing Playing</strong>
+                        <span>Mini-player will update automatically when playback starts</span>
+                    </div>
+                </ha-card>
+            `;
+        }
+
+        return html`
+            <ha-card class="inline-host">
+                ${this._renderBarMarkup(active, false)}
+            </ha-card>
+        `;
+    }
+
+    static styles = css`
+        :host {
+            display: block;
+        }
+        ha-card.edit-placeholder {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            color: var(--primary-text-color);
+        }
+        ha-card.edit-placeholder ha-icon {
+            color: var(--primary-color, #03a9f4);
+            --mdc-icon-size: 22px;
+            flex-shrink: 0;
+        }
+        .edit-text {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+        }
+        .edit-text strong {
+            font-size: 0.9rem;
+        }
+        .edit-text span {
+            font-size: 0.78rem;
+            color: var(--secondary-text-color);
+        }
+        ha-card.inline-host {
+            overflow: hidden;
+            padding: 0;
+        }
+        .mini-bar.inline {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 10px 12px;
+            background: radial-gradient(circle at 12% 50%, rgba(var(--mini-accent, 3, 169, 244), 0.2), transparent 58%);
+            cursor: pointer;
+        }
+        .mini-progress-track {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2.5px;
+            background: rgba(127, 127, 127, 0.2);
+        }
+        .mini-progress-fill {
+            height: 100%;
+            background: rgb(var(--mini-accent, 3, 169, 244));
+            transition: width 0.35s ease;
+        }
+        .mini-thumb-wrap {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            overflow: hidden;
+            background: rgba(127, 127, 127, 0.16);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .mini-thumb {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .mini-meta {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .mini-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--primary-text-color);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .mini-subtitle {
+            font-size: 0.75rem;
+            color: var(--secondary-text-color);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .mini-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .mini-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(127, 127, 127, 0.16);
+            color: var(--primary-text-color);
+            cursor: pointer;
+        }
+        .mini-btn.primary {
+            background: rgb(var(--mini-accent, 3, 169, 244));
+            color: #fff;
+        }
+        .mini-skip-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            height: 28px;
+            padding: 0 9px;
+            border-radius: 999px;
+            border: 1px solid rgba(127, 127, 127, 0.3);
+            background: rgba(127, 127, 127, 0.16);
+            color: var(--primary-text-color);
+            font-size: 0.72rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .mini-expand-hint {
+            display: inline-flex;
+            color: var(--secondary-text-color);
+        }
+    `;
+}
+
+if (typeof window !== 'undefined') {
+    (window as any).customCards = (window as any).customCards || [];
+    if (!(window as any).customCards.some((c: any) => c.type === 'jellyha-mini-player-card')) {
+        (window as any).customCards.push({
+            type: 'jellyha-mini-player-card',
+            name: 'JellyHA Floating Mini-Player',
+            description: 'Compact 1-row floating playback bar that appears while playing and expands on tap',
+            preview: true,
+        });
+    }
+}

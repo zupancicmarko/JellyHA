@@ -17,6 +17,9 @@ import './cards/jellyha-now-playing-card';
 // Live TV EPG Card - On Now & Next channel guide
 import './cards/jellyha-live-tv-card';
 
+// Floating Mini-Player Bar - Compact sticky playback bar with expandable sheet
+import './cards/jellyha-mini-player-card';
+
 // Browser media player seek polyfill (fixes HA 2026.9 disabled slider bug)
 import './components/jellyha-seek-polyfill';
 

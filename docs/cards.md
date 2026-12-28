@@ -563,3 +563,27 @@ playback_target: browser # 'browser', 'cast', or 'client'
 ```
 
 For curated dashboard designs, see the **[Lovelace Dashboard Examples](../examples/dashboards/)** (including [live_tv_epg_cards.yaml](../examples/dashboards/live_tv_epg_cards.yaml)).
+
+---
+
+## Floating Mini-Player Bar (`custom:jellyha-mini-player-card`)
+
+Ultra-compact 1-row sticky bar for mobile and tablet dashboards that stays completely hidden (`0px`) when idle, floats cleanly at the bottom or top of the screen while playing (rendered via a body portal so section overflow never clips it), tints with the active poster's dominant color (`poster_dominant_rgb`), shows a live progress bar + Skip Intro/Outro pill, and expands on tap into a full Now Playing pop-up sheet.
+
+```yaml
+type: custom:jellyha-mini-player-card
+# Leave entity empty to auto-detect any active JellyHA player, or specify entity / entities:
+# entity: media_player.jellyha_user_admin
+floating: true
+position: bottom # 'bottom' or 'top'
+bottom_offset: 16
+hide_when_idle: true
+show_progress: true
+show_stop_button: true
+show_skip_segment: true
+tap_to_expand: true
+expanded_display_mode: card # 'card' or 'full_art'
+poster_accent_glow: true
+```
+
+See [examples/dashboards/mini_player_cards.yaml](../examples/dashboards/mini_player_cards.yaml) for multi-room and inline docked configurations.

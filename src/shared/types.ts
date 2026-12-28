@@ -348,6 +348,23 @@ export interface JellyHALiveTvCardConfig {
     client_device?: string;
 }
 
+export interface JellyHAMiniPlayerCardConfig {
+    type: string;
+    entity?: string;
+    entities?: string[];
+    floating?: boolean;
+    position?: 'bottom' | 'top';
+    bottom_offset?: number;
+    hide_when_idle?: boolean;
+    show_progress?: boolean;
+    show_stop_button?: boolean;
+    show_skip_segment?: boolean;
+    show_device_name?: boolean;
+    tap_to_expand?: boolean;
+    expanded_display_mode?: 'card' | 'full_art';
+    poster_accent_glow?: boolean;
+}
+
 // Card registration info
 export interface CustomCardInfo {
     type: string;

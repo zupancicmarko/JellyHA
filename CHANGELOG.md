@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Removed legacy sensor options from the Now Playing Card entity picker and default stub config. **Migration:** Update any remaining dashboard cards or automations from `sensor.jellyha_now_playing_<user>` to `media_player.jellyha_user_<user>` (identical `playing` / `paused` / `idle` states).
 
 ### Added
+- **Floating Mini-Player Bar (`custom:jellyha-mini-player-card`):**
+  - Added a dedicated **JellyHA Floating Mini-Player** card with visual editor for mobile and desktop dashboards — takes `0px` when idle, floats via a body portal at the bottom or top of the viewport while playing/paused (never clipped by HA section overflow), and auto-detects any active JellyHA player when no entity is specified.
+  - Features a poster-matched ambient glow (`poster_dominant_rgb`), thin live progress bar, compact Play/Pause, Stop, and automatic **Skip Intro/Outro** pill, plus tap-to-expand into a full Now Playing pop-up sheet (`card` or `full_art` mode) and an optional `floating: false` inline docked mode.
 - **Live TV EPG ("On Now & Next") Card (`custom:jellyha-live-tv-card`):**
   - Added a dedicated **JellyHA Live TV Card** with visual editor (`List` and `Grid` layouts) powered by Jellyfin's Live TV Guide API (`jellyha/get_live_tv_guide` WebSocket endpoint with 60s caching and signed channel/program artwork).
   - Displays channel logos, channel numbers, **On Now** program titles with live progress bar and remaining minutes, **Up Next** schedule, category badges (`LIVE`, `SPORTS`, `MOVIE`, `NEWS`, `KIDS`), optional search bar, `favorites_only` / `show_epg_only` filters, and 1-tap playback to **Browser Player**, **Chromecast**, or **Native Jellyfin Clients** (gracefully showing clickable channel tiles even for channels without XMLTV guide data).

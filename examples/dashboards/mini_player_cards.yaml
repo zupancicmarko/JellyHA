@@ -1,0 +1,45 @@
+# ==============================================================================
+# JellyHA Dashboard Examples: Floating Mini-Player Bar
+# ==============================================================================
+# Ultra-compact 1-row sticky playback bar for mobile & tablet dashboards.
+# Takes 0px when idle, floats above the viewport via a body portal while
+# playing, and expands on tap into a full Now Playing pop-up sheet.
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# 1. Auto-Detect Floating Mini-Player (Drop on Any Mobile Dashboard View)
+# ------------------------------------------------------------------------------
+# Leave `entity` unset to automatically follow whichever JellyHA player is active!
+type: custom:jellyha-mini-player-card
+floating: true
+position: bottom
+bottom_offset: 16 # Increase (e.g. 72) if you use a custom bottom navigation bar
+hide_when_idle: true
+show_progress: true
+show_stop_button: true
+show_skip_segment: true
+tap_to_expand: true
+expanded_display_mode: card # 'card' or 'full_art'
+poster_accent_glow: true
+
+# ------------------------------------------------------------------------------
+# 2. Multi-Room Priority Floating Bar (Specific Players Only)
+# ------------------------------------------------------------------------------
+type: custom:jellyha-mini-player-card
+entities:
+  - media_player.jellyha_device_living_room_tv
+  - media_player.jellyha_device_bedroom_tv
+floating: true
+position: bottom
+bottom_offset: 16
+expanded_display_mode: full_art
+
+# ------------------------------------------------------------------------------
+# 3. Inline Docked Mini-Player (Inside a Vertical Stack or Sidebar)
+# ------------------------------------------------------------------------------
+type: custom:jellyha-mini-player-card
+entity: media_player.jellyha_user_admin
+floating: false
+hide_when_idle: true
+show_progress: true
+tap_to_expand: true
