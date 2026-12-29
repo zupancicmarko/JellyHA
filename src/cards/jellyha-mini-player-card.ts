@@ -92,6 +92,8 @@ export class JellyHAMiniPlayerCard extends LitElement {
             tap_to_expand: true,
             expanded_display_mode: 'card',
             poster_accent_glow: true,
+            background_opacity: 68,
+            backdrop_blur: 22,
             ...config,
         };
     }
@@ -276,11 +278,13 @@ export class JellyHAMiniPlayerCard extends LitElement {
             : '--mini-accent: 3, 169, 244;';
         const pos = this._config?.position === 'top' ? 'top' : 'bottom';
         const offset = Math.max(0, Number(this._config?.bottom_offset ?? 16));
+        const bgOpacity = Math.max(0, Math.min(100, Number(this._config?.background_opacity ?? 68))) / 100;
+        const blurPx = Math.max(0, Math.min(36, Number(this._config?.backdrop_blur ?? 22)));
 
         return html`
             <div
-                class="mini-bar ${isFloating ? `floating pos-${pos}` : 'inline'} ${isPaused ? 'is-paused' : ''}"
-                style="${glowStyle} ${isFloating ? `--mini-offset: ${offset}px;` : ''}"
+                class="mini-bar ${isFloating ? `floating pos-${pos}` : 'inline'} ${isPaused ? 'is-paused' : 'is-playing'}"
+                style="${glowStyle} --mini-bg-alpha: ${bgOpacity.toFixed(2)}; --mini-blur: ${blurPx}px; ${isFloating ? `--mini-offset: ${offset}px;` : ''}"
                 role="button"
                 tabindex="0"
                 @click=${() => this._openExpanded(stateObj)}
@@ -291,18 +295,17 @@ export class JellyHAMiniPlayerCard extends LitElement {
                     }
                 }}
             >
-                ${progress !== null
-                    ? html`
-                        <div class="mini-progress-track">
-                            <div class="mini-progress-fill" style="width: ${progress}%"></div>
-                        </div>
-                    `
-                    : nothing}
-
                 <div class="mini-thumb-wrap">
                     ${artwork
                         ? html`<img class="mini-thumb" src=${artwork} alt=${title} />`
                         : html`<ha-icon icon="mdi:movie-play-outline"></ha-icon>`}
+                    ${!isPaused
+                        ? html`
+                            <span class="mini-eq" aria-hidden="true">
+                                <i></i><i></i><i></i>
+                            </span>
+                        `
+                        : nothing}
                 </div>
 
                 <div class="mini-meta">
@@ -357,6 +360,14 @@ export class JellyHAMiniPlayerCard extends LitElement {
                         `
                         : nothing}
                 </div>
+
+                ${progress !== null
+                    ? html`
+                        <div class="mini-progress-track">
+                            <div class="mini-progress-fill" style="width: ${progress}%"></div>
+                        </div>
+                    `
+                    : nothing}
             </div>
         `;
     }
@@ -372,22 +383,34 @@ export class JellyHAMiniPlayerCard extends LitElement {
                     width: min(560px, calc(100vw - 24px));
                     display: flex;
                     align-items: center;
-                    gap: 11px;
-                    padding: 9px 12px;
+                    gap: 12px;
+                    padding: 10px 14px 12px;
                     box-sizing: border-box;
-                    border-radius: 16px;
+                    border-radius: 22px;
                     background:
-                        radial-gradient(circle at 12% 50%, rgba(var(--mini-accent, 3, 169, 244), 0.24), transparent 58%),
-                        rgba(20, 23, 33, 0.88);
-                    backdrop-filter: blur(18px) saturate(150%);
-                    -webkit-backdrop-filter: blur(18px) saturate(150%);
-                    border: 1px solid rgba(255, 255, 255, 0.14);
-                    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(var(--mini-accent, 3, 169, 244), 0.14);
+                        radial-gradient(ellipse 65% 120% at 8% 50%, rgba(var(--mini-accent, 3, 169, 244), 0.28), transparent 65%),
+                        linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 48%),
+                        rgba(16, 19, 28, var(--mini-bg-alpha, 0.68));
+                    backdrop-filter: blur(var(--mini-blur, 22px)) saturate(180%);
+                    -webkit-backdrop-filter: blur(var(--mini-blur, 22px)) saturate(180%);
+                    border: 1px solid rgba(255, 255, 255, 0.16);
+                    box-shadow:
+                        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+                        0 16px 40px rgba(0, 0, 0, 0.45),
+                        0 4px 16px rgba(var(--mini-accent, 3, 169, 244), 0.14);
                     color: #ffffff;
                     cursor: pointer;
                     overflow: hidden;
-                    animation: jellyhaMiniSlideIn 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+                    animation: jellyhaMiniSlideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+                    transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease;
                     font-family: var(--paper-font-body1_-_font-family, Roboto, sans-serif);
+                }
+                .mini-bar.floating:hover {
+                    border-color: rgba(255, 255, 255, 0.26);
+                    box-shadow:
+                        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+                        0 20px 46px rgba(0, 0, 0, 0.52),
+                        0 6px 22px rgba(var(--mini-accent, 3, 169, 244), 0.22);
                 }
                 .mini-bar.floating.pos-bottom {
                     bottom: calc(var(--mini-offset, 16px) + env(safe-area-inset-bottom, 0px));
@@ -396,38 +419,71 @@ export class JellyHAMiniPlayerCard extends LitElement {
                     top: calc(var(--mini-offset, 16px) + env(safe-area-inset-top, 0px));
                 }
                 @keyframes jellyhaMiniSlideIn {
-                    from { opacity: 0; transform: translate(-50%, 16px); }
-                    to { opacity: 1; transform: translate(-50%, 0); }
+                    from { opacity: 0; transform: translate(-50%, 18px) scale(0.97); }
+                    to { opacity: 1; transform: translate(-50%, 0) scale(1); }
                 }
                 .mini-progress-track {
                     position: absolute;
-                    top: 0;
-                    left: 0;
-                    right: 0;
-                    height: 2.5px;
+                    bottom: 0;
+                    left: 16px;
+                    right: 16px;
+                    height: 3px;
+                    border-radius: 999px;
                     background: rgba(255, 255, 255, 0.12);
+                    overflow: hidden;
                 }
                 .mini-progress-fill {
                     height: 100%;
-                    background: rgb(var(--mini-accent, 3, 169, 244));
+                    border-radius: 999px;
+                    background: linear-gradient(90deg, rgba(var(--mini-accent, 3, 169, 244), 0.85), rgb(var(--mini-accent, 3, 169, 244)));
+                    box-shadow: 0 0 8px rgba(var(--mini-accent, 3, 169, 244), 0.6);
                     transition: width 0.35s ease;
                 }
                 .mini-thumb-wrap {
-                    width: 42px;
-                    height: 42px;
-                    border-radius: 10px;
+                    position: relative;
+                    width: 44px;
+                    height: 44px;
+                    border-radius: 12px;
                     overflow: hidden;
-                    background: rgba(255, 255, 255, 0.08);
+                    background: rgba(255, 255, 255, 0.1);
+                    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.14);
                     display: flex;
                     align-items: center;
                     justify-content: center;
                     flex-shrink: 0;
-                    color: rgba(255, 255, 255, 0.7);
+                    color: rgba(255, 255, 255, 0.72);
                 }
                 .mini-thumb {
                     width: 100%;
                     height: 100%;
                     object-fit: cover;
+                }
+                .mini-eq {
+                    position: absolute;
+                    right: 4px;
+                    bottom: 4px;
+                    display: inline-flex;
+                    align-items: flex-end;
+                    gap: 1.5px;
+                    height: 10px;
+                    padding: 2px 3px;
+                    border-radius: 4px;
+                    background: rgba(12, 14, 20, 0.65);
+                    backdrop-filter: blur(4px);
+                }
+                .mini-eq i {
+                    display: block;
+                    width: 2px;
+                    border-radius: 1px;
+                    background: rgb(var(--mini-accent, 3, 169, 244));
+                    animation: jellyhaEqBounce 0.9s ease-in-out infinite alternate;
+                }
+                .mini-eq i:nth-child(1) { height: 4px; animation-delay: 0s; }
+                .mini-eq i:nth-child(2) { height: 8px; animation-delay: 0.25s; }
+                .mini-eq i:nth-child(3) { height: 5px; animation-delay: 0.5s; }
+                @keyframes jellyhaEqBounce {
+                    from { transform: scaleY(0.35); }
+                    to { transform: scaleY(1); }
                 }
                 .mini-meta {
                     flex: 1;
@@ -437,8 +493,9 @@ export class JellyHAMiniPlayerCard extends LitElement {
                     gap: 2px;
                 }
                 .mini-title {
-                    font-size: 0.9rem;
+                    font-size: 0.92rem;
                     font-weight: 600;
+                    letter-spacing: -0.01em;
                     color: #ffffff;
                     white-space: nowrap;
                     overflow: hidden;
@@ -446,7 +503,7 @@ export class JellyHAMiniPlayerCard extends LitElement {
                 }
                 .mini-subtitle {
                     font-size: 0.75rem;
-                    color: rgba(255, 255, 255, 0.68);
+                    color: rgba(255, 255, 255, 0.72);
                     white-space: nowrap;
                     overflow: hidden;
                     text-overflow: ellipsis;
@@ -454,7 +511,7 @@ export class JellyHAMiniPlayerCard extends LitElement {
                 .mini-actions {
                     display: flex;
                     align-items: center;
-                    gap: 6px;
+                    gap: 7px;
                     flex-shrink: 0;
                 }
                 .mini-btn {
@@ -464,20 +521,24 @@ export class JellyHAMiniPlayerCard extends LitElement {
                     width: 34px;
                     height: 34px;
                     border-radius: 50%;
-                    border: none;
+                    border: 1px solid rgba(255, 255, 255, 0.12);
                     background: rgba(255, 255, 255, 0.1);
                     color: #ffffff;
                     cursor: pointer;
-                    transition: background 0.15s ease, transform 0.1s ease;
+                    transition: background 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
                 }
                 .mini-btn.primary {
-                    background: rgba(var(--mini-accent, 3, 169, 244), 0.85);
+                    border-color: rgba(255, 255, 255, 0.22);
+                    background: rgba(var(--mini-accent, 3, 169, 244), 0.9);
+                    box-shadow: 0 4px 14px rgba(var(--mini-accent, 3, 169, 244), 0.42);
                 }
                 .mini-btn:hover {
                     background: rgba(255, 255, 255, 0.2);
+                    transform: translateY(-1px);
                 }
                 .mini-btn.primary:hover {
                     background: rgb(var(--mini-accent, 3, 169, 244));
+                    box-shadow: 0 6px 18px rgba(var(--mini-accent, 3, 169, 244), 0.55);
                 }
                 .mini-btn:active {
                     transform: scale(0.92);
@@ -489,16 +550,21 @@ export class JellyHAMiniPlayerCard extends LitElement {
                     display: inline-flex;
                     align-items: center;
                     gap: 4px;
-                    height: 28px;
-                    padding: 0 9px;
+                    height: 30px;
+                    padding: 0 10px;
                     border-radius: 999px;
-                    border: 1px solid rgba(255, 255, 255, 0.25);
+                    border: 1px solid rgba(255, 255, 255, 0.24);
                     background: rgba(255, 255, 255, 0.14);
+                    backdrop-filter: blur(8px);
                     color: #ffffff;
                     font-size: 0.72rem;
                     font-weight: 600;
                     cursor: pointer;
                     white-space: nowrap;
+                    transition: background 0.15s ease;
+                }
+                .mini-skip-pill:hover {
+                    background: rgba(255, 255, 255, 0.24);
                 }
                 .mini-skip-pill ha-icon {
                     --mdc-icon-size: 15px;
@@ -714,35 +780,53 @@ export class JellyHAMiniPlayerCard extends LitElement {
         ha-card.inline-host {
             overflow: hidden;
             padding: 0;
+            background: transparent;
+            border: none;
+            box-shadow: none;
         }
         .mini-bar.inline {
             position: relative;
             display: flex;
             align-items: center;
-            gap: 11px;
-            padding: 10px 12px;
-            background: radial-gradient(circle at 12% 50%, rgba(var(--mini-accent, 3, 169, 244), 0.2), transparent 58%);
+            gap: 12px;
+            padding: 10px 14px 12px;
+            border-radius: 20px;
+            background:
+                radial-gradient(ellipse 65% 120% at 8% 50%, rgba(var(--mini-accent, 3, 169, 244), 0.24), transparent 65%),
+                linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0) 48%),
+                rgba(16, 19, 28, var(--mini-bg-alpha, 0.68));
+            backdrop-filter: blur(var(--mini-blur, 22px)) saturate(180%);
+            -webkit-backdrop-filter: blur(var(--mini-blur, 22px)) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+            color: #ffffff;
             cursor: pointer;
+            overflow: hidden;
         }
         .mini-progress-track {
             position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 2.5px;
-            background: rgba(127, 127, 127, 0.2);
+            bottom: 0;
+            left: 14px;
+            right: 14px;
+            height: 3px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.14);
+            overflow: hidden;
         }
         .mini-progress-fill {
             height: 100%;
+            border-radius: 999px;
             background: rgb(var(--mini-accent, 3, 169, 244));
+            box-shadow: 0 0 8px rgba(var(--mini-accent, 3, 169, 244), 0.55);
             transition: width 0.35s ease;
         }
         .mini-thumb-wrap {
-            width: 42px;
-            height: 42px;
-            border-radius: 10px;
+            position: relative;
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
             overflow: hidden;
-            background: rgba(127, 127, 127, 0.16);
+            background: rgba(255, 255, 255, 0.1);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -753,6 +837,32 @@ export class JellyHAMiniPlayerCard extends LitElement {
             height: 100%;
             object-fit: cover;
         }
+        .mini-eq {
+            position: absolute;
+            right: 4px;
+            bottom: 4px;
+            display: inline-flex;
+            align-items: flex-end;
+            gap: 1.5px;
+            height: 10px;
+            padding: 2px 3px;
+            border-radius: 4px;
+            background: rgba(12, 14, 20, 0.65);
+        }
+        .mini-eq i {
+            display: block;
+            width: 2px;
+            border-radius: 1px;
+            background: rgb(var(--mini-accent, 3, 169, 244));
+            animation: jellyhaEqBounce 0.9s ease-in-out infinite alternate;
+        }
+        .mini-eq i:nth-child(1) { height: 4px; animation-delay: 0s; }
+        .mini-eq i:nth-child(2) { height: 8px; animation-delay: 0.25s; }
+        .mini-eq i:nth-child(3) { height: 5px; animation-delay: 0.5s; }
+        @keyframes jellyhaEqBounce {
+            from { transform: scaleY(0.35); }
+            to { transform: scaleY(1); }
+        }
         .mini-meta {
             flex: 1;
             min-width: 0;
@@ -761,16 +871,17 @@ export class JellyHAMiniPlayerCard extends LitElement {
             gap: 2px;
         }
         .mini-title {
-            font-size: 0.9rem;
+            font-size: 0.92rem;
             font-weight: 600;
-            color: var(--primary-text-color);
+            letter-spacing: -0.01em;
+            color: #ffffff;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
         }
         .mini-subtitle {
             font-size: 0.75rem;
-            color: var(--secondary-text-color);
+            color: rgba(255, 255, 255, 0.72);
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -778,7 +889,7 @@ export class JellyHAMiniPlayerCard extends LitElement {
         .mini-actions {
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 7px;
             flex-shrink: 0;
         }
         .mini-btn {
@@ -788,32 +899,33 @@ export class JellyHAMiniPlayerCard extends LitElement {
             width: 34px;
             height: 34px;
             border-radius: 50%;
-            border: none;
-            background: rgba(127, 127, 127, 0.16);
-            color: var(--primary-text-color);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
             cursor: pointer;
         }
         .mini-btn.primary {
             background: rgb(var(--mini-accent, 3, 169, 244));
+            box-shadow: 0 4px 12px rgba(var(--mini-accent, 3, 169, 244), 0.4);
             color: #fff;
         }
         .mini-skip-pill {
             display: inline-flex;
             align-items: center;
             gap: 4px;
-            height: 28px;
-            padding: 0 9px;
+            height: 30px;
+            padding: 0 10px;
             border-radius: 999px;
-            border: 1px solid rgba(127, 127, 127, 0.3);
-            background: rgba(127, 127, 127, 0.16);
-            color: var(--primary-text-color);
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            background: rgba(255, 255, 255, 0.14);
+            color: #ffffff;
             font-size: 0.72rem;
             font-weight: 600;
             cursor: pointer;
         }
         .mini-expand-hint {
             display: inline-flex;
-            color: var(--secondary-text-color);
+            color: rgba(255, 255, 255, 0.55);
         }
     `;
 }

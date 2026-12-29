@@ -363,6 +363,8 @@ export interface JellyHAMiniPlayerCardConfig {
     tap_to_expand?: boolean;
     expanded_display_mode?: 'card' | 'full_art';
     poster_accent_glow?: boolean;
+    background_opacity?: number;
+    backdrop_blur?: number;
     /** Expanded Now Playing Pop-Up: Power, Volume & Extra Controls */
     show_volume?: boolean;
     volume_entity?: string;

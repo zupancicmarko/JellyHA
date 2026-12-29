@@ -157,6 +157,40 @@ export class JellyHAMiniPlayerEditor extends LitElement {
                         ${this._renderSwitch('Show Stop Button', this._config.show_stop_button !== false, 'show_stop_button')}
                         ${this._renderSwitch('Show Skip Intro / Outro Pill', this._config.show_skip_segment !== false, 'show_skip_segment')}
                         ${this._renderSwitch('Poster-Matched Accent Glow', this._config.poster_accent_glow !== false, 'poster_accent_glow')}
+
+                        <ha-selector
+                            .hass=${this.hass}
+                            .label=${'Background Opacity (% — lower = more transparent glass)'}
+                            .value=${this._config.background_opacity ?? 68}
+                            .selector=${{
+                                number: {
+                                    min: 10,
+                                    max: 100,
+                                    step: 2,
+                                    unit_of_measurement: '%',
+                                    mode: 'slider',
+                                },
+                            }}
+                            @value-changed=${(e: CustomEvent) =>
+                                this._updateConfig('background_opacity', Number(e.detail.value))}
+                        ></ha-selector>
+
+                        <ha-selector
+                            .hass=${this.hass}
+                            .label=${'Glass Blur (px)'}
+                            .value=${this._config.backdrop_blur ?? 22}
+                            .selector=${{
+                                number: {
+                                    min: 0,
+                                    max: 36,
+                                    step: 2,
+                                    unit_of_measurement: 'px',
+                                    mode: 'slider',
+                                },
+                            }}
+                            @value-changed=${(e: CustomEvent) =>
+                                this._updateConfig('backdrop_blur', Number(e.detail.value))}
+                        ></ha-selector>
                     </div>
                 </ha-expansion-panel>
 
