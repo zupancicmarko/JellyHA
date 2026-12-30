@@ -20134,10 +20134,15 @@ let le = class extends Y {
                     bottom: calc(var(--mini-offset, 16px) + env(safe-area-inset-bottom, 0px));
                 }
                 .mini-bar.floating.pos-top {
-                    top: calc(var(--mini-offset, 16px) + env(safe-area-inset-top, 0px));
+                    top: calc(var(--header-height, 56px) + var(--mini-offset, 16px) + env(safe-area-inset-top, 0px));
+                    animation-name: jellyhaMiniSlideInTop;
                 }
                 @keyframes jellyhaMiniSlideIn {
                     from { opacity: 0; transform: translate(-50%, 18px) scale(0.97); }
+                    to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+                }
+                @keyframes jellyhaMiniSlideInTop {
+                    from { opacity: 0; transform: translate(-50%, -16px) scale(0.97); }
                     to { opacity: 1; transform: translate(-50%, 0) scale(1); }
                 }
                 .mini-progress-track {
