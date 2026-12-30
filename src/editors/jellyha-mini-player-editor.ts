@@ -154,7 +154,6 @@ export class JellyHAMiniPlayerEditor extends LitElement {
                         ></ha-selector>
 
                         ${this._renderSwitch('Show Live Progress Bar', this._config.show_progress !== false, 'show_progress')}
-                        ${this._renderSwitch('Show Stop Button', this._config.show_stop_button !== false, 'show_stop_button')}
                         ${this._renderSwitch('Show Skip Intro / Outro Pill', this._config.show_skip_segment !== false, 'show_skip_segment')}
                         ${this._renderSwitch('Poster-Matched Accent Glow', this._config.poster_accent_glow !== false, 'poster_accent_glow')}
 

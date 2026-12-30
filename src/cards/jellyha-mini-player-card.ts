@@ -81,10 +81,15 @@ export class JellyHAMiniPlayerCard extends LitElement {
     @state() private _expanded: boolean = false;
     @state() private _expandedEntityId: string | null = null;
     @state() private _dominantColor: string | null = null;
+    @state() private _longPressProgress: number = 0;
 
     private _portalContainer: HTMLElement | null = null;
     private _expandedCardEl: any = null;
     private _cachedColorArtwork: string | null = null;
+    private _longPressRaf: number | null = null;
+    private _longPressStartMs: number = 0;
+    private _longPressConsumed: boolean = false;
+    private _longPressEntity: HassEntity | null = null;
 
     public setConfig(config: JellyHAMiniPlayerCardConfig): void {
         if (!config) {
@@ -151,6 +156,7 @@ export class JellyHAMiniPlayerCard extends LitElement {
         if (typeof globalThis.removeEventListener === 'function') {
             globalThis.removeEventListener('keydown', this._handleKeyDown);
         }
+        this._cancelLongPress();
         this._expanded = false;
         this._destroyPortal();
     }
@@ -160,12 +166,16 @@ export class JellyHAMiniPlayerCard extends LitElement {
         const artwork = active ? this._getMediaArtwork(active) : '';
         if (artwork && artwork !== this._cachedColorArtwork) {
             this._cachedColorArtwork = artwork;
-            extractDominantColor(addImageParams(artwork, 80)).then((color) => {
+            const thumbUrl = addImageParams(artwork, 80);
+            const cached = extractDominantColor(thumbUrl, (color) => {
                 if (this._cachedColorArtwork === artwork && color && color !== this._dominantColor) {
                     this._dominantColor = color;
                     this._syncPortal();
                 }
             });
+            if (cached && cached !== this._dominantColor) {
+                this._dominantColor = cached;
+            }
         } else if (!artwork && this._cachedColorArtwork) {
             this._cachedColorArtwork = null;
             this._dominantColor = null;
@@ -252,12 +262,56 @@ export class JellyHAMiniPlayerCard extends LitElement {
 
     private async _togglePlayPause(e: Event, stateObj: HassEntity): Promise<void> {
         e.stopPropagation();
+        if (this._longPressConsumed) {
+            this._longPressConsumed = false;
+            return;
+        }
         if (!this.hass) return;
         const service = stateObj.state === 'paused' ? 'media_play' : 'media_pause';
         await this.hass.callService('media_player', service, {
             entity_id: stateObj.entity_id,
         });
     }
+
+    private _startLongPress(e: PointerEvent, stateObj: HassEntity): void {
+        e.stopPropagation();
+        this._cancelLongPress();
+        this._longPressConsumed = false;
+        this._longPressEntity = stateObj;
+        this._longPressStartMs = performance.now();
+        const HOLD_DURATION_MS = 900;
+
+        const tick = (now: number) => {
+            const elapsed = now - this._longPressStartMs;
+            const pct = Math.min(1, elapsed / HOLD_DURATION_MS);
+            this._longPressProgress = pct;
+            this._syncPortal();
+            if (pct >= 1) {
+                this._longPressConsumed = true;
+                const target = this._longPressEntity;
+                this._cancelLongPress();
+                if (target) {
+                    this._stopPlayback(e, target);
+                }
+                return;
+            }
+            this._longPressRaf = requestAnimationFrame(tick);
+        };
+
+        this._longPressRaf = requestAnimationFrame(tick);
+    }
+
+    private _cancelLongPress = (): void => {
+        if (this._longPressRaf !== null) {
+            cancelAnimationFrame(this._longPressRaf);
+            this._longPressRaf = null;
+        }
+        this._longPressEntity = null;
+        if (this._longPressProgress !== 0) {
+            this._longPressProgress = 0;
+            this._syncPortal();
+        }
+    };
 
     private async _stopPlayback(e: Event, stateObj: HassEntity): Promise<void> {
         e.stopPropagation();
@@ -354,29 +408,40 @@ export class JellyHAMiniPlayerCard extends LitElement {
                         `
                         : nothing}
 
-                    <button
-                        type="button"
-                        class="mini-btn primary"
-                        aria-label=${isPaused ? 'Play' : 'Pause'}
-                        title=${isPaused ? 'Play' : 'Pause'}
-                        @click=${(e: Event) => this._togglePlayPause(e, stateObj)}
-                    >
-                        <ha-icon icon=${isPaused ? 'mdi:play' : 'mdi:pause'}></ha-icon>
-                    </button>
-
-                    ${this._config?.show_stop_button !== false
-                        ? html`
-                            <button
-                                type="button"
-                                class="mini-btn"
-                                aria-label="Stop"
-                                title="Stop"
-                                @click=${(e: Event) => this._stopPlayback(e, stateObj)}
-                            >
-                                <ha-icon icon="mdi:stop"></ha-icon>
-                            </button>
-                        `
-                        : nothing}
+                    <div class="mini-play-wrap">
+                        <button
+                            type="button"
+                            class="mini-btn"
+                            aria-label=${isPaused ? 'Play (Hold to Stop)' : 'Pause (Hold to Stop)'}
+                            title=${isPaused ? 'Play (Hold to Stop)' : 'Pause (Hold to Stop)'}
+                            @pointerdown=${(e: PointerEvent) => this._startLongPress(e, stateObj)}
+                            @pointerup=${this._cancelLongPress}
+                            @pointerleave=${this._cancelLongPress}
+                            @pointercancel=${this._cancelLongPress}
+                            @contextmenu=${(e: Event) => e.preventDefault()}
+                            @click=${(e: Event) => this._togglePlayPause(e, stateObj)}
+                        >
+                            <ha-icon icon=${isPaused ? 'mdi:play' : 'mdi:pause'}></ha-icon>
+                        </button>
+                        ${this._longPressProgress > 0
+                            ? html`
+                                <svg class="mini-stop-ring" viewBox="0 0 40 40" aria-hidden="true">
+                                    <circle
+                                        cx="20"
+                                        cy="20"
+                                        r="18"
+                                        stroke="#ef4444"
+                                        stroke-width="3"
+                                        fill="none"
+                                        stroke-dasharray="113.1"
+                                        stroke-dashoffset=${(113.1 * (1 - this._longPressProgress)).toFixed(1)}
+                                        stroke-linecap="round"
+                                        transform="rotate(-90 20 20)"
+                                    />
+                                </svg>
+                            `
+                            : nothing}
+                    </div>
 
                     ${this._config?.tap_to_expand !== false
                         ? html`
@@ -500,7 +565,7 @@ export class JellyHAMiniPlayerCard extends LitElement {
                     display: block;
                     width: 2px;
                     border-radius: 1px;
-                    background: rgb(var(--mini-accent, 3, 169, 244));
+                    background: var(--mini-progress-color, rgb(var(--mini-accent, 3, 169, 244)));
                     animation: jellyhaEqBounce 0.9s ease-in-out infinite alternate;
                 }
                 .mini-eq i:nth-child(1) { height: 4px; animation-delay: 0s; }
@@ -539,6 +604,19 @@ export class JellyHAMiniPlayerCard extends LitElement {
                     gap: 7px;
                     flex-shrink: 0;
                 }
+                .mini-play-wrap {
+                    position: relative;
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                }
+                .mini-stop-ring {
+                    position: absolute;
+                    inset: -3px;
+                    width: 40px;
+                    height: 40px;
+                    pointer-events: none;
+                }
                 .mini-btn {
                     display: inline-flex;
                     align-items: center;
@@ -546,24 +624,19 @@ export class JellyHAMiniPlayerCard extends LitElement {
                     width: 34px;
                     height: 34px;
                     border-radius: 50%;
-                    border: 1px solid rgba(255, 255, 255, 0.12);
+                    border: 1px solid rgba(255, 255, 255, 0.14);
                     background: rgba(255, 255, 255, 0.1);
                     color: #ffffff;
                     cursor: pointer;
-                    transition: background 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
-                }
-                .mini-btn.primary {
-                    border-color: rgba(255, 255, 255, 0.22);
-                    background: rgba(var(--mini-accent, 3, 169, 244), 0.9);
-                    box-shadow: 0 4px 14px rgba(var(--mini-accent, 3, 169, 244), 0.42);
+                    touch-action: none;
+                    user-select: none;
+                    -webkit-user-select: none;
+                    transition: background 0.15s ease, transform 0.12s ease, border-color 0.15s ease;
                 }
                 .mini-btn:hover {
                     background: rgba(255, 255, 255, 0.2);
+                    border-color: rgba(255, 255, 255, 0.24);
                     transform: translateY(-1px);
-                }
-                .mini-btn.primary:hover {
-                    background: rgb(var(--mini-accent, 3, 169, 244));
-                    box-shadow: 0 6px 18px rgba(var(--mini-accent, 3, 169, 244), 0.55);
                 }
                 .mini-btn:active {
                     transform: scale(0.92);
@@ -918,6 +991,19 @@ export class JellyHAMiniPlayerCard extends LitElement {
             gap: 7px;
             flex-shrink: 0;
         }
+        .mini-play-wrap {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .mini-stop-ring {
+            position: absolute;
+            inset: -3px;
+            width: 40px;
+            height: 40px;
+            pointer-events: none;
+        }
         .mini-btn {
             display: inline-flex;
             align-items: center;
@@ -929,11 +1015,9 @@ export class JellyHAMiniPlayerCard extends LitElement {
             background: rgba(255, 255, 255, 0.1);
             color: #ffffff;
             cursor: pointer;
-        }
-        .mini-btn.primary {
-            background: rgb(var(--mini-accent, 3, 169, 244));
-            box-shadow: 0 4px 12px rgba(var(--mini-accent, 3, 169, 244), 0.4);
-            color: #fff;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
         }
         .mini-skip-pill {
             display: inline-flex;
