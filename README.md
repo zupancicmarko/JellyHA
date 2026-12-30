@@ -38,10 +38,11 @@ Jellyfin for Home Assistant
 - 🎮 Per-user media players with transport and volume controls
 - 📺 Dedicated per-device media players with custom Jellyfin nicknames
 - 🌈 Real-time Dynamic Range detection: Reporting of `SDR`, `HDR10`, `HDR10+`, `Dolby Vision`, and `HLG`
-- 🎨 Four Library Card layouts: Carousel, Grid, List, Featured
+- 🎨 Four Library Card layouts (Carousel, Grid, List, Featured) + **Floating Mini-Player Bar** and **Live TV EPG Card**
+- 🏷️ Customizable & Drag-to-Reorder Metadata Chips across Library, Now Playing, and Floating Mini-Player cards
 - 🎲 Movie Roulette: Casino-style random movie picker with filters, sound, and haptic feedback
 - 🔍 Built-in Search Bar with Title and Genre filtering
-- 🤖 Advanced automation triggers via custom sensors & services
+- 🤖 6 Official Automation Blueprints + advanced automation triggers via custom sensors & services
 - 🌍 8 languages: English, German, French, Spanish, Italian, Dutch, Slovenian, Russian
 - 🚀 Multi-Instance Support: Run multiple servers concurrently
 
@@ -51,7 +52,8 @@ For detailed references, configuration options, entity catalogs, and services, e
 
 | Guide | Description |
 |---|---|
-| **[Dashboard Cards Configuration](docs/cards.md)** | Full YAML options, layout guides, and custom script execution variables for Library and Now Playing cards |
+| **[Dashboard Cards Configuration](docs/cards.md)** | Full YAML options, layout guides, and custom script variables for Library, Now Playing, Live TV EPG, and Floating Mini-Player cards |
+| **[Official Automation Blueprints](docs/blueprints.md)** | 6 ready-to-import Home Assistant blueprints (Doorbell Pause, Auto-Skip Intro/Outro, New Media Alerts, Poster Ambient Lighting, Movie Lights, Kids Bedtime) |
 | **[Entities & Sensors Reference](docs/entities.md)** | Complete catalog of media players, library statistics, disk storage meters, and real-time updates architecture |
 | **[Services Reference](docs/services.md)** | Playback, casting, search, library manipulation actions, and multi-instance targeting |
 | **[Examples & Cookbook](examples/README.md)** | Ready-to-use automations, external player scripts (Android TV ADB, Apple TV, Kodi), and Lovelace layouts |
@@ -81,7 +83,7 @@ For detailed references, configuration options, entity catalogs, and services, e
 2. **Restart Home Assistant**.
 
 > [!NOTE]
-> **Automatic Dashboard Cards Registration:** The dashboard cards (`jellyha-library-card` and `jellyha-now-playing-card`) are automatically registered into Home Assistant when the integration loads. You do **not** need to manually add `/jellyha/jellyha-cards.js` to Lovelace Resources anymore.
+> **Automatic Dashboard Cards Registration:** All four dashboard cards (`jellyha-library-card`, `jellyha-now-playing-card`, `jellyha-live-tv-card`, and `jellyha-mini-player-card`) are automatically registered into Home Assistant when the integration loads. You do **not** need to manually add `/jellyha/jellyha-cards.js` to Lovelace Resources anymore.
 
 ## Setup
 
@@ -133,7 +135,7 @@ To adjust settings after initial configuration:
 
 ## Dashboard Cards at a Glance
 
-JellyHA includes two custom Lovelace cards with full visual UI editors (Add Card -> search for "JellyHA").
+JellyHA includes four custom Lovelace cards with full visual UI editors (Add Card -> search for "JellyHA").
 
 ### Library Card (`custom:jellyha-library-card`)
 
@@ -167,6 +169,32 @@ idle_backdrop_cycle: true # Enable ambient media slideshow when nothing is playi
 ```
 
 👉 **[See full Now Playing Card configuration in docs/cards.md](docs/cards.md#now-playing-card-customjellyha-now-playing-card)**
+
+### Floating Mini-Player Bar (`custom:jellyha-mini-player-card`)
+
+Ultra-compact frosted-glass sticky bar for mobile and desktop dashboards that stays completely hidden (`0px`) when idle, floats at the bottom or top of the screen while playing, tints with the active poster's dominant color, supports Hold-to-Stop and Skip Intro/Outro, and expands on tap into a full Now Playing pop-up sheet.
+
+```yaml
+type: custom:jellyha-mini-player-card
+# Leave entity empty to auto-detect any active JellyHA player
+floating: true
+position: bottom
+```
+
+👉 **[See Floating Mini-Player options in docs/cards.md](docs/cards.md#floating-mini-player-bar-customjellyha-mini-player-card)** · **[Examples](examples/dashboards/mini_player_cards.yaml)**
+
+### Live TV EPG Card (`custom:jellyha-live-tv-card`)
+
+Displays Jellyfin Live TV channels with **On Now** program titles, live progress bars, **Up Next** schedules, category badges, search, and 1-tap playback to Browser Player (with in-player EPG timeline), Chromecast, or Native Jellyfin Clients.
+
+```yaml
+type: custom:jellyha-live-tv-card
+entity: sensor.jellyha_live_tv_channels
+layout: list
+playback_target: browser
+```
+
+👉 **[See Live TV EPG Card options in docs/cards.md](docs/cards.md#live-tv-epg-card-customjellyha-live-tv-card)** · **[Examples](examples/dashboards/live_tv_epg_cards.yaml)**
 
 <details>
 <summary><b>🔄 Migrating from Legacy Now Playing Sensors (pre-v1.3.0) to Media Players</b></summary>

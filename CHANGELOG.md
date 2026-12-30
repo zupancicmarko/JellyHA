@@ -5,7 +5,7 @@ All notable changes to JellyHA will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [2.0.0] - 2026-12-28
+## [2.0.0] - 2026-12-30
 
 ### Breaking Changes
 - **Retired Legacy Now Playing Sensors (`sensor.jellyha_now_playing_<user>`):**
@@ -15,15 +15,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - **Floating Mini-Player Bar (`custom:jellyha-mini-player-card`):**
-  - Added a dedicated **JellyHA Floating Mini-Player** card with visual editor for mobile and desktop dashboards — takes `0px` when idle, floats via a body portal at the bottom or top of the viewport while playing/paused (never clipped by HA section overflow), and auto-detects any active JellyHA player when no entity is specified.
-  - Features a poster-matched ambient glow (`poster_dominant_rgb`), thin live progress bar, compact Play/Pause, Stop, and automatic **Skip Intro/Outro** pill, plus tap-to-expand into a full Now Playing pop-up sheet (`card` or `full_art` mode) and an optional `floating: false` inline docked mode.
-- **Live TV EPG ("On Now & Next") Card (`custom:jellyha-live-tv-card`):**
+  - Added a dedicated **JellyHA Floating Mini-Player** card with live visual editor preview for mobile and desktop dashboards — stays completely hidden (`0px`) when idle, floats via a body portal at the bottom or top of the viewport (automatically offset below the Home Assistant header when top-docked), and auto-detects any active JellyHA player when no entity is specified.
+  - Features a frosted-glass pill with configurable `background_opacity` and `backdrop_blur`, animated EQ bars, poster-matched accent glow and lifted progress bar, **Hold-to-Stop** on the Play/Pause button (with circular red progress ring), automatic **Skip Intro/Outro** pill, selectable & drag-to-reorder `subtitle_items` under the title, tap-to-expand into a full Now Playing pop-up sheet (`card` or `full_art` mode with optional Power & Volume controls), and an optional `floating: false` inline docked mode.
+- **Live TV EPG ("On Now & Next") Card (`custom:jellyha-live-tv-card`) & Browser Player EPG Timeline:**
   - Added a dedicated **JellyHA Live TV Card** with visual editor (`List` and `Grid` layouts) powered by Jellyfin's Live TV Guide API (`jellyha/get_live_tv_guide` WebSocket endpoint with 60s caching and signed channel/program artwork).
   - Displays channel logos, channel numbers, **On Now** program titles with live progress bar and remaining minutes, **Up Next** schedule, category badges (`LIVE`, `SPORTS`, `MOVIE`, `NEWS`, `KIDS`), optional search bar, `favorites_only` / `show_epg_only` filters, and 1-tap playback to **Browser Player**, **Chromecast**, or **Native Jellyfin Clients** (gracefully showing clickable channel tiles even for channels without XMLTV guide data).
+  - Enhanced the in-dashboard **Browser Player** with a Live TV EPG footer bar (**ON NOW** pill, live progress bar, program overview, and **Up Next** timeline) plus direct live HLS playlist streaming.
 - **Native Audio Track Selection** ([#95](https://github.com/zupancicmarko/JellyHA/pull/95), thanks [@anubhavvs](https://github.com/anubhavvs)!):
   - Added Home Assistant `sound_mode` and `sound_mode_list` support to JellyHA user and device media players, backed by the active session's Jellyfin audio tracks (including multi-version `MediaSourceId` matching).
   - Switch audio tracks directly via `media_player.select_sound_mode` (Jellyfin `SetAudioStreamIndex` command) from automations, Home Assistant's More Info dialog, or the Now Playing Card.
   - Added an automatic audio-track dropdown to the **Now Playing Card** header in both classic and full-art layouts (auto-hides for single-track media and music; configurable via `show_audio_track_selector: false`).
+- **Selectable & Drag-to-Reorder Metadata / Session Chips:**
+  - Added native drag-to-reorder chip pickers in the visual editors for **Library Card** (`metadata_items`: Year, Runtime, Date Added, Rating, Genres), **Now Playing Card** (`metadata_items` + `session_items`: User, Device, Client), and **Floating Mini-Player** (`subtitle_items`: Season/Episode, Series/Subtitle, Year, Rating, Genre, Device, Client, User, Media Type).
+  - Preserves 100% backward compatibility with all existing `show_*` boolean YAML options.
 
 ### Improved
 - **Redesigned Official Home Assistant Blueprints Pack (6 Blueprints):**
@@ -34,6 +38,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - **Poster Ambient Lighting Sync:** Choose primary (`poster_dominant_rgb`) or secondary (`poster_palette_rgb`) poster color, debounced stop, and Turn Off / Warm White (2700K) / Restore Previous State / Do Nothing stop behaviors.
     - **Movie Time Lights:** Snapshots and restores previous light states (`scene.create`), ignores music by default, and debounces pause/stop so episode transitions never flash lights.
     - **Kids Bedtime Stop:** Day-of-week schedule, optional bedtime window enforcement, Companion App device picker, and custom warning actions (e.g., TTS speaker announcements).
+
+### Fixed
+- **Library Card Poster Focus Outline on `Escape`:**
+  - Replaced the harsh square theme-colored `:focus-visible` outline left behind on Library Card posters after closing the More Info modal with `Escape`, blurring active focus cleanly on modal dismiss.
+
+### Security
+- **WebSocket & Image URL Hardening:**
+  - Sanitized all WebSocket error responses so internal upstream host/network exceptions are logged server-side and never leaked to non-admin clients.
+  - Validated `item_id` and URL-encoded `tag` parameters before signing Live TV EPG image proxy URLs.
+  - Added a shared `isSafeImageUrl()` validator that blocks protocol-relative URLs (`//` and `/\`) in the Live TV and Floating Mini-Player cards.
 
 ## [1.9.0] - 2026-12-26
 

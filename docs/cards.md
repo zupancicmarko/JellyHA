@@ -1,10 +1,12 @@
 # Dashboard Cards Configuration
 
-JellyHA provides two custom Lovelace cards for Home Assistant:
+JellyHA provides four custom Lovelace cards for Home Assistant:
 - **JellyHA Library Card** (`custom:jellyha-library-card`): Browse and play your media collection with Carousel, Grid, List, and Featured layouts.
-- **JellyHA Now Playing Card** (`custom:jellyha-now-playing-card`): View active playback, metadata, and control media sessions with blurred dynamic backdrops.
+- **JellyHA Now Playing Card** (`custom:jellyha-now-playing-card`): View active playback, metadata, audio track selection, and control media sessions with blurred dynamic backdrops.
+- **JellyHA Live TV EPG Card** (`custom:jellyha-live-tv-card`): Browse Live TV channels with On Now & Up Next EPG progress and 1-tap playback.
+- **JellyHA Floating Mini-Player Bar** (`custom:jellyha-mini-player-card`): Ultra-compact frosted-glass sticky bar that floats while playing and expands into a full Now Playing sheet on tap.
 
-Both cards feature a full visual configuration editor in the Home Assistant dashboard UI (Add Card -> search for "JellyHA"). YAML configuration is optional.
+All cards feature full visual configuration editors in the Home Assistant dashboard UI (Add Card -> search for "JellyHA"). YAML configuration is optional.
 
 ---
 
@@ -54,11 +56,12 @@ max_pages: 5
 | `subtitle_language` | string | `''` | Prioritized comma-separated subtitle language codes/names when `subtitle_mode` is `custom` (e.g. `sl, en` or `slv, eng`) for casting and browser playback |
 | `show_now_playing` | boolean | `true` | Display interactive "Now Playing" overlay with status and controls (Play/Pause, Stop, Rewind) directly on posters for active playback devices (Chromecast, Jellyfin TV client, mobile/session players). Multiple posters can display overlays simultaneously if different media items are playing on separate devices. |
 | `show_title` | boolean | `true` | Display media title text |
-| `show_year` | boolean | `true` | Display release year |
-| `show_ratings` | boolean | `true` | Display community rating score |
-| `show_runtime` | boolean | `true` | Display runtime duration |
-| `show_date_added` | boolean | `false` | Display date added in List view |
-| `show_genres` | boolean | `true` | Display genre tags |
+| `metadata_items` | list | `['year', 'runtime', 'rating', 'genres']` | Drag-to-reorder list of metadata chips (`year`, `runtime`, `date_added`, `rating`, `genres`) controlling both visibility and display order across all layouts. Falls back to legacy `show_*` booleans when omitted. |
+| `show_year` | boolean | `true` | Legacy toggle: display release year |
+| `show_ratings` | boolean | `true` | Legacy toggle: display community rating score |
+| `show_runtime` | boolean | `true` | Legacy toggle: display runtime duration |
+| `show_date_added` | boolean | `false` | Legacy toggle: display date added |
+| `show_genres` | boolean | `true` | Legacy toggle: display genre tags |
 | `show_description_on_hover` | boolean | `true` | Display plot summary overview on hover or tap |
 | `show_media_type_badge` | boolean | `true` | Display Movie / Series badge |
 | `show_watched_status` | boolean | `true` | Display watched checkmarks on movies and unplayed episode counts on series |
@@ -299,6 +302,9 @@ show_background: true
 | `enable_custom_play_actions` | boolean | `false` | Override More Information play targets via `modal_play_actions` in YAML |
 | `modal_play_actions` | list | `[]` | Custom play targets (`cast`, `client`, `browser`, `script`) for the More Information modal |
 | `show_modal_entity_name` | boolean | `true` | Display entity ID subtitles in the More Information play target picker |
+| `show_audio_track_selector` | boolean | `true` | Show automatic multi-audio track dropdown in header (`media_player.select_sound_mode`) |
+| `metadata_items` | list | `['year', 'runtime', 'rating', 'genres']` | Drag-to-reorder metadata chips (`year`, `runtime`, `rating`, `genres`); falls back to legacy `show_*` flags |
+| `session_items` | list | `['user', 'client']` | Drag-to-reorder session info chips (`user`, `device`, `client`); falls back to legacy `show_user` / `show_device_name` / `show_client` |
 
 ### Ambient Idle Showcase (Poster or Fanart)
 
@@ -568,7 +574,7 @@ For curated dashboard designs, see the **[Lovelace Dashboard Examples](../exampl
 
 ## Floating Mini-Player Bar (`custom:jellyha-mini-player-card`)
 
-Ultra-compact 1-row sticky bar for mobile and tablet dashboards that stays completely hidden (`0px`) when idle, floats cleanly at the bottom or top of the screen while playing (rendered via a body portal so section overflow never clips it), tints with the active poster's dominant color (`poster_dominant_rgb`), shows a live progress bar + Skip Intro/Outro pill, and expands on tap into a full Now Playing pop-up sheet.
+Ultra-compact frosted-glass 1-row sticky bar for mobile and desktop dashboards that stays completely hidden (`0px`) when idle, floats cleanly at the bottom or top of the screen while playing (rendered via a body portal so section overflow never clips it, and automatically offset below the HA header bar when `position: top`), tints with the active poster's dominant color, supports **Hold-to-Stop** on the Play/Pause button, shows a lifted poster-matched progress bar + Skip Intro/Outro pill, and expands on tap into a full Now Playing pop-up sheet (with optional Power & Volume controls).
 
 ```yaml
 type: custom:jellyha-mini-player-card
@@ -577,12 +583,17 @@ type: custom:jellyha-mini-player-card
 floating: true
 position: bottom # 'bottom' or 'top'
 bottom_offset: 16
+background_opacity: 68
+backdrop_blur: 22
+subtitle_items: # Drag-to-reorder chips: season_episode, subtitle, year, rating, genre, device, client, user, media_type
+  - year
+  - device
 show_progress: true
 show_skip_segment: true
 tap_to_expand: true
 expanded_display_mode: card # 'card' or 'full_art'
-background_opacity: 68
-backdrop_blur: 22
+show_volume: false
+show_power_button: false
 ```
 
 See [examples/dashboards/mini_player_cards.yaml](../examples/dashboards/mini_player_cards.yaml) for multi-room and inline docked configurations.

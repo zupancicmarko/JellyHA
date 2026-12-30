@@ -718,10 +718,11 @@ action:
 
 The `jellyha-library-card` and `jellyha-now-playing-card` provide rich UI and automation integration:
 
-### Library Card Movie Roulette & Spotlight Options (v1.9.0+)
+### Library Card Movie Roulette, Spotlight & Reorderable Metadata Options (v1.9.0–v2.0.0)
 * `show_roulette`: Boolean (default: `false`). Enables the casino-inspired **Movie Roulette** picker on movie-capable Library Cards (`media_type: movies` or `both`).
 * `roulette_style`: `'button'` (default, Smart Inline Button — shares title row, fits inside search bar, or floats in bottom-right with zero extra rows) or `'tile'` (renders a `?` Movie Roulette poster tile in slot 1 of Grid/Carousel layouts).
 * `show_spotlight`: Boolean (default: `true`). Displays subtle sweeping warm-gold spotlight beams behind Library Card posters.
+* `metadata_items`: Optional ordered list of metadata fields (`['year', 'runtime', 'date_added', 'rating', 'genres']`). Controls both visibility and display order across Grid, Carousel, List, and Featured Queue layouts. Falls back seamlessly to legacy `show_year`, `show_runtime`, `show_date_added`, `show_ratings`, and `show_genres` booleans when omitted.
 
 ### Library Card TV Content Options
 * `tv_content`: `'series'` (default) or `'episodes'`. Choose whether TV show libraries display full series poster cards or individual Next Up / latest episodes.
@@ -841,13 +842,22 @@ show_controls: true                # (Boolean, default true) Play, pause, seek t
 show_time: true                    # (Boolean, default false) Elapsed and remaining timestamps
 show_media_type_badge: true        # (Boolean, default true) Display media type badges
 badge_style: header                # (String, default 'poster') 'poster' (overlaid), 'header' (pill in header next to title, keeps poster 100% uncovered), 'inline' (prefixed to TV episode title, e.g. S01E02 • Title), or 'none' (hidden)
-show_genres: true                  # (Boolean, default true) Genre tags
-show_ratings: true                 # (Boolean, default true) Community star rating
-show_runtime: true                 # (Boolean, default true) Total runtime
-show_year: true                    # (Boolean, default true) Release year
-show_client: true                  # (Boolean, default true) Active client name
-show_device_name: false            # (Boolean, default false) Active device name
-show_user: true                    # (Boolean, default true) Active user name
+show_audio_track_selector: true    # (Boolean, default true) Automatic multi-audio track dropdown in header (uses media_player.select_sound_mode)
+metadata_items:                    # (Optional, ordered list) Drag-to-reorder metadata chips: 'year', 'runtime', 'rating', 'genres' (falls back to show_* booleans)
+  - year
+  - runtime
+  - rating
+  - genres
+session_items:                     # (Optional, ordered list) Drag-to-reorder session info chips: 'user', 'device', 'client' (falls back to show_user/show_device_name/show_client)
+  - user
+  - client
+show_genres: true                  # (Boolean, default true) Legacy toggle for genre tags
+show_ratings: true                 # (Boolean, default true) Legacy toggle for community star rating
+show_runtime: true                 # (Boolean, default true) Legacy toggle for total runtime
+show_year: true                    # (Boolean, default true) Legacy toggle for release year
+show_client: true                  # (Boolean, default true) Legacy toggle for active client name
+show_device_name: false            # (Boolean, default false) Legacy toggle for active device name
+show_user: true                    # (Boolean, default true) Legacy toggle for active user name
 use_series_image: false            # (Boolean, default false) Use series cover instead of episode thumbnail
 # Power Button Options (v1.6.0+)
 show_power_button: true            # (Boolean, default true) Circular frosted glass TV power button
@@ -885,8 +895,64 @@ modal_play_actions: []            # (Optional, list) Custom play targets (same s
 show_modal_entity_name: true      # (Boolean, default true) Show entity ID subtitle in More Info play menu
 ```
 
-### Official Automation Blueprints
-JellyHA includes official Home Assistant automation blueprints under `blueprints/automation/jellyha/` (documented in `docs/blueprints.md`), including **JellyHA — Pause on Doorbell & Auto-Resume** (`pause_on_doorbell_restore.yaml`).
+### Official Automation Blueprints (v2.0.0)
+JellyHA ships 6 official Home Assistant automation blueprints under `blueprints/automation/jellyha/` (documented in `docs/blueprints.md`), all with JellyHA-filtered entity pickers, collapsible `Advanced` sections (`HA 2024.6+`), and native Companion App device selectors:
+* `pause_on_doorbell_restore.yaml` — Pause on Doorbell & Auto-Resume (multi-sensor, multi-player)
+* `auto_skip_intro.yaml` — Auto-Skip Intro, Recap & Outro
+* `new_media_notification.yaml` — New Movie / Episode Notification (with rating/4K/HDR badges and tap-to-open dashboard URL)
+* `poster_ambient_lighting.yaml` — Poster Ambient Lighting Sync (`poster_dominant_rgb` / `poster_palette_rgb`)
+* `movie_time_lights.yaml` — Movie Time Lights (scene snapshot/restore, pause/stop debounce)
+* `kids_bedtime_stop.yaml` — Kids Bedtime Stop (day-of-week schedule, warning notifications, bedtime window enforcement)
+
+---
+
+## 7. Live TV EPG Card (`custom:jellyha-live-tv-card`) & WebSocket Guide API (v2.0.0+)
+
+Displays Live TV channels from Jellyfin with **On Now** programs, live progress bars, **Up Next** schedules, category badges (`LIVE`, `SPORTS`, `MOVIE`, `NEWS`, `KIDS`), search, and 1-tap playback to **Browser Player** (with in-player Live EPG footer & Up Next timeline), **Chromecast**, or **Native Jellyfin Clients**.
+
+* **WebSocket Command**: `jellyha/get_live_tv_guide` (`hours_ahead`: 1–24 default 4, `favorites_only`: boolean, `force_refresh`: boolean, 60s server-side cache, returns signed channel/program artwork URLs).
+* **YAML Schema**:
+```yaml
+type: custom:jellyha-live-tv-card
+entity: sensor.jellyha_live_tv_channels
+title: Live TV
+layout: list                       # 'list' or 'grid'
+show_epg_only: false               # Hide channels without current XMLTV program data
+show_next: true                    # Show Up Next program line
+show_progress: true                # Show live program progress bar and remaining minutes
+show_channel_number: true          # Show channel numbers
+show_search: true                  # Built-in channel/program search bar
+favorites_only: false              # Show only favorite channels
+playback_target: browser           # 'browser', 'cast', or 'client'
+cast_device: media_player.living_room_tv
+client_device: media_player.jellyha_device_living_room_tv
+```
+
+---
+
+## 8. Floating Mini-Player Bar (`custom:jellyha-mini-player-card`) (v2.0.0+)
+
+Ultra-compact frosted-glass sticky bar for mobile and desktop dashboards that stays completely hidden (`0px`) when idle, floats via a body portal at the bottom or top of the viewport (automatically offset below the HA header when `position: top`), tints with the active poster's dominant color, supports **Hold-to-Stop** on Play/Pause and automatic **Skip Intro/Outro**, and expands on tap into a full Now Playing pop-up sheet.
+
+```yaml
+type: custom:jellyha-mini-player-card
+# Leave entity empty to auto-detect any active JellyHA player, or specify entity / entities:
+# entity: media_player.jellyha_user_admin
+floating: true                     # (Boolean, default true) Body-portal overlay; false for inline docked bar
+position: bottom                   # 'bottom' or 'top' (top auto-clears HA header bar)
+bottom_offset: 16                  # Edge offset in px (increase for bottom navbars)
+background_opacity: 68             # Frosted glass opacity (0–100)
+backdrop_blur: 22                  # Backdrop blur in px (0–36)
+subtitle_items:                    # Ordered chips under title: 'season_episode', 'subtitle', 'year', 'rating', 'genre', 'device', 'client', 'user', 'media_type'
+  - year
+  - device
+show_progress: true                # Poster-matched lifted progress bar
+show_skip_segment: true            # Automatic Skip Intro/Outro pill
+tap_to_expand: true                # Tap bar to open full Now Playing pop-up sheet
+expanded_display_mode: card        # 'card' or 'full_art'
+show_volume: false                 # Show volume slider inside expanded sheet
+show_power_button: false           # Show TV power button inside expanded sheet
+```
 
 ### Ambient Idle Showcase (Screensaver Mode)
 When nothing is actively playing, the Now Playing Card can automatically cycle through your Jellyfin library media covers and fanart backdrops:
