@@ -348,6 +348,18 @@ export interface JellyHALiveTvCardConfig {
     client_device?: string;
 }
 
+export type MiniPlayerSubtitleField =
+    | 'series_episode'
+    | 'episode_title'
+    | 'year'
+    | 'rating'
+    | 'genres'
+    | 'runtime'
+    | 'user'
+    | 'device'
+    | 'client'
+    | 'media_type';
+
 export interface JellyHAMiniPlayerCardConfig {
     type: string;
     entity?: string;
@@ -360,6 +372,7 @@ export interface JellyHAMiniPlayerCardConfig {
     show_stop_button?: boolean;
     show_skip_segment?: boolean;
     show_device_name?: boolean;
+    subtitle_items?: MiniPlayerSubtitleField[];
     tap_to_expand?: boolean;
     expanded_display_mode?: 'card' | 'full_art';
     poster_accent_glow?: boolean;

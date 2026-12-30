@@ -156,6 +156,33 @@ export class JellyHAMiniPlayerEditor extends LitElement {
 
                         <ha-selector
                             .hass=${this.hass}
+                            .label=${'Subtitle Content (Ordered — drag or select in order)'}
+                            .value=${this._config.subtitle_items ?? ['series_episode', 'year', 'device']}
+                            .selector=${{
+                                select: {
+                                    multiple: true,
+                                    reorder: true,
+                                    mode: 'dropdown',
+                                    options: [
+                                        { value: 'series_episode', label: 'Series & Season/Episode (or Artist)' },
+                                        { value: 'episode_title', label: 'Episode Title' },
+                                        { value: 'year', label: 'Release Year' },
+                                        { value: 'rating', label: 'Rating (★)' },
+                                        { value: 'genres', label: 'Genres' },
+                                        { value: 'runtime', label: 'Runtime' },
+                                        { value: 'user', label: 'User Name' },
+                                        { value: 'device', label: 'Device Name' },
+                                        { value: 'client', label: 'Client App' },
+                                        { value: 'media_type', label: 'Media Type (Movie / Episode)' },
+                                    ],
+                                },
+                            }}
+                            @value-changed=${(e: CustomEvent) =>
+                                this._updateConfig('subtitle_items', Array.isArray(e.detail.value) ? e.detail.value : [])}
+                        ></ha-selector>
+
+                        <ha-selector
+                            .hass=${this.hass}
                             .label=${'Background Opacity (% — lower = more transparent glass)'}
                             .value=${this._config.background_opacity ?? 68}
                             .selector=${{

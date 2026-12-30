@@ -13,9 +13,10 @@ import {
     HassEntity,
     HomeAssistant,
     JellyHAMiniPlayerCardConfig,
+    MiniPlayerSubtitleField,
 } from '../shared/types';
 import { isSafeExternalUrl } from '../shared/safe-url';
-import { addImageParams } from '../shared/utils';
+import { addImageParams, formatRuntime } from '../shared/utils';
 import { extractDominantColor } from '../shared/color-utils';
 import {
     MODAL_SCRIM_BACKGROUND,
@@ -104,6 +105,7 @@ export class JellyHAMiniPlayerCard extends LitElement {
             show_stop_button: true,
             show_skip_segment: true,
             show_device_name: true,
+            subtitle_items: ['series_episode', 'year', 'device'],
             tap_to_expand: true,
             expanded_display_mode: 'card',
             poster_accent_glow: true,
@@ -238,23 +240,77 @@ export class JellyHAMiniPlayerCard extends LitElement {
 
     private _getSubtitle(stateObj: HassEntity): string {
         const attrs = stateObj.attributes as Record<string, any>;
+        const fields: MiniPlayerSubtitleField[] = Array.isArray(this._config?.subtitle_items)
+            ? this._config.subtitle_items
+            : ['series_episode', 'year', 'device'];
+
         const parts: string[] = [];
-        if (attrs.series_title || attrs.media_series_title) {
-            const series = attrs.series_title || attrs.media_series_title;
-            const s = attrs.season ?? attrs.media_season;
-            const e = attrs.episode ?? attrs.media_episode;
-            if (s != null && e != null) {
-                parts.push(`${series} · S${String(s).padStart(2, '0')}E${String(e).padStart(2, '0')}`);
-            } else {
-                parts.push(String(series));
+        for (const field of fields) {
+            switch (field) {
+                case 'series_episode': {
+                    const series = attrs.series_title || attrs.media_series_title;
+                    const s = attrs.season ?? attrs.media_season;
+                    const e = attrs.episode ?? attrs.media_episode;
+                    if (series && s != null && e != null) {
+                        parts.push(`${series} · S${String(s).padStart(2, '0')}E${String(e).padStart(2, '0')}`);
+                    } else if (s != null && e != null) {
+                        parts.push(`S${String(s).padStart(2, '0')}E${String(e).padStart(2, '0')}`);
+                    } else if (series) {
+                        parts.push(String(series));
+                    } else if (attrs.artist_name || attrs.media_artist) {
+                        parts.push(String(attrs.artist_name || attrs.media_artist));
+                    }
+                    break;
+                }
+                case 'episode_title': {
+                    const epTitle = attrs.episode_title || (attrs.series_title ? attrs.title : null);
+                    if (epTitle) parts.push(String(epTitle));
+                    break;
+                }
+                case 'year': {
+                    if (attrs.year) parts.push(String(attrs.year));
+                    break;
+                }
+                case 'rating': {
+                    const r = attrs.community_rating ?? attrs.rating;
+                    if (r != null && Number.isFinite(Number(r)) && Number(r) > 0) {
+                        parts.push(`★ ${Number(r).toFixed(1)}`);
+                    }
+                    break;
+                }
+                case 'genres': {
+                    if (Array.isArray(attrs.genres) && attrs.genres.length > 0) {
+                        parts.push(attrs.genres.slice(0, 2).join(', '));
+                    }
+                    break;
+                }
+                case 'runtime': {
+                    const mins = Number(attrs.runtime_minutes)
+                        || (Number(attrs.media_duration) > 0 ? Math.round(Number(attrs.media_duration) / 60) : 0);
+                    if (mins > 0) {
+                        parts.push(formatRuntime(mins));
+                    }
+                    break;
+                }
+                case 'user': {
+                    if (attrs.user_name) parts.push(String(attrs.user_name));
+                    break;
+                }
+                case 'device': {
+                    if (this._config?.show_device_name !== false && attrs.device_name) {
+                        parts.push(String(attrs.device_name));
+                    }
+                    break;
+                }
+                case 'client': {
+                    if (attrs.client) parts.push(String(attrs.client));
+                    break;
+                }
+                case 'media_type': {
+                    if (attrs.media_type) parts.push(String(attrs.media_type));
+                    break;
+                }
             }
-        } else if (attrs.artist_name || attrs.media_artist) {
-            parts.push(String(attrs.artist_name || attrs.media_artist));
-        } else if (attrs.year) {
-            parts.push(String(attrs.year));
-        }
-        if (this._config?.show_device_name !== false && attrs.device_name) {
-            parts.push(String(attrs.device_name));
         }
         return parts.join(' · ') || (stateObj.state === 'paused' ? 'Paused' : 'Playing');
     }

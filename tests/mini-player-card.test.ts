@@ -115,4 +115,33 @@ describe('JellyHA Floating Mini-Player Card', () => {
             entity_id: stateObj.entity_id,
         });
     });
+
+    it('renders customizable subtitle_items in the exact configured order', () => {
+        const stateObj = {
+            entity_id: 'media_player.jellyha_user_marko',
+            state: 'playing',
+            attributes: {
+                title: 'Dune',
+                year: 2024,
+                community_rating: 8.8,
+                genres: ['Sci-Fi', 'Adventure', 'Drama'],
+                runtime_minutes: 166,
+                user_name: 'marko',
+                device_name: 'Living Room TV',
+                client: 'Moonfin',
+                media_type: 'Movie',
+            },
+        } as any;
+
+        const card = new JellyHAMiniPlayerCard();
+        card.setConfig({
+            type: 'custom:jellyha-mini-player-card',
+            entity: stateObj.entity_id,
+            floating: false,
+            subtitle_items: ['rating', 'genres', 'user', 'year'],
+        } as JellyHAMiniPlayerCardConfig);
+        card.hass = makeHass({ [stateObj.entity_id]: stateObj });
+
+        expect((card as any)._getSubtitle(stateObj)).toBe('★ 8.8 · Sci-Fi, Adventure · marko · 2024');
+    });
 });
