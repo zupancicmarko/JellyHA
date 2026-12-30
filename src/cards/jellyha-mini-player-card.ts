@@ -702,25 +702,6 @@ export class JellyHAMiniPlayerCard extends LitElement {
                     border: ${MODAL_SURFACE_BORDER};
                     box-shadow: ${MODAL_SURFACE_SHADOW};
                 }
-                .mini-sheet-close {
-                    position: absolute;
-                    top: 10px;
-                    right: 10px;
-                    z-index: 20;
-                    width: 32px;
-                    height: 32px;
-                    border-radius: 50%;
-                    border: 1px solid rgba(255, 255, 255, 0.2);
-                    background: rgba(18, 20, 28, 0.78);
-                    color: #ffffff;
-                    display: inline-flex;
-                    align-items: center;
-                    justify-content: center;
-                    cursor: pointer;
-                }
-                .mini-sheet-close ha-icon {
-                    --mdc-icon-size: 18px;
-                }
             </style>
         `;
     }
@@ -751,14 +732,6 @@ export class JellyHAMiniPlayerCard extends LitElement {
                 ? html`
                     <div class="mini-sheet-scrim" @click=${this._closeExpanded}>
                         <div class="mini-sheet-wrap" @click=${(e: Event) => e.stopPropagation()}>
-                            <button
-                                type="button"
-                                class="mini-sheet-close"
-                                aria-label="Close"
-                                @click=${this._closeExpanded}
-                            >
-                                <ha-icon icon="mdi:close"></ha-icon>
-                            </button>
                             <div class="mini-sheet-card-host"></div>
                         </div>
                     </div>
