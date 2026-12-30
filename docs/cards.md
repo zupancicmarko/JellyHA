@@ -577,13 +577,12 @@ type: custom:jellyha-mini-player-card
 floating: true
 position: bottom # 'bottom' or 'top'
 bottom_offset: 16
-hide_when_idle: true
 show_progress: true
-show_stop_button: true
 show_skip_segment: true
 tap_to_expand: true
 expanded_display_mode: card # 'card' or 'full_art'
-poster_accent_glow: true
+background_opacity: 68
+backdrop_blur: 22
 ```
 
 See [examples/dashboards/mini_player_cards.yaml](../examples/dashboards/mini_player_cards.yaml) for multi-room and inline docked configurations.

@@ -14,13 +14,12 @@ type: custom:jellyha-mini-player-card
 floating: true
 position: bottom
 bottom_offset: 16 # Increase (e.g. 72) if you use a custom bottom navigation bar
-hide_when_idle: true
 show_progress: true
-show_stop_button: true
 show_skip_segment: true
 tap_to_expand: true
 expanded_display_mode: card # 'card' or 'full_art'
-poster_accent_glow: true
+background_opacity: 68
+backdrop_blur: 22
 
 # ------------------------------------------------------------------------------
 # 2. Multi-Room Priority Floating Bar (Specific Players Only)
@@ -40,6 +39,5 @@ expanded_display_mode: full_art
 type: custom:jellyha-mini-player-card
 entity: media_player.jellyha_user_admin
 floating: false
-hide_when_idle: true
 show_progress: true
 tap_to_expand: true

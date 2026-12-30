@@ -19643,8 +19643,6 @@ let ut = class extends Y {
                                     @value-changed=${(s) => this._updateConfig("bottom_offset", Number(s.detail.value) || 0)}
                                 ></ha-selector>
                             ` : p}
-
-                        ${this._renderSwitch("Hide When Idle", this._config.hide_when_idle !== !1, "hide_when_idle")}
                     </div>
                 </ha-expansion-panel>
 
@@ -19679,7 +19677,6 @@ let ut = class extends Y {
 
                         ${this._renderSwitch("Show Live Progress Bar", this._config.show_progress !== !1, "show_progress")}
                         ${this._renderSwitch("Show Skip Intro / Outro Pill", this._config.show_skip_segment !== !1, "show_skip_segment")}
-                        ${this._renderSwitch("Poster-Matched Accent Glow", this._config.poster_accent_glow !== !1, "poster_accent_glow")}
 
                         <ha-selector
                             .hass=${this.hass}
@@ -19948,7 +19945,6 @@ let le = class extends Y {
     return i && (i.startsWith("/") || Je(i)) ? i : "";
   }
   _getAccentRgb(e) {
-    if (this._config?.poster_accent_glow === !1) return null;
     const t = e.attributes?.poster_dominant_rgb;
     if (Array.isArray(t) && t.length === 3) {
       const [i, a, s] = t.map((o) => Math.max(0, Math.min(255, Number(o) || 0)));
@@ -20414,15 +20410,15 @@ let le = class extends Y {
             <ha-card class="inline-host">
                 ${this._renderBarMarkup(e, !1)}
             </ha-card>
-        ` : this._config.hide_when_idle !== !1 && !this._isEditMode() ? p : l`
+        ` : this._isEditMode() ? l`
                 <ha-card class="edit-placeholder">
                     <ha-icon icon="mdi:television-play"></ha-icon>
                     <div class="edit-text">
-                        <strong>Nothing Playing</strong>
-                        <span>Mini-player will update automatically when playback starts</span>
+                        <strong>JellyHA Mini-Player</strong>
+                        <span>Hidden while idle · Appears automatically when playback starts</span>
                     </div>
                 </ha-card>
-            `;
+            ` : p;
   }
 };
 le.styles = re`

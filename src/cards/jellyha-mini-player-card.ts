@@ -228,7 +228,6 @@ export class JellyHAMiniPlayerCard extends LitElement {
     }
 
     private _getAccentRgb(stateObj: HassEntity): string | null {
-        if (this._config?.poster_accent_glow === false) return null;
         const rgb = (stateObj.attributes as Record<string, any>)?.poster_dominant_rgb;
         if (Array.isArray(rgb) && rgb.length === 3) {
             const [r, g, b] = rgb.map((n) => Math.max(0, Math.min(255, Number(n) || 0)));
@@ -826,17 +825,17 @@ export class JellyHAMiniPlayerCard extends LitElement {
             return nothing;
         }
 
-        // Inline (non-floating) mode
+        // Inline (non-floating) mode — always hidden when idle outside Edit Mode
         if (!active) {
-            if (this._config.hide_when_idle !== false && !this._isEditMode()) {
+            if (!this._isEditMode()) {
                 return nothing;
             }
             return html`
                 <ha-card class="edit-placeholder">
                     <ha-icon icon="mdi:television-play"></ha-icon>
                     <div class="edit-text">
-                        <strong>Nothing Playing</strong>
-                        <span>Mini-player will update automatically when playback starts</span>
+                        <strong>JellyHA Mini-Player</strong>
+                        <span>Hidden while idle · Appears automatically when playback starts</span>
                     </div>
                 </ha-card>
             `;
