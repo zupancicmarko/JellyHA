@@ -9509,35 +9509,24 @@ let z = class extends te {
     const t = e || this._item;
     if (!t) return;
     let i = t.jellyfin_url;
-    if (!i && t.id) {
-      let s;
-      if (this.hass && this.hass.states) {
-        if (this._serverEntityId && this.hass.states[this._serverEntityId]) {
-          const a = this.hass.states[this._serverEntityId].attributes;
-          s = a?.config_external_url || a?.server_url;
-        }
-        if (!s) {
-          for (const a in this.hass.states)
-            if (a.startsWith("sensor.") || a.startsWith("media_player.")) {
-              const r = this.hass.states[a].attributes;
-              if (r?.config_external_url || r?.server_url) {
-                s = r.config_external_url || r.server_url;
-                break;
-              }
-            }
-        }
-      }
-      s && s.trim() !== "" && (i = `${s.replace(/\/$/, "")}/web/index.html#!/details?id=${t.id}`);
+    const entryId = t.config_entry_id || t.entry_id, states = this.hass?.states || {};
+    let attrs = this._serverEntityId ? states[this._serverEntityId]?.attributes : void 0;
+    if (entryId && attrs?.entry_id !== entryId && attrs?.config_entry_id !== entryId) {
+      attrs = Object.values(states).find(state =>
+        (state.attributes?.entry_id === entryId || state.attributes?.config_entry_id === entryId) &&
+        (state.attributes?.config_external_url || state.attributes?.server_url))?.attributes;
+    }
+    if (!attrs && !entryId && !this._serverEntityId) {
+      attrs = Object.values(states).find(state =>
+        state.attributes?.config_external_url || state.attributes?.server_url)?.attributes;
+    }
+    const baseUrl = attrs?.config_external_url || attrs?.server_url;
+    if (!i && t.id && baseUrl?.trim()) {
+      const emby = (t.server_type || attrs?.server_type) === "emby", base = baseUrl.replace(/\/$/, "");
+      i = `${emby ? base.replace(/\/emby$/i, "") : base}/web/index.html#!/${emby ? "item" : "details"}?id=${encodeURIComponent(t.id)}`;
     }
     if (!i) return;
-    let o;
-    if (this.hass && this.hass.states && (this._serverEntityId && this.hass.states[this._serverEntityId]?.attributes?.config_external_url && (o = this.hass.states[this._serverEntityId].attributes.config_external_url), !o)) {
-      for (const s in this.hass.states)
-        if (s.startsWith("sensor.") && this.hass.states[s].attributes?.config_external_url) {
-          o = this.hass.states[s].attributes.config_external_url;
-          break;
-        }
-    }
+    const o = attrs?.config_external_url;
     if (o && o.trim() !== "")
       try {
         const s = new URL(i), a = new URL(o);
@@ -12534,7 +12523,10 @@ let D = class extends te {
     let i = e;
     if (!i && t?.id) {
       const a = this.hass?.states[this._config?.entity], r = a?.attributes?.config_external_url || a?.attributes?.server_url;
-      r && r.trim() !== "" && (i = `${r.replace(/\/$/, "")}/web/index.html#!/details?id=${t.id}`);
+      if (r && r.trim() !== "") {
+        const emby = (t.server_type || a?.attributes?.server_type) === "emby", base = r.replace(/\/$/, "");
+        i = `${emby ? base.replace(/\/emby$/i, "") : base}/web/index.html#!/${emby ? "item" : "details"}?id=${encodeURIComponent(t.id)}`;
+      }
     }
     if (!i) return;
     try {
@@ -14847,12 +14839,12 @@ let T = class extends te {
   _extractItemId(e) {
     const t = e.attributes;
     if (t.item_id) return String(t.item_id);
-    const i = e.attributes.media_content_id || "", o = e.attributes.entity_picture || "", s = "[0-9a-f]{32}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", a = i.match(
-      new RegExp(`(?:Videos|Items|Audio|stream\\/[a-zA-Z0-9_-]+(?:\\/(?:Videos|Audio))?)\\/(${s})`, "i")
+    const i = e.attributes.media_content_id || "", o = e.attributes.entity_picture || "", s = "[0-9a-f]{32}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9]{1,20}", a = i.match(
+      new RegExp(`(?:Videos|Items|Audio|stream\\/[a-zA-Z0-9_-]+(?:\\/(?:Videos|Audio))?)\\/(${s})(?![0-9a-f-])`, "i")
     );
     if (a && a[1]) return a[1];
     const r = o.match(
-      new RegExp(`(?:Items|image\\/[a-zA-Z0-9_-]+)\\/(${s})`, "i")
+      new RegExp(`(?:Items|image\\/[a-zA-Z0-9_-]+)\\/(${s})(?![0-9a-f-])`, "i")
     );
     return r && r[1] ? r[1] : null;
   }
@@ -14864,13 +14856,15 @@ let T = class extends te {
     if (!(!e || this._resolvedMetadata[e] || this._fetchingMetadataId === e)) {
       this._fetchingMetadataId = e;
       try {
-        const t = Object.keys(this.hass?.states || {}).find(
-          (s) => s.startsWith("sensor.jellyha") && s.endsWith("_library")
-        ), i = {
+        const t = this._resolveRouletteLibraryEntity(),
+          attrs = this.hass?.states[this._config?.entity || ""]?.attributes,
+          proxyEntry = String(attrs?.media_content_id || attrs?.entity_picture || "").match(/\/api\/jellyha\/(?:stream|image)\/([a-zA-Z0-9_-]+)\//i)?.[1],
+          entryId = attrs?.config_entry_id || attrs?.entry_id || proxyEntry,
+          i = {
           type: "jellyha/get_item",
           item_id: e
         };
-        t && (i.server_entity_id = t);
+        entryId ? (i.config_entry_id = entryId) : t && (i.server_entity_id = t);
         const o = await this.hass.callWS(i);
         o && o.item ? this._resolvedMetadata[e] = o.item : this._resolvedMetadata[e] = {}, this.requestUpdate(), this._checkLayout();
       } catch {
@@ -15232,7 +15226,12 @@ let T = class extends te {
     if (!this.hass) return;
     if (this._config?.roulette_entity && this.hass.states[this._config.roulette_entity])
       return this._config.roulette_entity;
-    const e = this._config?.entity || "", t = Qt(e);
+    const e = this._config?.entity || "", attrs = this.hass.states[e]?.attributes,
+      entryId = attrs?.config_entry_id || attrs?.entry_id;
+    if (entryId) return Object.keys(this.hass.states).find(id =>
+      id.startsWith("sensor.") && (id.endsWith("_library") || id.endsWith("_movies")) &&
+      this.hass.states[id]?.attributes?.entry_id === entryId);
+    const t = Qt(e);
     if (t) {
       const i = [
         `${t}_library`,
@@ -18466,4 +18465,3 @@ function si() {
   });
 }
 typeof window < "u" && (window.addEventListener("location-changed", () => setTimeout(si, 150)), window.addEventListener("popstate", () => setTimeout(si, 150)));
-//# sourceMappingURL=jellyha-cards.js.map

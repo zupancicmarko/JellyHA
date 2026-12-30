@@ -19,7 +19,8 @@ from homeassistant.exceptions import HomeAssistantError
 
 from .const import DOMAIN, ITEM_TYPE_EPISODE
 from .api import BROWSER_DEVICE_PROFILE
-from .hls_manager import is_live_tv_item, open_live_tv_hls_session
+from .hls_manager import _extract_playlist_path, is_live_tv_item, open_live_tv_hls_session
+from .emby_api import EmbyApiClient
 from .security import is_valid_item_id
 
 _LOGGER = logging.getLogger(__name__)
@@ -42,6 +43,7 @@ def _get_coordinator_from_msg(
             coord = getattr(entry.runtime_data, "library", None)
             if coord:
                 return coord, None
+        return None, "Requested JellyHA server is not loaded"
 
     # 2. Entity lookup
     if entity_id:
@@ -669,8 +671,12 @@ async def websocket_resolve_playback(
         if not transcode_params.get("MaxStreamingBitrate"):
             transcode_params["MaxStreamingBitrate"] = "60000000"
 
+        playlist = (
+            _extract_playlist_path(transcoding_url or "", item_id, api.server_url)
+            if isinstance(api, EmbyApiClient) else "master.m3u8"
+        )
         hls_url = (
-            f"/api/jellyha/hls/{session.token}/master.m3u8"
+            f"/api/jellyha/hls/{session.token}/{playlist}"
             f"?{urlencode(transcode_params)}"
         )
 

@@ -17,6 +17,8 @@ import os
 from .const import (
     DOMAIN,
     CONF_SERVER_URL,
+    CONF_SERVER_TYPE,
+    SERVER_TYPE_EMBY,
     CONF_API_KEY,
     CONF_DEVICE_NAME,
     DEFAULT_DEVICE_NAME,
@@ -77,7 +79,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: JellyHAConfigEntry) -> b
     
     # Ensure WebSocket deviceId matches the integration's authenticated session DeviceId
     ws_device_id = "jellyha"
-    ws_client = JellyfinWebSocketClient(session, server_url, api_key, ws_device_id)
+    ws_client = JellyfinWebSocketClient(
+        session, server_url, api_key, ws_device_id,
+        **({"server_type": SERVER_TYPE_EMBY} if entry.data.get(CONF_SERVER_TYPE) == SERVER_TYPE_EMBY else {}),
+    )
 
     # Initialize session coordinator (api is initialized in library coordinator)
     session_coordinator = JellyHASessionCoordinator(

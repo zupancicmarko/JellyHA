@@ -14,6 +14,7 @@ from urllib.parse import parse_qsl, quote, urlencode, urlparse
 from homeassistant.core import HomeAssistant
 
 from .api import CHROMECAST_LIVE_TV_PROFILE
+from .emby_api import EmbyApiClient
 from .const import DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
@@ -41,7 +42,7 @@ def is_live_tv_item(item_info: dict[str, Any] | None) -> bool:
     return False
 
 
-def _extract_playlist_path(transcoding_url: str, item_id: str) -> str:
+def _extract_playlist_path(transcoding_url: str, item_id: str, emby_base: str | None = None) -> str:
     """Extract HLS playlist path relative to JellyHAHlsView from Jellyfin's TranscodingUrl."""
     if not transcoding_url:
         return "master.m3u8"
@@ -49,6 +50,14 @@ def _extract_playlist_path(transcoding_url: str, item_id: str) -> str:
     if not parsed_path:
         return "master.m3u8"
 
+    if emby_base:
+        prefix = urlparse(emby_base).path.strip("/")
+        for candidate in (prefix, "emby"):
+            if candidate and parsed_path.lower().startswith(candidate.lower() + "/"):
+                parsed_path = parsed_path[len(candidate) + 1:]
+                break
+    if any(part in (".", "..") for part in parsed_path.split("/")) or "\\" in parsed_path:
+        return "master.m3u8"
     parts = parsed_path.split("/")
     normalized_item_id = item_id.replace("-", "").lower()
     if len(parts) >= 3 and parts[0].lower() == "videos":
@@ -125,7 +134,10 @@ async def open_live_tv_hls_session(
     media_source_id = media_source.get("Id") or item_id
     transcoding_url = media_source.get("TranscodingUrl") or ""
 
-    playlist_path = _extract_playlist_path(transcoding_url, item_id)
+    playlist_path = _extract_playlist_path(
+        transcoding_url, item_id,
+        api.server_url if isinstance(api, EmbyApiClient) else None,
+    )
     if direct_live_playlist and playlist_path.lower().endswith("master.m3u8"):
         playlist_path = playlist_path[:-len("master.m3u8")] + "live.m3u8"
 

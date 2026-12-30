@@ -5,6 +5,8 @@ import logging
 import re
 import aiohttp
 from aiohttp import web
+from urllib.parse import urlsplit
+from .emby_api import EmbyApiClient
 from homeassistant.components.http import HomeAssistantView
 from homeassistant.core import HomeAssistant
 from .const import DOMAIN
@@ -652,6 +654,20 @@ class JellyHAHlsView(HomeAssistantView):
                     item_id_pattern = rf"(?:{re.escape(raw_hex)}|{re.escape(hyphenated)})"
                 else:
                     item_id_pattern = re.escape(session.item_id)
+
+                # Normalize Emby's REST prefix on root-relative playlist URLs.
+                # Absolute server URLs are handled below using the configured API root.
+                if isinstance(session.api, EmbyApiClient):
+                    api_prefix = urlsplit(session.server_url).path.rstrip("/")
+                    prefixes = [re.escape(value) for value in {"/emby", api_prefix} if value]
+                    if prefixes:
+                        prefix_pattern = "|".join(sorted(prefixes, key=len, reverse=True))
+                        cleaned_text = re.sub(
+                            rf'(^|["\'])(?:{prefix_pattern})/Videos/',
+                            r'\1/Videos/',
+                            cleaned_text,
+                            flags=re.IGNORECASE | re.MULTILINE,
+                        )
 
                 # Rewrite absolute Jellyfin server URLs and /Videos/ paths to token proxy routes
                 if session.server_url:

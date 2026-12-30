@@ -82,6 +82,23 @@ For detailed references, configuration options, entity catalogs, and services, e
 > [!NOTE]
 > **Automatic Dashboard Cards Registration:** The dashboard cards (`jellyha-library-card` and `jellyha-now-playing-card`) are automatically registered into Home Assistant when the integration loads. You do **not** need to manually add `/jellyha/jellyha-cards.js` to Lovelace Resources anymore.
 
+## Experimental Emby support
+
+JellyHA can be configured for Jellyfin or Emby using the same integration and
+dashboard cards. Select **Auto**, **Jellyfin**, or **Emby** when adding a server.
+Existing Jellyfin entries keep their IDs and default to the original API client;
+there is no config-entry migration. Add Emby as another integration entry and
+use a distinct instance label if you have multiple servers.
+
+For Emby, use your server URL (for example `http://192.168.1.100:8096`).
+The adapter adds the Emby REST prefix itself. Use either an Emby API key or
+username/password, then select the user and libraries just as for Jellyfin.
+See [Emby support: test status and development notes](docs/emby-support.md).
+
+Emby support in this branch is experimental. The existing JellyHA services and
+card names are retained, but full live feature parity has not been verified.
+Server storage capacity is unavailable on Emby in this implementation.
+
 ## Setup
 
 ### Connect via Quick Link

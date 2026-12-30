@@ -18,6 +18,7 @@ from .api import (
     JellyfinAuthError,
     JellyfinConnectionError,
 )
+from .emby_api import EmbyApiClient, emby_web_root, identify_server
 from .const import (
     CONF_API_KEY,
     CONF_API_TIMEOUT,
@@ -31,6 +32,10 @@ from .const import (
     CONF_PASSWORD,
     CONF_REFRESH_INTERVAL,
     CONF_SERVER_URL,
+    CONF_SERVER_TYPE,
+    SERVER_TYPE_AUTO,
+    SERVER_TYPE_EMBY,
+    SERVER_TYPE_JELLYFIN,
     CONF_EXTERNAL_URL,
     CONF_INSTANCE_LABEL,
     CONF_USER_ID,
@@ -51,28 +56,52 @@ _LOGGER = logging.getLogger(__name__)
 
 
 
-async def async_probe_url(hass, url: str) -> str:
-    """Probe the URL to determine correct scheme and validity."""
+def _client_type(server_type: str) -> type[JellyfinApiClient]:
+    """Select the adapter without changing the existing Jellyfin default."""
+    return EmbyApiClient if server_type == SERVER_TYPE_EMBY else JellyfinApiClient
+
+
+async def async_probe_server(hass, url: str, server_type: str = SERVER_TYPE_AUTO) -> tuple[str, str]:
+    """Detect the server by public metadata before sending any credentials."""
     url = url.strip().rstrip("/")
-    urls_to_try = []
-
-    if url.startswith(("http://", "https://")):
-        urls_to_try.append(url)
-    else:
-        urls_to_try.append(f"https://{url}")
-        urls_to_try.append(f"http://{url}")
-
+    urls_to_try = [url] if url.startswith(("http://", "https://")) else [
+        f"https://{url}", f"http://{url}"
+    ]
     session = async_get_clientsession(hass)
+    types = (SERVER_TYPE_JELLYFIN, SERVER_TYPE_EMBY) if server_type == SERVER_TYPE_AUTO else (server_type,)
 
     for try_url in urls_to_try:
-        api = JellyfinApiClient(try_url, session=session)
-        try:
-            await api.validate_connection()
-            return try_url
-        except (JellyfinConnectionError, JellyfinApiError):
-            continue
-    
-    raise JellyfinConnectionError("Cannot connect to server")
+        for candidate in types:
+            try:
+                api = _client_type(candidate)(try_url, session=session, timeout=8)
+                info = await api.validate_connection()
+                detected = identify_server(info)
+                if detected != candidate:
+                    # Explicit Jellyfin selection also supports older public
+                    # metadata without ProductName, but never a known Emby server.
+                    if not (server_type == SERVER_TYPE_JELLYFIN and detected is None
+                            and isinstance(info, dict) and info.get("Id") and info.get("Version")
+                            and not info.get("ProductName")):
+                        continue
+                return (emby_web_root(try_url) if candidate == SERVER_TYPE_EMBY else try_url, candidate)
+            except (JellyfinApiError, ValueError):
+                continue
+
+    raise JellyfinConnectionError("Cannot connect to the selected media server")
+
+
+async def async_probe_url(hass, url: str) -> str:
+    """Preserve the Jellyfin URL-only helper used by legacy entries."""
+    resolved, _ = await async_probe_server(hass, url, SERVER_TYPE_JELLYFIN)
+    return resolved
+
+
+async def _probe_existing_url(hass, url: str, server_type: str) -> str:
+    """Reconfiguration must retain the adapter selected at initial setup."""
+    if server_type == SERVER_TYPE_EMBY:
+        resolved, _ = await async_probe_server(hass, url, server_type)
+        return resolved
+    return await async_probe_url(hass, url)
 
 
 def _build_device_name(label: str) -> str:
@@ -99,6 +128,7 @@ class JellyHAConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         """Initialize the config flow."""
 
         self._server_url: str | None = None
+        self._server_type = SERVER_TYPE_JELLYFIN
         self._external_url: str | None = None
         self._api_key: str | None = None
         self._username: str | None = None
@@ -120,6 +150,7 @@ class JellyHAConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     ) -> FlowResult:
         """Handle re-authentication with Jellyfin."""
         self._server_url = entry_data[CONF_SERVER_URL]
+        self._server_type = entry_data.get(CONF_SERVER_TYPE, SERVER_TYPE_JELLYFIN)
         return await self.async_step_reauth_confirm()
 
     async def async_step_reauth_confirm(
@@ -130,7 +161,7 @@ class JellyHAConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         if user_input is not None:
             try:
-                self._server_url = await async_probe_url(self.hass, user_input[CONF_SERVER_URL])
+                self._server_url = await _probe_existing_url(self.hass, user_input[CONF_SERVER_URL], self._server_type)
                 auth_method = user_input[CONF_AUTH_METHOD]
 
                 if auth_method == "API Key":
@@ -168,8 +199,13 @@ class JellyHAConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         if user_input is not None:
             try:
-                self._server_url = await async_probe_url(self.hass, user_input[CONF_SERVER_URL])
+                self._server_url, self._server_type = await async_probe_server(
+                    self.hass, user_input[CONF_SERVER_URL],
+                    user_input.get(CONF_SERVER_TYPE, SERVER_TYPE_AUTO),
+                )
                 self._external_url = user_input.get(CONF_EXTERNAL_URL, "")
+                if self._server_type == SERVER_TYPE_EMBY:
+                    self._external_url = emby_web_root(self._external_url or "")
                 auth_method = user_input[CONF_AUTH_METHOD]
 
                 if auth_method == "API Key":
@@ -186,6 +222,16 @@ class JellyHAConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             data_schema=vol.Schema(
                 {
                     vol.Required(CONF_SERVER_URL): str,
+                    vol.Required(CONF_SERVER_TYPE, default=SERVER_TYPE_AUTO): selector.SelectSelector(
+                        selector.SelectSelectorConfig(
+                            options=[
+                                selector.SelectOptionDict(value=SERVER_TYPE_AUTO, label="Auto"),
+                                selector.SelectOptionDict(value=SERVER_TYPE_JELLYFIN, label="Jellyfin"),
+                                selector.SelectOptionDict(value=SERVER_TYPE_EMBY, label="Emby"),
+                            ],
+                            mode=selector.SelectSelectorMode.DROPDOWN,
+                        )
+                    ),
                     vol.Optional(CONF_EXTERNAL_URL, default=""): str,
                     vol.Required(CONF_AUTH_METHOD, default="API Key"): selector.SelectSelector(
                         selector.SelectSelectorConfig(
@@ -207,7 +253,7 @@ class JellyHAConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             self._api_key = user_input[CONF_API_KEY]
             session = async_get_clientsession(self.hass)
-            self._api = JellyfinApiClient(self._server_url, session=session, api_key=self._api_key)
+            self._api = _client_type(self._server_type)(self._server_url, session=session, api_key=self._api_key)
 
             try:
                 server_info = await self._api.validate_connection()
@@ -251,7 +297,7 @@ class JellyHAConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             
             session = async_get_clientsession(self.hass)
             # Initialize without API key first
-            self._api = JellyfinApiClient(self._server_url, session=session)
+            self._api = _client_type(self._server_type)(self._server_url, session=session)
 
             try:
                 auth_data = await self._api.authenticate(self._username, self._password)
@@ -266,7 +312,7 @@ class JellyHAConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 self._username = logged_in_user.get("Name", self._username)
                 
                 # Re-initialize API client with AccessToken
-                self._api = JellyfinApiClient(self._server_url, session=session, api_key=self._api_key)
+                self._api = _client_type(self._server_type)(self._server_url, session=session, api_key=self._api_key)
 
                 # Check if this is a reauth flow
                 if self.context.get("source") == config_entries.SOURCE_REAUTH:
@@ -418,7 +464,7 @@ class JellyHAConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if not self._devices and self._server_url and self._api_key:
             try:
                 session = async_get_clientsession(self.hass)
-                api = JellyfinApiClient(self._server_url, session=session, api_key=self._api_key)
+                api = _client_type(self._server_type)(self._server_url, session=session, api_key=self._api_key)
                 self._devices = await api.get_devices()
             except Exception as err:
                 _LOGGER.debug("Could not fetch Jellyfin devices for wizard (non-admin or restricted): %s", err)
@@ -476,6 +522,10 @@ class JellyHAConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             if self._server_id and self._user_id:
                 instance_label = user_input.get(CONF_INSTANCE_LABEL, "").strip()
                 unique_id = f"{self._server_id}_{self._user_id}"
+                if self._server_type == SERVER_TYPE_EMBY:
+                    # Preserve every existing Jellyfin unique ID; separate the
+                    # Emby namespace in case server/user IDs overlap.
+                    unique_id = f"emby_{unique_id}"
                 if instance_label:
                     # Only append label if provided, leaving empty legacy unchanged
                     unique_id = f"{unique_id}_{instance_label.lower().replace(' ', '_')}"
@@ -493,6 +543,7 @@ class JellyHAConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 title=f"{device_name} ({user_name})",
                 data={
                     CONF_SERVER_URL: self._server_url,
+                    **({CONF_SERVER_TYPE: SERVER_TYPE_EMBY} if self._server_type == SERVER_TYPE_EMBY else {}),
                     CONF_API_KEY: self._api_key,
                     CONF_USER_ID: self._user_id,
                     CONF_USERNAME: self._username or user_name,
@@ -556,6 +607,7 @@ class JellyHAOptionsFlowHandler(config_entries.OptionsFlow):
         """Initialize options flow."""
         self._config_entry = config_entry
         self._server_url = config_entry.data.get(CONF_SERVER_URL)
+        self._server_type = config_entry.data.get(CONF_SERVER_TYPE, SERVER_TYPE_JELLYFIN)
         self._api_key = config_entry.data.get(CONF_API_KEY)
         self._username: str | None = None
         self._password: str | None = None
@@ -580,7 +632,7 @@ class JellyHAOptionsFlowHandler(config_entries.OptionsFlow):
 
         if self._server_url and self._api_key:
             session = async_get_clientsession(self.hass)
-            api = JellyfinApiClient(self._server_url, session=session, api_key=self._api_key)
+            api = _client_type(self._server_type)(self._server_url, session=session, api_key=self._api_key)
             if user_id:
                 try:
                     libraries = await api.get_libraries(user_id)
@@ -634,7 +686,7 @@ class JellyHAOptionsFlowHandler(config_entries.OptionsFlow):
             # Update Server URL if changed
             if CONF_SERVER_URL in user_input:
                 try:
-                    self._server_url = await async_probe_url(self.hass, user_input[CONF_SERVER_URL])
+                    self._server_url = await _probe_existing_url(self.hass, user_input[CONF_SERVER_URL], self._server_type)
                     new_data[CONF_SERVER_URL] = self._server_url
                 except JellyfinConnectionError:
                     errors["base"] = "cannot_connect"
@@ -644,7 +696,10 @@ class JellyHAOptionsFlowHandler(config_entries.OptionsFlow):
                     new_options[CONF_REFRESH_INTERVAL] = int(user_input[CONF_REFRESH_INTERVAL])
 
                 if CONF_EXTERNAL_URL in user_input:
-                    new_options[CONF_EXTERNAL_URL] = user_input[CONF_EXTERNAL_URL]
+                    new_options[CONF_EXTERNAL_URL] = (
+                        emby_web_root(user_input[CONF_EXTERNAL_URL] or "")
+                        if self._server_type == SERVER_TYPE_EMBY else user_input[CONF_EXTERNAL_URL]
+                    )
 
                 if CONF_API_TIMEOUT in user_input:
                     new_options[CONF_API_TIMEOUT] = int(user_input[CONF_API_TIMEOUT])
@@ -808,7 +863,7 @@ class JellyHAOptionsFlowHandler(config_entries.OptionsFlow):
         errors: dict[str, str] = {}
         if user_input is not None:
              # Validate
-             api = JellyfinApiClient(
+             api = _client_type(self._server_type)(
                  self._server_url, 
                  session=async_get_clientsession(self.hass), 
                  api_key=user_input[CONF_API_KEY]
@@ -837,7 +892,7 @@ class JellyHAOptionsFlowHandler(config_entries.OptionsFlow):
         errors: dict[str, str] = {}
         if user_input is not None:
              session = async_get_clientsession(self.hass)
-             api = JellyfinApiClient(self._server_url, session=session)
+             api = _client_type(self._server_type)(self._server_url, session=session)
              try:
                  auth_data = await api.authenticate(user_input[CONF_USERNAME], user_input[CONF_PASSWORD])
                  self._api_key = auth_data.get("AccessToken")
@@ -849,7 +904,7 @@ class JellyHAOptionsFlowHandler(config_entries.OptionsFlow):
                  if self.context.get("source") == config_entries.SOURCE_REAUTH:
                      return await self._async_update_existing_entry()
 
-                 api_with_key = JellyfinApiClient(self._server_url, session=session, api_key=self._api_key)
+                 api_with_key = _client_type(self._server_type)(self._server_url, session=session, api_key=self._api_key)
                  try:
                      self._users = await api_with_key.get_users()
                      if self._users:
@@ -883,7 +938,7 @@ class JellyHAOptionsFlowHandler(config_entries.OptionsFlow):
             
             # Fetch libraries for the new user
             session = async_get_clientsession(self.hass)
-            api = JellyfinApiClient(self._server_url, session=session, api_key=self._api_key)
+            api = _client_type(self._server_type)(self._server_url, session=session, api_key=self._api_key)
             try:
                 self._libraries = await api.get_libraries(self._user_id)
                 return await self.async_step_library_select()

@@ -3,30 +3,31 @@
     "config": {
         "step": {
             "user": {
-                "title": "Poveži se z Jellyfin",
-                "description": "Vnesite URL strežnika Jellyfin in izberite način preverjanja pristnosti",
+                "title": "Poveži se z Jellyfin / Emby",
+                "description": "Vnesite URL strežnika Jellyfin / Emby in izberite način preverjanja pristnosti",
                 "data": {
                     "server_url": "URL strežnika",
                     "external_url": "Zunanji URL (Neobvezno, za UI povezave)",
-                    "auth_method": "Način preverjanja pristnosti"
+                    "auth_method": "Način preverjanja pristnosti",
+                    "server_type": "Vrsta strežnika"
                 },
                 "data_description": {
-                    "server_url": "Celoten URL vašega Jellyfin strežnika (npr. http://192.168.1.100:8096)"
+                    "server_url": "Celoten URL vašega Jellyfin / Emby strežnika (npr. http://192.168.1.100:8096)"
                 }
             },
             "auth_api_key": {
                 "title": "Preverjanje z API ključem",
-                "description": "Vnesite svoj Jellyfin API ključ",
+                "description": "Vnesite svoj Jellyfin / Emby API ključ",
                 "data": {
                     "api_key": "API ključ"
                 },
                 "data_description": {
-                    "api_key": "API ključ iz nadzorne plošče Jellyfin → API ključi"
+                    "api_key": "API ključ iz nadzorne plošče Jellyfin / Emby → API ključi"
                 }
             },
             "auth_login": {
-                "title": "Prijava v Jellyfin",
-                "description": "Vnesite svoje Jellyfin poverilnice",
+                "title": "Prijava v Jellyfin / Emby",
+                "description": "Vnesite svoje Jellyfin / Emby poverilnice",
                 "data": {
                     "username": "Uporabniško ime",
                     "password": "Geslo"
@@ -34,7 +35,7 @@
             },
             "user_select": {
                 "title": "Izberi uporabnika",
-                "description": "Izberite uporabnika Jellyfin, ki ga želite uporabiti",
+                "description": "Izberite uporabnika Jellyfin / Emby, ki ga želite uporabiti",
                 "data": {
                     "user_id": "Uporabnik"
                 }
@@ -52,24 +53,24 @@
                 }
             },
             "reauth_confirm": {
-                "title": "Ponovno preverjanje pristnosti Jellyfin",
-                "description": "Posodobite svoje poverilnice za Jellyfin",
+                "title": "Ponovno preverjanje pristnosti Jellyfin / Emby",
+                "description": "Posodobite svoje poverilnice za Jellyfin / Emby",
                 "data": {
                     "server_url": "URL strežnika",
                     "auth_method": "Način preverjanja pristnosti"
                 },
                 "data_description": {
-                    "server_url": "Celoten URL vašega Jellyfin strežnika (npr. http://192.168.1.100:8096)"
+                    "server_url": "Celoten URL vašega Jellyfin / Emby strežnika (npr. http://192.168.1.100:8096)"
                 }
             }
         },
         "error": {
-            "cannot_connect": "Povezava s strežnikom Jellyfin ni uspela",
+            "cannot_connect": "Povezava s strežnikom Jellyfin / Emby ni uspela",
             "invalid_auth": "Neveljaven API ključ ali poverilnice",
             "unknown": "Prišlo je do nepričakovane napake"
         },
         "abort": {
-            "already_configured": "Ta strežnik Jellyfin je že konfiguriran",
+            "already_configured": "Ta strežnik Jellyfin / Emby je že konfiguriran",
             "reauth_successful": "Ponovno preverjanje pristnosti uspešno",
             "reauth_failed": "Ponovno preverjanje pristnosti ni uspelo"
         }

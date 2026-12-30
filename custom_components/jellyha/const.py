@@ -6,6 +6,10 @@ from enum import StrEnum
 DOMAIN = "jellyha"
 # Configuration keys
 CONF_SERVER_URL = "server_url"
+CONF_SERVER_TYPE = "server_type"
+SERVER_TYPE_JELLYFIN = "jellyfin"
+SERVER_TYPE_EMBY = "emby"
+SERVER_TYPE_AUTO = "auto"
 CONF_EXTERNAL_URL = "external_url"
 CONF_API_KEY = "api_key"
 CONF_USERNAME = "username"

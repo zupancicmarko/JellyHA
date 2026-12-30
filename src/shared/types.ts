@@ -82,6 +82,7 @@ export interface MediaItem {
     backdrop_url: string;
     date_added: string;
     jellyfin_url: string;
+    server_type?: 'jellyfin' | 'emby';
     is_played?: boolean;
     unplayed_count?: number;
     is_favorite?: boolean;

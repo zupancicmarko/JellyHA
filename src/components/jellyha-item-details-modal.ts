@@ -2253,49 +2253,28 @@ export class JellyHAItemDetailsModal extends LitElement {
         if (!currentItem) return undefined;
 
         let url = currentItem.jellyfin_url;
-
-        // Fallback: If jellyfin_url is missing from item, construct it from server/external URL
-        if (!url && currentItem.id) {
-            let baseUrl: string | undefined;
-            if (this.hass && this.hass.states) {
-                if (this._serverEntityId && this.hass.states[this._serverEntityId]) {
-                    const attrs = this.hass.states[this._serverEntityId].attributes;
-                    baseUrl = (attrs?.config_external_url || attrs?.server_url) as string | undefined;
-                }
-                if (!baseUrl) {
-                    for (const entityId in this.hass.states) {
-                        if (entityId.startsWith('sensor.') || entityId.startsWith('media_player.')) {
-                            const attrs = this.hass.states[entityId].attributes;
-                            if (attrs?.config_external_url || attrs?.server_url) {
-                                baseUrl = (attrs.config_external_url || attrs.server_url) as string;
-                                break;
-                            }
-                        }
-                    }
-                }
-            }
-            if (baseUrl && baseUrl.trim() !== '') {
-                url = `${baseUrl.replace(/\/$/, '')}/web/index.html#!/details?id=${currentItem.id}`;
-            }
+        const entryId = currentItem.config_entry_id || currentItem.entry_id;
+        const states = this.hass?.states || {};
+        let attrs = this._serverEntityId ? states[this._serverEntityId]?.attributes : undefined;
+        if (entryId && attrs?.entry_id !== entryId && attrs?.config_entry_id !== entryId) {
+            attrs = Object.values(states).find(state =>
+                (state.attributes?.entry_id === entryId || state.attributes?.config_entry_id === entryId) &&
+                (state.attributes?.config_external_url || state.attributes?.server_url)
+            )?.attributes;
         }
-
+        if (!attrs && !entryId && !this._serverEntityId) {
+            attrs = Object.values(states).find(state =>
+                state.attributes?.config_external_url || state.attributes?.server_url
+            )?.attributes;
+        }
+        const baseUrl = (attrs?.config_external_url || attrs?.server_url) as string | undefined;
+        if (!url && currentItem.id && baseUrl?.trim()) {
+            const emby = (currentItem.server_type || attrs?.server_type) === 'emby';
+            const base = baseUrl.replace(/\/$/, '');
+            url = `${emby ? base.replace(/\/emby$/i, '') : base}/web/index.html#!/${emby ? 'item' : 'details'}?id=${encodeURIComponent(currentItem.id)}`;
+        }
         if (!url) return undefined;
-
-        // Apply external URL override if configured
-        let externalUrl: string | undefined;
-        if (this.hass && this.hass.states) {
-            if (this._serverEntityId && this.hass.states[this._serverEntityId]?.attributes?.config_external_url) {
-                externalUrl = this.hass.states[this._serverEntityId].attributes.config_external_url as string;
-            }
-            if (!externalUrl) {
-                for (const entityId in this.hass.states) {
-                    if (entityId.startsWith('sensor.') && this.hass.states[entityId].attributes?.config_external_url) {
-                        externalUrl = this.hass.states[entityId].attributes.config_external_url as string;
-                        break;
-                    }
-                }
-            }
-        }
+        const externalUrl = attrs?.config_external_url as string | undefined;
 
         if (externalUrl && externalUrl.trim() !== '') {
             try {

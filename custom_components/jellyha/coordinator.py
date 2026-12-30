@@ -32,6 +32,7 @@ from .api import (
     JellyfinAuthError,
     JellyfinConnectionError,
 )
+from .emby_api import EmbyApiClient, emby_web_root, segments_from_chapters
 from .ws_client import JellyfinWebSocketClient
 from .media_strategy import MediaStrategy
 from .const import (
@@ -42,6 +43,9 @@ from .const import (
     CONF_LIBRARIES,
     CONF_REFRESH_INTERVAL,
     CONF_SERVER_URL,
+    CONF_SERVER_TYPE,
+    SERVER_TYPE_EMBY,
+    SERVER_TYPE_JELLYFIN,
     CONF_USER_ID,
     CONF_USERNAME,
     DEFAULT_IMAGE_HEIGHT,
@@ -200,16 +204,20 @@ class JellyHALibraryCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             CONF_API_TIMEOUT,
             self.entry.data.get(CONF_API_TIMEOUT, DEFAULT_API_TIMEOUT),
         ))
-        self._api = JellyfinApiClient(
-            server_url=self.entry.data[CONF_SERVER_URL],
-            api_key=self.entry.data[CONF_API_KEY],
-            session=session,
-            timeout=timeout,
-        )
+        client_kwargs = {
+            "server_url": self.entry.data[CONF_SERVER_URL],
+            "api_key": self.entry.data[CONF_API_KEY],
+            "session": session,
+            "timeout": timeout,
+        }
+        if self.entry.data.get(CONF_SERVER_TYPE) == SERVER_TYPE_EMBY:
+            self._api = EmbyApiClient(**client_kwargs, user_id=self.entry.data.get(CONF_USER_ID))
+        else:
+            self._api = JellyfinApiClient(**client_kwargs)
 
         try:
             server_info = await self._api.validate_connection()
-            self._server_name = server_info.get("ServerName", "Jellyfin")
+            self._server_name = server_info.get("ServerName", "Emby" if isinstance(self._api, EmbyApiClient) else "Jellyfin")
             self._server_version = server_info.get("Version")
             _LOGGER.info(
                 "Connected to Jellyfin server '%s' version %s at %s",
@@ -729,7 +737,10 @@ class JellyHALibraryCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             server_url = getattr(self._api, "_server_url", None) or self.entry.data.get("url", "")
             base = (ext_url or server_url or "").rstrip("/")
             if base:
-                jellyfin_url = f"{base}/web/index.html#!/details?id={item_id}"
+                if self.entry.data.get(CONF_SERVER_TYPE) == SERVER_TYPE_EMBY:
+                    jellyfin_url = f"{emby_web_root(base)}/web/index.html#!/item?id={item_id}"
+                else:
+                    jellyfin_url = f"{base}/web/index.html#!/details?id={item_id}"
 
         duration_seconds = int(runtime_ticks / TICKS_PER_SECOND) if runtime_ticks else None
 
@@ -737,6 +748,7 @@ class JellyHALibraryCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "id": item_id,
             "entry_id": self.entry.entry_id,
             "config_entry_id": self.entry.entry_id,
+            "server_type": self.entry.data.get(CONF_SERVER_TYPE, SERVER_TYPE_JELLYFIN),
             "name": item.get("Name", ""),
             "type": item_type,
             "year": year,
@@ -1249,7 +1261,10 @@ class JellyHASessionCoordinator(DataUpdateCoordinator[list[dict[str, Any]]]):
         segments_from_api: list[dict] = []
 
         if item_id:
-            segments_from_api = await self._api.get_media_segments(item_id)
+            if isinstance(self._api, EmbyApiClient):
+                segments_from_api = segments_from_chapters(chapters, runtime_ticks)
+            if not segments_from_api:
+                segments_from_api = await self._api.get_media_segments(item_id)
 
         # 1. Parse typed segments from MediaSegments API (Intro Skipper, etc.)
         typed_segments: list[dict] = []

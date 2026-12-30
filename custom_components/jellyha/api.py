@@ -170,6 +170,9 @@ CHROMECAST_LIVE_TV_PROFILE: dict[str, Any] = {
 class JellyfinApiClient:
     """Async client for Jellyfin API."""
 
+    _auth_scheme = "MediaBrowser"
+    _allow_auth_redirects = True
+
     def __init__(
         self,
         server_url: str,
@@ -212,7 +215,7 @@ class JellyfinApiClient:
     def _headers(self) -> dict[str, str]:
         """Get authentication headers."""
         auth_val = (
-            'MediaBrowser Client="Home Assistant", '
+            f'{self._auth_scheme} Client="Home Assistant", '
             'Device="HACS Integration", '
             'DeviceId="jellyha", '
             'Version="1.0.0"'
@@ -305,7 +308,7 @@ class JellyfinApiClient:
                     if response.status == 204:
                         return None
                     
-                    return await response.json()
+                    return await self._decode_response(response, method)
 
             except (JellyfinAuthError, JellyfinApiError):
                 # Auth errors and client errors should not be retried
@@ -334,6 +337,10 @@ class JellyfinApiClient:
                 )
                 await asyncio.sleep(wait_time)
 
+    async def _decode_response(self, response: aiohttp.ClientResponse, method: str) -> Any:
+        """Decode a successful JSON response (overridable by server adapters)."""
+        return await response.json()
+
     async def validate_connection(self) -> dict[str, Any]:
         """Validate the connection and return server info."""
         return await self._request("GET", "/System/Info/Public")
@@ -341,7 +348,7 @@ class JellyfinApiClient:
     async def authenticate(self, username: str, password: str) -> dict[str, Any]:
         """Authenticate with username and password."""
         auth_header = (
-            'MediaBrowser Client="Home Assistant", '
+            f'{self._auth_scheme} Client="Home Assistant", '
             'Device="HACS Integration", '
             'DeviceId="jellyha", '
             'Version="1.0.0"'
@@ -358,9 +365,12 @@ class JellyfinApiClient:
             async with self._session.post(
                 url,
                 json={"Username": username, "Pw": password},
+                **({} if self._allow_auth_redirects else {"allow_redirects": False}),
                 headers=headers,
                 timeout=aiohttp.ClientTimeout(total=self._timeout),
             ) as response:
+                if not self._allow_auth_redirects and 300 <= response.status < 400:
+                    raise JellyfinConnectionError("Unexpected authentication redirect; configure the final server URL")
                 if response.status == 401:
                     raise JellyfinAuthError("Invalid username or password")
                 if response.status == 403:
@@ -1052,7 +1062,7 @@ class JellyfinApiClient:
         try:
             headers = self._headers
             headers["X-Emby-Authorization"] = (
-                f'MediaBrowser Client="Home Assistant", '
+                f'{self._auth_scheme} Client="Home Assistant", '
                 f'Device="HACS Integration", '
                 f'DeviceId="jellyha", '
                 f'Version="1.0.0", '

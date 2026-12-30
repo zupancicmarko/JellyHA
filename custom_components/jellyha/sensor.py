@@ -22,6 +22,8 @@ from .const import (
     CONF_DEVICE_NAME,
     CONF_ENABLE_LIVE_TV,
     CONF_SERVER_URL,
+    CONF_SERVER_TYPE,
+    SERVER_TYPE_JELLYFIN,
     DEFAULT_DEVICE_NAME,
     DOMAIN,
 )
@@ -213,6 +215,7 @@ class JellyHALibrarySensor(JellyHABaseSensor):
             "entry_id": self._entry.entry_id,
             "config_entry_id": self._entry.entry_id,
             "server_name": self.coordinator.data.get("server_name"),
+            "server_type": self._entry.data.get(CONF_SERVER_TYPE, SERVER_TYPE_JELLYFIN),
             "last_updated": self.coordinator.last_refresh_time,
             "movies": len(movies),
             "series": len(series),

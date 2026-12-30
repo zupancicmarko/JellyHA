@@ -789,7 +789,15 @@ export class JellyHANowPlayingCard extends LitElement {
 
             // Get unwatched number - scope to the same instance as this card's entity
             const configEntity = this._config?.entity || '';
-            const entityBase = resolveInstanceSensorBase(configEntity);
+            const attrs = this.hass.states[configEntity]?.attributes;
+        const entryId = attrs?.config_entry_id || attrs?.entry_id;
+        if (entryId) {
+            return Object.keys(this.hass.states).find(id =>
+                id.startsWith('sensor.') && (id.endsWith('_library') || id.endsWith('_movies')) &&
+                this.hass.states[id]?.attributes?.entry_id === entryId
+            );
+        }
+        const entityBase = resolveInstanceSensorBase(configEntity);
             const scopedSensor = entityBase ? `${entityBase}_unwatched` : '';
             // Try scoped sensor first, fall back to global search for single-instance setups
             let unwatchedSensor = scopedSensor && this.hass.states[scopedSensor] ? scopedSensor : '';
@@ -1435,17 +1443,17 @@ export class JellyHANowPlayingCard extends LitElement {
 
         const contentId = (stateObj.attributes as any).media_content_id || '';
         const entityPic = (stateObj.attributes as any).entity_picture || '';
-        const uuidPattern = '[0-9a-f]{32}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
+        const itemIdPattern = '[0-9a-f]{32}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9]{1,20}';
 
         // Match direct Jellyfin (/Videos/<uuid>, /Items/<uuid>, /Audio/<uuid>) or JellyHA stream proxy (/api/jellyha/stream/<entry>/(?:Videos|Audio)?/<uuid>)
         const vidMatch = contentId.match(
-            new RegExp(`(?:Videos|Items|Audio|stream\\/[a-zA-Z0-9_-]+(?:\\/(?:Videos|Audio))?)\\/(${uuidPattern})`, 'i')
+            new RegExp(`(?:Videos|Items|Audio|stream\\/[a-zA-Z0-9_-]+(?:\\/(?:Videos|Audio))?)\\/(${itemIdPattern})(?![0-9a-f-])`, 'i')
         );
         if (vidMatch && vidMatch[1]) return vidMatch[1];
 
         // Match direct /Items/<uuid>/... or signed proxy /api/jellyha/image/<entry>/<uuid>/...
         const picMatch = entityPic.match(
-            new RegExp(`(?:Items|image\\/[a-zA-Z0-9_-]+)\\/(${uuidPattern})`, 'i')
+            new RegExp(`(?:Items|image\\/[a-zA-Z0-9_-]+)\\/(${itemIdPattern})(?![0-9a-f-])`, 'i')
         );
         if (picMatch && picMatch[1]) return picMatch[1];
 
@@ -1462,14 +1470,17 @@ export class JellyHANowPlayingCard extends LitElement {
         if (!itemId || this._resolvedMetadata[itemId] || this._fetchingMetadataId === itemId) return;
         this._fetchingMetadataId = itemId;
         try {
-            const libraryEntity = Object.keys(this.hass?.states || {}).find(
-                e => e.startsWith('sensor.jellyha') && e.endsWith('_library')
-            );
+            const libraryEntity = this._resolveRouletteLibraryEntity();
+            const attrs = this.hass?.states[this._config?.entity || '']?.attributes;
+            const proxyEntry = String(attrs?.media_content_id || attrs?.entity_picture || '').match(/\/api\/jellyha\/(?:stream|image)\/([a-zA-Z0-9_-]+)\//i)?.[1];
+            const entryId = attrs?.config_entry_id || attrs?.entry_id || proxyEntry;
             const wsMsg: any = {
                 type: 'jellyha/get_item',
                 item_id: itemId,
             };
-            if (libraryEntity) {
+            if (entryId) {
+                wsMsg.config_entry_id = entryId;
+            } else if (libraryEntity) {
                 wsMsg.server_entity_id = libraryEntity;
             }
             const res: any = await this.hass.callWS(wsMsg);

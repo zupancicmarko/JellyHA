@@ -42,15 +42,12 @@ from .const import (
 from .coordinator import JellyHALibraryCoordinator, JellyHASessionCoordinator
 from .device import get_device_info
 from .media_strategy import MediaStrategy
+from .security import ITEM_ID_RE as UUID_HEX_RE
 
 if TYPE_CHECKING:
     from ..jellyha import JellyHAConfigEntry
 
 _LOGGER = logging.getLogger(__name__)
-
-UUID_HEX_RE = re.compile(
-    r"^[0-9a-fA-F]{32}$|^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-)
 
 
 def extract_item_id(media_id: str) -> str:
@@ -58,7 +55,7 @@ def extract_item_id(media_id: str) -> str:
     if not media_id:
         return ""
     media_id = media_id.strip()
-    if UUID_HEX_RE.match(media_id):
+    if UUID_HEX_RE.fullmatch(media_id):
         return media_id.replace("-", "")
 
     try:
@@ -70,21 +67,28 @@ def extract_item_id(media_id: str) -> str:
     if parsed and parsed.query:
         qs = parse_qs(parsed.query)
         for key in ("item_id", "itemId", "id", "itemIds"):
-            if key in qs and qs[key] and UUID_HEX_RE.match(qs[key][0]):
+            if key in qs and qs[key] and UUID_HEX_RE.fullmatch(qs[key][0]):
                 return qs[key][0].replace("-", "")
 
     # Check URL fragment (e.g. web client #!/details?id=...)
     if parsed and parsed.fragment and "?" in parsed.fragment:
         fqs = parse_qs(parsed.fragment.split("?")[-1])
         for key in ("id", "itemId", "item_id"):
-            if key in fqs and fqs[key] and UUID_HEX_RE.match(fqs[key][0]):
+            if key in fqs and fqs[key] and UUID_HEX_RE.fullmatch(fqs[key][0]):
                 return fqs[key][0].replace("-", "")
 
     # Inspect path segments in reverse for a valid GUID/UUID
     path = parsed.path if parsed and parsed.path else media_id.split("?")[0]
     segments = [s for s in path.rstrip("/").split("/") if s]
-    for seg in reversed(segments):
-        if UUID_HEX_RE.match(seg):
+    for index in range(len(segments) - 1, -1, -1):
+        seg = segments[index]
+        # Decimal IDs can otherwise be confused with a subtitle or HLS
+        # segment index in a media URL.
+        if seg.isdecimal() and len(seg) <= 20:
+            is_proxy_id = index >= 2 and segments[index - 2].lower() == "stream" and "jellyha" in segments[:index]
+            if not is_proxy_id and (index == 0 or segments[index - 1].lower() not in ("videos", "audio", "items")):
+                continue
+        if UUID_HEX_RE.fullmatch(seg):
             return seg.replace("-", "")
 
     # Strip known endpoint suffixes (stream, download, file, master.m3u8, main.m3u8, etc.)
@@ -94,7 +98,7 @@ def extract_item_id(media_id: str) -> str:
 
     if segments:
         candidate = segments[-1]
-        if "." in candidate and not UUID_HEX_RE.match(candidate):
+        if "." in candidate and not UUID_HEX_RE.fullmatch(candidate):
             candidate = candidate.split(".")[0]
         return candidate
 
@@ -291,7 +295,7 @@ class JellyHAMediaPlayer(CoordinatorEntity[JellyHALibraryCoordinator], MediaPlay
         category, parsed_id = parse_item_id(media_id)
         item_id = parsed_id or extract_item_id(media_id)
 
-        if not item_id or not UUID_HEX_RE.match(item_id):
+        if not item_id or not UUID_HEX_RE.fullmatch(item_id):
             _LOGGER.warning("Cannot play: invalid media_id format: %s", media_id)
             return
 

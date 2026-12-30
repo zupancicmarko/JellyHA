@@ -1858,7 +1858,9 @@ export class JellyHALibraryCard extends LitElement {
       const entity = this.hass?.states[this._config?.entity];
       const baseUrl = (entity?.attributes?.config_external_url || entity?.attributes?.server_url) as string | undefined;
       if (baseUrl && baseUrl.trim() !== '') {
-        targetUrl = `${baseUrl.replace(/\/$/, '')}/web/index.html#!/details?id=${item.id}`;
+        const emby = (item.server_type || entity?.attributes?.server_type) === 'emby';
+        const base = baseUrl.replace(/\/$/, '');
+        targetUrl = `${emby ? base.replace(/\/emby$/i, '') : base}/web/index.html#!/${emby ? 'item' : 'details'}?id=${encodeURIComponent(item.id)}`;
       }
     }
 

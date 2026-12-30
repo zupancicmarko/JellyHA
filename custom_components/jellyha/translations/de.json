@@ -3,30 +3,31 @@
     "config": {
         "step": {
             "user": {
-                "title": "Mit Jellyfin verbinden",
-                "description": "Geben Sie Ihre Jellyfin-Server-URL ein und wählen Sie die Authentifizierungsmethode",
+                "title": "Mit Jellyfin / Emby verbinden",
+                "description": "Geben Sie Ihre Jellyfin / Emby-Server-URL ein und wählen Sie die Authentifizierungsmethode",
                 "data": {
                     "server_url": "Server-URL",
                     "external_url": "Externe URL (Optional, für UI-Links)",
-                    "auth_method": "Authentifizierungsmethode"
+                    "auth_method": "Authentifizierungsmethode",
+                    "server_type": "Server-Typ"
                 },
                 "data_description": {
-                    "server_url": "Vollständige URL zu Ihrem Jellyfin-Server (z.B. http://192.168.1.100:8096)"
+                    "server_url": "Vollständige URL zu Ihrem Jellyfin / Emby-Server (z.B. http://192.168.1.100:8096)"
                 }
             },
             "auth_api_key": {
                 "title": "API-Schlüssel Authentifizierung",
-                "description": "Geben Sie Ihren Jellyfin API-Schlüssel ein",
+                "description": "Geben Sie Ihren Jellyfin / Emby API-Schlüssel ein",
                 "data": {
                     "api_key": "API-Schlüssel"
                 },
                 "data_description": {
-                    "api_key": "API-Schlüssel aus Jellyfin Dashboard → API-Schlüssel"
+                    "api_key": "API-Schlüssel aus Jellyfin / Emby Dashboard → API-Schlüssel"
                 }
             },
             "auth_login": {
-                "title": "Jellyfin Login",
-                "description": "Geben Sie Ihre Jellyfin-Anmeldedaten ein",
+                "title": "Jellyfin / Emby Login",
+                "description": "Geben Sie Ihre Jellyfin / Emby-Anmeldedaten ein",
                 "data": {
                     "username": "Benutzername",
                     "password": "Passwort"
@@ -34,7 +35,7 @@
             },
             "user_select": {
                 "title": "Benutzer auswählen",
-                "description": "Wählen Sie den zu verwendenden Jellyfin-Benutzer",
+                "description": "Wählen Sie den zu verwendenden Jellyfin / Emby-Benutzer",
                 "data": {
                     "user_id": "Benutzer"
                 }
@@ -52,24 +53,24 @@
                 }
             },
             "reauth_confirm": {
-                "title": "Jellyfin erneut authentifizieren",
-                "description": "Aktualisieren Sie Ihre Anmeldedaten für Jellyfin",
+                "title": "Jellyfin / Emby erneut authentifizieren",
+                "description": "Aktualisieren Sie Ihre Anmeldedaten für Jellyfin / Emby",
                 "data": {
                     "server_url": "Server-URL",
                     "auth_method": "Authentifizierungsmethode"
                 },
                 "data_description": {
-                    "server_url": "Vollständige URL zu Ihrem Jellyfin-Server (z.B. http://192.168.1.100:8096)"
+                    "server_url": "Vollständige URL zu Ihrem Jellyfin / Emby-Server (z.B. http://192.168.1.100:8096)"
                 }
             }
         },
         "error": {
-            "cannot_connect": "Verbindung zum Jellyfin-Server fehlgeschlagen",
+            "cannot_connect": "Verbindung zum Jellyfin / Emby-Server fehlgeschlagen",
             "invalid_auth": "Ungültiger API-Schlüssel oder Anmeldedaten",
             "unknown": "Ein unerwarteter Fehler ist aufgetreten"
         },
         "abort": {
-            "already_configured": "Dieser Jellyfin-Server ist bereits konfiguriert",
+            "already_configured": "Dieser Jellyfin / Emby-Server ist bereits konfiguriert",
             "reauth_successful": "Erneute Authentifizierung erfolgreich",
             "reauth_failed": "Erneute Authentifizierung fehlgeschlagen"
         }

@@ -4,9 +4,10 @@ from __future__ import annotations
 import re
 from typing import Any
 
-UUID_HEX_RE = re.compile(
-    r"^[0-9a-fA-F]{32}$|^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+ITEM_ID_RE = re.compile(
+    r"^[0-9]{1,20}$|^[0-9a-fA-F]{32}$|^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
 )
+UUID_HEX_RE = ITEM_ID_RE  # Backward-compatible alias
 ENTRY_ID_RE = re.compile(r"^[0-9a-zA-Z_]{16,36}$")
 STREAM_INDEX_RE = re.compile(r"^\d{1,5}$")
 
@@ -60,15 +61,15 @@ ALLOWED_GENERAL_COMMANDS: frozenset[str] = frozenset({
 
 
 def is_valid_item_id(val: Any) -> bool:
-    """Return True if val is a valid 32-hex or hyphenated UUID item ID."""
+    """Return True if val is a valid UUID or decimal Emby item ID."""
     if not val or not isinstance(val, str):
         return False
     val = val.strip()
-    return bool(UUID_HEX_RE.match(val))
+    return bool(ITEM_ID_RE.fullmatch(val))
 
 
 def validate_item_id(val: Any) -> str:
-    """Validate and return normalized lowercase 32-character hex item ID.
+    """Validate and return normalized UUID or unchanged decimal item ID.
 
     Raises ValueError if val is invalid or contains traversal characters.
     """

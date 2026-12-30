@@ -6,16 +6,18 @@ import aiohttp
 from typing import Optional, Callable, List, Dict, Any
 from urllib.parse import quote
 
-from .const import EVENT_SESSIONS
+from .const import EVENT_SESSIONS, SERVER_TYPE_EMBY, SERVER_TYPE_JELLYFIN
+from .emby_api import emby_web_root
 
 _LOGGER = logging.getLogger(__name__)
 
 class JellyfinWebSocketClient:
     """Jellyfin WebSocket Client."""
 
-    def __init__(self, session: aiohttp.ClientSession, server_url: str, api_key: str, device_id: str):
+    def __init__(self, session: aiohttp.ClientSession, server_url: str, api_key: str, device_id: str, *, server_type: str = SERVER_TYPE_JELLYFIN):
         """Initialize the WebSocket client."""
         self._session = session
+        self._server_type = server_type
         self._server_url = server_url
         self._api_key = api_key
         self._device_id = device_id
@@ -77,7 +79,8 @@ class JellyfinWebSocketClient:
         # Construct WebSocket URL
         # server_url might be http://... or https://...
         # We need to switch protocol to ws or wss
-        url = self._server_url
+        is_emby = self._server_type == SERVER_TYPE_EMBY
+        url = emby_web_root(self._server_url) if is_emby else self._server_url
         if url.startswith("https://"):
             url = url.replace("https://", "wss://", 1)
         elif url.startswith("http://"):
@@ -85,14 +88,23 @@ class JellyfinWebSocketClient:
             
         encoded_id = quote(self._device_id)
         encoded_key = quote(self._api_key)
-        url = f"{url}/socket?api_key={encoded_key}&token={encoded_key}&deviceId={encoded_id}"
+        root = url
+        websocket_paths = ("/embywebsocket", "/socket", "/emby/socket") if is_emby else ("/socket",)
+        path_index = 0
+
+        def connection_url() -> str:
+            query = f"api_key={encoded_key}&deviceId={encoded_id}"
+            if not is_emby:
+                query = f"api_key={encoded_key}&token={encoded_key}&deviceId={encoded_id}"
+            return f"{root}{websocket_paths[path_index]}?{query}"
 
         # Jellyfin 12 dropped query-string api_key auth on the API and /socket
         # routes (image/stream routes still accept it), so the token is also sent
         # in the Authorization header. Older servers ignore the header and use the
         # query parameter, so sending both keeps 10.x working.
+        auth_scheme = "Emby" if is_emby else "MediaBrowser"
         auth_str = (
-            f'MediaBrowser Client="Home Assistant", '
+            f'{auth_scheme} Client="Home Assistant", '
             f'Device="HACS Integration", '
             f'DeviceId="{self._device_id}", '
             f'Version="1.0.0", '
@@ -105,10 +117,14 @@ class JellyfinWebSocketClient:
             "X-MediaBrowser-Token": self._api_key,
         }
 
+        if is_emby:
+            headers.pop("X-MediaBrowser-Token", None)
+
         retry_delay = 2  # Start with 2 seconds
         
         while not self._stop_event.is_set():
             try:
+                url = connection_url()
                 safe_log_url = self._redact_secret(url)
                 _LOGGER.debug("Connecting to Jellyfin WebSocket: %s", safe_log_url)
                 async with self._session.ws_connect(url, headers=headers) as ws:
@@ -136,6 +152,8 @@ class JellyfinWebSocketClient:
                             _LOGGER.error("WebSocket connection error: %s", self._redact_secret(str(ws.exception())))
                             break
             except Exception as ex:  # pylint: disable=broad-except
+                 if is_emby and isinstance(ex, aiohttp.WSServerHandshakeError) and ex.status in (400, 404, 405):
+                     path_index = (path_index + 1) % len(websocket_paths)
                  if not self._stop_event.is_set():
                      safe_ex = self._redact_secret(str(ex))
                      if "503" in safe_ex:
@@ -171,6 +189,8 @@ class JellyfinWebSocketClient:
                 # SessionsStart gives us the initial list of sessions
                 # Sessions gives us updates
                 sessions = message.get("Data", [])
+                if not isinstance(sessions, list):
+                    return
                 _LOGGER.debug("Received session update (%s): %d sessions", msg_type, len(sessions))
                 if self._on_session_update:
                     if asyncio.iscoroutinefunction(self._on_session_update):
