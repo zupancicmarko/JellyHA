@@ -15,6 +15,8 @@ import {
     JellyHAMiniPlayerCardConfig,
 } from '../shared/types';
 import { isSafeExternalUrl } from '../shared/safe-url';
+import { addImageParams } from '../shared/utils';
+import { extractDominantColor } from '../shared/color-utils';
 import {
     MODAL_SCRIM_BACKGROUND,
     MODAL_SCRIM_BLUR,
@@ -78,9 +80,11 @@ export class JellyHAMiniPlayerCard extends LitElement {
     @state() private _config!: JellyHAMiniPlayerCardConfig;
     @state() private _expanded: boolean = false;
     @state() private _expandedEntityId: string | null = null;
+    @state() private _dominantColor: string | null = null;
 
     private _portalContainer: HTMLElement | null = null;
     private _expandedCardEl: any = null;
+    private _cachedColorArtwork: string | null = null;
 
     public setConfig(config: JellyHAMiniPlayerCardConfig): void {
         if (!config) {
@@ -152,6 +156,20 @@ export class JellyHAMiniPlayerCard extends LitElement {
     }
 
     protected updated(): void {
+        const active = this._getActivePlayer();
+        const artwork = active ? this._getMediaArtwork(active) : '';
+        if (artwork && artwork !== this._cachedColorArtwork) {
+            this._cachedColorArtwork = artwork;
+            extractDominantColor(addImageParams(artwork, 80)).then((color) => {
+                if (this._cachedColorArtwork === artwork && color && color !== this._dominantColor) {
+                    this._dominantColor = color;
+                    this._syncPortal();
+                }
+            });
+        } else if (!artwork && this._cachedColorArtwork) {
+            this._cachedColorArtwork = null;
+            this._dominantColor = null;
+        }
         this._syncPortal();
     }
 
@@ -279,9 +297,11 @@ export class JellyHAMiniPlayerCard extends LitElement {
         const progress = this._config?.show_progress !== false ? computeMiniPlayerProgress(stateObj) : null;
         const segmentType = this._config?.show_skip_segment !== false ? attrs.media_segment_type : null;
         const accentRgb = this._getAccentRgb(stateObj);
+        const progressColor = this._dominantColor
+            || (accentRgb ? `rgb(${accentRgb})` : 'var(--primary-color, #03a9f4)');
         const glowStyle = accentRgb
-            ? `--mini-accent: ${accentRgb};`
-            : '--mini-accent: 3, 169, 244;';
+            ? `--mini-accent: ${accentRgb}; --mini-progress-color: ${progressColor};`
+            : `--mini-accent: 3, 169, 244; --mini-progress-color: ${progressColor};`;
         const pos = this._config?.position === 'top' ? 'top' : 'bottom';
         const offset = Math.max(0, Number(this._config?.bottom_offset ?? 16));
         const bgOpacity = Math.max(0, Math.min(100, Number(this._config?.background_opacity ?? 68))) / 100;
@@ -390,7 +410,7 @@ export class JellyHAMiniPlayerCard extends LitElement {
                     display: flex;
                     align-items: center;
                     gap: 12px;
-                    padding: 10px 14px 12px;
+                    padding: 10px 14px 16px;
                     box-sizing: border-box;
                     border-radius: var(--ha-card-border-radius, 12px);
                     background:
@@ -430,20 +450,19 @@ export class JellyHAMiniPlayerCard extends LitElement {
                 }
                 .mini-progress-track {
                     position: absolute;
-                    bottom: 0;
-                    left: 10px;
-                    right: 10px;
-                    height: 3px;
+                    bottom: 6px;
+                    left: 14px;
+                    right: 14px;
+                    height: 3.5px;
                     border-radius: 999px;
-                    background: rgba(255, 255, 255, 0.12);
+                    background: rgba(255, 255, 255, 0.14);
                     overflow: hidden;
                 }
                 .mini-progress-fill {
                     height: 100%;
                     border-radius: 999px;
-                    background: linear-gradient(90deg, rgba(var(--mini-accent, 3, 169, 244), 0.85), rgb(var(--mini-accent, 3, 169, 244)));
-                    box-shadow: 0 0 8px rgba(var(--mini-accent, 3, 169, 244), 0.6);
-                    transition: width 0.35s ease;
+                    background: var(--mini-progress-color, rgb(var(--mini-accent, 3, 169, 244)));
+                    transition: width 0.35s ease, background 0.3s ease;
                 }
                 .mini-thumb-wrap {
                     position: relative;
@@ -797,7 +816,7 @@ export class JellyHAMiniPlayerCard extends LitElement {
             display: flex;
             align-items: center;
             gap: 12px;
-            padding: 10px 14px 12px;
+            padding: 10px 14px 16px;
             border-radius: var(--ha-card-border-radius, 12px);
             background:
                 radial-gradient(ellipse 65% 120% at 8% 50%, rgba(var(--mini-accent, 3, 169, 244), 0.24), transparent 65%),
@@ -813,10 +832,10 @@ export class JellyHAMiniPlayerCard extends LitElement {
         }
         .mini-progress-track {
             position: absolute;
-            bottom: 0;
-            left: 10px;
-            right: 10px;
-            height: 3px;
+            bottom: 6px;
+            left: 14px;
+            right: 14px;
+            height: 3.5px;
             border-radius: 999px;
             background: rgba(255, 255, 255, 0.14);
             overflow: hidden;
@@ -824,9 +843,8 @@ export class JellyHAMiniPlayerCard extends LitElement {
         .mini-progress-fill {
             height: 100%;
             border-radius: 999px;
-            background: rgb(var(--mini-accent, 3, 169, 244));
-            box-shadow: 0 0 8px rgba(var(--mini-accent, 3, 169, 244), 0.55);
-            transition: width 0.35s ease;
+            background: var(--mini-progress-color, rgb(var(--mini-accent, 3, 169, 244)));
+            transition: width 0.35s ease, background 0.3s ease;
         }
         .mini-thumb-wrap {
             position: relative;
