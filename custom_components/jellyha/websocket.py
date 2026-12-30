@@ -7,7 +7,7 @@ import time
 import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Any
-from urllib.parse import parse_qsl, urlencode, urlparse
+from urllib.parse import parse_qsl, quote, urlencode, urlparse
 
 import voluptuous as vol
 
@@ -185,7 +185,7 @@ async def websocket_get_next_up(
 
     except Exception as err:
         _LOGGER.exception("Error fetching Next Up episode: %s", err)
-        connection.send_error(msg["id"], websocket_api.ERR_UNKNOWN_ERROR, f"Error: {str(err)}")
+        connection.send_error(msg["id"], websocket_api.ERR_UNKNOWN_ERROR, "Failed to fetch Next Up episode")
 
 
 @websocket_api.websocket_command({
@@ -243,7 +243,8 @@ async def websocket_get_user_next_up(
 
         connection.send_result(msg["id"], {"items": items})
     except Exception as err:
-        connection.send_error(msg["id"], websocket_api.ERR_UNKNOWN_ERROR, str(err))
+        _LOGGER.exception("Error fetching user Next Up items: %s", err)
+        connection.send_error(msg["id"], websocket_api.ERR_UNKNOWN_ERROR, "Failed to fetch Next Up items")
 
 
 @websocket_api.websocket_command({
@@ -301,7 +302,7 @@ async def websocket_get_episodes(
         connection.send_result(msg["id"], {"items": items})
     except Exception as err:
         _LOGGER.exception("Error fetching episodes: %s", err)
-        connection.send_error(msg["id"], websocket_api.ERR_UNKNOWN_ERROR, str(err))
+        connection.send_error(msg["id"], websocket_api.ERR_UNKNOWN_ERROR, "Failed to fetch episodes")
 
 
 @websocket_api.websocket_command({
@@ -384,7 +385,7 @@ async def websocket_search_media(
 
     except Exception as err:
         _LOGGER.exception("Error searching media: %s", err)
-        connection.send_error(msg["id"], websocket_api.ERR_UNKNOWN_ERROR, f"Error: {str(err)}")
+        connection.send_error(msg["id"], websocket_api.ERR_UNKNOWN_ERROR, "Failed to search media")
 
 
 @websocket_api.websocket_command({
@@ -438,7 +439,7 @@ async def websocket_get_latest_items(
         connection.send_result(msg["id"], {"items": list(items)})
     except Exception as err:
         _LOGGER.exception("Error fetching latest items: %s", err)
-        connection.send_error(msg["id"], websocket_api.ERR_UNKNOWN_ERROR, f"Error: {str(err)}")
+        connection.send_error(msg["id"], websocket_api.ERR_UNKNOWN_ERROR, "Failed to fetch latest items")
 
 
 @websocket_api.websocket_command({
@@ -526,7 +527,7 @@ async def websocket_get_item(
         connection.send_result(msg["id"], {"item": item})
     except Exception as err:
         _LOGGER.exception("Error fetching item details for %s: %s", item_id, err)
-        connection.send_error(msg["id"], websocket_api.ERR_UNKNOWN_ERROR, f"Error: {str(err)}")
+        connection.send_error(msg["id"], websocket_api.ERR_UNKNOWN_ERROR, "Failed to fetch item details")
 
 
 @websocket_api.websocket_command({
@@ -687,7 +688,7 @@ async def websocket_resolve_playback(
 
     except Exception as err:
         _LOGGER.exception("Error resolving playback for %s: %s", item_id, err)
-        connection.send_error(msg["id"], websocket_api.ERR_UNKNOWN_ERROR, f"Error: {str(err)}")
+        connection.send_error(msg["id"], websocket_api.ERR_UNKNOWN_ERROR, "Failed to resolve playback")
 
 
 @websocket_api.websocket_command({
@@ -736,12 +737,12 @@ def _sign_epg_image(
     image_tags: dict[str, Any] | None,
 ) -> str | None:
     """Sign a JellyHA image proxy URL for a channel logo or program thumbnail."""
-    if not item_id or not isinstance(image_tags, dict):
+    if not item_id or not is_valid_item_id(item_id) or not isinstance(image_tags, dict):
         return None
     img_type = "Primary" if image_tags.get("Primary") else ("Thumb" if image_tags.get("Thumb") else None)
     if not img_type:
         return None
-    tag = image_tags[img_type]
+    tag = quote(str(image_tags[img_type]), safe="")
     path = f"/api/jellyha/image/{entry_id}/{item_id}/{img_type}?tag={tag}"
     return async_sign_path(hass, path, timedelta(hours=24))
 
@@ -896,4 +897,4 @@ async def websocket_get_live_tv_guide(
         connection.send_result(msg["id"], payload)
     except Exception as err:
         _LOGGER.exception("Error fetching Live TV guide: %s", err)
-        connection.send_error(msg["id"], websocket_api.ERR_UNKNOWN_ERROR, f"Error: {str(err)}")
+        connection.send_error(msg["id"], websocket_api.ERR_UNKNOWN_ERROR, "Failed to fetch Live TV guide")

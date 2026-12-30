@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { isSafeExternalUrl, safeOpenWindow } from '../src/shared/safe-url';
+import { isSafeExternalUrl, isSafeImageUrl, safeOpenWindow } from '../src/shared/safe-url';
 
 describe('safe-url utilities', () => {
   describe('isSafeExternalUrl', () => {
@@ -30,6 +30,24 @@ describe('safe-url utilities', () => {
       expect(isSafeExternalUrl(undefined)).toBe(false);
       expect(isSafeExternalUrl('not-a-valid-url')).toBe(false);
       expect(isSafeExternalUrl('vnd.youtube:invalid payload with spaces')).toBe(false);
+    });
+  });
+
+  describe('isSafeImageUrl', () => {
+    it('accepts root-relative proxy paths and http/https URLs', () => {
+      expect(isSafeImageUrl('/api/jellyha/image/entry1/abc123/Primary?authSig=xyz')).toBe(true);
+      expect(isSafeImageUrl('https://cdn.example.com/poster.jpg')).toBe(true);
+      expect(isSafeImageUrl('http://jellyfin.local:8096/Items/1/Images/Primary')).toBe(true);
+    });
+
+    it('rejects protocol-relative URLs, XSS schemes, and non-image intents', () => {
+      expect(isSafeImageUrl('//evil.example/tracker.png')).toBe(false);
+      expect(isSafeImageUrl('/\\evil.example/tracker.png')).toBe(false);
+      expect(isSafeImageUrl('javascript:alert(1)')).toBe(false);
+      expect(isSafeImageUrl('data:image/svg+xml,<svg onload=alert(1)>')).toBe(false);
+      expect(isSafeImageUrl('vnd.youtube:dQw4w9WgXcQ')).toBe(false);
+      expect(isSafeImageUrl('')).toBe(false);
+      expect(isSafeImageUrl(null)).toBe(false);
     });
   });
 

@@ -14,7 +14,7 @@ import {
     LiveTvChannel,
     LiveTvProgram,
 } from '../shared/types';
-import { isSafeExternalUrl } from '../shared/safe-url';
+import { isSafeImageUrl } from '../shared/safe-url';
 import { showJellyHABrowserPlayer } from '../components/jellyha-browser-player';
 import '../components/jellyha-browser-player';
 import '../editors/jellyha-live-tv-editor';
@@ -301,7 +301,7 @@ export class JellyHALiveTvCard extends LitElement {
 
     private _renderChannelLogo(channel: LiveTvChannel): TemplateResult {
         const rawLogo = (channel.logo_url || '').trim();
-        const safeLogo = rawLogo && (rawLogo.startsWith('/') || isSafeExternalUrl(rawLogo)) ? rawLogo : '';
+        const safeLogo = isSafeImageUrl(rawLogo) ? rawLogo : '';
         if (safeLogo) {
             return html`
                 <div class="channel-logo-wrap">

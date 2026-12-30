@@ -45,7 +45,7 @@ class TestLiveTvEpgWebSocket(unittest.IsolatedAsyncioTestCase):
         mock_api.get_live_tv_channels = AsyncMock(
             return_value=[
                 {
-                    "Id": "ch_slo1",
+                    "Id": "0123456789abcdef0123456789abcdef",
                     "Name": "TV SLO 1",
                     "ChannelNumber": "1",
                     "ChannelType": "TV",
@@ -53,7 +53,7 @@ class TestLiveTvEpgWebSocket(unittest.IsolatedAsyncioTestCase):
                     "UserData": {"IsFavorite": True},
                 },
                 {
-                    "Id": "ch_no_epg",
+                    "Id": "fedcba9876543210fedcba9876543210",
                     "Name": "Folx Slovenija",
                     "ChannelNumber": None,
                     "ChannelType": "TV",
@@ -64,8 +64,8 @@ class TestLiveTvEpgWebSocket(unittest.IsolatedAsyncioTestCase):
         mock_api.get_live_tv_programs = AsyncMock(
             return_value=[
                 {
-                    "Id": "prog_1",
-                    "ChannelId": "ch_slo1",
+                    "Id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "ChannelId": "0123456789abcdef0123456789abcdef",
                     "Name": "Slovenija V Letu 2026",
                     "StartDate": start_now,
                     "EndDate": end_now,
@@ -73,8 +73,8 @@ class TestLiveTvEpgWebSocket(unittest.IsolatedAsyncioTestCase):
                     "ImageTags": {"Primary": "prog_tag_1"},
                 },
                 {
-                    "Id": "prog_2",
-                    "ChannelId": "ch_slo1",
+                    "Id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                    "ChannelId": "0123456789abcdef0123456789abcdef",
                     "Name": "Vreme",
                     "StartDate": start_next,
                     "EndDate": end_next,
@@ -125,7 +125,10 @@ class TestLiveTvEpgWebSocket(unittest.IsolatedAsyncioTestCase):
         slo1 = payload["channels"][0]
         self.assertEqual(slo1["name"], "TV SLO 1")
         self.assertTrue(slo1["is_favorite"])
-        self.assertIn("/api/jellyha/image/entry_test/ch_slo1/Primary?tag=logo_tag_1", slo1["logo_url"])
+        self.assertIn(
+            "/api/jellyha/image/entry_test/0123456789abcdef0123456789abcdef/Primary?tag=logo_tag_1",
+            slo1["logo_url"],
+        )
         self.assertEqual(slo1["current_program"]["name"], "Slovenija V Letu 2026")
         self.assertTrue(slo1["current_program"]["is_live"])
         self.assertEqual(slo1["next_program"]["name"], "Vreme")
@@ -134,6 +137,51 @@ class TestLiveTvEpgWebSocket(unittest.IsolatedAsyncioTestCase):
         no_epg = payload["channels"][1]
         self.assertIsNone(no_epg["current_program"])
         self.assertIsNone(no_epg["next_program"])
+
+    def test_sign_epg_image_rejects_invalid_id_and_encodes_tag(self):
+        from custom_components.jellyha.websocket import _sign_epg_image
+
+        hass = MagicMock()
+        with patch(
+            "custom_components.jellyha.websocket.async_sign_path",
+            side_effect=lambda _h, path, _exp: path,
+        ):
+            # Rejects path traversal / invalid item_id
+            self.assertIsNone(_sign_epg_image(hass, "entry_1", "../etc/passwd", {"Primary": "abc"}))
+            self.assertIsNone(_sign_epg_image(hass, "entry_1", "bad/id", {"Primary": "abc"}))
+            # URL-encodes query delimiters in tag
+            valid_id = "0123456789abcdef0123456789abcdef"
+            signed = _sign_epg_image(hass, "entry_1", valid_id, {"Primary": "a&b=c?d"})
+            self.assertEqual(
+                signed,
+                f"/api/jellyha/image/entry_1/{valid_id}/Primary?tag=a%26b%3Dc%3Fd",
+            )
+
+    async def test_get_live_tv_guide_sanitizes_internal_error(self):
+        from custom_components.jellyha.websocket import websocket_get_live_tv_guide
+
+        mock_api = MagicMock()
+        mock_api.get_live_tv_channels = AsyncMock(
+            side_effect=RuntimeError("Cannot connect to host 10.10.10.112:8096")
+        )
+        coordinator = SimpleNamespace(
+            _api=mock_api,
+            entry=SimpleNamespace(entry_id="entry_test"),
+        )
+        hass = MagicMock()
+        connection = MagicMock()
+
+        handler = _unwrap_ws(websocket_get_live_tv_guide)
+        with patch(
+            "custom_components.jellyha.websocket._get_coordinator_from_msg",
+            return_value=(coordinator, None),
+        ):
+            await handler(hass, connection, {"id": 99, "type": "jellyha/get_live_tv_guide"})
+
+        connection.send_error.assert_called_once()
+        err_msg = connection.send_error.call_args[0][2]
+        self.assertNotIn("10.10.10.112", err_msg)
+        self.assertEqual(err_msg, "Failed to fetch Live TV guide")
 
 
 if __name__ == "__main__":

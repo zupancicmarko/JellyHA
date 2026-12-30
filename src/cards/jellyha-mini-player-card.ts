@@ -15,7 +15,7 @@ import {
     JellyHAMiniPlayerCardConfig,
     MiniPlayerSubtitleField,
 } from '../shared/types';
-import { isSafeExternalUrl } from '../shared/safe-url';
+import { isSafeImageUrl } from '../shared/safe-url';
 import { addImageParams, formatRuntime } from '../shared/utils';
 import { extractDominantColor } from '../shared/color-utils';
 import {
@@ -225,8 +225,7 @@ export class JellyHAMiniPlayerCard extends LitElement {
     private _getMediaArtwork(stateObj: HassEntity): string {
         const attrs = stateObj.attributes as Record<string, any>;
         const raw = String(attrs.image_url || attrs.entity_picture || attrs.backdrop_url || '').trim();
-        if (!raw) return '';
-        return raw.startsWith('/') || isSafeExternalUrl(raw) ? raw : '';
+        return isSafeImageUrl(raw) ? raw : '';
     }
 
     private _getAccentRgb(stateObj: HassEntity): string | null {
