@@ -6,6 +6,10 @@ import { LitElement, html, TemplateResult, css } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { JellyHANowPlayingCardConfig, HomeAssistant } from '../shared/types';
 import { localize } from '../shared/localize';
+import {
+  resolveNowPlayingMetadataItems,
+  resolveNowPlayingSessionItems,
+} from '../shared/utils';
 
 // Helper function to fire events
 function fireEvent(
@@ -397,38 +401,27 @@ export class JellyHANowPlayingEditor extends LitElement {
               </div>
             ` : ''}
 
-            <div class="checkbox-pair">
-              <div class="checkbox-row">
-                <ha-switch
-                  .checked=${this._config.show_year !== false}
-                  @change=${this._showYearChanged}
-                ></ha-switch>
-                <span>${localize(lang, 'editor.show_year')}</span>
-              </div>
-              <div class="checkbox-row">
-                <ha-switch
-                  .checked=${this._config.show_genres !== false}
-                  @change=${this._showGenresChanged}
-                ></ha-switch>
-                <span>${localize(lang, 'editor.show_genres')}</span>
-              </div>
-            </div>
-
-            <div class="checkbox-pair">
-              <div class="checkbox-row">
-                <ha-switch
-                  .checked=${this._config.show_runtime !== false}
-                  @change=${this._showRuntimeChanged}
-                ></ha-switch>
-                <span>${localize(lang, 'editor.show_runtime')}</span>
-              </div>
-              <div class="checkbox-row">
-                <ha-switch
-                  .checked=${this._config.show_ratings !== false}
-                  @change=${this._showRatingsChanged}
-                ></ha-switch>
-                <span>${localize(lang, 'editor.show_rating')}</span>
-              </div>
+            <div class="form-row">
+              <ha-selector
+                .hass=${this.hass}
+                .selector=${{
+                  select: {
+                    multiple: true,
+                    reorder: true,
+                    mode: 'dropdown',
+                    options: [
+                      { value: 'year', label: localize(lang, 'editor.show_year') || 'Release Year' },
+                      { value: 'runtime', label: localize(lang, 'editor.show_runtime') || 'Runtime' },
+                      { value: 'rating', label: localize(lang, 'editor.show_rating') || 'Rating (★)' },
+                      { value: 'genres', label: localize(lang, 'editor.show_genres') || 'Genres' },
+                    ],
+                  },
+                }}
+                .value=${resolveNowPlayingMetadataItems(this._config)}
+                .label=${'Metadata Row (Ordered — drag or select in order)'}
+                label="Metadata Row (Ordered — drag or select in order)"
+                @value-changed=${this._metadataItemsChanged}
+              ></ha-selector>
             </div>
 
             <div class="checkbox-row">
@@ -439,28 +432,26 @@ export class JellyHANowPlayingEditor extends LitElement {
               <span>${localize(lang, 'editor.show_description') || 'Show Description'}</span>
             </div>
 
-            <div class="checkbox-pair">
-              <div class="checkbox-row">
-                <ha-switch
-                  .checked=${this._config.show_user !== false}
-                  @change=${this._showUserChanged}
-                ></ha-switch>
-                <span>${localize(lang, 'editor.show_user')}</span>
-              </div>
-              <div class="checkbox-row">
-                <ha-switch
-                  .checked=${this._config.show_client !== false}
-                  @change=${this._showClientChanged}
-                ></ha-switch>
-                <span>${localize(lang, 'editor.show_client')}</span>
-              </div>
-              <div class="checkbox-row">
-                <ha-switch
-                  .checked=${this._config.show_device_name === true}
-                  @change=${this._showDeviceNameChanged}
-                ></ha-switch>
-                <span>${localize(lang, 'editor.show_device_name')}</span>
-              </div>
+            <div class="form-row">
+              <ha-selector
+                .hass=${this.hass}
+                .selector=${{
+                  select: {
+                    multiple: true,
+                    reorder: true,
+                    mode: 'dropdown',
+                    options: [
+                      { value: 'user', label: localize(lang, 'editor.show_user') || 'User Name' },
+                      { value: 'device', label: localize(lang, 'editor.show_device_name') || 'Device Name' },
+                      { value: 'client', label: localize(lang, 'editor.show_client') || 'Client App' },
+                    ],
+                  },
+                }}
+                .value=${resolveNowPlayingSessionItems(this._config)}
+                .label=${'Session Info Line (Ordered — drag or select in order)'}
+                label="Session Info Line (Ordered — drag or select in order)"
+                @value-changed=${this._sessionItemsChanged}
+              ></ha-selector>
             </div>
 
             <div class="checkbox-pair">
@@ -1076,6 +1067,41 @@ export class JellyHANowPlayingEditor extends LitElement {
   private _titleChanged(e: CustomEvent): void {
     const value = e.detail && 'value' in e.detail ? e.detail.value : (e.target as any)?.value;
     this._updateConfig('title', value || undefined);
+  }
+
+  private _metadataItemsChanged(ev: CustomEvent): void {
+    const items = Array.isArray(ev.detail.value) ? ev.detail.value : [];
+    const newConfig: JellyHANowPlayingCardConfig = {
+      ...this._config,
+      metadata_items: items,
+      show_year: items.includes('year'),
+      show_runtime: items.includes('runtime'),
+      show_ratings: items.includes('rating'),
+      show_genres: items.includes('genres'),
+    };
+    this._config = newConfig;
+    this.dispatchEvent(new CustomEvent('config-changed', {
+      detail: { config: newConfig },
+      bubbles: true,
+      composed: true,
+    }));
+  }
+
+  private _sessionItemsChanged(ev: CustomEvent): void {
+    const items = Array.isArray(ev.detail.value) ? ev.detail.value : [];
+    const newConfig: JellyHANowPlayingCardConfig = {
+      ...this._config,
+      session_items: items,
+      show_user: items.includes('user'),
+      show_device_name: items.includes('device'),
+      show_client: items.includes('client'),
+    };
+    this._config = newConfig;
+    this.dispatchEvent(new CustomEvent('config-changed', {
+      detail: { config: newConfig },
+      bubbles: true,
+      composed: true,
+    }));
   }
 
   private _showTitleChanged(e: Event): void {

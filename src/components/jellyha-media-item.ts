@@ -1,7 +1,7 @@
 import { LitElement, html, nothing, TemplateResult, PropertyValues } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { HomeAssistant, MediaItem, JellyHALibraryCardConfig } from '../shared/types';
-import { isNewItem, formatDate, formatRuntime, addImageParams } from '../shared/utils';
+import { isNewItem, formatDate, formatRuntime, addImageParams, resolveLibraryMetadataItems } from '../shared/utils';
 import { extractDominantColor, extractDominantColorFromElement } from '../shared/color-utils';
 import { localize } from '../shared/localize';
 import { cardStyles } from '../styles/jellyha-library-styles';
@@ -136,14 +136,15 @@ export class JellyHAMediaItem extends LitElement {
     const rating = this._getRating(item);
     const showMediaTypeBadge = this.config.show_media_type_badge !== false;
     const isPlaying = this._isItemPlaying(item);
-    const showRatings = (this.config as any).show_ratings !== false && (this.config as any).show_rating !== false;
+    const metaOrder = resolveLibraryMetadataItems(this.config);
+    const showRatings = metaOrder.includes('rating');
     const ratingStr = showRatings && rating ? rating.toFixed(1) : '';
     const yearVal = item.year ?? (item.date_added ? new Date(item.date_added).getFullYear() : undefined);
-    const yearStr = this.config.show_year !== false && yearVal ? String(yearVal) : '';
+    const yearStr = metaOrder.includes('year') && yearVal ? String(yearVal) : '';
     const runtimeStr = this._isRuntimeVisible() && item.runtime_minutes
       ? formatRuntime(item.runtime_minutes)
       : '';
-    const showDateAdded = this.config.show_date_added === true;
+    const showDateAdded = metaOrder.includes('date_added');
     const dateAddedStr = showDateAdded && item.date_added
       ? formatDate(item.date_added, this.hass?.locale?.language || this.hass?.language)
       : '';
@@ -158,9 +159,24 @@ export class JellyHAMediaItem extends LitElement {
       ? item.series_name
       : '';
 
-    const genres = this.config.show_genres !== false && item.genres && item.genres.length > 0
+    const genres = metaOrder.includes('genres') && item.genres && item.genres.length > 0
       ? item.genres.slice(0, 3)
       : [];
+    const listTextParts: TemplateResult[] = [];
+    const listPillEntries: TemplateResult[] = [];
+    for (const field of metaOrder) {
+      if (field === 'year' && yearStr) {
+        listTextParts.push(html`<span class="idle-meta-text meta-text meta-year list-year">${yearStr}</span>`);
+      } else if (field === 'runtime' && runtimeStr) {
+        listTextParts.push(html`<span class="idle-meta-text meta-text meta-runtime list-runtime">${runtimeStr}</span>`);
+      } else if (field === 'date_added' && dateAddedStr) {
+        listTextParts.push(html`<span class="idle-meta-text meta-text meta-date-added list-date-added">${dateAddedStr}</span>`);
+      } else if (field === 'rating' && ratingStr) {
+        listPillEntries.push(html`<span class="idle-rating-pill rating-pill list-rating"><ha-icon icon="mdi:star"></ha-icon><span>${ratingStr}</span></span>`);
+      } else if (field === 'genres' && genres.length > 0) {
+        genres.forEach(g => listPillEntries.push(html`<span class="genre-pill idle-genre-pill list-genre-pill" title="${g}"><span>${g}</span></span>`));
+      }
+    }
     const hasGenres = genres.length > 0;
     const showBackdrop = this.config.show_card_backdrop !== undefined
       ? Boolean(this.config.show_card_backdrop)
@@ -279,35 +295,18 @@ export class JellyHAMediaItem extends LitElement {
           </div>
           
           <div class="list-metadata">
-            ${yearStr || runtimeStr || dateAddedStr ? html`
+            ${listTextParts.length > 0 ? html`
               <div class="idle-meta-row list-meta-row">
-                ${yearStr
-            ? html`<span class="idle-meta-text meta-text meta-year list-year">${yearStr}</span>`
-            : nothing}
-                ${yearStr && runtimeStr
-            ? html`<span class="idle-dot meta-dot">•</span>`
-            : nothing}
-                ${runtimeStr
-            ? html`<span class="idle-meta-text meta-text meta-runtime list-runtime">${runtimeStr}</span>`
-            : nothing}
-                ${(yearStr || runtimeStr) && dateAddedStr
-            ? html`<span class="idle-dot meta-dot">•</span>`
-            : nothing}
-                ${dateAddedStr
-            ? html`<span class="idle-meta-text meta-text meta-date-added list-date-added">${dateAddedStr}</span>`
-            : nothing}
+                ${listTextParts.map((tpl, idx) => html`
+                  ${idx > 0 ? html`<span class="idle-dot meta-dot">•</span>` : nothing}
+                  ${tpl}
+                `)}
               </div>
             ` : nothing}
 
-            ${ratingStr || hasGenres ? html`
+            ${listPillEntries.length > 0 ? html`
               <div class="idle-meta-row list-meta-pills">
-                ${ratingStr
-            ? html`<span class="idle-rating-pill rating-pill list-rating">
-                      <ha-icon icon="mdi:star"></ha-icon>
-                      <span>${ratingStr}</span>
-                    </span>`
-            : nothing}
-                ${genres.map(g => html`<span class="genre-pill idle-genre-pill list-genre-pill" title="${g}"><span>${g}</span></span>`)}
+                ${listPillEntries}
               </div>
             ` : nothing}
           </div>
@@ -327,8 +326,11 @@ export class JellyHAMediaItem extends LitElement {
     const rating = this._getRating(item);
     const showMediaTypeBadge = this.config.show_media_type_badge !== false;
     const isPlaying = this._isItemPlaying(item);
-    const hasYear = this.config.show_year !== false && Boolean(item.year ?? (item.date_added ? new Date(item.date_added).getFullYear() : undefined));
-    const hasDateAdded = Boolean(this.config.show_date_added && item.date_added);
+    const metaOrder = resolveLibraryMetadataItems(this.config);
+    const hasYear = metaOrder.includes('year') && Boolean(item.year ?? (item.date_added ? new Date(item.date_added).getFullYear() : undefined));
+    const hasDateAdded = Boolean(metaOrder.includes('date_added') && item.date_added);
+    const hasRating = metaOrder.includes('rating');
+    const hasGenres = metaOrder.includes('genres');
     const hasTitle = this.config.show_title !== false;
     const hasInfoBelow = hasTitle || hasYear || hasDateAdded;
 
@@ -392,7 +394,7 @@ export class JellyHAMediaItem extends LitElement {
             
             ${!isPlaying ? this._renderStatusBadge(item, isNew) : nothing}
             
-            ${((this.config as any).show_ratings !== false && (this.config as any).show_rating !== false) && rating && !isPlaying
+            ${hasRating && rating && !isPlaying
         ? html`
                   <span class="rating rating-pill">
                     <ha-icon icon="mdi:star"></ha-icon>
@@ -411,13 +413,13 @@ export class JellyHAMediaItem extends LitElement {
             
             ${!isPlaying ? html`
             <div class="hover-overlay">
-              ${this.config.show_year !== false && (item.year ?? (item.date_added ? new Date(item.date_added).getFullYear() : undefined))
+              ${hasYear
             ? html`<span class="overlay-year">${item.year ?? new Date(item.date_added).getFullYear()}</span>`
             : nothing}
               ${this.config.show_title !== false
             ? html`<h3 class="overlay-title" title="${item.name}">${item.name}</h3>`
             : nothing}
-              ${this.config.show_genres !== false && item.genres && item.genres.length > 0
+              ${hasGenres && item.genres && item.genres.length > 0
             ? html`<span class="overlay-genres">${item.genres.slice(0, 3).join(', ')}</span>`
             : nothing}
               ${this.config.show_description_on_hover !== false && item.description
@@ -866,11 +868,12 @@ export class JellyHAMediaItem extends LitElement {
   }
 
   private _renderMetaLine(item: MediaItem, rating?: number | null): TemplateResult | typeof nothing {
-    const showYear = this.config.show_year !== false;
+    const metaOrder = resolveLibraryMetadataItems(this.config);
+    const showYear = metaOrder.includes('year');
     const showRuntime = this._isRuntimeVisible();
-    const showDateAdded = this.config.show_date_added === true;
-    const showRatings = (this.config as any).show_ratings !== false && (this.config as any).show_rating !== false;
-    const showGenres = this.config.show_genres !== false;
+    const showDateAdded = metaOrder.includes('date_added');
+    const showRatings = metaOrder.includes('rating');
+    const showGenres = metaOrder.includes('genres');
 
     let yearValue = item.year;
     if (!yearValue && item.date_added) {
@@ -887,15 +890,25 @@ export class JellyHAMediaItem extends LitElement {
       : '';
     const ratingStr = showRatings && rating && !this._isItemPlaying(item) ? rating.toFixed(1) : '';
     const genres = showGenres && item.genres && item.genres.length > 0 ? item.genres.slice(0, 2) : [];
-    const hasGenres = genres.length > 0;
 
     const textParts: { text: string; className: string }[] = [];
-    if (yearStr) textParts.push({ text: yearStr, className: 'meta-year' });
-    if (runtimeStr) textParts.push({ text: runtimeStr, className: 'meta-runtime' });
-    if (dateAddedStr) textParts.push({ text: dateAddedStr, className: 'meta-date-added' });
+    const pillEntries: TemplateResult[] = [];
+    for (const field of metaOrder) {
+      if (field === 'year' && yearStr) {
+        textParts.push({ text: yearStr, className: 'meta-year' });
+      } else if (field === 'runtime' && runtimeStr) {
+        textParts.push({ text: runtimeStr, className: 'meta-runtime' });
+      } else if (field === 'date_added' && dateAddedStr) {
+        textParts.push({ text: dateAddedStr, className: 'meta-date-added' });
+      } else if (field === 'rating' && ratingStr) {
+        pillEntries.push(html`<span class="idle-rating-pill rating-pill"><ha-icon icon="mdi:star"></ha-icon><span>${ratingStr}</span></span>`);
+      } else if (field === 'genres' && genres.length > 0) {
+        genres.forEach(g => pillEntries.push(html`<span class="genre-pill idle-genre-pill">${g}</span>`));
+      }
+    }
 
     const hasText = textParts.length > 0;
-    const hasPills = !!ratingStr || hasGenres;
+    const hasPills = pillEntries.length > 0;
 
     if (!hasText && !hasPills) {
       return nothing;
@@ -913,13 +926,7 @@ export class JellyHAMediaItem extends LitElement {
         ` : nothing}
         ${hasPills ? html`
           <div class="meta-pills-row">
-            ${ratingStr ? html`
-              <span class="idle-rating-pill rating-pill">
-                <ha-icon icon="mdi:star"></ha-icon>
-                <span>${ratingStr}</span>
-              </span>
-            ` : nothing}
-            ${hasGenres ? genres.map(g => html`<span class="genre-pill idle-genre-pill">${g}</span>`) : nothing}
+            ${pillEntries}
           </div>
         ` : nothing}
       </div>
@@ -932,7 +939,7 @@ export class JellyHAMediaItem extends LitElement {
     if (mediaType === 'series' && tvContent === 'series') {
       return false;
     }
-    return this.config?.show_runtime !== false;
+    return resolveLibraryMetadataItems(this.config).includes('runtime');
   }
 
   private _renderFeaturedHero(): TemplateResult {

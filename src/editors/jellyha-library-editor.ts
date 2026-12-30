@@ -5,7 +5,7 @@
 import { LitElement, html, TemplateResult, css, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { JellyHALibraryCardConfig, HomeAssistant, PlayTarget } from '../shared/types';
-import { getScriptDefaultName } from '../shared/utils';
+import { getScriptDefaultName, resolveLibraryMetadataItems } from '../shared/utils';
 import { localize } from '../shared/localize';
 
 // Helper function to fire events
@@ -604,49 +604,39 @@ export class JellyHALibraryEditor extends LitElement {
               </div>
               <div class="checkbox-row">
                 <ha-switch
-                  .checked=${this._config.show_year !== false}
-                  @change=${this._showYearChanged}
+                  .checked=${this._config.show_media_type_badge !== false}
+                  @change=${this._showMediaTypeBadgeChanged}
                 ></ha-switch>
-                <span>${localize(lang, 'editor.show_year')}</span>
+                <span>${localize(lang, 'editor.show_media_type_badge')}</span>
               </div>
             </div>
 
-            <div class="side-by-side">
-              <div class="checkbox-row">
-                <ha-switch
-                  .checked=${this._config.show_ratings !== false}
-                  @change=${this._showRatingsChanged}
-                ></ha-switch>
-                <span>${localize(lang, 'editor.show_rating')}</span>
-              </div>
-              ${this._isRuntimeOptionVisible()
-                ? html`
-                  <div class="checkbox-row">
-                    <ha-switch
-                      .checked=${this._config.show_runtime !== false}
-                      @change=${this._showRuntimeChanged}
-                    ></ha-switch>
-                    <span>${localize(lang, 'editor.show_runtime')}</span>
-                  </div>
-                `
-                : html`<div></div>`}
-            </div>
-
-            <div class="side-by-side">
-              <div class="checkbox-row">
-                <ha-switch
-                  .checked=${this._config.show_date_added === true}
-                  @change=${this._showDateAddedChanged}
-                ></ha-switch>
-                <span>${localize(lang, 'editor.show_date_added')}</span>
-              </div>
-              <div class="checkbox-row">
-                <ha-switch
-                  .checked=${this._config.show_genres !== false}
-                  @change=${this._showGenresChanged}
-                ></ha-switch>
-                <span>${localize(lang, 'editor.show_genres')}</span>
-              </div>
+            <div class="form-row">
+              <ha-selector
+                .hass=${this.hass}
+                .selector=${{
+                  select: {
+                    multiple: true,
+                    reorder: true,
+                    mode: 'dropdown',
+                    options: [
+                      { value: 'year', label: localize(lang, 'editor.show_year') || 'Release Year' },
+                      ...(this._isRuntimeOptionVisible()
+                        ? [{ value: 'runtime', label: localize(lang, 'editor.show_runtime') || 'Runtime' }]
+                        : []),
+                      { value: 'date_added', label: localize(lang, 'editor.show_date_added') || 'Date Added' },
+                      { value: 'rating', label: localize(lang, 'editor.show_rating') || 'Rating (★)' },
+                      { value: 'genres', label: localize(lang, 'editor.show_genres') || 'Genres' },
+                    ],
+                  },
+                }}
+                .value=${resolveLibraryMetadataItems(this._config).filter(
+                  (f) => f !== 'runtime' || this._isRuntimeOptionVisible()
+                )}
+                .label=${'Metadata Items (Ordered — drag or select in order)'}
+                label="Metadata Items (Ordered — drag or select in order)"
+                @value-changed=${this._metadataItemsChanged}
+              ></ha-selector>
             </div>
 
             <div class="side-by-side">
@@ -657,13 +647,7 @@ export class JellyHALibraryEditor extends LitElement {
                 ></ha-switch>
                 <span>${localize(lang, 'editor.show_description')}</span>
               </div>
-              <div class="checkbox-row">
-                <ha-switch
-                  .checked=${this._config.show_media_type_badge !== false}
-                  @change=${this._showMediaTypeBadgeChanged}
-                ></ha-switch>
-                <span>${localize(lang, 'editor.show_media_type_badge')}</span>
-              </div>
+              <div></div>
             </div>
 
             <div class="side-by-side">
@@ -1291,6 +1275,21 @@ export class JellyHALibraryEditor extends LitElement {
       }
     }
 
+    this._config = newConfig;
+    fireEvent(this as unknown as EventTarget, 'config-changed', { config: newConfig });
+  }
+
+  private _metadataItemsChanged(e: CustomEvent): void {
+    const items = Array.isArray(e.detail.value) ? e.detail.value : [];
+    const newConfig: JellyHALibraryCardConfig = {
+      ...this._config,
+      metadata_items: items,
+      show_year: items.includes('year'),
+      show_runtime: items.includes('runtime'),
+      show_date_added: items.includes('date_added'),
+      show_ratings: items.includes('rating'),
+      show_genres: items.includes('genres'),
+    };
     this._config = newConfig;
     fireEvent(this as unknown as EventTarget, 'config-changed', { config: newConfig });
   }

@@ -9,7 +9,13 @@ import {
     PlayTarget
 } from '../shared/types';
 import { localize } from '../shared/localize';
-import { formatRuntime, addImageParams, getScriptDefaultName } from '../shared/utils';
+import {
+    formatRuntime,
+    addImageParams,
+    getScriptDefaultName,
+    resolveNowPlayingMetadataItems,
+    resolveNowPlayingSessionItems,
+} from '../shared/utils';
 import { extractDominantColor } from '../shared/color-utils';
 import {
     resolvePowerState,
@@ -355,11 +361,12 @@ export class JellyHANowPlayingCard extends LitElement {
             : !!(yearStr || genres.length > 0);
 
         const effectiveUser = attributes.user_name || (this.hass as any)?.user?.name || '';
-        const userName = (this._config.show_user !== false) ? effectiveUser : '';
-
         const effectiveClient = attributes.client || (stateObj.attributes as any).app_name || (stateObj.attributes as any).friendly_name || '';
-        const clientInfo = (this._config.show_client !== false) ? effectiveClient : '';
-        const deviceInfo = (this._config.show_device_name === true) ? (attributes.device_name || '') : '';
+        const effectiveDevice = attributes.device_name || '';
+        const sessionItems = resolveNowPlayingSessionItems(this._config);
+        const userName = sessionItems.includes('user') ? effectiveUser : '';
+        const clientInfo = sessionItems.includes('client') ? effectiveClient : '';
+        const deviceInfo = sessionItems.includes('device') ? effectiveDevice : '';
         const sourceInfo = [...new Set([deviceInfo, clientInfo].filter(Boolean))].join(' · ');
 
         // Determine effective favorite status using optimistic override if available
@@ -471,7 +478,7 @@ export class JellyHANowPlayingCard extends LitElement {
                                     genres: this._overflowState < 2 ? genres : [],
                                     isInline: isInlineBadge,
                                 }) : nothing}
-                                ${this._overflowState < 1 && (userName || sourceInfo) ? html`<div class="client-line">${userName ? html`<strong>${userName}</strong>` : nothing}${userName && sourceInfo ? ' · ' : ''}${sourceInfo || nothing}</div>` : nothing}
+                                ${this._overflowState < 1 ? this._renderSessionLine(effectiveUser, effectiveDevice, effectiveClient) : nothing}
                             </div>
 
                             <div class="info-bottom">
@@ -658,9 +665,11 @@ export class JellyHANowPlayingCard extends LitElement {
                         isInline: true,
                     })}
 
-                    ${(p.userName || p.sourceInfo) ? html`
-                        <div class="client-line">${p.userName ? html`<strong>${p.userName}</strong>` : nothing}${p.userName && p.sourceInfo ? ' · ' : ''}${p.sourceInfo || nothing}</div>
-                    ` : nothing}
+                    ${this._renderSessionLine(
+                        p.attributes.user_name || (this.hass as any)?.user?.name || '',
+                        p.attributes.device_name || '',
+                        p.attributes.client || (p.stateObj.attributes as any).app_name || (p.stateObj.attributes as any).friendly_name || ''
+                    )}
 
                     ${this._config.show_description !== false && (p.attributes.overview || p.cachedItem?.description) ? html`
                         <div class="full-art-overview">${p.attributes.overview || p.cachedItem?.description}</div>
@@ -1160,6 +1169,43 @@ export class JellyHANowPlayingCard extends LitElement {
         `;
     }
 
+    private _renderSessionLine(
+        effectiveUser: string,
+        effectiveDevice: string,
+        effectiveClient: string
+    ): TemplateResult | typeof nothing {
+        const order = resolveNowPlayingSessionItems(this._config);
+        const tokens: Array<{ key: string; val: string; bold: boolean }> = [];
+        const seen = new Set<string>();
+        for (const field of order) {
+            let val = '';
+            let bold = false;
+            if (field === 'user') {
+                val = effectiveUser;
+                bold = true;
+            } else if (field === 'device') {
+                val = effectiveDevice;
+            } else if (field === 'client') {
+                val = effectiveClient;
+            }
+            if (!val) continue;
+            if (field !== 'user' && seen.has(val)) continue;
+            if (field !== 'user') seen.add(val);
+            tokens.push({ key: field, val, bold });
+        }
+        if (tokens.length === 0) return nothing;
+        const segments: Array<{ text: string; bold: boolean }> = [];
+        for (const t of tokens) {
+            const prev = segments[segments.length - 1];
+            if (!t.bold && prev && !prev.bold) {
+                prev.text += ` · ${t.val}`;
+            } else {
+                segments.push({ text: t.val, bold: t.bold });
+            }
+        }
+        return html`<div class="client-line">${segments.map((seg, idx) => html`${idx > 0 ? ' · ' : ''}${seg.bold ? html`<strong>${seg.text}</strong>` : seg.text}`)}</div>`;
+    }
+
     private _renderMetaRow(options: {
         badge?: TemplateResult | typeof nothing;
         year?: string | number | null;
@@ -1169,42 +1215,50 @@ export class JellyHANowPlayingCard extends LitElement {
         isInline?: boolean;
     }): TemplateResult | typeof nothing {
         const { badge, year, runtime, rating, genres = [], isInline = true } = options;
-        const yearStr = year ? String(year) : '';
-        const runtimeStr = runtime ? String(runtime) : '';
-        const ratingStr = rating ? String(rating) : '';
-        const hasGenres = genres && genres.length > 0;
-        const hasBadge = badge && badge !== nothing;
+        const order = resolveNowPlayingMetadataItems(this._config);
+        const yearStr = order.includes('year') && year ? String(year) : '';
+        const runtimeStr = order.includes('runtime') && runtime ? String(runtime) : '';
+        const ratingStr = order.includes('rating') && rating ? String(rating) : '';
+        const activeGenres = order.includes('genres') && genres && genres.length > 0 ? genres : [];
+        const hasBadge = Boolean(badge && badge !== nothing);
 
-        const hasAny = hasBadge || !!yearStr || !!runtimeStr || !!ratingStr || hasGenres;
-        if (!hasAny) {
+        type MetaEntry = { kind: 'badge' | 'text' | 'pill'; tpl: TemplateResult };
+        const entries: MetaEntry[] = [];
+        if (hasBadge) {
+            entries.push({ kind: 'badge', tpl: html`${badge}` });
+        }
+        for (const field of order) {
+            if (field === 'year' && yearStr) {
+                entries.push({ kind: 'text', tpl: html`<span class="idle-meta-text meta-text meta-year">${yearStr}</span>` });
+            } else if (field === 'runtime' && runtimeStr) {
+                entries.push({ kind: 'text', tpl: html`<span class="idle-meta-text meta-text meta-runtime">${runtimeStr}</span>` });
+            } else if (field === 'rating' && ratingStr) {
+                entries.push({
+                    kind: 'pill',
+                    tpl: html`<span class="idle-rating-pill rating-pill"><ha-icon icon="mdi:star"></ha-icon><span>${ratingStr}</span></span>`,
+                });
+            } else if (field === 'genres' && activeGenres.length > 0) {
+                entries.push({
+                    kind: 'pill',
+                    tpl: html`${activeGenres.map(g => html`<span class="genre-pill idle-genre-pill">${g}</span>`)}`,
+                });
+            }
+        }
+
+        if (entries.length === 0) {
             return nothing;
         }
 
-        const afterBadge = !!yearStr || !!runtimeStr || !!ratingStr || hasGenres;
-        const afterYear = !!runtimeStr || !!ratingStr || hasGenres;
-        const afterRuntime = !!ratingStr || hasGenres;
-
         return html`
             <div class="meta-line ${isInline ? 'idle-meta-row' : ''}">
-                ${hasBadge ? html`
-                    ${badge}
-                    ${afterBadge ? html`<span class="idle-dot meta-dot">•</span>` : nothing}
-                ` : nothing}
-                ${yearStr ? html`
-                    <span class="idle-meta-text meta-text meta-year">${yearStr}</span>
-                    ${afterYear ? html`<span class="idle-dot meta-dot">•</span>` : nothing}
-                ` : nothing}
-                ${runtimeStr ? html`
-                    <span class="idle-meta-text meta-text meta-runtime">${runtimeStr}</span>
-                    ${afterRuntime ? html`<span class="idle-dot meta-dot">•</span>` : nothing}
-                ` : nothing}
-                ${ratingStr ? html`
-                    <span class="idle-rating-pill rating-pill">
-                        <ha-icon icon="mdi:star"></ha-icon>
-                        <span>${ratingStr}</span>
-                    </span>
-                ` : nothing}
-                ${hasGenres ? genres.map(g => html`<span class="genre-pill idle-genre-pill">${g}</span>`) : nothing}
+                ${entries.map((entry, idx) => {
+                    const next = entries[idx + 1];
+                    const showDot = Boolean(next) && (entry.kind === 'badge' || entry.kind === 'text');
+                    return html`
+                        ${entry.tpl}
+                        ${showDot ? html`<span class="idle-dot meta-dot">•</span>` : nothing}
+                    `;
+                })}
             </div>
         `;
     }

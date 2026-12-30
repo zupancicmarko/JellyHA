@@ -124,7 +124,12 @@ export interface PlayTarget {
     show_entity?: boolean;       // Alias for show_entity_name
 }
 
+export type NowPlayingMetadataField = 'year' | 'runtime' | 'rating' | 'genres';
+export type NowPlayingSessionField = 'user' | 'device' | 'client';
+export type LibraryMetadataField = 'year' | 'runtime' | 'date_added' | 'rating' | 'genres';
+
 export interface JellyHALibraryCardConfig extends LovelaceCardConfig {
+    metadata_items?: LibraryMetadataField[];
     entity: string;
     title?: string;
     layout?: 'carousel' | 'grid' | 'list' | 'featured';
@@ -243,6 +248,8 @@ export interface NowPlayingSensorData {
 }
 
 export interface JellyHANowPlayingCardConfig extends LovelaceCardConfig {
+    metadata_items?: NowPlayingMetadataField[];
+    session_items?: NowPlayingSessionField[];
     entity: string;
     title?: string;
     show_title?: boolean;

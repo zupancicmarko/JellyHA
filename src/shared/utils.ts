@@ -79,4 +79,69 @@ export function getScriptDefaultName(hass?: HomeAssistant, serviceId?: string): 
         .replace(/^\w/, c => c.toUpperCase());
 }
 
+import type {
+    JellyHALibraryCardConfig,
+    JellyHANowPlayingCardConfig,
+    LibraryMetadataField,
+    NowPlayingMetadataField,
+    NowPlayingSessionField,
+} from './types';
+
+const VALID_NP_META_FIELDS = new Set<string>(['year', 'runtime', 'rating', 'genres']);
+const VALID_NP_SESSION_FIELDS = new Set<string>(['user', 'device', 'client']);
+const VALID_LIB_META_FIELDS = new Set<string>(['year', 'runtime', 'date_added', 'rating', 'genres']);
+
+/**
+ * Resolve ordered metadata fields for Now Playing Card, falling back to legacy show_* booleans.
+ */
+export function resolveNowPlayingMetadataItems(
+    config?: Partial<JellyHANowPlayingCardConfig> | null
+): NowPlayingMetadataField[] {
+    if (Array.isArray(config?.metadata_items)) {
+        return config.metadata_items.filter((k): k is NowPlayingMetadataField => VALID_NP_META_FIELDS.has(k));
+    }
+    const items: NowPlayingMetadataField[] = [];
+    if (config?.show_year !== false) items.push('year');
+    if (config?.show_runtime !== false) items.push('runtime');
+    if (config?.show_ratings !== false) items.push('rating');
+    if (config?.show_genres !== false) items.push('genres');
+    return items;
+}
+
+/**
+ * Resolve ordered session info fields for Now Playing Card, falling back to legacy show_* booleans.
+ */
+export function resolveNowPlayingSessionItems(
+    config?: Partial<JellyHANowPlayingCardConfig> | null
+): NowPlayingSessionField[] {
+    if (Array.isArray(config?.session_items)) {
+        return config.session_items.filter((k): k is NowPlayingSessionField => VALID_NP_SESSION_FIELDS.has(k));
+    }
+    const items: NowPlayingSessionField[] = [];
+    if (config?.show_user !== false) items.push('user');
+    if (config?.show_device_name === true) items.push('device');
+    if (config?.show_client !== false) items.push('client');
+    return items;
+}
+
+/**
+ * Resolve ordered metadata fields for Library Card, falling back to legacy show_* booleans.
+ */
+export function resolveLibraryMetadataItems(
+    config?: Partial<JellyHALibraryCardConfig> | null
+): LibraryMetadataField[] {
+    if (Array.isArray(config?.metadata_items)) {
+        return config.metadata_items.filter((k): k is LibraryMetadataField => VALID_LIB_META_FIELDS.has(k));
+    }
+    const items: LibraryMetadataField[] = [];
+    if (config?.show_year !== false) items.push('year');
+    if (config?.show_runtime !== false) items.push('runtime');
+    if (config?.show_date_added === true) items.push('date_added');
+    if ((config as any)?.show_ratings !== false && (config as any)?.show_rating !== false) {
+        items.push('rating');
+    }
+    if (config?.show_genres !== false) items.push('genres');
+    return items;
+}
+
 
