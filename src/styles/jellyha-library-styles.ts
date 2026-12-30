@@ -2021,8 +2021,11 @@ export const cardStyles = css`
   }
 
   .media-item:focus-visible {
-    outline: 2px solid var(--jf-primary);
-    outline-offset: 2px;
+    outline: none;
+  }
+
+  .media-item:focus-visible .poster-container {
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35);
   }
 
   /* Poster Container with border */

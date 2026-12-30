@@ -6922,8 +6922,11 @@ const Ei = re`
   }
 
   .media-item:focus-visible {
-    outline: 2px solid var(--jf-primary);
-    outline-offset: 2px;
+    outline: none;
+  }
+
+  .media-item:focus-visible .poster-container {
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35);
   }
 
   /* Poster Container with border */
@@ -7900,7 +7903,13 @@ let z = class extends Y {
           this._closeTargetPicker(), e.stopPropagation();
           return;
         }
-        this._open && this.closeDialog();
+        if (this._open) {
+          this.closeDialog();
+          let t = document.activeElement;
+          for (; t && t.shadowRoot?.activeElement; )
+            t = t.shadowRoot.activeElement;
+          t && typeof t.blur == "function" && t.blur();
+        }
       }
     }, this.closeDialog = () => {
       this._open = !1, this._confirmDelete = !1, this._showTargetPicker = !1, this._pendingPlayItem = void 0, document.body.style.overflow = "", this.dispatchEvent(new CustomEvent("closed", { bubbles: !0, composed: !0 })), this.requestUpdate();

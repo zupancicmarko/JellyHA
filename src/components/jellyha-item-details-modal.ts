@@ -74,6 +74,15 @@ export class JellyHAItemDetailsModal extends LitElement {
             }
             if (this._open) {
                 this.closeDialog();
+                // Clear stale mouse-click focus on underlying poster so pressing Escape
+                // does not switch the browser into keyboard :focus-visible ring mode
+                let active: Element | null = document.activeElement;
+                while (active && (active as HTMLElement).shadowRoot?.activeElement) {
+                    active = (active as HTMLElement).shadowRoot!.activeElement;
+                }
+                if (active && typeof (active as HTMLElement).blur === 'function') {
+                    (active as HTMLElement).blur();
+                }
             }
         }
     }
