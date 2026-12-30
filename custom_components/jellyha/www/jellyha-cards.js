@@ -20372,7 +20372,8 @@ let le = class extends Y {
             stop_on_power_off: this._config.stop_on_power_off ?? !0,
             show_transfer_button: this._config.show_transfer_button ?? !0,
             show_audio_track_selector: this._config.show_audio_track_selector ?? !0,
-            show_skip_segment: this._config.show_skip_segment ?? !0
+            show_skip_segment: this._config.show_skip_segment ?? !0,
+            show_roulette: !1
           }), n.hass = this.hass, r.appendChild(n), this._expandedCardEl = n;
         } else
           this._expandedCardEl.hass = this.hass;
@@ -20380,8 +20381,26 @@ let le = class extends Y {
   }
   render() {
     if (!this._config) return p;
-    const e = this._getActivePlayer();
-    return this._config.floating !== !1 ? this._isEditMode() ? l`
+    const e = this._getActivePlayer(), t = this._config.floating !== !1;
+    if (this.preview) {
+      const i = e || {
+        entity_id: this._config.entity || "media_player.jellyha_preview",
+        state: "playing",
+        attributes: {
+          title: "Dune: Part Two",
+          year: 2024,
+          device_name: "Living Room TV",
+          progress_percent: 42,
+          poster_dominant_rgb: [218, 134, 68]
+        }
+      };
+      return l`
+                <ha-card class="inline-host">
+                    ${this._renderBarMarkup(i, !1)}
+                </ha-card>
+            `;
+    }
+    return t ? this._isEditMode() ? l`
                     <ha-card class="edit-placeholder">
                         <ha-icon icon="mdi:dock-bottom"></ha-icon>
                         <div class="edit-text">

@@ -765,6 +765,7 @@ export class JellyHAMiniPlayerCard extends LitElement {
                             show_transfer_button: this._config.show_transfer_button ?? true,
                             show_audio_track_selector: this._config.show_audio_track_selector ?? true,
                             show_skip_segment: this._config.show_skip_segment ?? true,
+                            show_roulette: false,
                         });
                     }
                     el.hass = this.hass;
@@ -783,7 +784,29 @@ export class JellyHAMiniPlayerCard extends LitElement {
         const active = this._getActivePlayer();
         const isFloating = this._config.floating !== false;
 
-        // In edit/preview mode, show a clean in-card indicator so users can always edit the floating card
+        // In the Card Configuration Editor / Card Picker preview pane, render the actual
+        // live bar (using the active player or a sample preview) so opacity/blur/glow changes
+        // are visible in real time!
+        if (this.preview) {
+            const previewState: HassEntity = active || ({
+                entity_id: this._config.entity || 'media_player.jellyha_preview',
+                state: 'playing',
+                attributes: {
+                    title: 'Dune: Part Two',
+                    year: 2024,
+                    device_name: 'Living Room TV',
+                    progress_percent: 42,
+                    poster_dominant_rgb: [218, 134, 68],
+                },
+            } as unknown as HassEntity);
+            return html`
+                <ha-card class="inline-host">
+                    ${this._renderBarMarkup(previewState, false)}
+                </ha-card>
+            `;
+        }
+
+        // In dashboard Edit Mode, show a clean in-card indicator so users can always edit the floating card
         if (isFloating) {
             if (this._isEditMode()) {
                 return html`
