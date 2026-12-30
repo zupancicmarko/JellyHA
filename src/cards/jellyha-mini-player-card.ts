@@ -386,7 +386,7 @@ export class JellyHAMiniPlayerCard extends LitElement {
                     gap: 12px;
                     padding: 10px 14px 12px;
                     box-sizing: border-box;
-                    border-radius: 22px;
+                    border-radius: var(--ha-card-border-radius, 12px);
                     background:
                         radial-gradient(ellipse 65% 120% at 8% 50%, rgba(var(--mini-accent, 3, 169, 244), 0.28), transparent 65%),
                         linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 48%),
@@ -425,8 +425,8 @@ export class JellyHAMiniPlayerCard extends LitElement {
                 .mini-progress-track {
                     position: absolute;
                     bottom: 0;
-                    left: 16px;
-                    right: 16px;
+                    left: 10px;
+                    right: 10px;
                     height: 3px;
                     border-radius: 999px;
                     background: rgba(255, 255, 255, 0.12);
@@ -443,7 +443,7 @@ export class JellyHAMiniPlayerCard extends LitElement {
                     position: relative;
                     width: 44px;
                     height: 44px;
-                    border-radius: 12px;
+                    border-radius: 8px;
                     overflow: hidden;
                     background: rgba(255, 255, 255, 0.1);
                     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.14);
@@ -594,7 +594,7 @@ export class JellyHAMiniPlayerCard extends LitElement {
                     width: min(560px, 95vw);
                     max-height: 90vh;
                     overflow-y: auto;
-                    border-radius: 18px;
+                    border-radius: var(--ha-card-border-radius, 12px);
                     box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
                 }
                 .mini-sheet-close {
@@ -790,7 +790,7 @@ export class JellyHAMiniPlayerCard extends LitElement {
             align-items: center;
             gap: 12px;
             padding: 10px 14px 12px;
-            border-radius: 20px;
+            border-radius: var(--ha-card-border-radius, 12px);
             background:
                 radial-gradient(ellipse 65% 120% at 8% 50%, rgba(var(--mini-accent, 3, 169, 244), 0.24), transparent 65%),
                 linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0) 48%),
@@ -806,8 +806,8 @@ export class JellyHAMiniPlayerCard extends LitElement {
         .mini-progress-track {
             position: absolute;
             bottom: 0;
-            left: 14px;
-            right: 14px;
+            left: 10px;
+            right: 10px;
             height: 3px;
             border-radius: 999px;
             background: rgba(255, 255, 255, 0.14);
@@ -824,7 +824,7 @@ export class JellyHAMiniPlayerCard extends LitElement {
             position: relative;
             width: 44px;
             height: 44px;
-            border-radius: 12px;
+            border-radius: 8px;
             overflow: hidden;
             background: rgba(255, 255, 255, 0.1);
             display: flex;
