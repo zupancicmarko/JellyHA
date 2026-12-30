@@ -15,6 +15,12 @@ import {
     JellyHAMiniPlayerCardConfig,
 } from '../shared/types';
 import { isSafeExternalUrl } from '../shared/safe-url';
+import {
+    MODAL_SCRIM_BACKGROUND,
+    MODAL_SCRIM_BLUR,
+    MODAL_SURFACE_BORDER,
+    MODAL_SURFACE_SHADOW,
+} from '../styles/modal-tokens';
 import '../editors/jellyha-mini-player-editor';
 
 export function resolveActiveMiniPlayer(
@@ -580,9 +586,9 @@ export class JellyHAMiniPlayerCard extends LitElement {
                     position: fixed;
                     inset: 0;
                     z-index: 1001;
-                    background: rgba(0, 0, 0, 0.65);
-                    backdrop-filter: blur(8px);
-                    -webkit-backdrop-filter: blur(8px);
+                    background: ${MODAL_SCRIM_BACKGROUND};
+                    backdrop-filter: ${MODAL_SCRIM_BLUR};
+                    -webkit-backdrop-filter: ${MODAL_SCRIM_BLUR};
                     display: flex;
                     align-items: center;
                     justify-content: center;
@@ -595,7 +601,9 @@ export class JellyHAMiniPlayerCard extends LitElement {
                     max-height: 90vh;
                     overflow-y: auto;
                     border-radius: var(--ha-card-border-radius, 12px);
-                    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
+                    background: #14161f;
+                    border: ${MODAL_SURFACE_BORDER};
+                    box-shadow: ${MODAL_SURFACE_SHADOW};
                 }
                 .mini-sheet-close {
                     position: absolute;
