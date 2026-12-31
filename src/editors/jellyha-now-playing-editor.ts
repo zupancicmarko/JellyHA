@@ -6,6 +6,7 @@ import { LitElement, html, TemplateResult, css } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { JellyHANowPlayingCardConfig, HomeAssistant } from '../shared/types';
 import { localize } from '../shared/localize';
+import { serverBrandText } from '../shared/server-brand';
 
 // Helper function to fire events
 function fireEvent(
@@ -462,7 +463,7 @@ export class JellyHANowPlayingEditor extends LitElement {
                   .checked=${this._config.show_client !== false}
                   @change=${this._showClientChanged}
                 ></ha-switch>
-                <span>${localize(lang, 'editor.show_client')}</span>
+                <span>${serverBrandText(localize(lang, 'editor.show_client'), this.hass, this._config?.entity, undefined, this._config?.default_client_device || this._config?.roulette_entity)}</span>
               </div>
               <div class="checkbox-row">
                 <ha-switch
@@ -848,7 +849,7 @@ export class JellyHANowPlayingEditor extends LitElement {
                       select: {
                         mode: 'dropdown',
                         options: [
-                          { value: 'auto', label: localize(lang, 'editor.subtitles_auto') || 'Auto (Jellyfin User Profile)' },
+                          { value: 'auto', label: serverBrandText(localize(lang, 'editor.subtitles_auto') || 'Auto (Jellyfin User Profile)', this.hass, this._config?.entity, undefined, this._config?.default_client_device || this._config?.roulette_entity) },
                           { value: 'none', label: localize(lang, 'editor.subtitles_none') || 'None (Disabled)' },
                           { value: 'forced_only', label: localize(lang, 'editor.subtitles_forced_only') || 'Forced Only' },
                           { value: 'custom', label: localize(lang, 'editor.subtitles_custom') || 'Custom Language List' },
@@ -882,8 +883,8 @@ export class JellyHANowPlayingEditor extends LitElement {
                   .value=${this._config.default_client_device || ''}
                   .includeDomains=${['media_player']}
                   .entityFilter=${this._filterClientDevices}
-                  .label=${localize(lang, 'editor.default_client_device') || 'Default Jellyfin Client'}
-                  label="${localize(lang, 'editor.default_client_device') || 'Default Jellyfin Client'}"
+                  .label=${serverBrandText(localize(lang, 'editor.default_client_device') || 'Default Jellyfin Client', this.hass, this._config?.entity, undefined, this._config?.default_client_device || this._config?.roulette_entity)}
+                  label="${serverBrandText(localize(lang, 'editor.default_client_device') || 'Default Jellyfin Client', this.hass, this._config?.entity, undefined, this._config?.default_client_device || this._config?.roulette_entity)}"
                   @value-changed=${this._defaultClientDeviceChanged}
                 ></ha-entity-picker>
               </div>

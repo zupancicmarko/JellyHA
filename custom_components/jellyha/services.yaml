@@ -1,6 +1,6 @@
 play_on_chromecast:
   name: Play on Chromecast
-  description: Play a Jellyfin item on a Chromecast device
+  description: Play a Jellyfin / Emby item on a Chromecast device
   fields:
     entity_id:
       name: Media Player
@@ -11,7 +11,7 @@ play_on_chromecast:
           domain: media_player
     item_id:
       name: Item ID
-      description: Jellyfin item ID to play
+      description: Jellyfin / Emby item ID to play
       required: true
       selector:
         text:
@@ -44,7 +44,7 @@ play_on_chromecast:
       selector:
         select:
           options:
-            - label: Auto (Jellyfin Profile)
+            - label: Auto (Jellyfin / Emby Profile)
               value: auto
             - label: None (Disabled)
               value: none
@@ -71,7 +71,7 @@ play_on_chromecast:
 
 refresh_library:
   name: Refresh Library
-  description: Force refresh library data from Jellyfin
+  description: Force refresh library data from Jellyfin / Emby
   fields:
     config_entry_id:
       name: JellyHA Instance
@@ -83,7 +83,7 @@ refresh_library:
 
 scan_library:
   name: Scan Library
-  description: Ask Jellyfin to look for new and updated files in one library or in all libraries of one type. Unchanged items keep their metadata and images.
+  description: Ask Jellyfin / Emby to look for new and updated files in one library or in all libraries of one type. Unchanged items keep their metadata and images.
   fields:
     library_type:
       name: Library Type
@@ -111,13 +111,13 @@ scan_library:
               value: mixed
     library_id:
       name: Library ID
-      description: Scan only the library with this Jellyfin ID (required if no library type is given)
+      description: Scan only the library with this Jellyfin / Emby ID (required if no library type is given)
       required: false
       selector:
         text:
     wait:
       name: Wait Until Finished
-      description: Wait until Jellyfin has finished the scan (up to 60 minutes), then refresh the JellyHA library data
+      description: Wait until Jellyfin / Emby has finished the scan (up to 60 minutes), then refresh the JellyHA library data
       required: false
       default: false
       selector:
@@ -146,11 +146,11 @@ scan_library:
 
 delete_item:
   name: Delete Item
-  description: Delete an item from Jellyfin library
+  description: Delete an item from Jellyfin / Emby library
   fields:
     item_id:
       name: Item ID
-      description: Jellyfin item ID to delete
+      description: Jellyfin / Emby item ID to delete
       required: true
       selector:
         text:
@@ -182,7 +182,7 @@ mark_watched:
   fields:
     item_id:
       name: Item ID
-      description: Jellyfin item ID to mark
+      description: Jellyfin / Emby item ID to mark
       required: true
       selector:
         text:
@@ -220,7 +220,7 @@ update_favorite:
   fields:
     item_id:
       name: Item ID
-      description: Jellyfin item ID to update
+      description: Jellyfin / Emby item ID to update
       required: true
       selector:
         text:
@@ -255,11 +255,11 @@ update_favorite:
 
 session_control:
   name: Session Control
-  description: Send a control command to a Jellyfin playback session (Pause, Unpause, Stop).
+  description: Send a control command to a Jellyfin / Emby playback session (Pause, Unpause, Stop).
   fields:
     session_id:
       name: Session ID
-      description: The ID of the Jellyfin session to control.
+      description: The ID of the Jellyfin / Emby session to control.
       required: true
       selector:
         text:
@@ -310,11 +310,11 @@ session_control:
 
 session_play:
   name: Session Play
-  description: Instruct an active Jellyfin client session or device player to play a media item (Movie, Episode, Song, etc.).
+  description: Instruct an active Jellyfin / Emby client session or device player to play a media item (Movie, Episode, Song, etc.).
   fields:
     item_id:
       name: Item ID
-      description: The Jellyfin item ID to play.
+      description: The Jellyfin / Emby item ID to play.
       required: true
       selector:
         text:
@@ -345,7 +345,7 @@ session_play:
         text:
     session_id:
       name: Session ID
-      description: The direct Jellyfin session ID (optional).
+      description: The direct Jellyfin / Emby session ID (optional).
       required: false
       selector:
         text:
@@ -387,11 +387,11 @@ session_play:
 
 session_seek:
   name: Session Seek
-  description: Seek to a specific position in a Jellyfin playback session.
+  description: Seek to a specific position in a Jellyfin / Emby playback session.
   fields:
     session_id:
       name: Session ID
-      description: The ID of the Jellyfin session to control.
+      description: The ID of the Jellyfin / Emby session to control.
       required: true
       selector:
         text:
@@ -435,11 +435,11 @@ session_seek:
 
 session_general_command:
   name: Session General Command
-  description: Send a general command to a Jellyfin playback session.
+  description: Send a general command to a Jellyfin / Emby playback session.
   fields:
     session_id:
       name: Session ID
-      description: The ID of the Jellyfin session to control.
+      description: The ID of the Jellyfin / Emby session to control.
       required: true
       selector:
         text:
@@ -480,7 +480,7 @@ session_general_command:
 
 search:
   name: Search
-  description: Search for media in Jellyfin library and return Item IDs.
+  description: Search for media in Jellyfin / Emby library and return Item IDs.
   fields:
     query:
       name: Search Query
@@ -674,7 +674,7 @@ get_recommendations:
   fields:
     item_id:
       name: Item ID
-      description: The Jellyfin Item ID to get recommendations for.
+      description: The Jellyfin / Emby Item ID to get recommendations for.
       required: true
       selector:
         text:
@@ -715,7 +715,7 @@ get_item:
   fields:
     item_id:
       name: Item ID
-      description: The Jellyfin Item ID to retrieve.
+      description: The Jellyfin / Emby Item ID to retrieve.
       required: true
       selector:
         text:
@@ -743,7 +743,7 @@ get_item:
 
 get_live_tv_channels:
   name: Get Live TV Channels
-  description: Retrieve the available Jellyfin Live TV channels with optional search query filtering.
+  description: Retrieve the available Jellyfin / Emby Live TV channels with optional search query filtering.
   fields:
     query:
       name: Search Query
@@ -781,17 +781,17 @@ get_live_tv_channels:
 
 play_live_tv_channel:
   name: Play Live TV Channel
-  description: Resolve a Jellyfin Live TV channel by number or normalized name and play it.
+  description: Resolve a Jellyfin / Emby Live TV channel by number or normalized name and play it.
   fields:
     channel_number:
       name: Channel Number
-      description: Exact Jellyfin channel number. Takes priority if a name is also supplied.
+      description: Exact Jellyfin / Emby channel number. Takes priority if a name is also supplied.
       required: false
       selector:
         text:
     channel_name:
       name: Channel Name
-      description: Jellyfin channel name. It is lowercased and stripped of non-alphanumeric characters before lookup.
+      description: Jellyfin / Emby channel name. It is lowercased and stripped of non-alphanumeric characters before lookup.
       required: false
       selector:
         text:
@@ -803,7 +803,7 @@ play_live_tv_channel:
         entity:
           domain: media_player
     session_id:
-      name: Jellyfin Session ID
+      name: Jellyfin / Emby Session ID
       required: false
       selector:
         text:
@@ -839,7 +839,7 @@ play_live_tv_channel:
 
 music_search:
   name: Music Search
-  description: Search Jellyfin music library for tracks, albums, or artists with FLAC and Hi-Res audio specifications.
+  description: Search Jellyfin / Emby music library for tracks, albums, or artists with FLAC and Hi-Res audio specifications.
   fields:
     query:
       name: Search Query
@@ -984,7 +984,7 @@ music_search:
 
 play_music:
   name: Play Music
-  description: Search and play a music track or album from Jellyfin on any Home Assistant media player (e.g. Kitchen Speaker, Sonos, Cast).
+  description: Search and play a music track or album from Jellyfin / Emby on any Home Assistant media player (e.g. Kitchen Speaker, Sonos, Cast).
   fields:
     entity_id:
       name: Media Player
@@ -1058,7 +1058,7 @@ play_music:
         boolean:
     item_id:
       name: Direct Item ID
-      description: Direct Jellyfin track or album item ID (bypasses search).
+      description: Direct Jellyfin / Emby track or album item ID (bypasses search).
       required: false
       selector:
         text:
@@ -1079,7 +1079,7 @@ play_music:
 
 play_playlist:
   name: Play Playlist
-  description: Play a playlist from Jellyfin on any Home Assistant media player (e.g. Kitchen Speaker, Sonos, Google Cast) or directly on a Jellyfin client session, with optional shuffle.
+  description: Play a playlist from Jellyfin / Emby on any Home Assistant media player (e.g. Kitchen Speaker, Sonos, Google Cast) or directly on a Jellyfin / Emby client session, with optional shuffle.
   fields:
     entity_id:
       name: Target Media Player
@@ -1090,7 +1090,7 @@ play_playlist:
           domain: media_player
     playlist:
       name: Playlist Name or ID
-      description: The name or Jellyfin Item ID of the playlist (e.g. "Morning Coffee", "Workout").
+      description: The name or Jellyfin / Emby Item ID of the playlist (e.g. "Morning Coffee", "Workout").
       required: true
       example: "Morning Coffee"
       selector:
@@ -1119,7 +1119,7 @@ play_playlist:
 
 get_playlists:
   name: Get Playlists
-  description: Fetch all user playlists from Jellyfin with track count, duration, and thumbnail to response_variable.
+  description: Fetch all user playlists from Jellyfin / Emby with track count, duration, and thumbnail to response_variable.
   fields:
     query:
       name: Filter Query
@@ -1154,7 +1154,7 @@ get_playlists:
 
 get_collections:
   name: Get Collections (BoxSets)
-  description: Fetch all BoxSets / Movie Collections from Jellyfin with item count and contained movies to response_variable.
+  description: Fetch all BoxSets / Movie Collections from Jellyfin / Emby with item count and contained movies to response_variable.
   fields:
     query:
       name: Filter Query
@@ -1196,7 +1196,7 @@ get_collections:
 
 skip_segment:
   name: Skip Media Segment
-  description: Skip the currently active Jellyfin MediaSegment (Intro, Recap, Credits, Commercial, or Preview).
+  description: Skip the currently active Jellyfin / Emby MediaSegment (Intro, Recap, Credits, Commercial, or Preview).
   fields:
     entity_id:
       name: Media Player Entity
@@ -1207,7 +1207,7 @@ skip_segment:
           domain: media_player
     session_id:
       name: Session ID
-      description: Optional explicit Jellyfin session ID to seek.
+      description: Optional explicit Jellyfin / Emby session ID to seek.
       required: false
       selector:
         text:
@@ -1237,18 +1237,18 @@ skip_segment:
 
 transfer_playback:
   name: Transfer Playback (Follow Me)
-  description: Move active Jellyfin playback from one media player to another at the exact current timestamp.
+  description: Move active Jellyfin / Emby playback from one media player to another at the exact current timestamp.
   fields:
     source_entity_id:
       name: Source Media Player
-      description: The media player currently playing Jellyfin media.
+      description: The media player currently playing Jellyfin / Emby media.
       required: true
       selector:
         entity:
           domain: media_player
     target_entity_id:
       name: Target Media Player
-      description: The destination Jellyfin client or Chromecast media player to resume playback on.
+      description: The destination Jellyfin / Emby client or Chromecast media player to resume playback on.
       required: true
       selector:
         entity:

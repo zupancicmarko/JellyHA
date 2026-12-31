@@ -1,6 +1,7 @@
 import { LitElement, html, render, nothing, TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { HomeAssistant, MediaItem, MediaStreamInfo } from '../shared/types';
+import { serverBrandText } from '../shared/server-brand';
 
 export interface BrowserPlayerParams {
     hass: HomeAssistant;
@@ -794,7 +795,7 @@ export class JellyHABrowserPlayer extends LitElement {
         }
 
         if (!resolvedUrl) {
-            throw new Error('Unable to determine Jellyfin media stream endpoint.');
+            throw new Error(serverBrandText('Unable to determine Jellyfin media stream endpoint.', params.hass, params.serverEntityId, { ...item, config_entry_id: entryId }));
         }
 
         return { url: resolvedUrl, mimeType: mime };

@@ -10,6 +10,11 @@ CONF_SERVER_TYPE = "server_type"
 SERVER_TYPE_JELLYFIN = "jellyfin"
 SERVER_TYPE_EMBY = "emby"
 SERVER_TYPE_AUTO = "auto"
+
+
+def server_display_name(server_type: str = SERVER_TYPE_JELLYFIN) -> str:
+    """Return the product name for a configured server, defaulting to Jellyfin."""
+    return "Emby" if server_type == SERVER_TYPE_EMBY else "Jellyfin"
 CONF_EXTERNAL_URL = "external_url"
 CONF_API_KEY = "api_key"
 CONF_USERNAME = "username"

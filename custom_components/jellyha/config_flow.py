@@ -36,6 +36,7 @@ from .const import (
     SERVER_TYPE_AUTO,
     SERVER_TYPE_EMBY,
     SERVER_TYPE_JELLYFIN,
+    server_display_name,
     CONF_EXTERNAL_URL,
     CONF_INSTANCE_LABEL,
     CONF_USER_ID,
@@ -175,6 +176,7 @@ class JellyHAConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         return self.async_show_form(
             step_id="reauth_confirm",
+            description_placeholders={"server": server_display_name(self._server_type)},
             data_schema=vol.Schema(
                 {
                     vol.Required(
@@ -277,6 +279,7 @@ class JellyHAConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         return self.async_show_form(
             step_id="auth_api_key",
+            description_placeholders={"server": server_display_name(self._server_type)},
             data_schema=vol.Schema(
                 {
                     vol.Required(CONF_API_KEY): str,
@@ -346,6 +349,7 @@ class JellyHAConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         return self.async_show_form(
             step_id="auth_login",
+            description_placeholders={"server": server_display_name(self._server_type)},
             data_schema=vol.Schema(
                 {
                     vol.Required(CONF_USERNAME): str,
@@ -381,6 +385,7 @@ class JellyHAConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         return self.async_show_form(
             step_id="user_select",
+            description_placeholders={"server": server_display_name(self._server_type)},
             data_schema=vol.Schema(
                 {
                     vol.Required(CONF_USER_ID): selector.SelectSelector(
@@ -515,7 +520,7 @@ class JellyHAConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             # Get user name for title
             user_name = next(
                 (u["Name"] for u in self._users if u["Id"] == self._user_id),
-                "Jellyfin",
+                server_display_name(self._server_type),
             )
 
             # Set unique ID using Server ID + User ID + Instance Label
@@ -744,6 +749,7 @@ class JellyHAOptionsFlowHandler(config_entries.OptionsFlow):
 
         return self.async_show_form(
             step_id="init",
+            description_placeholders={"server": server_display_name(self._server_type)},
             data_schema=vol.Schema(
                 {
                     vol.Required(
@@ -881,6 +887,7 @@ class JellyHAOptionsFlowHandler(config_entries.OptionsFlow):
 
         return self.async_show_form(
             step_id="auth_api_key",
+            description_placeholders={"server": server_display_name(self._server_type)},
             data_schema=vol.Schema({vol.Required(CONF_API_KEY): str}),
             errors=errors
         )
@@ -921,6 +928,7 @@ class JellyHAOptionsFlowHandler(config_entries.OptionsFlow):
 
         return self.async_show_form(
             step_id="auth_login",
+            description_placeholders={"server": server_display_name(self._server_type)},
             data_schema=vol.Schema({
                 vol.Required(CONF_USERNAME): str,
                 vol.Required(CONF_PASSWORD): str
@@ -956,6 +964,7 @@ class JellyHAOptionsFlowHandler(config_entries.OptionsFlow):
 
         return self.async_show_form(
             step_id="user_select",
+            description_placeholders={"server": server_display_name(self._server_type)},
             data_schema=vol.Schema(
                 {
                     vol.Required(CONF_USER_ID): selector.SelectSelector(

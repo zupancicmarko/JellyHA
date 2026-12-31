@@ -170,6 +170,7 @@ CHROMECAST_LIVE_TV_PROFILE: dict[str, Any] = {
 class JellyfinApiClient:
     """Async client for Jellyfin API."""
 
+    server_brand = "Jellyfin"
     _auth_scheme = "MediaBrowser"
     _allow_auth_redirects = True
 
@@ -298,7 +299,7 @@ class JellyfinApiClient:
                         # Exception: 408 (timeout) and 429 (rate limit) are transient.
                         if 400 <= response.status < 500 and response.status not in (408, 429):
                             raise JellyfinApiError(
-                                f"Jellyfin rejected request ({response.status}): "
+                                f"{self.server_brand} rejected request ({response.status}): "
                                 f"{body[:200]}"
                             )
                         # 5xx or 408/429 — let raise_for_status throw so retry logic handles it

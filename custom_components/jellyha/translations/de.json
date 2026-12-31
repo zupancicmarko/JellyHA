@@ -17,17 +17,17 @@
             },
             "auth_api_key": {
                 "title": "API-Schlüssel Authentifizierung",
-                "description": "Geben Sie Ihren Jellyfin / Emby API-Schlüssel ein",
+                "description": "Geben Sie Ihren {server} API-Schlüssel ein",
                 "data": {
                     "api_key": "API-Schlüssel"
                 },
                 "data_description": {
-                    "api_key": "API-Schlüssel aus Jellyfin / Emby Dashboard → API-Schlüssel"
+                    "api_key": "API-Schlüssel aus {server} Dashboard → API-Schlüssel"
                 }
             },
             "auth_login": {
-                "title": "Jellyfin / Emby Login",
-                "description": "Geben Sie Ihre Jellyfin / Emby-Anmeldedaten ein",
+                "title": "{server} Login",
+                "description": "Geben Sie Ihre {server}-Anmeldedaten ein",
                 "data": {
                     "username": "Benutzername",
                     "password": "Passwort"
@@ -35,7 +35,7 @@
             },
             "user_select": {
                 "title": "Benutzer auswählen",
-                "description": "Wählen Sie den zu verwendenden Jellyfin / Emby-Benutzer",
+                "description": "Wählen Sie den zu verwendenden {server}-Benutzer",
                 "data": {
                     "user_id": "Benutzer"
                 }
@@ -53,14 +53,14 @@
                 }
             },
             "reauth_confirm": {
-                "title": "Jellyfin / Emby erneut authentifizieren",
-                "description": "Aktualisieren Sie Ihre Anmeldedaten für Jellyfin / Emby",
+                "title": "{server} erneut authentifizieren",
+                "description": "Aktualisieren Sie Ihre Anmeldedaten für {server}",
                 "data": {
                     "server_url": "Server-URL",
                     "auth_method": "Authentifizierungsmethode"
                 },
                 "data_description": {
-                    "server_url": "Vollständige URL zu Ihrem Jellyfin / Emby-Server (z.B. http://192.168.1.100:8096)"
+                    "server_url": "Vollständige URL zu Ihrem {server}-Server (z.B. http://192.168.1.100:8096)"
                 }
             }
         },
@@ -90,7 +90,7 @@
                 },
                 "data_description": {
                     "enable_live_tv": "Live-TV-Kanäle, dedizierte Dienste und Medien-Browser aktivieren.",
-                    "api_timeout": "Maximale Zeitüberschreitung in Sekunden für Anfragen an Jellyfin. Erhöhen Sie diesen Wert (z. B. 45-60 s) bei sehr großen Bibliotheken oder langsamer Server-Hardware."
+                    "api_timeout": "Maximale Zeitüberschreitung in Sekunden für Anfragen an {server}. Erhöhen Sie diesen Wert (z. B. 45-60 s) bei sehr großen Bibliotheken oder langsamer Server-Hardware."
                 }
             },
             "auth_method": {
@@ -102,14 +102,14 @@
             },
             "auth_api_key": {
                 "title": "API-Schlüssel Authentifizierung",
-                "description": "Geben Sie Ihren Jellyfin API-Schlüssel ein",
+                "description": "Geben Sie Ihren {server} API-Schlüssel ein",
                 "data": {
                     "api_key": "API-Schlüssel"
                 }
             },
             "auth_login": {
-                "title": "Jellyfin Login",
-                "description": "Geben Sie Ihre Jellyfin-Anmeldedaten ein",
+                "title": "{server} Login",
+                "description": "Geben Sie Ihre {server}-Anmeldedaten ein",
                 "data": {
                     "username": "Benutzername",
                     "password": "Passwort"
@@ -117,7 +117,7 @@
             },
             "user_select": {
                 "title": "Benutzer auswählen",
-                "description": "Wählen Sie den Jellyfin-Benutzer, zu dem Sie wechseln möchten",
+                "description": "Wählen Sie den {server}-Benutzer, zu dem Sie wechseln möchten",
                 "data": {
                     "user_id": "Benutzer"
                 }
@@ -132,7 +132,7 @@
         },
         "error": {
             "invalid_auth": "Ungültiger API-Schlüssel oder Anmeldedaten",
-            "cannot_connect": "Verbindung zum Jellyfin-Server fehlgeschlagen",
+            "cannot_connect": "Verbindung zum Jellyfin / Emby-Server fehlgeschlagen",
             "unknown": "Ein unerwarteter Fehler ist aufgetreten"
         },
         "abort": {
@@ -227,6 +227,9 @@
             },
             "live_tv_channels": {
                 "name": "Live-TV-Kanäle"
+            },
+            "emby_version": {
+                "name": "Emby Version"
             }
         },
         "media_player": {
@@ -238,7 +241,7 @@
     "services": {
         "play_on_chromecast": {
             "name": "Auf Chromecast abspielen",
-            "description": "Ein Jellyfin-Element auf einem Chromecast-Gerät abspielen",
+            "description": "Ein Jellyfin / Emby-Element auf einem Chromecast-Gerät abspielen",
             "fields": {
                 "entity_id": {
                     "name": "Mediaplayer",
@@ -246,7 +249,7 @@
                 },
                 "item_id": {
                     "name": "Element-ID",
-                    "description": "Jellyfin Element-ID zum Abspielen"
+                    "description": "Jellyfin / Emby Element-ID zum Abspielen"
                 },
                 "use_series_image": {
                     "name": "Serienposter verwenden",
@@ -254,7 +257,7 @@
                 },
                 "subtitle_mode": {
                     "name": "Untertitelmodus",
-                    "description": "Untertitel-Auswahlstrategie: auto (Jellyfin-Benutzerprofil), none (deaktiviert), forced_only oder custom"
+                    "description": "Untertitel-Auswahlstrategie: auto (Jellyfin / Emby-Benutzerprofil), none (deaktiviert), forced_only oder custom"
                 },
                 "subtitle_language": {
                     "name": "Untertitelsprachen",
@@ -264,11 +267,11 @@
         },
         "refresh_library": {
             "name": "Bibliothek aktualisieren",
-            "description": "Aktualisierung der Bibliotheksdaten von Jellyfin erzwingen"
+            "description": "Aktualisierung der Bibliotheksdaten von Jellyfin / Emby erzwingen"
         },
         "scan_library": {
             "name": "Bibliothek scannen",
-            "description": "Jellyfin nach neuen und geänderten Dateien in einer Bibliothek oder in allen Bibliotheken eines Typs suchen lassen. Metadaten und Bilder unveränderter Elemente bleiben erhalten.",
+            "description": "Jellyfin / Emby nach neuen und geänderten Dateien in einer Bibliothek oder in allen Bibliotheken eines Typs suchen lassen. Metadaten und Bilder unveränderter Elemente bleiben erhalten.",
             "fields": {
                 "library_type": {
                     "name": "Bibliothekstyp",
@@ -276,21 +279,21 @@
                 },
                 "library_id": {
                     "name": "Bibliotheks-ID",
-                    "description": "Nur die Bibliothek mit dieser Jellyfin-ID scannen (erforderlich, wenn kein Bibliothekstyp angegeben ist)."
+                    "description": "Nur die Bibliothek mit dieser Jellyfin / Emby-ID scannen (erforderlich, wenn kein Bibliothekstyp angegeben ist)."
                 },
                 "wait": {
                     "name": "Bis zum Ende warten",
-                    "description": "Warten, bis Jellyfin den Scan abgeschlossen hat (höchstens 60 Minuten), und dann die JellyHA-Bibliotheksdaten aktualisieren."
+                    "description": "Warten, bis Jellyfin / Emby den Scan abgeschlossen hat (höchstens 60 Minuten), und dann die JellyHA-Bibliotheksdaten aktualisieren."
                 }
             }
         },
         "delete_item": {
             "name": "Element löschen",
-            "description": "Ein Element aus der Jellyfin-Bibliothek löschen",
+            "description": "Ein Element aus der Jellyfin / Emby-Bibliothek löschen",
             "fields": {
                 "item_id": {
                     "name": "Element-ID",
-                    "description": "Jellyfin Element-ID zum Löschen"
+                    "description": "Jellyfin / Emby Element-ID zum Löschen"
                 }
             }
         },
@@ -300,7 +303,7 @@
             "fields": {
                 "item_id": {
                     "name": "Element-ID",
-                    "description": "Die Jellyfin Element-ID."
+                    "description": "Die Jellyfin / Emby Element-ID."
                 },
                 "is_played": {
                     "name": "Ist gesehen",
@@ -314,7 +317,7 @@
             "fields": {
                 "item_id": {
                     "name": "Element-ID",
-                    "description": "Die Jellyfin Element-ID."
+                    "description": "Die Jellyfin / Emby Element-ID."
                 },
                 "is_favorite": {
                     "name": "Ist Favorit",
@@ -400,13 +403,13 @@
             "fields": {
                 "item_id": {
                     "name": "Element-ID",
-                    "description": "Die Jellyfin Element-ID."
+                    "description": "Die Jellyfin / Emby Element-ID."
                 }
             }
         },
         "get_live_tv_channels": {
             "name": "Live-TV-Kanäle abrufen",
-            "description": "Verfügbare Jellyfin Live-TV-Kanäle mit optionaler Suchfilterung abrufen.",
+            "description": "Verfügbare Jellyfin / Emby Live-TV-Kanäle mit optionaler Suchfilterung abrufen.",
             "fields": {
                 "query": {
                     "name": "Suchanfrage",
@@ -424,17 +427,17 @@
             "fields": {
                 "channel_number": {
                     "name": "Kanalnummer",
-                    "description": "Exakte Jellyfin-Kanalnummer."
+                    "description": "Exakte Jellyfin / Emby-Kanalnummer."
                 },
                 "channel_name": {
                     "name": "Kanalname",
-                    "description": "Jellyfin-Kanalname."
+                    "description": "Jellyfin / Emby-Kanalname."
                 }
             }
         },
         "music_search": {
             "name": "Musiksuche",
-            "description": "Jellyfin-Musikbibliothek nach Titeln, Alben oder Interpreten mit FLAC- und Hi-Res-Spezifikationen durchsuchen.",
+            "description": "Jellyfin / Emby-Musikbibliothek nach Titeln, Alben oder Interpreten mit FLAC- und Hi-Res-Spezifikationen durchsuchen.",
             "fields": {
                 "query": {
                     "name": "Suchanfrage",
@@ -480,7 +483,7 @@
         },
         "play_music": {
             "name": "Musik abspielen",
-            "description": "Musikstück oder Album aus Jellyfin auf einem beliebigen Home Assistant-Mediaplayer abspielen.",
+            "description": "Musikstück oder Album aus Jellyfin / Emby auf einem beliebigen Home Assistant-Mediaplayer abspielen.",
             "fields": {
                 "entity_id": {
                     "name": "Mediaplayer",
@@ -502,7 +505,7 @@
         },
         "play_playlist": {
             "name": "Wiedergabeliste abspielen",
-            "description": "Spielen Sie eine Wiedergabeliste von Jellyfin auf einem beliebigen Home Assistant-Mediaplayer oder direkt in einer Jellyfin-Clientsitzung ab, mit optionaler Zufallswiedergabe.",
+            "description": "Spielen Sie eine Wiedergabeliste von Jellyfin / Emby auf einem beliebigen Home Assistant-Mediaplayer oder direkt in einer Jellyfin / Emby-Clientsitzung ab, mit optionaler Zufallswiedergabe.",
             "fields": {
                 "entity_id": {
                     "name": "Mediaplayer",
@@ -510,7 +513,7 @@
                 },
                 "playlist": {
                     "name": "Name oder ID der Wiedergabeliste",
-                    "description": "Name oder Jellyfin-Element-ID der Wiedergabeliste."
+                    "description": "Name oder Jellyfin / Emby-Element-ID der Wiedergabeliste."
                 },
                 "shuffle": {
                     "name": "Zufallswiedergabe",
@@ -520,7 +523,7 @@
         },
         "get_playlists": {
             "name": "Wiedergabelisten abrufen",
-            "description": "Rufen Sie alle Benutzer-Wiedergabelisten von Jellyfin mit Titelanzahl, Dauer und Miniaturbild in response_variable ab.",
+            "description": "Rufen Sie alle Benutzer-Wiedergabelisten von Jellyfin / Emby mit Titelanzahl, Dauer und Miniaturbild in response_variable ab.",
             "fields": {
                 "query": {
                     "name": "Suchanfrage",
@@ -534,7 +537,7 @@
         },
         "get_collections": {
             "name": "Sammlungen abrufen",
-            "description": "Rufen Sie alle Filmsammlungen (BoxSets) von Jellyfin mit Elementanzahl und enthaltenen Filmen in response_variable ab.",
+            "description": "Rufen Sie alle Filmsammlungen (BoxSets) von Jellyfin / Emby mit Elementanzahl und enthaltenen Filmen in response_variable ab.",
             "fields": {
                 "query": {
                     "name": "Suchanfrage",

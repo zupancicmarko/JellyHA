@@ -24,6 +24,7 @@ from .const import (
     CONF_SERVER_URL,
     CONF_SERVER_TYPE,
     SERVER_TYPE_JELLYFIN,
+    SERVER_TYPE_EMBY,
     DEFAULT_DEVICE_NAME,
     DOMAIN,
 )
@@ -151,7 +152,10 @@ class JellyHABaseSensor(CoordinatorEntity[JellyHALibraryCoordinator], SensorEnti
     @property
     def device_info(self) -> DeviceInfo:
         """Return device info for this sensor."""
-        return get_device_info(self._entry.entry_id, self._device_name)
+        return get_device_info(
+            self._entry.entry_id, self._device_name,
+            self._entry.data.get(CONF_SERVER_TYPE, SERVER_TYPE_JELLYFIN),
+        )
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
@@ -159,6 +163,7 @@ class JellyHABaseSensor(CoordinatorEntity[JellyHALibraryCoordinator], SensorEnti
         return {
             "entry_id": self._entry.entry_id,
             "config_entry_id": self._entry.entry_id,
+            "server_type": self._entry.data.get(CONF_SERVER_TYPE, SERVER_TYPE_JELLYFIN),
         }
 
 
@@ -214,8 +219,8 @@ class JellyHALibrarySensor(JellyHABaseSensor):
         return {
             "entry_id": self._entry.entry_id,
             "config_entry_id": self._entry.entry_id,
-            "server_name": self.coordinator.data.get("server_name"),
             "server_type": self._entry.data.get(CONF_SERVER_TYPE, SERVER_TYPE_JELLYFIN),
+            "server_name": self.coordinator.data.get("server_name"),
             "last_updated": self.coordinator.last_refresh_time,
             "movies": len(movies),
             "series": len(series),
@@ -265,6 +270,7 @@ class JellyHALiveTVChannelsSensor(JellyHABaseSensor):
         return {
             "entry_id": self._entry.entry_id,
             "config_entry_id": self._entry.entry_id,
+            "server_type": self._entry.data.get(CONF_SERVER_TYPE, SERVER_TYPE_JELLYFIN),
             "server_name": self.coordinator.data.get("server_name") if self.coordinator.data else None,
             "total_channels": len(channels),
         }
@@ -333,6 +339,7 @@ class JellyHAUnwatchedCountSensor(JellyHABaseSensor):
         return {
             "entry_id": self._entry.entry_id,
             "config_entry_id": self._entry.entry_id,
+            "server_type": self._entry.data.get(CONF_SERVER_TYPE, SERVER_TYPE_JELLYFIN),
             "movies": len([i for i in unwatched if i.get("type") == "Movie"]),
             "series": len([i for i in unwatched if i.get("type") == "Series"]),
             "episodes": unwatched_episodes,
@@ -516,7 +523,10 @@ class JellyHAUserSensor(CoordinatorEntity[JellyHASessionCoordinator], SensorEnti
     @property
     def device_info(self) -> DeviceInfo:
         """Return device info."""
-        return get_device_info(self._entry.entry_id, self._device_name)
+        return get_device_info(
+            self._entry.entry_id, self._device_name,
+            self._entry.data.get(CONF_SERVER_TYPE, SERVER_TYPE_JELLYFIN),
+        )
 
     @property
     def native_value(self) -> str:
@@ -567,11 +577,13 @@ class JellyHAUserSensor(CoordinatorEntity[JellyHASessionCoordinator], SensorEnti
                  "user_name": self._username,
                  "entry_id": self._entry.entry_id,
                  "config_entry_id": self._entry.entry_id,
+                 "server_type": self._entry.data.get(CONF_SERVER_TYPE, SERVER_TYPE_JELLYFIN),
              }
 
         attributes = {
             "entry_id": self._entry.entry_id,
             "config_entry_id": self._entry.entry_id,
+            "server_type": self._entry.data.get(CONF_SERVER_TYPE, SERVER_TYPE_JELLYFIN),
             "user_id": self._user_id,
             "user_name": self._username,
             "session_id": session.get("Id"),
@@ -746,7 +758,10 @@ class JellyHAWebSocketStatusSensor(CoordinatorEntity[JellyHALibraryCoordinator],
     @property
     def device_info(self) -> DeviceInfo:
         """Return device info for this sensor."""
-        return get_device_info(self._entry.entry_id, self._device_name)
+        return get_device_info(
+            self._entry.entry_id, self._device_name,
+            self._entry.data.get(CONF_SERVER_TYPE, SERVER_TYPE_JELLYFIN),
+        )
 
 
 class JellyHAVersionSensor(JellyHABaseSensor):
@@ -763,6 +778,8 @@ class JellyHAVersionSensor(JellyHABaseSensor):
     ) -> None:
         """Initialize the sensor."""
         super().__init__(coordinator, entry, device_name, "version")
+        if entry.data.get(CONF_SERVER_TYPE) == SERVER_TYPE_EMBY:
+            self._attr_translation_key = "emby_version"
 
     @property
     def native_value(self) -> str | None:
@@ -821,7 +838,10 @@ class JellyHAActiveSessionsSensor(CoordinatorEntity[JellyHASessionCoordinator], 
     @property
     def device_info(self) -> DeviceInfo:
         """Return device info for this sensor."""
-        return get_device_info(self._entry.entry_id, self._device_name)
+        return get_device_info(
+            self._entry.entry_id, self._device_name,
+            self._entry.data.get(CONF_SERVER_TYPE, SERVER_TYPE_JELLYFIN),
+        )
 
 
 class JellyHAConnectedClientsSensor(CoordinatorEntity[JellyHASessionCoordinator], SensorEntity):
@@ -889,12 +909,16 @@ class JellyHAConnectedClientsSensor(CoordinatorEntity[JellyHASessionCoordinator]
             "clients": clients,
             "entry_id": self._entry.entry_id,
             "config_entry_id": self._entry.entry_id,
+            "server_type": self._entry.data.get(CONF_SERVER_TYPE, SERVER_TYPE_JELLYFIN),
         }
 
     @property
     def device_info(self) -> DeviceInfo:
         """Return device info for this sensor."""
-        return get_device_info(self._entry.entry_id, self._device_name)
+        return get_device_info(
+            self._entry.entry_id, self._device_name,
+            self._entry.data.get(CONF_SERVER_TYPE, SERVER_TYPE_JELLYFIN),
+        )
 
 
 
@@ -969,6 +993,7 @@ class JellyHAWatchedCountSensor(JellyHABaseSensor):
         return {
             "entry_id": self._entry.entry_id,
             "config_entry_id": self._entry.entry_id,
+            "server_type": self._entry.data.get(CONF_SERVER_TYPE, SERVER_TYPE_JELLYFIN),
             "movies": watched_movies,
             "series": watched_series,
             "episodes": watched_episodes,
@@ -1091,6 +1116,7 @@ class JellyHAMoviesCountSensor(JellyHABaseSensor):
             return {
                 "entry_id": self._entry.entry_id,
                 "config_entry_id": self._entry.entry_id,
+                "server_type": self._entry.data.get(CONF_SERVER_TYPE, SERVER_TYPE_JELLYFIN),
             }
         items = self.coordinator.data.get("items", [])
         movies = [i for i in items if i.get("type") == "Movie"]
@@ -1100,6 +1126,7 @@ class JellyHAMoviesCountSensor(JellyHABaseSensor):
         return {
             "entry_id": self._entry.entry_id,
             "config_entry_id": self._entry.entry_id,
+            "server_type": self._entry.data.get(CONF_SERVER_TYPE, SERVER_TYPE_JELLYFIN),
             "watched": watched,
             "unwatched": unwatched,
             "favorites": favorites,
@@ -1137,6 +1164,7 @@ class JellyHASeriesCountSensor(JellyHABaseSensor):
             return {
                 "entry_id": self._entry.entry_id,
                 "config_entry_id": self._entry.entry_id,
+                "server_type": self._entry.data.get(CONF_SERVER_TYPE, SERVER_TYPE_JELLYFIN),
             }
         items = self.coordinator.data.get("items", [])
         series = [i for i in items if i.get("type") == "Series"]
@@ -1148,6 +1176,7 @@ class JellyHASeriesCountSensor(JellyHABaseSensor):
         return {
             "entry_id": self._entry.entry_id,
             "config_entry_id": self._entry.entry_id,
+            "server_type": self._entry.data.get(CONF_SERVER_TYPE, SERVER_TYPE_JELLYFIN),
             "watched": watched,
             "unwatched": unwatched,
             "favorites": favorites,
@@ -1187,6 +1216,7 @@ class JellyHAEpisodesCountSensor(JellyHABaseSensor):
             return {
                 "entry_id": self._entry.entry_id,
                 "config_entry_id": self._entry.entry_id,
+                "server_type": self._entry.data.get(CONF_SERVER_TYPE, SERVER_TYPE_JELLYFIN),
             }
         items = self.coordinator.data.get("items", [])
         series = [i for i in items if i.get("type") == "Series"]
@@ -1196,6 +1226,7 @@ class JellyHAEpisodesCountSensor(JellyHABaseSensor):
         return {
             "entry_id": self._entry.entry_id,
             "config_entry_id": self._entry.entry_id,
+            "server_type": self._entry.data.get(CONF_SERVER_TYPE, SERVER_TYPE_JELLYFIN),
             "watched": watched,
             "unwatched": unwatched,
         }
@@ -1231,12 +1262,14 @@ class JellyHALatestMovieSensor(JellyHABaseSensor):
             return {
                 "entry_id": self._entry.entry_id,
                 "config_entry_id": self._entry.entry_id,
+                "server_type": self._entry.data.get(CONF_SERVER_TYPE, SERVER_TYPE_JELLYFIN),
             }
 
         movie = self.coordinator.data["latest_movie"]
         return {
             "entry_id": self._entry.entry_id,
             "config_entry_id": self._entry.entry_id,
+            "server_type": self._entry.data.get(CONF_SERVER_TYPE, SERVER_TYPE_JELLYFIN),
             "item_id": movie.get("id"),
             "title": movie.get("name"),
             "name": movie.get("name"),
@@ -1314,12 +1347,14 @@ class JellyHALatestEpisodeSensor(JellyHABaseSensor):
             return {
                 "entry_id": self._entry.entry_id,
                 "config_entry_id": self._entry.entry_id,
+                "server_type": self._entry.data.get(CONF_SERVER_TYPE, SERVER_TYPE_JELLYFIN),
             }
 
         ep = self.coordinator.data["latest_episode"]
         return {
             "entry_id": self._entry.entry_id,
             "config_entry_id": self._entry.entry_id,
+            "server_type": self._entry.data.get(CONF_SERVER_TYPE, SERVER_TYPE_JELLYFIN),
             "item_id": ep.get("id"),
             "title": ep.get("name"),
             "episode_name": ep.get("name"),
@@ -1380,7 +1415,10 @@ class JellyHATranscodingSessionsSensor(CoordinatorEntity[JellyHASessionCoordinat
     @property
     def device_info(self) -> DeviceInfo:
         """Return device info for this sensor."""
-        return get_device_info(self._entry.entry_id, self._device_name)
+        return get_device_info(
+            self._entry.entry_id, self._device_name,
+            self._entry.data.get(CONF_SERVER_TYPE, SERVER_TYPE_JELLYFIN),
+        )
 
     @property
     def native_value(self) -> int:
@@ -1404,6 +1442,7 @@ class JellyHATranscodingSessionsSensor(CoordinatorEntity[JellyHASessionCoordinat
             return {
                 "entry_id": self._entry.entry_id,
                 "config_entry_id": self._entry.entry_id,
+                "server_type": self._entry.data.get(CONF_SERVER_TYPE, SERVER_TYPE_JELLYFIN),
                 "transcode_sessions": [],
             }
 
@@ -1433,6 +1472,7 @@ class JellyHATranscodingSessionsSensor(CoordinatorEntity[JellyHASessionCoordinat
         return {
             "entry_id": self._entry.entry_id,
             "config_entry_id": self._entry.entry_id,
+            "server_type": self._entry.data.get(CONF_SERVER_TYPE, SERVER_TYPE_JELLYFIN),
             "transcode_sessions": transcodes,
         }
 
@@ -1501,6 +1541,7 @@ class JellyHAMediaStorageFreeSensor(JellyHABaseSensor):
             return {
                 "entry_id": self._entry.entry_id,
                 "config_entry_id": self._entry.entry_id,
+                "server_type": self._entry.data.get(CONF_SERVER_TYPE, SERVER_TYPE_JELLYFIN),
             }
 
         total_free_bytes = sum(f.get("FreeSpace", 0) for f in folders)
@@ -1531,6 +1572,7 @@ class JellyHAMediaStorageFreeSensor(JellyHABaseSensor):
         return {
             "entry_id": self._entry.entry_id,
             "config_entry_id": self._entry.entry_id,
+            "server_type": self._entry.data.get(CONF_SERVER_TYPE, SERVER_TYPE_JELLYFIN),
             "free_bytes": total_free_bytes,
             "used_bytes": total_used_bytes,
             "total_bytes": total_bytes,
@@ -1609,6 +1651,7 @@ class JellyHAMediaStorageFreePercentSensor(JellyHABaseSensor):
             return {
                 "entry_id": self._entry.entry_id,
                 "config_entry_id": self._entry.entry_id,
+                "server_type": self._entry.data.get(CONF_SERVER_TYPE, SERVER_TYPE_JELLYFIN),
             }
 
         total_free_bytes = sum(f.get("FreeSpace", 0) for f in folders)
@@ -1642,6 +1685,7 @@ class JellyHAMediaStorageFreePercentSensor(JellyHABaseSensor):
         return {
             "entry_id": self._entry.entry_id,
             "config_entry_id": self._entry.entry_id,
+            "server_type": self._entry.data.get(CONF_SERVER_TYPE, SERVER_TYPE_JELLYFIN),
             "free_bytes": total_free_bytes,
             "used_bytes": total_used_bytes,
             "total_bytes": total_bytes,
@@ -1700,6 +1744,7 @@ class JellyHAMoviesPercentageSensor(JellyHABaseSensor):
             return {
                 "entry_id": self._entry.entry_id,
                 "config_entry_id": self._entry.entry_id,
+                "server_type": self._entry.data.get(CONF_SERVER_TYPE, SERVER_TYPE_JELLYFIN),
             }
         items = self.coordinator.data.get("items", [])
         movies = [i for i in items if i.get("type") == "Movie"]
@@ -1710,6 +1755,7 @@ class JellyHAMoviesPercentageSensor(JellyHABaseSensor):
         return {
             "entry_id": self._entry.entry_id,
             "config_entry_id": self._entry.entry_id,
+            "server_type": self._entry.data.get(CONF_SERVER_TYPE, SERVER_TYPE_JELLYFIN),
             "watched": watched,
             "total": total,
             "unwatched": unwatched,
@@ -1757,6 +1803,7 @@ class JellyHASeriesPercentageSensor(JellyHABaseSensor):
             return {
                 "entry_id": self._entry.entry_id,
                 "config_entry_id": self._entry.entry_id,
+                "server_type": self._entry.data.get(CONF_SERVER_TYPE, SERVER_TYPE_JELLYFIN),
             }
         items = self.coordinator.data.get("items", [])
         series = [i for i in items if i.get("type") == "Series"]
@@ -1767,6 +1814,7 @@ class JellyHASeriesPercentageSensor(JellyHABaseSensor):
         return {
             "entry_id": self._entry.entry_id,
             "config_entry_id": self._entry.entry_id,
+            "server_type": self._entry.data.get(CONF_SERVER_TYPE, SERVER_TYPE_JELLYFIN),
             "watched": watched,
             "total": total,
             "unwatched": unwatched,
@@ -1819,6 +1867,7 @@ class JellyHAEpisodesPercentageSensor(JellyHABaseSensor):
             return {
                 "entry_id": self._entry.entry_id,
                 "config_entry_id": self._entry.entry_id,
+                "server_type": self._entry.data.get(CONF_SERVER_TYPE, SERVER_TYPE_JELLYFIN),
             }
         items = self.coordinator.data.get("items", [])
         series = [i for i in items if i.get("type") == "Series"]
@@ -1830,6 +1879,7 @@ class JellyHAEpisodesPercentageSensor(JellyHABaseSensor):
         return {
             "entry_id": self._entry.entry_id,
             "config_entry_id": self._entry.entry_id,
+            "server_type": self._entry.data.get(CONF_SERVER_TYPE, SERVER_TYPE_JELLYFIN),
             "watched": watched_episodes,
             "total": total_episodes,
             "unwatched": unwatched_episodes,
@@ -1904,6 +1954,7 @@ class JellyHALibraryStorageSensor(JellyHABaseSensor):
             return {
                 "entry_id": self._entry.entry_id,
                 "config_entry_id": self._entry.entry_id,
+                "server_type": self._entry.data.get(CONF_SERVER_TYPE, SERVER_TYPE_JELLYFIN),
                 "library_id": self._library_id,
                 "library_name": self._library_name,
             }
@@ -1934,6 +1985,7 @@ class JellyHALibraryStorageSensor(JellyHABaseSensor):
         return {
             "entry_id": self._entry.entry_id,
             "config_entry_id": self._entry.entry_id,
+            "server_type": self._entry.data.get(CONF_SERVER_TYPE, SERVER_TYPE_JELLYFIN),
             "library_id": self._library_id,
             "library_name": self._library_name,
             "collection_type": library.get("CollectionType"),

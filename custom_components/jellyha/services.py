@@ -501,7 +501,7 @@ async def _async_wait_for_scan(api: JellyfinApiClient, library_ids: list[str]) -
                 idle_polls = 0 if busy else idle_polls + 1
     except TimeoutError as err:
         raise HomeAssistantError(
-            f"Jellyfin is still scanning after {SCAN_TIMEOUT // 60} minutes"
+            f"{api.server_brand} is still scanning after {SCAN_TIMEOUT // 60} minutes"
         ) from err
 
 
@@ -753,7 +753,7 @@ async def async_register_services(hass: HomeAssistant) -> None:
         elif not primary_img_url:
             primary_img_url = api.get_image_url(target_img_item_id, "Primary")
 
-        metadata = {"title": item.get("Name", "Jellyfin Media"), "images": [{"url": primary_img_url}]}
+        metadata = {"title": item.get("Name", f"{api.server_brand} Media"), "images": [{"url": primary_img_url}]}
         if is_episode:
             metadata.update({
                 "metadataType": 1,
@@ -1000,7 +1000,7 @@ async def async_register_services(hass: HomeAssistant) -> None:
                 call.data.get("album"),
             )
             raise ValueError(
-                f"No music found in Jellyfin for query='{call.data.get('query')}' artist='{call.data.get('artist')}'"
+                f"No music found in {api.server_brand} for query='{call.data.get('query')}' artist='{call.data.get('artist')}'"
             )
 
         # Resolve media URL and MIME type
@@ -1703,7 +1703,7 @@ async def async_register_services(hass: HomeAssistant) -> None:
                     client,
                 )
                 raise HomeAssistantError(
-                    f"Cannot play on '{client_label}': No active Jellyfin session found. Make sure the device is on and the app is open on the device."
+                    f"Cannot play on '{client_label}': No active {api.server_brand} session found. Make sure the device is on and the app is open on the device."
                 )
 
             try:
@@ -1894,7 +1894,7 @@ async def async_register_services(hass: HomeAssistant) -> None:
 
         if not session_id:
             raise ValueError(
-                "No active Jellyfin session matched the supplied session_id, media "
+                f"No active {api.server_brand} session matched the supplied session_id, media "
                 "player entity_id, device_name, device_id, or client"
             )
 
@@ -2047,7 +2047,7 @@ async def async_register_services(hass: HomeAssistant) -> None:
             item_id = validate_item_id(raw_item_id)
         except ValueError as err:
             raise HomeAssistantError(
-                f"Could not determine a valid Jellyfin item ID from '{source_entity_id}'"
+                f"Could not determine a valid media item ID from '{source_entity_id}'"
             ) from err
 
         effective_entry_id = config_entry_id or hls_entry_id or src_attrs.get("config_entry_id") or src_attrs.get("entry_id")

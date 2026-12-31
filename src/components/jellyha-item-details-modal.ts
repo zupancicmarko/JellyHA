@@ -4,6 +4,7 @@ import { customElement, property, state, query } from 'lit/decorators.js';
 import { HomeAssistant, MediaItem, PlayTarget } from '../shared/types';
 import { getScriptDefaultName } from '../shared/utils';
 import { localize } from '../shared/localize';
+import { serverBrandText } from '../shared/server-brand';
 import {
     MODAL_SCRIM_BACKGROUND,
     MODAL_SCRIM_BLUR,
@@ -1456,7 +1457,7 @@ export class JellyHAItemDetailsModal extends LitElement {
                                     <ha-icon icon="${item.is_favorite ? 'mdi:heart' : 'mdi:heart-outline'}"></ha-icon>
                                 </button>
 
-                                <a href="${this._getJellyfinUrl(item) || '#'}" target="_blank" rel="noopener noreferrer" class="action-btn" title="Open in Jellyfin" @click=${(e: Event) => {
+                                <a href="${this._getJellyfinUrl(item) || '#'}" target="_blank" rel="noopener noreferrer" class="action-btn" title="${serverBrandText(localize(this.hass?.locale?.language || this.hass?.language, 'editor.action_jellyfin') || 'Open in Jellyfin', this.hass, this._serverEntityId, item)}" @click=${(e: Event) => {
                                     this._haptic();
                                     const jfUrl = this._getJellyfinUrl(item);
                                     if (!jfUrl) {
@@ -1885,7 +1886,7 @@ export class JellyHAItemDetailsModal extends LitElement {
             const clientDevice = target.device || this._defaultClientDevice;
             if (!clientDevice) {
                 this.dispatchEvent(new CustomEvent('hass-notification', {
-                    detail: { message: 'No Jellyfin client selected. Please configure a client device in the card editor.' },
+                    detail: { message: serverBrandText('No Jellyfin client selected. Please configure a client device in the card editor.', this.hass, this._serverEntityId, this._item) },
                     bubbles: true,
                     composed: true
                 }));
@@ -1989,11 +1990,12 @@ export class JellyHAItemDetailsModal extends LitElement {
     }
 
     private _getTargetDisplayName(target: PlayTarget): string {
-        if (target.name) return target.name;
+        if (target.name && !(target.type === 'client' &&
+            ['Play on Jellyfin Client', 'Play on Emby Client'].includes(target.name))) return target.name;
         if (target.type === 'cast') return 'Cast to Chromecast';
         if (target.type === 'client') {
             const lang = this.hass?.locale?.language || this.hass?.language || 'en';
-            return localize(lang, 'editor.action_play_client') || 'Play on Jellyfin Client';
+            return serverBrandText(localize(lang, 'editor.action_play_client') || 'Play on Jellyfin Client', this.hass, this._serverEntityId, this._item);
         }
         if (target.type === 'browser' || (target.type as any) === 'play-browser') {
             const lang = this.hass?.locale?.language || this.hass?.language || 'en';
@@ -2092,7 +2094,7 @@ export class JellyHAItemDetailsModal extends LitElement {
                             const detail = target.type === 'cast'
                                 ? (target.device || this._defaultCastDevice || 'Chromecast')
                                 : (isClient
-                                    ? (target.device || this._defaultClientDevice || 'Jellyfin Client')
+                                    ? (target.device || this._defaultClientDevice || serverBrandText('Jellyfin Client', this.hass, this._serverEntityId, this._item))
                                     : (isBrowser ? 'Web Browser' : (target.service || 'Script')));
 
                             const showEntity = target.show_entity_name !== false && target.show_entity !== false && (this._showEntityName !== false);

@@ -35,6 +35,9 @@ from .const import (
     CONF_DEVICE_NAME,
     CONF_DEVICE_NAMES,
     CONF_DEVICE_PLAYERS,
+    CONF_SERVER_TYPE,
+    SERVER_TYPE_JELLYFIN,
+    server_display_name,
     DEFAULT_DEVICE_NAME,
     DOMAIN,
     TICKS_PER_SECOND,
@@ -242,9 +245,21 @@ class JellyHAMediaPlayer(CoordinatorEntity[JellyHALibraryCoordinator], MediaPlay
         self._current_item: dict[str, Any] | None = None
 
     @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Identify the media browser's server for dashboard labels."""
+        return {
+            "entry_id": self._entry.entry_id,
+            "config_entry_id": self._entry.entry_id,
+            "server_type": self._entry.data.get(CONF_SERVER_TYPE, SERVER_TYPE_JELLYFIN),
+        }
+
+    @property
     def device_info(self) -> DeviceInfo:
         """Return device info."""
-        return get_device_info(self._entry.entry_id, self._device_name)
+        return get_device_info(
+            self._entry.entry_id, self._device_name,
+            self._entry.data.get(CONF_SERVER_TYPE, SERVER_TYPE_JELLYFIN),
+        )
 
     @property
     def state(self) -> MediaPlayerState:
@@ -562,7 +577,10 @@ class JellyHABasePlaybackMediaPlayer(
     @property
     def device_info(self) -> DeviceInfo:
         """Return device info."""
-        return get_device_info(self._entry.entry_id, self._device_name)
+        return get_device_info(
+            self._entry.entry_id, self._device_name,
+            self._entry.data.get(CONF_SERVER_TYPE, SERVER_TYPE_JELLYFIN),
+        )
 
     # ------------------------------------------------------------------
     # Active session lookup (implemented by subclasses)
@@ -851,6 +869,7 @@ class JellyHABasePlaybackMediaPlayer(
         attrs: dict[str, Any] = {
             "entry_id": self._entry.entry_id,
             "config_entry_id": self._entry.entry_id,
+            "server_type": self._entry.data.get(CONF_SERVER_TYPE, SERVER_TYPE_JELLYFIN),
             "session_id": session.get("Id") if session else None,
             "device_name": session.get("DeviceName") if session else None,
             "client": session.get("Client") if session else None,
@@ -1076,7 +1095,7 @@ class JellyHABasePlaybackMediaPlayer(
                 self.name,
             )
             raise HomeAssistantError(
-                f"Cannot play on '{self.name}': No active Jellyfin session found. Make sure the device is on and the app is open on the device."
+                f"Cannot play on '{self.name}': No active {server_display_name(self._entry.data.get(CONF_SERVER_TYPE, SERVER_TYPE_JELLYFIN))} session found. Make sure the device is on and the app is open on the device."
             )
 
         # Parse the item ID

@@ -14,6 +14,7 @@ import { showJellyHARouletteModal, resumeJellyHARouletteModal } from '../compone
 import { showJellyHABrowserPlayer } from '../components/jellyha-browser-player';
 import { cardStyles } from '../styles/jellyha-library-styles';
 import { localize } from '../shared/localize';
+import { serverBrandText } from '../shared/server-brand';
 import { getLibraryWatchedPlayerEntities } from '../shared/power-volume-helpers';
 import { safeOpenWindow } from '../shared/safe-url';
 
@@ -44,7 +45,7 @@ if (typeof window !== 'undefined') {
     window.customCards.push({
       type: 'jellyha-library-card',
       name: 'JellyHA Library',
-      description: 'Display media from Jellyfin',
+      description: 'Display media from Jellyfin or Emby',
       preview: true,
     });
   }
@@ -1833,7 +1834,7 @@ export class JellyHALibraryCard extends LitElement {
     if (!entityId) {
       console.warn('JellyHA: No default Jellyfin client device configured');
       fireEvent(this, 'hass-notification', {
-        message: 'No Jellyfin client device configured. Please select a client in the card editor.',
+        message: serverBrandText('No Jellyfin client device configured. Please select a client in the card editor.', this.hass, this._config?.entity, undefined, this._config?.default_client_device),
       });
       return;
     }
@@ -1955,7 +1956,7 @@ export class JellyHALibraryCard extends LitElement {
       const lang = this.hass?.locale?.language || this.hass?.language || 'en';
       targets.push({
         type: 'client',
-        name: localize(lang, 'editor.action_play_client') || 'Play on Jellyfin Client',
+        name: serverBrandText(localize(lang, 'editor.action_play_client') || 'Play on Jellyfin Client', this.hass, this._config?.entity, undefined, this._config?.default_client_device),
         device: this._config.default_client_device,
         icon: 'mdi:television-play',
       });

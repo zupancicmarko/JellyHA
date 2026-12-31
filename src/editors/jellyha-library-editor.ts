@@ -7,6 +7,7 @@ import { customElement, property, state } from 'lit/decorators.js';
 import { JellyHALibraryCardConfig, HomeAssistant, PlayTarget } from '../shared/types';
 import { getScriptDefaultName } from '../shared/utils';
 import { localize } from '../shared/localize';
+import { serverBrandText } from '../shared/server-brand';
 
 // Helper function to fire events
 function fireEvent(
@@ -759,9 +760,9 @@ export class JellyHALibraryEditor extends LitElement {
                     select: {
                       mode: 'dropdown',
                       options: [
-                        { value: 'jellyfin', label: localize(lang, 'editor.action_jellyfin') },
+                        { value: 'jellyfin', label: serverBrandText(localize(lang, 'editor.action_jellyfin'), this.hass, this._config?.entity, undefined, this._config?.default_client_device) },
                         { value: 'play-browser', label: localize(lang, 'editor.action_play_browser') },
-                        { value: 'play-client', label: localize(lang, 'editor.action_play_client') },
+                        { value: 'play-client', label: serverBrandText(localize(lang, 'editor.action_play_client'), this.hass, this._config?.entity, undefined, this._config?.default_client_device) },
                         { value: 'cast', label: localize(lang, 'editor.action_cast') },
                         { value: 'more-info', label: localize(lang, 'editor.action_more_info') },
                         { value: 'trailer', label: localize(lang, 'editor.action_trailer') },
@@ -784,9 +785,9 @@ export class JellyHALibraryEditor extends LitElement {
                     select: {
                       mode: 'dropdown',
                       options: [
-                        { value: 'jellyfin', label: localize(lang, 'editor.action_jellyfin') },
+                        { value: 'jellyfin', label: serverBrandText(localize(lang, 'editor.action_jellyfin'), this.hass, this._config?.entity, undefined, this._config?.default_client_device) },
                         { value: 'play-browser', label: localize(lang, 'editor.action_play_browser') },
-                        { value: 'play-client', label: localize(lang, 'editor.action_play_client') },
+                        { value: 'play-client', label: serverBrandText(localize(lang, 'editor.action_play_client'), this.hass, this._config?.entity, undefined, this._config?.default_client_device) },
                         { value: 'cast', label: localize(lang, 'editor.action_cast') },
                         { value: 'more-info', label: localize(lang, 'editor.action_more_info') },
                         { value: 'trailer', label: localize(lang, 'editor.action_trailer') },
@@ -811,9 +812,9 @@ export class JellyHALibraryEditor extends LitElement {
                     select: {
                       mode: 'dropdown',
                       options: [
-                        { value: 'jellyfin', label: localize(lang, 'editor.action_jellyfin') },
+                        { value: 'jellyfin', label: serverBrandText(localize(lang, 'editor.action_jellyfin'), this.hass, this._config?.entity, undefined, this._config?.default_client_device) },
                         { value: 'play-browser', label: localize(lang, 'editor.action_play_browser') },
-                        { value: 'play-client', label: localize(lang, 'editor.action_play_client') },
+                        { value: 'play-client', label: serverBrandText(localize(lang, 'editor.action_play_client'), this.hass, this._config?.entity, undefined, this._config?.default_client_device) },
                         { value: 'cast', label: localize(lang, 'editor.action_cast') },
                         { value: 'more-info', label: localize(lang, 'editor.action_more_info') },
                         { value: 'trailer', label: localize(lang, 'editor.action_trailer') },
@@ -850,7 +851,7 @@ export class JellyHALibraryEditor extends LitElement {
                           select: {
                             mode: 'dropdown',
                             options: [
-                              { value: 'auto', label: localize(lang, 'editor.subtitles_auto') || 'Auto (Jellyfin User Profile)' },
+                              { value: 'auto', label: serverBrandText(localize(lang, 'editor.subtitles_auto') || 'Auto (Jellyfin User Profile)', this.hass, this._config?.entity, undefined, this._config?.default_client_device) },
                               { value: 'none', label: localize(lang, 'editor.subtitles_none') || 'None (Disabled)' },
                               { value: 'forced_only', label: localize(lang, 'editor.subtitles_forced_only') || 'Forced Only' },
                               { value: 'custom', label: localize(lang, 'editor.subtitles_custom') || 'Custom Language List' },
@@ -890,15 +891,15 @@ export class JellyHALibraryEditor extends LitElement {
                     .value=${this._config.default_client_device}
                     .includeDomains=${['media_player']}
                     .entityFilter=${this._filterClientDevices}
-                    .label=${localize(lang, 'editor.default_client_device') || 'Default Jellyfin Client'}
-                    label="${localize(lang, 'editor.default_client_device') || 'Default Jellyfin Client'}"
+                    .label=${serverBrandText(localize(lang, 'editor.default_client_device') || 'Default Jellyfin Client', this.hass, this._config?.entity, undefined, this._config?.default_client_device)}
+                    label="${serverBrandText(localize(lang, 'editor.default_client_device') || 'Default Jellyfin Client', this.hass, this._config?.entity, undefined, this._config?.default_client_device)}"
                     @value-changed=${this._defaultClientDeviceChanged}
                   ></ha-entity-picker>
                   ${!this._hasConfiguredClientDevices()
                     ? html`
                         <div class="warning-banner">
                           <ha-icon icon="mdi:alert-circle-outline"></ha-icon>
-                          <span>${localize(lang, 'editor.no_client_devices_warning') || 'No Jellyfin client devices configured in the JellyHA integration. Please configure devices in Settings → Devices & services → JellyHA → Configure.'}</span>
+                          <span>${serverBrandText(localize(lang, 'editor.no_client_devices_warning') || 'No Jellyfin client devices configured in the JellyHA integration. Please configure devices in Settings → Devices & services → JellyHA → Configure.', this.hass, this._config?.entity, undefined, this._config?.default_client_device)}</span>
                         </div>
                       `
                     : ''}
@@ -1432,7 +1433,7 @@ export class JellyHALibraryEditor extends LitElement {
         if (this._config.default_client_device) {
           prefilled.push({
             type: 'client',
-            name: 'Play on Jellyfin Client',
+            name: serverBrandText('Play on Jellyfin Client', this.hass, this._config?.entity, undefined, this._config?.default_client_device),
             device: this._config.default_client_device,
             icon: 'mdi:television-play',
           });

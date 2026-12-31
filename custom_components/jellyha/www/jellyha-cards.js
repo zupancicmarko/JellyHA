@@ -1,3 +1,38 @@
+// Server branding helper (mirrors src/shared/server-brand.ts).
+const knownBrand = (value)=>value === 'emby' ? 'Emby' : value === 'jellyfin' ? 'Jellyfin' : undefined;
+const entryIdOf = (attrs)=>attrs?.config_entry_id || attrs?.entry_id;
+function resolveServerBrand(hass, entityId, item, fallbackEntityId) {
+    const itemBrand = knownBrand(item?.server_type);
+    if (itemBrand) return itemBrand;
+    const states = hass?.states || {};
+    const attrs = entityId ? states[entityId]?.attributes : undefined;
+    const fallbackAttrs = fallbackEntityId ? states[fallbackEntityId]?.attributes : undefined;
+    const proxyEntry = String(attrs?.media_content_id || attrs?.entity_picture || '').match(/\/api\/jellyha\/(?:stream|image)\/([a-zA-Z0-9_-]+)\//i)?.[1];
+    const entryId = item?.config_entry_id || item?.entry_id || entryIdOf(attrs) || proxyEntry;
+    if (entryId) {
+        const direct = entryIdOf(attrs) === entryId ? knownBrand(attrs?.server_type) : undefined;
+        if (direct) return direct;
+        const matching = Object.values(states).find((state)=>entryIdOf(state.attributes) === entryId && knownBrand(state.attributes?.server_type));
+        return knownBrand(matching?.attributes?.server_type) || 'Jellyfin';
+    }
+    const direct = knownBrand(attrs?.server_type);
+    if (direct) return direct;
+    const fallback = knownBrand(fallbackAttrs?.server_type);
+    if (fallback) return fallback;
+    const fallbackEntry = entryIdOf(fallbackAttrs);
+    if (fallbackEntry) {
+        const matching = Object.values(states).find((state)=>entryIdOf(state.attributes) === fallbackEntry && knownBrand(state.attributes?.server_type));
+        return knownBrand(matching?.attributes?.server_type) || 'Jellyfin';
+    }
+    const brands = new Set(Object.values(states).filter((state)=>entryIdOf(state.attributes)).map((state)=>knownBrand(state.attributes?.server_type)).filter((brand)=>brand !== undefined));
+    return brands.size === 1 ? [
+        ...brands
+    ][0] : 'Jellyfin';
+}
+function serverBrandText(text, hass, entityId, item, fallbackEntityId) {
+    return text.replace(/\bJellyfin\b/g, resolveServerBrand(hass, entityId, item, fallbackEntityId));
+}
+
 if (typeof window < "u") {
   const e = window;
   e.__jellyha_element_cache = e.__jellyha_element_cache || /* @__PURE__ */ new Map();
@@ -3930,7 +3965,7 @@ let J = class extends te {
       s = `/api/jellyha/stream/${o}/${t.id}?media_type=${r}`, this._playMethod = "DirectPlay";
     }
     if (!s)
-      throw new Error("Unable to determine Jellyfin media stream endpoint.");
+      throw new Error(serverBrandText("Unable to determine Jellyfin media stream endpoint.", e.hass, e.serverEntityId, { ...t, config_entry_id: o }));
     return { url: s, mimeType: a };
   }
   _ensurePortal() {
@@ -7716,7 +7751,7 @@ let z = class extends te {
         const i = e.device || this._defaultClientDevice;
         if (!i) {
           this.dispatchEvent(new CustomEvent("hass-notification", {
-            detail: { message: "No Jellyfin client selected. Please configure a client device in the card editor." },
+            detail: { message: serverBrandText("No Jellyfin client selected. Please configure a client device in the card editor.", this.hass, this._serverEntityId, this._item) },
             bubbles: !0,
             composed: !0
           }));
@@ -9143,7 +9178,7 @@ let z = class extends te {
                                     <ha-icon icon="${e.is_favorite ? "mdi:heart" : "mdi:heart-outline"}"></ha-icon>
                                 </button>
 
-                                <a href="${this._getJellyfinUrl(e) || "#"}" target="_blank" rel="noopener noreferrer" class="action-btn" title="Open in Jellyfin" @click=${(s) => {
+                                <a href="${this._getJellyfinUrl(e) || "#"}" target="_blank" rel="noopener noreferrer" class="action-btn" title="${serverBrandText(l(this.hass?.locale?.language || this.hass?.language, "editor.action_jellyfin") || "Open in Jellyfin", this.hass, this._serverEntityId, e)}" @click=${(s) => {
       this._haptic(), this._getJellyfinUrl(e) || (s.preventDefault(), this._openExternalUrl(e.jellyfin_url));
     }}>
                                     <ha-icon icon="mdi:open-in-new"></ha-icon>
@@ -9414,11 +9449,11 @@ let z = class extends te {
     e.currentTarget.classList.remove("active-press");
   }
   _getTargetDisplayName(e) {
-    if (e.name) return e.name;
+    if (e.name && !(e.type === "client" && ["Play on Jellyfin Client", "Play on Emby Client"].includes(e.name))) return e.name;
     if (e.type === "cast") return "Cast to Chromecast";
     if (e.type === "client") {
       const t = this.hass?.locale?.language || this.hass?.language || "en";
-      return l(t, "editor.action_play_client") || "Play on Jellyfin Client";
+      return serverBrandText(l(t, "editor.action_play_client") || "Play on Jellyfin Client", this.hass, this._serverEntityId, this._item);
     }
     if (e.type === "browser" || e.type === "play-browser") {
       const t = this.hass?.locale?.language || this.hass?.language || "en";
@@ -9482,7 +9517,7 @@ let z = class extends te {
 
                     <div class="target-picker-list">
                         ${this._playTargets.map((s) => {
-      const a = s.type === "browser" || s.type === "play-browser", r = s.type === "client", n = s.icon || (s.type === "cast" ? "mdi:cast" : r ? "mdi:television-play" : a ? "mdi:monitor" : "mdi:play"), c = this._getTargetDisplayName(s), p = s.type === "cast" ? s.device || this._defaultCastDevice || "Chromecast" : r ? s.device || this._defaultClientDevice || "Jellyfin Client" : a ? "Web Browser" : s.service || "Script", u = s.show_entity_name !== !1 && s.show_entity !== !1 && this._showEntityName !== !1;
+      const a = s.type === "browser" || s.type === "play-browser", r = s.type === "client", n = s.icon || (s.type === "cast" ? "mdi:cast" : r ? "mdi:television-play" : a ? "mdi:monitor" : "mdi:play"), c = this._getTargetDisplayName(s), p = s.type === "cast" ? s.device || this._defaultCastDevice || "Chromecast" : r ? s.device || this._defaultClientDevice || serverBrandText("Jellyfin Client", this.hass, this._serverEntityId, this._item) : a ? "Web Browser" : s.service || "Script", u = s.show_entity_name !== !1 && s.show_entity !== !1 && this._showEntityName !== !1;
       return d`
                                 <button class="target-option-btn" @click=${() => this._executePlayTarget(s, this._pendingPlayItem)}>
                                     <div class="target-icon-badge">
@@ -10215,9 +10250,9 @@ let at = class extends te {
       select: {
         mode: "dropdown",
         options: [
-          { value: "jellyfin", label: l(a, "editor.action_jellyfin") },
+          { value: "jellyfin", label: serverBrandText(l(a, "editor.action_jellyfin"), this.hass, this._config?.entity, void 0, this._config?.default_client_device) },
           { value: "play-browser", label: l(a, "editor.action_play_browser") },
-          { value: "play-client", label: l(a, "editor.action_play_client") },
+          { value: "play-client", label: serverBrandText(l(a, "editor.action_play_client"), this.hass, this._config?.entity, void 0, this._config?.default_client_device) },
           { value: "cast", label: l(a, "editor.action_cast") },
           { value: "more-info", label: l(a, "editor.action_more_info") },
           { value: "trailer", label: l(a, "editor.action_trailer") },
@@ -10240,9 +10275,9 @@ let at = class extends te {
       select: {
         mode: "dropdown",
         options: [
-          { value: "jellyfin", label: l(a, "editor.action_jellyfin") },
+          { value: "jellyfin", label: serverBrandText(l(a, "editor.action_jellyfin"), this.hass, this._config?.entity, void 0, this._config?.default_client_device) },
           { value: "play-browser", label: l(a, "editor.action_play_browser") },
-          { value: "play-client", label: l(a, "editor.action_play_client") },
+          { value: "play-client", label: serverBrandText(l(a, "editor.action_play_client"), this.hass, this._config?.entity, void 0, this._config?.default_client_device) },
           { value: "cast", label: l(a, "editor.action_cast") },
           { value: "more-info", label: l(a, "editor.action_more_info") },
           { value: "trailer", label: l(a, "editor.action_trailer") },
@@ -10267,9 +10302,9 @@ let at = class extends te {
       select: {
         mode: "dropdown",
         options: [
-          { value: "jellyfin", label: l(a, "editor.action_jellyfin") },
+          { value: "jellyfin", label: serverBrandText(l(a, "editor.action_jellyfin"), this.hass, this._config?.entity, void 0, this._config?.default_client_device) },
           { value: "play-browser", label: l(a, "editor.action_play_browser") },
-          { value: "play-client", label: l(a, "editor.action_play_client") },
+          { value: "play-client", label: serverBrandText(l(a, "editor.action_play_client"), this.hass, this._config?.entity, void 0, this._config?.default_client_device) },
           { value: "cast", label: l(a, "editor.action_cast") },
           { value: "more-info", label: l(a, "editor.action_more_info") },
           { value: "trailer", label: l(a, "editor.action_trailer") },
@@ -10305,7 +10340,7 @@ let at = class extends te {
       select: {
         mode: "dropdown",
         options: [
-          { value: "auto", label: l(a, "editor.subtitles_auto") || "Auto (Jellyfin User Profile)" },
+          { value: "auto", label: serverBrandText(l(a, "editor.subtitles_auto") || "Auto (Jellyfin User Profile)", this.hass, this._config?.entity, void 0, this._config?.default_client_device) },
           { value: "none", label: l(a, "editor.subtitles_none") || "None (Disabled)" },
           { value: "forced_only", label: l(a, "editor.subtitles_forced_only") || "Forced Only" },
           { value: "custom", label: l(a, "editor.subtitles_custom") || "Custom Language List" }
@@ -10341,14 +10376,14 @@ let at = class extends te {
                     .value=${this._config.default_client_device}
                     .includeDomains=${["media_player"]}
                     .entityFilter=${this._filterClientDevices}
-                    .label=${l(a, "editor.default_client_device") || "Default Jellyfin Client"}
-                    label="${l(a, "editor.default_client_device") || "Default Jellyfin Client"}"
+                    .label=${serverBrandText(l(a, "editor.default_client_device") || "Default Jellyfin Client", this.hass, this._config?.entity, void 0, this._config?.default_client_device)}
+                    label="${serverBrandText(l(a, "editor.default_client_device") || "Default Jellyfin Client", this.hass, this._config?.entity, void 0, this._config?.default_client_device)}"
                     @value-changed=${this._defaultClientDeviceChanged}
                   ></ha-entity-picker>
                   ${this._hasConfiguredClientDevices() ? "" : d`
                         <div class="warning-banner">
                           <ha-icon icon="mdi:alert-circle-outline"></ha-icon>
-                          <span>${l(a, "editor.no_client_devices_warning") || "No Jellyfin client devices configured in the JellyHA integration. Please configure devices in Settings → Devices & services → JellyHA → Configure."}</span>
+                          <span>${serverBrandText(l(a, "editor.no_client_devices_warning") || "No Jellyfin client devices configured in the JellyHA integration. Please configure devices in Settings → Devices & services → JellyHA → Configure.", this.hass, this._config?.entity, void 0, this._config?.default_client_device)}</span>
                         </div>
                       `}
                 </div>
@@ -10684,7 +10719,7 @@ let at = class extends te {
           icon: "mdi:cast"
         }), this._config.default_client_device && s.push({
           type: "client",
-          name: "Play on Jellyfin Client",
+          name: serverBrandText("Play on Jellyfin Client", this.hass, this._config?.entity, void 0, this._config?.default_client_device),
           device: this._config.default_client_device,
           icon: "mdi:television-play"
         }), this._config.enable_browser_player !== !1 && s.push({
@@ -11520,7 +11555,7 @@ console.info(
 typeof window < "u" && (window.customCards = window.customCards || [], window.customCards.some((e) => e.type === "jellyha-library-card") || window.customCards.push({
   type: "jellyha-library-card",
   name: "JellyHA Library",
-  description: "Display media from Jellyfin",
+  description: "Display media from Jellyfin or Emby",
   preview: !0
 }));
 const ai = {
@@ -12504,7 +12539,7 @@ let D = class extends te {
     const i = this._config.default_client_device;
     if (!i) {
       console.warn("JellyHA: No default Jellyfin client device configured"), Re(this, "hass-notification", {
-        message: "No Jellyfin client device configured. Please select a client in the card editor."
+        message: serverBrandText("No Jellyfin client device configured. Please select a client in the card editor.", this.hass, this._config?.entity, void 0, this._config?.default_client_device)
       });
       return;
     }
@@ -12587,7 +12622,7 @@ let D = class extends te {
       const t = this.hass?.locale?.language || this.hass?.language || "en";
       e.push({
         type: "client",
-        name: l(t, "editor.action_play_client") || "Play on Jellyfin Client",
+        name: serverBrandText(l(t, "editor.action_play_client") || "Play on Jellyfin Client", this.hass, this._config?.entity, void 0, this._config?.default_client_device),
         device: this._config.default_client_device,
         icon: "mdi:television-play"
       });
@@ -13141,7 +13176,7 @@ let ot = class extends te {
                   .checked=${this._config.show_client !== !1}
                   @change=${this._showClientChanged}
                 ></ha-switch>
-                <span>${l(a, "editor.show_client")}</span>
+                <span>${serverBrandText(l(a, "editor.show_client"), this.hass, this._config?.entity, void 0, this._config?.default_client_device || this._config?.roulette_entity)}</span>
               </div>
               <div class="checkbox-row">
                 <ha-switch
@@ -13521,7 +13556,7 @@ let ot = class extends te {
       select: {
         mode: "dropdown",
         options: [
-          { value: "auto", label: l(a, "editor.subtitles_auto") || "Auto (Jellyfin User Profile)" },
+          { value: "auto", label: serverBrandText(l(a, "editor.subtitles_auto") || "Auto (Jellyfin User Profile)", this.hass, this._config?.entity, void 0, this._config?.default_client_device || this._config?.roulette_entity) },
           { value: "none", label: l(a, "editor.subtitles_none") || "None (Disabled)" },
           { value: "forced_only", label: l(a, "editor.subtitles_forced_only") || "Forced Only" },
           { value: "custom", label: l(a, "editor.subtitles_custom") || "Custom Language List" }
@@ -13555,8 +13590,8 @@ let ot = class extends te {
                   .value=${this._config.default_client_device || ""}
                   .includeDomains=${["media_player"]}
                   .entityFilter=${this._filterClientDevices}
-                  .label=${l(a, "editor.default_client_device") || "Default Jellyfin Client"}
-                  label="${l(a, "editor.default_client_device") || "Default Jellyfin Client"}"
+                  .label=${serverBrandText(l(a, "editor.default_client_device") || "Default Jellyfin Client", this.hass, this._config?.entity, void 0, this._config?.default_client_device || this._config?.roulette_entity)}
+                  label="${serverBrandText(l(a, "editor.default_client_device") || "Default Jellyfin Client", this.hass, this._config?.entity, void 0, this._config?.default_client_device || this._config?.roulette_entity)}"
                   @value-changed=${this._defaultClientDeviceChanged}
                 ></ha-entity-picker>
               </div>
@@ -13951,7 +13986,7 @@ var Pa = Object.defineProperty, ja = Object.getOwnPropertyDescriptor, E = (e, t,
 typeof window < "u" && (window.customCards = window.customCards || [], window.customCards.some((e) => e.type === "jellyha-now-playing-card") || window.customCards.push({
   type: "jellyha-now-playing-card",
   name: "JellyHA Now Playing",
-  description: "Display currently playing media from Jellyfin",
+  description: "Display currently playing media from Jellyfin or Emby",
   preview: !0
 }));
 let T = class extends te {
@@ -14507,7 +14542,10 @@ let T = class extends te {
       date_added: a.date_added,
       dynamic_range: a.dynamic_range,
       resolution: a.resolution,
-      jellyfin_url: a.jellyfin_url || ""
+      jellyfin_url: a.jellyfin_url || "",
+      server_type: a.server_type,
+      config_entry_id: a.config_entry_id,
+      entry_id: a.entry_id
     };
   }
   _renderIdleBackdropMode(e, t, i) {
@@ -15255,7 +15293,7 @@ let T = class extends te {
       icon: "mdi:cast"
     }), this._config?.default_client_device && t.push({
       type: "client",
-      name: l(e, "editor.action_play_client") || "Play on Jellyfin Client",
+      name: serverBrandText(l(e, "editor.action_play_client") || "Play on Jellyfin Client", this.hass, this._config?.entity, void 0, this._config?.default_client_device || this._config?.roulette_entity),
       device: this._config.default_client_device,
       icon: "mdi:television-play"
     }), !this._config?.default_cast_device && !this._config?.default_client_device && this._config?.entity?.startsWith("media_player.")) {
@@ -15271,7 +15309,7 @@ let T = class extends te {
         const r = o?.unique_id || "";
         (r.includes("_device_player_") || !r.includes("_media_browser") && !r.includes("_media_player_")) && t.push({
           type: "client",
-          name: a || l(e, "editor.action_play_client") || "Play on Jellyfin Client",
+          name: a || serverBrandText(l(e, "editor.action_play_client") || "Play on Jellyfin Client", this.hass, this._config?.entity, void 0, this._config?.default_client_device || this._config?.roulette_entity),
           device: i,
           icon: "mdi:television-play"
         });

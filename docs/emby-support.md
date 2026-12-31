@@ -72,3 +72,19 @@ suite in an environment with the project's test dependencies.
 Do not claim full feature parity until those tests have been completed. Server
 version, permissions, Emby licensing, client capabilities and installed plugins
 can affect available features.
+
+## Server-specific display labels
+
+The integration keeps the JellyHA domain, existing entity unique IDs, card YAML,
+services and user-defined names. Device model and version-sensor labels use the
+configured server product. Authentication and options forms display the selected
+product when known. Dashboard labels select the product by item, entity or
+config-entry identity (including generic cast players using the signed proxy).
+The integration name and global action descriptions remain shared; the latter
+refer to both products. Existing manually renamed entities are not renamed.
+
+Run `node --test tests/test_server_brand.mjs` with Node 24+ for the offline
+label regression tests. They cover separate Jellyfin and Emby entries, legacy
+Jellyfin, generic cast, explicit item scope and German labels. The included
+frontend bundle contains the mirrored source changes; regenerate it and its
+source map using Vite before an official release.

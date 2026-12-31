@@ -98,6 +98,7 @@ def segments_from_chapters(chapters: list[dict], runtime: int | None) -> list[di
 class EmbyApiClient(JellyfinApiClient):
     """Emby adapter with the same public interface as JellyfinApiClient."""
 
+    server_brand = "Emby"
     _auth_scheme = "Emby"
     _allow_auth_redirects = False
 

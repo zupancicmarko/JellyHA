@@ -571,7 +571,7 @@ class JellyHALibraryCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 err,
             )
             raise UpdateFailed(
-                f"Cannot reach Jellyfin server at "
+                f"Cannot reach {self._api.server_brand} server at "
                 f"{self.entry.data[CONF_SERVER_URL]}: {err}"
             ) from err
         except JellyfinApiError as err:
@@ -581,7 +581,7 @@ class JellyHALibraryCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 err,
             )
             raise UpdateFailed(
-                f"Jellyfin API error (server version "
+                f"{self._api.server_brand} API error (server version "
                 f"{self._server_version or 'unknown'}): {err}"
             ) from err
 

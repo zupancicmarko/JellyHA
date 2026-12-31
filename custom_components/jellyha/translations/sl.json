@@ -17,17 +17,17 @@
             },
             "auth_api_key": {
                 "title": "Preverjanje z API ključem",
-                "description": "Vnesite svoj Jellyfin / Emby API ključ",
+                "description": "Vnesite svoj {server} API ključ",
                 "data": {
                     "api_key": "API ključ"
                 },
                 "data_description": {
-                    "api_key": "API ključ iz nadzorne plošče Jellyfin / Emby → API ključi"
+                    "api_key": "API ključ iz nadzorne plošče {server} → API ključi"
                 }
             },
             "auth_login": {
-                "title": "Prijava v Jellyfin / Emby",
-                "description": "Vnesite svoje Jellyfin / Emby poverilnice",
+                "title": "Prijava v {server}",
+                "description": "Vnesite svoje {server} poverilnice",
                 "data": {
                     "username": "Uporabniško ime",
                     "password": "Geslo"
@@ -35,7 +35,7 @@
             },
             "user_select": {
                 "title": "Izberi uporabnika",
-                "description": "Izberite uporabnika Jellyfin / Emby, ki ga želite uporabiti",
+                "description": "Izberite uporabnika {server}, ki ga želite uporabiti",
                 "data": {
                     "user_id": "Uporabnik"
                 }
@@ -53,14 +53,14 @@
                 }
             },
             "reauth_confirm": {
-                "title": "Ponovno preverjanje pristnosti Jellyfin / Emby",
-                "description": "Posodobite svoje poverilnice za Jellyfin / Emby",
+                "title": "Ponovno preverjanje pristnosti {server}",
+                "description": "Posodobite svoje poverilnice za {server}",
                 "data": {
                     "server_url": "URL strežnika",
                     "auth_method": "Način preverjanja pristnosti"
                 },
                 "data_description": {
-                    "server_url": "Celoten URL vašega Jellyfin / Emby strežnika (npr. http://192.168.1.100:8096)"
+                    "server_url": "Celoten URL vašega {server} strežnika (npr. http://192.168.1.100:8096)"
                 }
             }
         },
@@ -89,7 +89,7 @@
                 },
                 "data_description": {
                     "enable_live_tv": "Omogoči kanale TV v živo, namenske storitve in brskalnik predstavnosti.",
-                    "api_timeout": "Najdaljši čas v sekundah za zahteve do Jellyfina. Povečajte to vrednost (npr. 45-60s) za zelo obsežne knjižnice ali počasnejšo strojno opremo."
+                    "api_timeout": "Najdaljši čas v sekundah za zahteve do strežnika {server}. Povečajte to vrednost (npr. 45-60s) za zelo obsežne knjižnice ali počasnejšo strojno opremo."
                 }
             },
             "auth_method": {
@@ -101,14 +101,14 @@
             },
             "auth_api_key": {
                 "title": "Preverjanje z API ključem",
-                "description": "Vnesite svoj Jellyfin API ključ",
+                "description": "Vnesite svoj {server} API ključ",
                 "data": {
                     "api_key": "API ključ"
                 }
             },
             "auth_login": {
-                "title": "Prijava v Jellyfin",
-                "description": "Vnesite svoje Jellyfin poverilnice",
+                "title": "Prijava v {server}",
+                "description": "Vnesite svoje {server} poverilnice",
                 "data": {
                     "username": "Uporabniško ime",
                     "password": "Geslo"
@@ -117,7 +117,7 @@
         },
         "error": {
             "invalid_auth": "Neveljaven API ključ ali poverilnice",
-            "cannot_connect": "Povezava s strežnikom Jellyfin ni uspela",
+            "cannot_connect": "Povezava s strežnikom Jellyfin / Emby ni uspela",
             "unknown": "Prišlo je do nepričakovane napake"
         },
         "abort": {
@@ -212,6 +212,9 @@
             },
             "live_tv_channels": {
                 "name": "Kanali TV v živo"
+            },
+            "emby_version": {
+                "name": "Različica Emby"
             }
         },
         "media_player": {
@@ -223,7 +226,7 @@
     "services": {
         "play_on_chromecast": {
             "name": "Predvajaj na Chromecast-u",
-            "description": "Predvajaj Jellyfin element na napravi Chromecast",
+            "description": "Predvajaj Jellyfin / Emby element na napravi Chromecast",
             "fields": {
                 "entity_id": {
                     "name": "Predvajalnik medijev",
@@ -231,7 +234,7 @@
                 },
                 "item_id": {
                     "name": "ID elementa",
-                    "description": "Jellyfin ID elementa za predvajanje"
+                    "description": "Jellyfin / Emby ID elementa za predvajanje"
                 },
                 "use_series_image": {
                     "name": "Uporabi plakat serije",
@@ -249,11 +252,11 @@
         },
         "refresh_library": {
             "name": "Osveži knjižnico",
-            "description": "Prisili osvežitev podatkov knjižnice iz Jellyfina"
+            "description": "Prisili osvežitev podatkov knjižnice iz strežnika Jellyfin / Emby"
         },
         "scan_library": {
             "name": "Preišči knjižnico",
-            "description": "Jellyfin poišče nove in spremenjene datoteke v eni knjižnici ali v vseh knjižnicah izbrane vrste. Metapodatki in slike nespremenjenih elementov ostanejo.",
+            "description": "Jellyfin / Emby poišče nove in spremenjene datoteke v eni knjižnici ali v vseh knjižnicah izbrane vrste. Metapodatki in slike nespremenjenih elementov ostanejo.",
             "fields": {
                 "library_type": {
                     "name": "Vrsta knjižnice",
@@ -261,21 +264,21 @@
                 },
                 "library_id": {
                     "name": "ID knjižnice",
-                    "description": "Preišči samo knjižnico s tem Jellyfin ID-jem (obvezno, če vrsta knjižnice ni podana)."
+                    "description": "Preišči samo knjižnico s tem Jellyfin / Emby ID-jem (obvezno, če vrsta knjižnice ni podana)."
                 },
                 "wait": {
                     "name": "Počakaj do konca",
-                    "description": "Počakaj, da Jellyfin konča iskanje (največ 60 minut), nato osveži podatke knjižnice v JellyHA."
+                    "description": "Počakaj, da Jellyfin / Emby konča iskanje (največ 60 minut), nato osveži podatke knjižnice v JellyHA."
                 }
             }
         },
         "delete_item": {
             "name": "Izbriši element",
-            "description": "Izbriši element iz knjižnice Jellyfin",
+            "description": "Izbriši element iz knjižnice Jellyfin / Emby",
             "fields": {
                 "item_id": {
                     "name": "ID elementa",
-                    "description": "Jellyfin ID elementa za brisanje"
+                    "description": "Jellyfin / Emby ID elementa za brisanje"
                 }
             }
         },
@@ -285,7 +288,7 @@
             "fields": {
                 "item_id": {
                     "name": "ID elementa",
-                    "description": "Jellyfin ID elementa."
+                    "description": "Jellyfin / Emby ID elementa."
                 },
                 "is_played": {
                     "name": "Je ogledano",
@@ -299,7 +302,7 @@
             "fields": {
                 "item_id": {
                     "name": "ID elementa",
-                    "description": "Jellyfin ID elementa."
+                    "description": "Jellyfin / Emby ID elementa."
                 },
                 "is_favorite": {
                     "name": "Je priljubljen",
@@ -385,7 +388,7 @@
             "fields": {
                 "item_id": {
                     "name": "ID elementa",
-                    "description": "Jellyfin ID elementa."
+                    "description": "Jellyfin / Emby ID elementa."
                 }
             }
         },
@@ -409,17 +412,17 @@
             "fields": {
                 "channel_number": {
                     "name": "Številka kanala",
-                    "description": "Točna številka kanala v Jellyfinu."
+                    "description": "Točna številka kanala v strežniku Jellyfin / Emby."
                 },
                 "channel_name": {
                     "name": "Ime kanala",
-                    "description": "Ime kanala v Jellyfinu."
+                    "description": "Ime kanala v strežniku Jellyfin / Emby."
                 }
             }
         },
         "music_search": {
             "name": "Iskanje glasbe",
-            "description": "Iskanje skladb, albumov ali izvajalcev v glasbeni knjižnici Jellyfin s specifikacijami FLAC in Hi-Res.",
+            "description": "Iskanje skladb, albumov ali izvajalcev v glasbeni knjižnici Jellyfin / Emby s specifikacijami FLAC in Hi-Res.",
             "fields": {
                 "query": {
                     "name": "Iskalni niz",
@@ -465,7 +468,7 @@
         },
         "play_music": {
             "name": "Predvajaj glasbo",
-            "description": "Poišči in predvajaj glasbeno skladbo ali album iz Jellyfina na katerem koli predvajalniku Home Assistant.",
+            "description": "Poišči in predvajaj glasbeno skladbo ali album iz strežnika Jellyfin / Emby na katerem koli predvajalniku Home Assistant.",
             "fields": {
                 "entity_id": {
                     "name": "Predvajalnik",
@@ -487,7 +490,7 @@
         },
         "play_playlist": {
             "name": "Predvajaj predvajalni seznam",
-            "description": "Predvajaj predvajalni seznam iz Jellyfina na katerem koli predvajalniku Home Assistant ali neposredno v seji odjemalca Jellyfin, z možnostjo naključnega vrstnega reda.",
+            "description": "Predvajaj predvajalni seznam iz strežnika Jellyfin / Emby na katerem koli predvajalniku Home Assistant ali neposredno v seji odjemalca Jellyfin / Emby, z možnostjo naključnega vrstnega reda.",
             "fields": {
                 "entity_id": {
                     "name": "Predvajalnik",
@@ -495,7 +498,7 @@
                 },
                 "playlist": {
                     "name": "Ime ali ID predvajalnega seznama",
-                    "description": "Ime ali Jellyfin ID elementa predvajalnega seznama."
+                    "description": "Ime ali Jellyfin / Emby ID elementa predvajalnega seznama."
                 },
                 "shuffle": {
                     "name": "Naključno",
@@ -505,7 +508,7 @@
         },
         "get_playlists": {
             "name": "Pridobi predvajalne sezname",
-            "description": "Pridobi vse uporabniške predvajalne sezname iz Jellyfina s številom skladb, trajanjem in sličico v response_variable.",
+            "description": "Pridobi vse uporabniške predvajalne sezname iz strežnika Jellyfin / Emby s številom skladb, trajanjem in sličico v response_variable.",
             "fields": {
                 "query": {
                     "name": "Iskalni niz",
@@ -519,7 +522,7 @@
         },
         "get_collections": {
             "name": "Pridobi zbirke",
-            "description": "Pridobi vse filmske zbirke (BoxSet) iz Jellyfina s številom elementov in vključenimi filmi v response_variable.",
+            "description": "Pridobi vse filmske zbirke (BoxSet) iz strežnika Jellyfin / Emby s številom elementov in vključenimi filmi v response_variable.",
             "fields": {
                 "query": {
                     "name": "Iskalni niz",

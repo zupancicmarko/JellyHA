@@ -9,6 +9,7 @@ import {
     PlayTarget
 } from '../shared/types';
 import { localize } from '../shared/localize';
+import { serverBrandText } from '../shared/server-brand';
 import { formatRuntime, addImageParams, getScriptDefaultName } from '../shared/utils';
 import { extractDominantColor } from '../shared/color-utils';
 import {
@@ -38,7 +39,7 @@ if (typeof window !== 'undefined') {
         window.customCards.push({
             type: 'jellyha-now-playing-card',
             name: 'JellyHA Now Playing',
-            description: 'Display currently playing media from Jellyfin',
+            description: 'Display currently playing media from Jellyfin or Emby',
             preview: true,
         });
     }
@@ -897,6 +898,9 @@ export class JellyHANowPlayingCard extends LitElement {
             dynamic_range: attrs.dynamic_range,
             resolution: attrs.resolution,
             jellyfin_url: (attrs.jellyfin_url as string) || '',
+            server_type: attrs.server_type,
+            config_entry_id: attrs.config_entry_id,
+            entry_id: attrs.entry_id,
         } as unknown as MediaItem;
     }
 
@@ -2114,7 +2118,7 @@ export class JellyHANowPlayingCard extends LitElement {
         if (this._config?.default_client_device) {
             targets.push({
                 type: 'client',
-                name: localize(lang, 'editor.action_play_client') || 'Play on Jellyfin Client',
+                name: serverBrandText(localize(lang, 'editor.action_play_client') || 'Play on Jellyfin Client', this.hass, this._config?.entity, undefined, this._config?.default_client_device || this._config?.roulette_entity),
                 device: this._config.default_client_device,
                 icon: 'mdi:television-play',
             });
@@ -2138,7 +2142,7 @@ export class JellyHANowPlayingCard extends LitElement {
                 if (uniqueId.includes('_device_player_') || (!uniqueId.includes('_media_browser') && !uniqueId.includes('_media_player_'))) {
                     targets.push({
                         type: 'client',
-                        name: friendlyName || localize(lang, 'editor.action_play_client') || 'Play on Jellyfin Client',
+                        name: friendlyName || serverBrandText(localize(lang, 'editor.action_play_client') || 'Play on Jellyfin Client', this.hass, this._config?.entity, undefined, this._config?.default_client_device || this._config?.roulette_entity),
                         device: eid,
                         icon: 'mdi:television-play',
                     });
