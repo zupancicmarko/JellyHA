@@ -8,7 +8,7 @@ JellyHA exposes custom Home Assistant actions/services under the `jellyha` domai
 
 | Action | Description | Key Parameters |
 |---|---|---|
-| `jellyha.play_on_chromecast` | Cast media to Google Cast device. Passing a TV Series ID automatically resolves and casts the next unplayed episode (or Season 1 Episode 1). Supports subtitle burn-in transcoding and language priority selection. | `entity_id` (Req), `item_id` (Req), `subtitle_mode` (Opt), `subtitle_language` (Opt), `use_series_image` (Opt), `config_entry_id` (Opt) |
+| `jellyha.play_on_chromecast` | Cast media to Google Cast device. Passing a TV Series ID automatically resolves and casts the next unplayed episode (or Season 1 Episode 1). Supports subtitle burn-in transcoding and language priority selection. Playback is reported to Jellyfin as a session for the Cast device (Now Playing, resume position, played state). | `entity_id` (Req), `item_id` (Req), `subtitle_mode` (Opt), `subtitle_language` (Opt), `use_series_image` (Opt), `config_entry_id` (Opt) |
 | `jellyha.refresh_library` | Force refresh library data directly from Jellyfin. | `entity_id` (Opt), `server_entity_id` (Opt), `config_entry_id` (Opt) |
 | `jellyha.scan_library` | Ask Jellyfin to look for new and updated files in one library or in all libraries of one type (e.g. only movies or only TV shows). Unchanged items keep their metadata and images. Requires an API key or an administrator login. | `library_type` or `library_id` (one Req), `wait` (Opt), `entity_id` (Opt), `server_entity_id` (Opt), `config_entry_id` (Opt) |
 | `jellyha.delete_item` | Permanently delete an item from library and disk. Use with caution. | `item_id` (Req), `entity_id` (Opt), `config_entry_id` (Opt) |

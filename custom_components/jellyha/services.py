@@ -813,6 +813,21 @@ async def async_register_services(hass: HomeAssistant) -> None:
             blocking=True,
         )
 
+        # The Default Media Receiver never reports to Jellyfin: do it on its behalf
+        # so the playback shows up as an active session (Now Playing, resume, played).
+        if not is_live_tv_item(item):
+            from .cast_reporter import async_track_cast_playback
+
+            media_sources = item.get("MediaSources") or []
+            await async_track_cast_playback(
+                hass,
+                api,
+                target_entity_id,
+                item_id,
+                playback_info["media_url"],
+                media_source_id=(media_sources[0].get("Id") if media_sources else None),
+            )
+
     async def async_search(call: ServiceCall) -> ServiceResponse:
         """Search for media and return results."""
         try:
