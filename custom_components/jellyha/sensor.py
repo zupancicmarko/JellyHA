@@ -840,8 +840,9 @@ class JellyHAConnectedClientsSensor(CoordinatorEntity[JellyHASessionCoordinator]
     _attr_icon = "mdi:account-network"
     _attr_state_class = SensorStateClass.MEASUREMENT
 
-    # DeviceId used by the JellyHA integration itself — exclude from client count.
+    # DeviceId used by the JellyHA integration (and per-Cast reporters) — exclude from client count.
     _OWN_DEVICE_ID = "jellyha"
+    _OWN_DEVICE_PREFIX = "jellyha-cast-"
 
     def __init__(
         self,
@@ -856,12 +857,13 @@ class JellyHAConnectedClientsSensor(CoordinatorEntity[JellyHASessionCoordinator]
         self._attr_unique_id = f"{entry.entry_id}_connected_clients"
 
     def _external_sessions(self) -> list[dict[str, Any]]:
-        """Return sessions that belong to real clients, excluding JellyHA's own session."""
+        """Return sessions that belong to real clients, excluding JellyHA's own sessions."""
         if not self.coordinator.data:
             return []
         return [
             s for s in self.coordinator.data
-            if s.get("DeviceId") != self._OWN_DEVICE_ID
+            if (dev_id := str(s.get("DeviceId") or "")) != self._OWN_DEVICE_ID
+            and not dev_id.startswith(self._OWN_DEVICE_PREFIX)
         ]
 
     @property

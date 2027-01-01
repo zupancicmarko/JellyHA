@@ -5,6 +5,23 @@ All notable changes to JellyHA will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.9.1] - 2027-01-02
+
+### Added
+- **Cast Playback Session Reporting** ([#100](https://github.com/zupancicmarko/JellyHA/pull/100), thanks [@laurent-so-1](https://github.com/laurent-so-1)!):
+  - `jellyha.play_on_chromecast` (and chained video playlists) now report `/Sessions/Playing`, periodic `/Sessions/Playing/Progress`, pause/unpause updates, and `/Sessions/Playing/Stopped` back to Jellyfin so Cast playback appears in **Now Playing**, updates `active_sessions`, and tracks resume/played state.
+  - Hardened reporting with percent-encoded non-ASCII `Device` authorization headers, `entry_id`-scoped unload cleanup for multi-instance setups, pre-start `media_content_id` validation to ignore stale events from prior apps, `old_state` position extrapolation on stop, `buffering` pause-state stability, concurrent-cast replacement protection, immediate HLS transcode cleanup without duplicate `/Stopped` reports, and exclusion of `jellyha-cast-*` internal sessions from `connected_clients`.
+
+### Fixed
+- **Google Nest Hub / Home Hub / Nest Hub Max Video Transcode Profile** ([#97](https://github.com/zupancicmarko/JellyHA/issues/97), [#99](https://github.com/zupancicmarko/JellyHA/pull/99), thanks [@laurent-so-1](https://github.com/laurent-so-1)!):
+  - Smart displays (`Google Nest Hub`, `Google Home Hub`, `Google Nest Hub Max`) now use the legacy 720p / H.264 High Level 4.1 HLS profile instead of 1080p / Level 4.2, and are identified directly from Home Assistant's device registry (with registry fallback when mDNS discovery returns `Unknown`).
+  - Split video and audio legacy capability flags so smart displays keep native **FLAC** direct play instead of transcoding audio to MP3 HLS. Also added `PlaySessionId` to the legacy audio HLS transcode URL.
+- **Playlists on Cast Targets** ([#98](https://github.com/zupancicmarko/JellyHA/issues/98)):
+  - `jellyha.play_playlist` now queries `/Playlists/{id}/Items` to preserve playlist order (with `/Items` fallback).
+  - Video items (`Episode`, `Movie`, `Video`, `MusicVideo`) now route through the codec-aware Cast video path (`async_resolve_cast_playback`) with video metadata and WebVTT subtitles instead of forcing `/Audio/.../stream` with `audio/mpeg` metadata.
+  - Audio-only playlists queue remaining tracks via `enqueue: add` (up to 50 tracks, gracefully falling back if unsupported by the player). Video and mixed playlists chain lazily on natural completion via `CastPlaybackReporter` so each transcoded item gets a fresh HLS capability token and reports its own Jellyfin session.
+  - Media Browser (`media_source.py`) playlist resolution no longer hardcodes `IncludeItemTypes=Audio`, allowing video playlists to resolve properly.
+
 ## [1.9.0] - 2026-12-26
 
 ### Added

@@ -172,6 +172,9 @@ async def async_unload_entry(hass: HomeAssistant, entry: JellyHAConfigEntry) -> 
     """Unload a config entry."""
     if unload_ok := await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
         data = entry.runtime_data
+        from .cast_reporter import async_stop_cast_reporters
+
+        await async_stop_cast_reporters(hass, entry_id=entry.entry_id)
         ws_client = data.ws_client
         if ws_client:
             await ws_client.stop()

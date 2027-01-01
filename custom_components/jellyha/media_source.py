@@ -82,22 +82,29 @@ class JellyHAMediaSource(MediaSource):
 
         user_id = coordinator.entry.data.get("user_id")
 
-        # If an album or playlist is requested, resolve its first playable track
+        # If an album or playlist is requested, resolve its first playable item
         if category in ("album", "playlist"):
             try:
-                tracks_result = await api._request(
-                    "GET",
-                    "/Items",
-                    params={
-                        "UserId": user_id,
-                        "ParentId": item_id,
-                        "IncludeItemTypes": "Audio",
-                        "SortBy": "IndexNumber",
-                        "SortOrder": "Ascending",
-                        "Limit": 1,
-                        "Recursive": "true",
-                    },
-                )
+                if category == "playlist":
+                    tracks_result = await api._request(
+                        "GET",
+                        f"/Playlists/{item_id}/Items",
+                        params={"UserId": user_id, "Limit": 1},
+                    )
+                else:
+                    tracks_result = await api._request(
+                        "GET",
+                        "/Items",
+                        params={
+                            "UserId": user_id,
+                            "ParentId": item_id,
+                            "IncludeItemTypes": "Audio",
+                            "SortBy": "IndexNumber",
+                            "SortOrder": "Ascending",
+                            "Limit": 1,
+                            "Recursive": "true",
+                        },
+                    )
                 items = tracks_result.get("Items", [])
                 if items:
                     item_id = items[0]["Id"]

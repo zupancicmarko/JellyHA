@@ -320,7 +320,11 @@ class HlsSessionManager:
         return session
 
     async def terminate_session(
-        self, token_or_play_session_id: str, *, explicit_stop: bool = False
+        self,
+        token_or_play_session_id: str,
+        *,
+        explicit_stop: bool = False,
+        report_stopped: bool = True,
     ) -> bool:
         """Terminate an active HLS session and kill active ffmpeg transcode on Jellyfin.
 
@@ -360,28 +364,29 @@ class HlsSessionManager:
                 except TypeError:
                     await session.api.stop_active_encoding(session.play_session_id)
 
-                should_report_live_stop = False
-                if session.live_stream_id:
-                    if explicit_stop:
-                        should_report_live_stop = True
-                    elif not session.stream_started:
-                        shared_active = any(
-                            s.live_stream_id == session.live_stream_id
-                            for s in self._sessions.values()
-                        )
-                        should_report_live_stop = not shared_active
+                if report_stopped:
+                    should_report_live_stop = False
+                    if session.live_stream_id:
+                        if explicit_stop:
+                            should_report_live_stop = True
+                        elif not session.stream_started:
+                            shared_active = any(
+                                s.live_stream_id == session.live_stream_id
+                                for s in self._sessions.values()
+                            )
+                            should_report_live_stop = not shared_active
 
-                if should_report_live_stop and session.live_stream_id:
-                    try:
-                        await session.api.stop_playback_session(
-                            session.play_session_id,
-                            session.item_id,
-                            live_stream_id=session.live_stream_id,
-                        )
-                    except TypeError:
+                    if should_report_live_stop and session.live_stream_id:
+                        try:
+                            await session.api.stop_playback_session(
+                                session.play_session_id,
+                                session.item_id,
+                                live_stream_id=session.live_stream_id,
+                            )
+                        except TypeError:
+                            await session.api.stop_playback_session(session.play_session_id, session.item_id)
+                    else:
                         await session.api.stop_playback_session(session.play_session_id, session.item_id)
-                else:
-                    await session.api.stop_playback_session(session.play_session_id, session.item_id)
             except Exception as err:
                 _LOGGER.debug("Error during HLS transcode cleanup: %s", err)
         return True
