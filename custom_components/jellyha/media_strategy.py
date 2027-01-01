@@ -7,6 +7,12 @@ from typing import Any
 
 _LOGGER = logging.getLogger(__name__)
 
+# Smart displays whose Default Media Receiver rejects the "Modern" 1080p /
+# H.264 level 4.2 / 20 Mbps HLS profile (stays idle after LOAD), but plays the
+# legacy 720p / level 4.1 profile fine. Model names as reported by pychromecast.
+LEGACY_SMART_DISPLAY_MODELS = ("Google Nest Hub", "Google Home Hub")
+
+
 class MediaStrategy:
     """Strategy for determining playback method and URL."""
 
@@ -480,6 +486,8 @@ class MediaStrategy:
                         cast_device = chromecasts[0]
                         model_name = cast_device.model_name
                         # Gen 1, 2, 3 all report "Chromecast". Ultra/TV are different.
+                        if model_name in LEGACY_SMART_DISPLAY_MODELS:
+                            is_legacy = True
                         if model_name == "Chromecast":
                             is_legacy = True
                             cast_host = getattr(getattr(cast_device, "cast_info", None), "host", None)
@@ -566,7 +574,10 @@ class MediaStrategy:
         """Determine playback strategy and return URL/Type."""
         
         is_gen1_device = device_model == "Chromecast Gen 1"
-        is_legacy_device = device_model in ("Chromecast", "Chromecast Gen 1")
+        is_legacy_device = (
+            device_model in ("Chromecast", "Chromecast Gen 1")
+            or device_model in LEGACY_SMART_DISPLAY_MODELS
+        )
         
         auth_query = f"api_key={api_key}&ApiKey={api_key}&token={api_key}&Token={api_key}"
         if user_id:
@@ -909,6 +920,24 @@ def is_cast_media_player(hass: Any, entity_id: str | None) -> bool:
     return False
 
 
+def cast_model_from_registry(hass: Any, entity_id: str | None) -> str | None:
+    """Return the model Home Assistant's Cast integration stored for this entity's device."""
+    if not entity_id:
+        return None
+    try:
+        from homeassistant.helpers import device_registry as dr
+        from homeassistant.helpers import entity_registry as er
+
+        ent = er.async_get(hass).async_get(entity_id)
+        if ent is None or not ent.device_id:
+            return None
+        device = dr.async_get(hass).async_get(ent.device_id)
+        model = getattr(device, "model", None) if device is not None else None
+        return model if isinstance(model, str) and model else None
+    except Exception:
+        return None
+
+
 async def async_resolve_cast_playback(
     hass: Any,
     entry_id: str,
@@ -942,9 +971,17 @@ async def async_resolve_cast_playback(
     except Exception:
         pass
 
-    model_name, _ = await hass.async_add_executor_job(
-        MediaStrategy.discover_chromecast_model, hass, target_entity_id, zc
-    )
+    # Smart displays are identified from the device registry, which does not depend on
+    # a fresh mDNS discovery (blocked on some networks, and up to 5 s per cast).
+    registry_model = cast_model_from_registry(hass, target_entity_id)
+    if registry_model in LEGACY_SMART_DISPLAY_MODELS:
+        model_name = registry_model
+    else:
+        model_name, _ = await hass.async_add_executor_job(
+            MediaStrategy.discover_chromecast_model, hass, target_entity_id, zc
+        )
+        if model_name == "Unknown" and registry_model:
+            model_name = registry_model
 
     media_source_id = None
     if "MediaSources" in item and item["MediaSources"]:
