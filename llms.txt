@@ -74,7 +74,7 @@ Users can opt-in to dedicated media player entities per physical client device (
 * `sensor.jellyha_jellyfin_version`: Server version (e.g. `12.0.0`)
 * `sensor.jellyha_websocket_status`: WebSocket connection health status (`connected` / `disconnected`)
 * `sensor.jellyha_active_sessions`: Count of currently active playback sessions (attribute `sessions` lists session metadata)
-* `sensor.jellyha_connected_clients`: Count of all Jellyfin clients currently connected to the server, regardless of play state (attribute `clients` lists `user`, `device`, `client`, `last_activity_date`, `is_playing` per client). JellyHA's own internal session is excluded. Updates in real-time via WebSocket — ideal for Wake-on-LAN automations triggered before playback starts.
+* `sensor.jellyha_connected_clients`: Count of all Jellyfin clients currently connected to the server, regardless of play state (attribute `clients` lists `user`, `device`, `client`, `last_activity_date`, `is_playing` per client). JellyHA's own internal sessions (including `jellyha-cast-*` Cast reporters) are excluded. Updates in real-time via WebSocket — ideal for Wake-on-LAN automations triggered before playback starts.
 * `sensor.jellyha_transcoding_streams`: Count of active media streams currently being transcoded (attribute `transcode_sessions` contains codec, reason, framerate)
 * `sensor.jellyha_media_storage_free`: Free storage space on primary media drive in GB (attributes: `free_bytes`, `used_bytes`, `total_bytes`, `free_tb`, `used_percent`)
 * `sensor.jellyha_media_storage_free_percentage`: Free storage space percentage on primary media drive (e.g. `62` %)
@@ -134,6 +134,7 @@ Casts media to a Google Cast / Chromecast / Android TV device with automatic dir
   * Unique `PlaySessionId` tokens ensure Chromecast never caches outdated subtitle manifests across sequential plays.
 * **CRITICAL BEHAVIOR FOR TV SHOWS**: If `item_id` is a `Series` (or `Season`), `play_on_chromecast` automatically queries Jellyfin's Next Up queue and casts the **next unplayed episode**! If the series has never been started, it automatically falls back to Season 1 Episode 1.
 * **SMART CLIENT DELEGATION**: If `entity_id` targets a JellyHA client device or session entity (e.g. `media_player.jellyha_device_*`, `media_player.jellyha_user_*`), `play_on_chromecast` automatically delegates directly to `jellyha.session_play`, allowing 1-tap playback on native Jellyfin apps without triggering Google Cast transcode errors.
+* **SMART DISPLAY PROFILE & SESSION REPORTING**: Google Nest Hub, Google Home Hub, and Google Nest Hub Max are detected via Home Assistant's device registry (with mDNS fallback) and receive the 720p / H.264 High Level 4.1 HLS video profile while keeping native FLAC audio direct play. Non–Live TV Cast playback is automatically reported back to Jellyfin (`/Sessions/Playing`, `/Progress`, `/Stopped`) so it appears in Now Playing, updates `active_sessions`, and tracks resume/watched state.
 
 ### 2. `jellyha.search`
 Searches the Jellyfin library and returns structured media objects into an automation `response_variable`.
@@ -305,7 +306,7 @@ Plays a playlist from Jellyfin on any Home Assistant media player or directly on
   * `server_entity_id` / `config_entry_id` (Optional, string): Target JellyHA instance.
 * **Dual Playback Strategy**:
   * When targeting a Jellyfin client session (`media_player.jellyha_*`), delegates server-side queueing via `api.session_play` (`play_command="PlayNow"`), queuing the full playlist natively on Jellyfin client apps.
-  * When targeting an external Home Assistant media player (Sonos, Google Cast, Wiim, HomePod), resolves direct stream URLs, attaches cover art and metadata, and handles shuffling.
+  * When targeting an external Home Assistant media player (Sonos, Google Cast, Wiim, HomePod), items are fetched via `/Playlists/{id}/Items` (with `/Items` fallback). Audio-only playlists queue remaining tracks via `enqueue: add` (up to 50 tracks). Video and mixed playlists route video items (`Episode`, `Movie`, `Video`, `MusicVideo`) through the codec-aware Cast video path with metadata and WebVTT subtitles, chaining items lazily on natural completion via `CastPlaybackReporter` so each transcoded item gets a fresh HLS token and reports its own Jellyfin session.
 
 ### 14. `jellyha.get_playlists`
 Fetches user playlists from Jellyfin into `response_variable`.
