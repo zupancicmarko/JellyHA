@@ -46,6 +46,39 @@ def _sign_path(hass: HomeAssistant, path: str, expiration: timedelta) -> str:
         return async_sign_path(hass, path, expiration)
 
 
+VIDEO_PLAYLIST_ITEM_TYPES = frozenset({"Episode", "Movie", "Video", "MusicVideo"})
+PLAYABLE_PLAYLIST_ITEM_TYPES = VIDEO_PLAYLIST_ITEM_TYPES | frozenset({"Audio"})
+MAX_AUDIO_ENQUEUE_ITEMS = 50
+
+
+def _duration_seconds_from_item(item: dict[str, Any] | None) -> float | None:
+    """Return Jellyfin item duration in seconds from RunTimeTicks, if available."""
+    if not item:
+        return None
+    ticks = item.get("RunTimeTicks")
+    if not ticks:
+        return None
+    try:
+        secs = float(ticks) / 10_000_000
+        return secs if secs > 0 else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _audio_mime_from_container(container: str) -> str:
+    """Map an audio container string to its Cast/HA MIME type."""
+    c = (container or "mp3").lower()
+    if c == "flac":
+        return "audio/flac"
+    if c in ("m4a", "aac"):
+        return "audio/mp4"
+    if c in ("ogg", "oga", "opus"):
+        return "audio/ogg"
+    if c == "wav":
+        return "audio/wav"
+    return "audio/mpeg"
+
+
 # Service Constants
 SERVICE_PLAY_ON_CHROMECAST = "play_on_chromecast"
 SERVICE_REFRESH_LIBRARY = "refresh_library"
@@ -813,6 +846,23 @@ async def async_register_services(hass: HomeAssistant) -> None:
             blocking=True,
         )
 
+        # The Default Media Receiver never reports to Jellyfin: do it on its behalf
+        # so the playback shows up as an active session (Now Playing, resume, played).
+        if not is_live_tv_item(item):
+            from .cast_reporter import async_track_cast_playback
+
+            media_sources = item.get("MediaSources") or []
+            await async_track_cast_playback(
+                hass,
+                api,
+                target_entity_id,
+                item_id,
+                playback_info["media_url"],
+                media_source_id=(media_sources[0].get("Id") if media_sources else None),
+                entry_id=coordinator.entry.entry_id,
+                duration_seconds=_duration_seconds_from_item(item),
+            )
+
     async def async_search(call: ServiceCall) -> ServiceResponse:
         """Search for media and return results."""
         try:
@@ -1253,53 +1303,50 @@ async def async_register_services(hass: HomeAssistant) -> None:
             return
 
         # 3. For standard Home Assistant media players (Chromecast, Sonos, etc.)
-        params = {
-            "UserId": user_id,
-            "ParentId": playlist_id,
-            "Recursive": "true",
-            "Fields": "Genres,RunTimeTicks,AlbumArtist,Artists,Album,MediaStreams,MediaSources,Path",
-            "SortBy": "IndexNumber",
-            "SortOrder": "Ascending",
-        }
-        res = await api._request("GET", "/Items", params=params)
-        tracks = res.get("Items", []) if isinstance(res, dict) else []
+        # Prefer /Playlists/{id}/Items to preserve Jellyfin's playlist ordering.
+        playlist_fields = (
+            "Genres,RunTimeTicks,AlbumArtist,Artists,Album,MediaStreams,MediaSources,"
+            "Path,SeriesName,SeriesId,ParentIndexNumber,IndexNumber,Container"
+        )
+        tracks: list[dict[str, Any]] = []
+        try:
+            res = await api._request(
+                "GET",
+                f"/Playlists/{playlist_id}/Items",
+                params={"UserId": user_id, "Fields": playlist_fields},
+            )
+            tracks = res.get("Items", []) if isinstance(res, dict) else []
+        except Exception as err:
+            _LOGGER.debug(
+                "Falling back to /Items for playlist %s (%s): %s",
+                playlist_name,
+                playlist_id,
+                err,
+            )
+            res = await api._request(
+                "GET",
+                "/Items",
+                params={
+                    "UserId": user_id,
+                    "ParentId": playlist_id,
+                    "Recursive": "true",
+                    "Fields": playlist_fields,
+                },
+            )
+            tracks = res.get("Items", []) if isinstance(res, dict) else []
+
+        tracks = [
+            t
+            for t in tracks
+            if isinstance(t, dict)
+            and t.get("Id")
+            and str(t.get("Type") or "Audio") in PLAYABLE_PLAYLIST_ITEM_TYPES
+        ]
         if not tracks:
             raise ValueError(f"Playlist '{playlist_name}' has no playable tracks")
 
         if shuffle:
             random.shuffle(tracks)
-
-        # Get first track
-        first_track = tracks[0]
-        first_id = first_track["Id"]
-        first_transformed = await coordinator._async_transform_item(first_track)
-
-        container = (
-            first_transformed.get("audio_container")
-            or first_transformed.get("container")
-            or "mp3"
-        ).lower()
-        if container == "flac":
-            mime_type = "audio/flac"
-        elif container in ("m4a", "aac"):
-            mime_type = "audio/mp4"
-        elif container in ("ogg", "oga", "opus"):
-            mime_type = "audio/ogg"
-        elif container == "wav":
-            mime_type = "audio/wav"
-        else:
-            mime_type = "audio/mpeg"
-
-        media_url = first_transformed.get("stream_url")
-        if not media_url:
-            stream_path = api.get_stream_path(coordinator.entry.entry_id, first_id, item_type="Audio")
-            media_url = _sign_path(hass, stream_path, timedelta(hours=24))
-
-        thumb_path = f"/api/jellyha/image/{coordinator.entry.entry_id}/{first_id}/Primary"
-        thumb_url = _sign_path(hass, thumb_path, timedelta(hours=24))
-        if not thumb_url and playlist_id:
-            thumb_path = f"/api/jellyha/image/{coordinator.entry.entry_id}/{playlist_id}/Primary"
-            thumb_url = _sign_path(hass, thumb_path, timedelta(hours=24))
 
         base_url = None
         if get_url:
@@ -1308,69 +1355,261 @@ async def async_register_services(hass: HomeAssistant) -> None:
             except Exception:
                 base_url = None
 
-        if base_url:
-            if media_url and media_url.startswith("/"):
-                media_url = f"{base_url.rstrip('/')}{media_url}"
-            if thumb_url and thumb_url.startswith("/"):
-                thumb_url = f"{base_url.rstrip('/')}{thumb_url}"
-        title = first_transformed.get("name")
-        artist = (
-            first_transformed.get("artist_name")
-            or first_transformed.get("album_artist")
-            or playlist_name
-        )
-        album = first_transformed.get("album") or playlist_name
+        entry_id = coordinator.entry.entry_id
+        has_video = any(str(t.get("Type") or "") in VIDEO_PLAYLIST_ITEM_TYPES for t in tracks)
+        user_config_loaded = False
+        cached_user_config: dict[str, Any] | None = None
 
-        metadata: dict[str, Any] = {
-            "metadataType": 3,
-            "title": title,
-        }
-        if artist:
-            metadata["artist"] = artist
-        if album:
-            metadata["albumTitle"] = album
-        if thumb_url:
-            metadata["images"] = [{"url": thumb_url}]
+        from .cast_reporter import async_track_cast_playback
+        from .media_strategy import MediaStrategy, async_resolve_cast_playback
 
-        extra_payload = {
-            "title": title,
-            "thumb": thumb_url,
-            "autoplay": True,
-            "metadata": metadata,
-        }
+        async def _async_play_playlist_item(
+            idx: int,
+            *,
+            enqueue: str | None = None,
+            chain: bool = False,
+        ) -> None:
+            nonlocal user_config_loaded, cached_user_config
+            raw_item = tracks[idx]
+            item_id = raw_item["Id"]
+            item_type = str(raw_item.get("Type") or "Audio")
+            is_video = item_type in VIDEO_PLAYLIST_ITEM_TYPES
 
-        # Stop prior playback if active
-        target_state = hass.states.get(target_player)
-        if target_state and target_state.state in ("playing", "paused", "buffering"):
-            try:
-                await hass.services.async_call(
-                    MEDIA_PLAYER_DOMAIN,
-                    SERVICE_MEDIA_STOP,
-                    {"entity_id": target_player},
-                    blocking=True,
+            if is_video:
+                full_item = raw_item
+                sources = full_item.get("MediaSources") or []
+                first_source = sources[0] if sources and isinstance(sources[0], dict) else None
+                if not full_item.get("MediaStreams") and not (
+                    first_source and first_source.get("MediaStreams")
+                ):
+                    try:
+                        fetched = await api.get_item(user_id, item_id)
+                        if isinstance(fetched, dict):
+                            full_item = fetched
+                    except Exception as err:
+                        _LOGGER.debug("Could not fetch full video details for %s: %s", item_id, err)
+
+                if not user_config_loaded:
+                    user_config_loaded = True
+                    try:
+                        user_obj = await api.get_user(user_id)
+                        if isinstance(user_obj, dict):
+                            cached_user_config = user_obj.get("Configuration", {})
+                    except Exception:
+                        cached_user_config = None
+
+                selected_sub = MediaStrategy.resolve_subtitle_stream(
+                    item=full_item,
+                    subtitle_mode="auto",
+                    user_config=cached_user_config,
                 )
-                await asyncio.sleep(0.2)
-            except Exception as err:
-                _LOGGER.debug("Could not stop prior playback on %s: %s", target_player, err)
+                playback_info = await async_resolve_cast_playback(
+                    hass,
+                    entry_id,
+                    api,
+                    full_item,
+                    item_id,
+                    target_player,
+                    user_id=user_id,
+                    selected_sub=selected_sub,
+                )
+                media_url = playback_info.get("media_url", "")
+                mime_type = playback_info.get("content_type", "video/mp4")
+                vtt_url = playback_info.get("vtt_url", "")
+                if base_url:
+                    if media_url.startswith("/"):
+                        media_url = f"{base_url.rstrip('/')}{media_url}"
+                    if vtt_url and vtt_url.startswith("/"):
+                        vtt_url = f"{base_url.rstrip('/')}{vtt_url}"
 
-        _LOGGER.info(
-            "Playing playlist '%s' track '%s' on %s (MIME: %s)",
-            playlist_name,
-            title,
-            target_player,
-            mime_type,
-        )
-        await hass.services.async_call(
-            MEDIA_PLAYER_DOMAIN,
-            SERVICE_PLAY_MEDIA,
-            {
+                is_episode = item_type == "Episode"
+                series_id = full_item.get("SeriesId")
+                target_img_item_id = series_id if (is_episode and series_id) else item_id
+                thumb_path = f"/api/jellyha/image/{entry_id}/{target_img_item_id}/Primary"
+                thumb_url = _sign_path(hass, thumb_path, timedelta(hours=24))
+                if base_url and thumb_url and thumb_url.startswith("/"):
+                    thumb_url = f"{base_url.rstrip('/')}{thumb_url}"
+
+                title = full_item.get("Name", "Jellyfin Media")
+                metadata: dict[str, Any] = {
+                    "title": title,
+                    "images": [{"url": thumb_url}] if thumb_url else [],
+                }
+                if is_episode:
+                    metadata.update({
+                        "metadataType": 1,
+                        "seriesTitle": full_item.get("SeriesName"),
+                        "season": full_item.get("ParentIndexNumber"),
+                        "episode": full_item.get("IndexNumber"),
+                    })
+                extra_payload: dict[str, Any] = {
+                    "title": title,
+                    "autoplay": True,
+                    "metadata": metadata,
+                }
+                if thumb_url:
+                    extra_payload["thumb"] = thumb_url
+                if vtt_url:
+                    extra_payload.update({
+                        "subtitles": vtt_url,
+                        "subtitles_lang": playback_info.get("subtitles_lang", "en"),
+                        "subtitles_mime": "text/vtt",
+                        "subtitle_id": 1,
+                    })
+                media_sources = full_item.get("MediaSources") or []
+                media_source_id = (
+                    media_sources[0].get("Id")
+                    if media_sources and isinstance(media_sources[0], dict)
+                    else None
+                )
+                duration_seconds = _duration_seconds_from_item(full_item)
+            else:
+                transformed = await coordinator._async_transform_item(raw_item)
+                container = (
+                    transformed.get("audio_container")
+                    or transformed.get("container")
+                    or "mp3"
+                ).lower()
+                mime_type = _audio_mime_from_container(container)
+                media_url = transformed.get("stream_url")
+                if not media_url:
+                    stream_path = api.get_stream_path(entry_id, item_id, item_type="Audio")
+                    media_url = _sign_path(hass, stream_path, timedelta(hours=24))
+
+                thumb_path = f"/api/jellyha/image/{entry_id}/{item_id}/Primary"
+                thumb_url = _sign_path(hass, thumb_path, timedelta(hours=24))
+                if not thumb_url and playlist_id:
+                    thumb_path = f"/api/jellyha/image/{entry_id}/{playlist_id}/Primary"
+                    thumb_url = _sign_path(hass, thumb_path, timedelta(hours=24))
+
+                if base_url:
+                    if media_url and media_url.startswith("/"):
+                        media_url = f"{base_url.rstrip('/')}{media_url}"
+                    if thumb_url and thumb_url.startswith("/"):
+                        thumb_url = f"{base_url.rstrip('/')}{thumb_url}"
+
+                title = transformed.get("name")
+                artist = (
+                    transformed.get("artist_name")
+                    or transformed.get("album_artist")
+                    or playlist_name
+                )
+                album = transformed.get("album") or playlist_name
+
+                metadata = {
+                    "metadataType": 3,
+                    "title": title,
+                }
+                if artist:
+                    metadata["artist"] = artist
+                if album:
+                    metadata["albumTitle"] = album
+                if thumb_url:
+                    metadata["images"] = [{"url": thumb_url}]
+
+                extra_payload = {
+                    "title": title,
+                    "autoplay": True,
+                    "metadata": metadata,
+                }
+                if thumb_url:
+                    extra_payload["thumb"] = thumb_url
+                media_sources = raw_item.get("MediaSources") or []
+                media_source_id = (
+                    media_sources[0].get("Id")
+                    if media_sources and isinstance(media_sources[0], dict)
+                    else None
+                )
+                duration_seconds = _duration_seconds_from_item(raw_item)
+
+            if idx == 0 and enqueue is None:
+                target_state = hass.states.get(target_player)
+                if target_state and target_state.state in ("playing", "paused", "buffering"):
+                    try:
+                        await hass.services.async_call(
+                            MEDIA_PLAYER_DOMAIN,
+                            SERVICE_MEDIA_STOP,
+                            {"entity_id": target_player},
+                            blocking=True,
+                        )
+                        await asyncio.sleep(0.2)
+                    except Exception as err:
+                        _LOGGER.debug("Could not stop prior playback on %s: %s", target_player, err)
+
+            _LOGGER.info(
+                "Playing playlist '%s' item %d/%d '%s' on %s (type=%s, MIME=%s, enqueue=%s)",
+                playlist_name,
+                idx + 1,
+                len(tracks),
+                title,
+                target_player,
+                item_type,
+                mime_type,
+                enqueue,
+            )
+            service_data: dict[str, Any] = {
                 "entity_id": target_player,
                 ATTR_MEDIA_CONTENT_ID: media_url,
                 ATTR_MEDIA_CONTENT_TYPE: mime_type,
                 "extra": extra_payload,
-            },
-            blocking=True,
-        )
+            }
+            if enqueue is not None:
+                service_data["enqueue"] = enqueue
+
+            await hass.services.async_call(
+                MEDIA_PLAYER_DOMAIN,
+                SERVICE_PLAY_MEDIA,
+                service_data,
+                blocking=True,
+            )
+
+            if chain:
+                async def _advance() -> None:
+                    for next_idx in range(idx + 1, len(tracks)):
+                        try:
+                            await _async_play_playlist_item(next_idx, chain=True)
+                            return
+                        except Exception as err:
+                            _LOGGER.warning(
+                                "Skipping unplayable playlist '%s' item %d/%d on %s: %s",
+                                playlist_name,
+                                next_idx + 1,
+                                len(tracks),
+                                target_player,
+                                err,
+                            )
+
+                await async_track_cast_playback(
+                    hass,
+                    api,
+                    target_player,
+                    item_id,
+                    media_url,
+                    media_source_id=media_source_id,
+                    entry_id=entry_id,
+                    duration_seconds=duration_seconds,
+                    on_finished=_advance if idx + 1 < len(tracks) else None,
+                )
+
+        if has_video:
+            # Chain video/mixed playlists lazily so each transcoded item gets a fresh
+            # HLS capability token instead of expiring during earlier episodes.
+            await _async_play_playlist_item(0, chain=True)
+        else:
+            # Audio-only playlists can be queued natively via enqueue: add.
+            await _async_play_playlist_item(0, chain=False)
+            for idx in range(1, min(len(tracks), MAX_AUDIO_ENQUEUE_ITEMS)):
+                try:
+                    await _async_play_playlist_item(idx, enqueue="add", chain=False)
+                except Exception as err:
+                    _LOGGER.debug(
+                        "Target %s did not accept queued playlist item %d/%d: %s",
+                        target_player,
+                        idx + 1,
+                        len(tracks),
+                        err,
+                    )
+                    break
 
     async def async_get_playlists(call: ServiceCall) -> ServiceResponse:
         """Get all user playlists from Jellyfin."""

@@ -7,6 +7,18 @@ from typing import Any
 
 _LOGGER = logging.getLogger(__name__)
 
+# Smart displays whose Default Media Receiver rejects the "Modern" 1080p /
+# H.264 level 4.2 / 20 Mbps HLS profile (stays idle after LOAD), but plays the
+# legacy 720p / level 4.1 profile fine. Model names as reported by pychromecast.
+# Google Cast Supported Media docs cap both Nest Hub (1st/2nd gen) and Nest Hub Max
+# at H.264 High Profile Level 4.1 / 720p, while natively supporting FLAC audio (24-bit/96 kHz).
+LEGACY_SMART_DISPLAY_MODELS = (
+    "Google Nest Hub",
+    "Google Home Hub",
+    "Google Nest Hub Max",
+)
+
+
 class MediaStrategy:
     """Strategy for determining playback method and URL."""
 
@@ -480,6 +492,8 @@ class MediaStrategy:
                         cast_device = chromecasts[0]
                         model_name = cast_device.model_name
                         # Gen 1, 2, 3 all report "Chromecast". Ultra/TV are different.
+                        if model_name in LEGACY_SMART_DISPLAY_MODELS:
+                            is_legacy = True
                         if model_name == "Chromecast":
                             is_legacy = True
                             cast_host = getattr(getattr(cast_device, "cast_info", None), "host", None)
@@ -566,7 +580,10 @@ class MediaStrategy:
         """Determine playback strategy and return URL/Type."""
         
         is_gen1_device = device_model == "Chromecast Gen 1"
-        is_legacy_device = device_model in ("Chromecast", "Chromecast Gen 1")
+        is_legacy_audio = device_model in ("Chromecast", "Chromecast Gen 1")
+        is_legacy_video = is_legacy_audio or device_model in LEGACY_SMART_DISPLAY_MODELS
+        # Alias preserved for video diagnostics logging
+        is_legacy_device = is_legacy_video
         
         auth_query = f"api_key={api_key}&ApiKey={api_key}&token={api_key}&Token={api_key}"
         if user_id:
@@ -584,12 +601,12 @@ class MediaStrategy:
             is_format_standard = audio_codec in ["mp3", "aac", "ac3", "wav"]
             should_direct_play = False
             
-            if is_legacy_device:
-                # LEGACY: No FLAC, ALAC natively
+            if is_legacy_audio:
+                # LEGACY Chromecasts (Gen 1/2/3): No FLAC, ALAC natively
                 if is_format_standard and audio_channels <= 2 and container not in ["flac", "alac"]:
                     should_direct_play = True
             else:
-                # MODERN: FLAC is supported
+                # MODERN & Smart Displays (Nest Hub / Home Hub / Hub Max): FLAC is supported natively
                 should_direct_play = True
                 
             if should_direct_play:
@@ -629,12 +646,14 @@ class MediaStrategy:
                 }
             else:
                 # Force an HLS transcode for incompatible audio limits
+                play_session_id = uuid.uuid4().hex
                 _LOGGER.info("Strategy Selected: TRANSCODE (Legacy Audio HLS)")
                 media_url = (
                     f"{server_url}/Audio/{item_id}/master.m3u8"
                     f"?{auth_query}"
+                    f"&PlaySessionId={play_session_id}"
                     f"&DeviceId=jellyha"
-                    f"&MediaSourceId={item_id}"
+                    f"&MediaSourceId={media_source_id or item_id}"
                     f"&AudioCodec=mp3"
                     f"&AudioBitrate=320000"
                     f"&TranscodingContainer=ts"
@@ -770,7 +789,7 @@ class MediaStrategy:
                 f"?{auth_query}"
                 f"&PlaySessionId={play_session_id}"
                 f"&DeviceId=jellyha"
-                f"&MediaSourceId={item_id}"
+                f"&MediaSourceId={media_source_id or item_id}"
                 f"&Width=1280"
                 f"&Height=720"
                 f"&VideoBitrate=18000000"
@@ -806,7 +825,7 @@ class MediaStrategy:
                 f"?{auth_query}"
                 f"&PlaySessionId={play_session_id}"
                 f"&DeviceId=jellyha"
-                f"&MediaSourceId={item_id}"
+                f"&MediaSourceId={media_source_id or item_id}"
                 f"&MaxWidth=1920"
                 f"&MaxHeight=1080"
                 f"&VideoBitrate=20000000"
@@ -909,6 +928,24 @@ def is_cast_media_player(hass: Any, entity_id: str | None) -> bool:
     return False
 
 
+def cast_model_from_registry(hass: Any, entity_id: str | None) -> str | None:
+    """Return the model Home Assistant's Cast integration stored for this entity's device."""
+    if not entity_id:
+        return None
+    try:
+        from homeassistant.helpers import device_registry as dr
+        from homeassistant.helpers import entity_registry as er
+
+        ent = er.async_get(hass).async_get(entity_id)
+        if ent is None or not ent.device_id:
+            return None
+        device = dr.async_get(hass).async_get(ent.device_id)
+        model = getattr(device, "model", None) if device is not None else None
+        return model if isinstance(model, str) and model else None
+    except Exception:
+        return None
+
+
 async def async_resolve_cast_playback(
     hass: Any,
     entry_id: str,
@@ -942,9 +979,17 @@ async def async_resolve_cast_playback(
     except Exception:
         pass
 
-    model_name, _ = await hass.async_add_executor_job(
-        MediaStrategy.discover_chromecast_model, hass, target_entity_id, zc
-    )
+    # Smart displays are identified from the device registry, which does not depend on
+    # a fresh mDNS discovery (blocked on some networks, and up to 5 s per cast).
+    registry_model = cast_model_from_registry(hass, target_entity_id)
+    if registry_model in LEGACY_SMART_DISPLAY_MODELS:
+        model_name = registry_model
+    else:
+        model_name, _ = await hass.async_add_executor_job(
+            MediaStrategy.discover_chromecast_model, hass, target_entity_id, zc
+        )
+        if model_name == "Unknown" and registry_model:
+            model_name = registry_model
 
     media_source_id = None
     if "MediaSources" in item and item["MediaSources"]:
