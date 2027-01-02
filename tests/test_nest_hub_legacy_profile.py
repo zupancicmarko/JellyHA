@@ -75,6 +75,19 @@ class TestNestHubLegacyProfile(unittest.TestCase):
         self.assertIn("MaxHeight=1080", url)
         self.assertIn("h264-level=42", url)
 
+    def test_video_hls_uses_media_source_id(self):
+        for model in ("Google Nest Hub", "Chromecast Ultra"):
+            with self.subTest(model=model):
+                res = MediaStrategy.get_playback_info(
+                    "http://jellyfin:8096",
+                    "k",
+                    ITEM,
+                    HEVC_1080,
+                    model,
+                    media_source_id="ms_custom_999",
+                )
+                self.assertIn("MediaSourceId=ms_custom_999", res["media_url"])
+
 
 def _registries(model):
     """Patch the entity and device registries so the Cast entity has the given model."""

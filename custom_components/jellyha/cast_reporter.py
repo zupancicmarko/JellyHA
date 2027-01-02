@@ -18,6 +18,7 @@ import re
 import uuid
 from collections.abc import Awaitable, Callable
 from datetime import timedelta, timezone
+from types import SimpleNamespace
 from typing import Any
 from urllib.parse import parse_qs, quote, urlparse
 
@@ -64,7 +65,7 @@ def play_method_from_url(media_url: str) -> str:
     return "Transcode" if "/api/jellyha/hls/" in media_url else "DirectPlay"
 
 
-def _encode_device_header_value(device_name: str) -> str:
+def _encode_device_header_value(device_name: Any) -> str:
     """Sanitize and percent-encode a Cast friendly name for HTTP Authorization headers.
 
     aiohttp encodes HTTP headers using latin-1, so raw Unicode names (e.g. č/š/ž,
@@ -72,7 +73,8 @@ def _encode_device_header_value(device_name: str) -> str:
     readable preserves clean names in Jellyfin while escaping quotes, backslashes,
     control characters, and non-ASCII text.
     """
-    cleaned = re.sub(r'[\x00-\x1f\x7f"\\]', "", device_name).strip()
+    raw = "" if device_name is None else str(device_name)
+    cleaned = re.sub(r'[\x00-\x1f\x7f"\\]', "", raw).strip()
     if not cleaned:
         return "Cast"
     return quote(cleaned, safe=" -_.()'")
@@ -197,7 +199,7 @@ class CastPlaybackReporter:
         """Return True if playback reached near the end of the media duration."""
         if not self._duration_seconds or self._duration_seconds <= 0:
             return False
-        threshold = max(30.0, self._duration_seconds * 0.05)
+        threshold = min(60.0, max(2.0, self._duration_seconds * 0.05))
         return self._position >= max(0.0, self._duration_seconds - threshold)
 
     def async_start(self) -> None:
@@ -243,13 +245,14 @@ class CastPlaybackReporter:
         self._detach()
         if self._started:
             await self._post("/Sessions/Playing/Stopped")
-            await self._terminate_hls_if_active()
+        await self._terminate_hls_if_active()
 
     async def _async_on_start_timeout(self, _now: Any) -> None:
         if not self._started:
             _LOGGER.debug("Cast on %s never started playing; not reporting to Jellyfin", self.entity_id)
             self._stopped = True
             self._detach()
+            await self._terminate_hls_if_active()
 
     async def _async_on_interval(self, _now: Any) -> None:
         state = self._hass.states.get(self.entity_id)
@@ -286,10 +289,13 @@ class CastPlaybackReporter:
                 on_finished = self._on_finished if natural_end else None
                 await self.async_stop()
                 if on_finished is not None:
+                    active_reporters = self._hass.data.get(DOMAIN, {}).get(DATA_CAST_REPORTERS, {})
+                    if self.entity_id in active_reporters:
+                        return
                     try:
                         await on_finished()
                     except Exception as err:
-                        _LOGGER.debug("Cast on_finished callback failed for %s: %s", self.entity_id, err)
+                        _LOGGER.warning("Cast on_finished callback failed for %s: %s", self.entity_id, err)
             return
 
         self._update_position(state)
@@ -356,6 +362,17 @@ async def async_track_cast_playback(
         return reporter
 
     reporter.async_start()
+
+    # If the Cast entity already transitioned to playing during play_media(blocking=True),
+    # process that state immediately so the initial /Sessions/Playing report isn't missed.
+    current_state = hass.states.get(entity_id)
+    if current_state is not None and getattr(current_state, "state", None) == "playing":
+        current_content_id = (getattr(current_state, "attributes", None) or {}).get("media_content_id")
+        if current_content_id and _url_path(current_content_id) == _url_path(media_url):
+            await reporter._async_on_state(
+                SimpleNamespace(data={"new_state": current_state, "old_state": None})  # type: ignore[arg-type]
+            )
+
     return reporter
 
 

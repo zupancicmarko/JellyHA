@@ -69,6 +69,11 @@ class TestUrlHelpers(unittest.TestCase):
         self.assertNotIn("\n", auth)
         self.assertIn('Device="Dnevna soba %C4%8C%C5%A0%C5%BD  Hub"', auth)
 
+        non_str_reporter = CastPlaybackReporter(
+            _FakeHass(), MagicMock(api_key="tok"), "media_player.x", ITEM, HLS_URL, device_name=12345  # type: ignore[arg-type]
+        )
+        self.assertIn('Device="12345"', non_str_reporter._headers()["Authorization"])
+
 
 class TestCastPlaybackReporter(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
@@ -196,9 +201,8 @@ class TestCastPlaybackReporter(unittest.IsolatedAsyncioTestCase):
         await async_track_cast_playback(self.hass, self.api, ENTITY, ITEM, HLS_URL, entry_id="e1")
         await self._emit(_state("playing"))
         other = "22222222222222222222222222222222"
-        await async_track_cast_playback(
-            self.hass, self.api, ENTITY, other, HLS_URL.replace("abc123", "def456"), entry_id="e1"
-        )
+        other_url = HLS_URL.replace("/tok/", "/tok2/").replace("abc123", "def456")
+        await async_track_cast_playback(self.hass, self.api, ENTITY, other, other_url, entry_id="e1")
         endpoint, body = self._calls()[-1]
         self.assertEqual((endpoint, body["ItemId"]), ("/Sessions/Playing/Stopped", ITEM))
 
@@ -288,6 +292,72 @@ class TestCastPlaybackReporter(unittest.IsolatedAsyncioTestCase):
         await self._emit(_state("playing", media_position=95, media_position_updated_at=NOW))
         await self._emit(_state("idle"), old_state=_state("playing", media_position=95))
         finished2.assert_awaited_once()
+
+    async def test_short_clip_manual_stop_does_not_trigger_on_finished(self):
+        finished = AsyncMock()
+        await async_track_cast_playback(
+            self.hass,
+            self.api,
+            ENTITY,
+            ITEM,
+            HLS_URL,
+            entry_id="e1",
+            duration_seconds=20,
+            on_finished=finished,
+        )
+        await self._emit(_state("playing", media_position=5, media_position_updated_at=NOW))
+        await self._emit(_state("idle"), old_state=_state("playing", media_position=5))
+        finished.assert_not_awaited()
+
+        finished2 = AsyncMock()
+        await async_track_cast_playback(
+            self.hass,
+            self.api,
+            ENTITY,
+            ITEM,
+            HLS_URL,
+            entry_id="e1",
+            duration_seconds=20,
+            on_finished=finished2,
+        )
+        await self._emit(_state("playing", media_position=19, media_position_updated_at=NOW))
+        await self._emit(_state("idle"), old_state=_state("playing", media_position=19))
+        finished2.assert_awaited_once()
+
+    async def test_on_finished_skipped_if_new_cast_starts_during_stopped_post(self):
+        finished = AsyncMock()
+        await async_track_cast_playback(
+            self.hass,
+            self.api,
+            ENTITY,
+            ITEM,
+            HLS_URL,
+            entry_id="e1",
+            duration_seconds=100,
+            on_finished=finished,
+        )
+        await self._emit(_state("playing", media_position=98, media_position_updated_at=NOW))
+
+        async def _hijack_on_stop(*_args, **_kwargs):
+            # Simulate a brand-new cast claiming the entity while /Stopped is in flight
+            self.hass.data[DOMAIN][DATA_CAST_REPORTERS][ENTITY] = MagicMock()
+
+        self.api._request = AsyncMock(side_effect=_hijack_on_stop)
+        await self._emit(_state("idle"), old_state=_state("playing", media_position=98))
+        finished.assert_not_awaited()
+
+    async def test_already_playing_matching_url_reports_immediately(self):
+        self.hass._current = _state("playing", media_position=0, media_position_updated_at=NOW)
+        await async_track_cast_playback(self.hass, self.api, ENTITY, ITEM, HLS_URL, entry_id="e1")
+        self.assertEqual([c[0] for c in self._calls()], ["/Sessions/Playing"])
+
+    async def test_timeout_before_start_terminates_unused_hls_session(self):
+        hls_manager = MagicMock()
+        hls_manager.terminate_session = AsyncMock(return_value=True)
+        self.hass.data.setdefault(DOMAIN, {})["hls_manager"] = hls_manager
+        await async_track_cast_playback(self.hass, self.api, ENTITY, ITEM, HLS_URL, entry_id="e1")
+        await self.handlers["timeout"](NOW)
+        hls_manager.terminate_session.assert_awaited_once_with("tok", report_stopped=False)
 
     async def test_naive_timestamp_does_not_crash(self):
         await async_track_cast_playback(self.hass, self.api, ENTITY, ITEM, HLS_URL, entry_id="e1")

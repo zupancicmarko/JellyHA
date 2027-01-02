@@ -220,6 +220,103 @@ class TestPlayPlaylistCast(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(hass.services.async_call.await_count, 2)
 
+    async def test_skips_non_playable_items_and_broken_chained_item_and_no_apikey_thumb(self):
+        ep3_id = "55555555555555555555555555555555"
+        items = [
+            {"Id": "photo1", "Name": "Cover Photo", "Type": "Photo"},
+            {"Name": "Missing ID", "Type": "Audio"},
+            {
+                "Id": EP1_ID,
+                "Name": "Episode 1",
+                "Type": "Episode",
+                "SeriesName": "Show",
+                "SeriesId": "s1",
+                "RunTimeTicks": 100 * 10_000_000,
+                "MediaStreams": [{"Type": "Video", "Codec": "hevc", "Height": 1080}],
+            },
+            {
+                "Id": EP2_ID,
+                "Name": "Broken Episode 2",
+                "Type": "Episode",
+                "RunTimeTicks": 100 * 10_000_000,
+                "MediaSources": [None],
+                "MediaStreams": [{"Type": "Video", "Codec": "hevc", "Height": 1080}],
+            },
+            {
+                "Id": ep3_id,
+                "Name": "Episode 3",
+                "Type": "Episode",
+                "RunTimeTicks": 100 * 10_000_000,
+                "MediaStreams": [{"Type": "Video", "Codec": "hevc", "Height": 1080}],
+            },
+        ]
+        hass = MagicMock()
+        handler = await self._register_handler(hass)
+        coord = self._make_coordinator(items)
+        call = SimpleNamespace(data={"entity_id": "media_player.nest_hub", "playlist_id": PL_ID})
+
+        captured = {}
+
+        async def _fake_track(_hass, _api, _entity, item_id, _url, **kwargs):
+            captured[item_id] = kwargs.get("on_finished")
+
+        async def _fake_resolve(_hass, _entry, _api, _item, item_id, _entity, **_kwargs):
+            if item_id == EP2_ID:
+                raise RuntimeError("missing file")
+            return {
+                "media_url": f"/api/jellyha/hls/tok_{item_id}/Videos/{item_id}/master.m3u8?PlaySessionId=ps_{item_id}",
+                "content_type": "application/vnd.apple.mpegurl",
+            }
+
+        with patch.object(services, "_get_coordinator", return_value=coord), \
+             patch.object(services, "_sign_path", return_value=""), \
+             patch.object(services, "get_url", return_value="http://ha:8123"), \
+             patch("custom_components.jellyha.media_strategy.async_resolve_cast_playback", side_effect=_fake_resolve), \
+             patch("custom_components.jellyha.cast_reporter.async_track_cast_playback", side_effect=_fake_track):
+            await handler(call)
+
+            first_data = hass.services.async_call.await_args_list[0].args[2]
+            self.assertEqual(first_data["extra"]["title"], "Episode 1")
+            self.assertNotIn("thumb", first_data["extra"])
+            self.assertEqual(first_data["extra"]["metadata"]["images"], [])
+
+            # Broken Episode 2 must be skipped cleanly so Episode 3 plays
+            await captured[EP1_ID]()
+            second_data = hass.services.async_call.await_args_list[1].args[2]
+            self.assertEqual(second_data["extra"]["title"], "Episode 3")
+            # User config fetched only once across multiple episodes
+            coord._api.get_user.assert_awaited_once()
+
+    async def test_media_source_playlist_falls_back_to_items(self):
+        from homeassistant.components.media_source.models import MediaSourceItem
+        from custom_components.jellyha.media_source import JellyHAMediaSource
+
+        api = MagicMock()
+        api.get_item = AsyncMock(return_value={"Id": EP1_ID, "Type": "Episode", "Name": "Ep 1"})
+        api.get_stream_path = MagicMock(return_value=f"/api/jellyha/stream/entry1/{EP1_ID}?media_type=Videos")
+
+        async def _req(_method, endpoint, params=None, **_kwargs):
+            if endpoint == f"/Playlists/{PL_ID}/Items":
+                raise RuntimeError("404")
+            return {"Items": [{"Id": EP1_ID, "Type": "Episode"}]}
+
+        api._request = AsyncMock(side_effect=_req)
+        entry = SimpleNamespace(
+            entry_id="entry1",
+            data={"user_id": "u1"},
+            runtime_data=SimpleNamespace(library=SimpleNamespace(_api=api, entry=SimpleNamespace(data={"user_id": "u1"}))),
+        )
+        hass = MagicMock()
+        hass.config_entries.async_get_entry = MagicMock(return_value=entry)
+        source = JellyHAMediaSource(hass)
+
+        with patch("homeassistant.components.http.auth.async_sign_path", return_value="/signed/ep1"):
+            item = SimpleNamespace(identifier=f"entry1/playlist/{PL_ID}", target_media_player=None)
+            res = await source.async_resolve_media(item)
+
+        self.assertIsNotNone(res)
+        self.assertEqual(api._request.await_count, 2)
+
 
 if __name__ == "__main__":
     unittest.main()

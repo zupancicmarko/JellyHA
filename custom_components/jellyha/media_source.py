@@ -86,11 +86,28 @@ class JellyHAMediaSource(MediaSource):
         if category in ("album", "playlist"):
             try:
                 if category == "playlist":
-                    tracks_result = await api._request(
-                        "GET",
-                        f"/Playlists/{item_id}/Items",
-                        params={"UserId": user_id, "Limit": 1},
-                    )
+                    try:
+                        tracks_result = await api._request(
+                            "GET",
+                            f"/Playlists/{item_id}/Items",
+                            params={"UserId": user_id, "Limit": 1},
+                        )
+                    except Exception as playlist_err:
+                        _LOGGER.debug(
+                            "Falling back to /Items for playlist %s: %s",
+                            item_id,
+                            playlist_err,
+                        )
+                        tracks_result = await api._request(
+                            "GET",
+                            "/Items",
+                            params={
+                                "UserId": user_id,
+                                "ParentId": item_id,
+                                "Limit": 1,
+                                "Recursive": "true",
+                            },
+                        )
                 else:
                     tracks_result = await api._request(
                         "GET",

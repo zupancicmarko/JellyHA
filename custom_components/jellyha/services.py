@@ -47,6 +47,7 @@ def _sign_path(hass: HomeAssistant, path: str, expiration: timedelta) -> str:
 
 
 VIDEO_PLAYLIST_ITEM_TYPES = frozenset({"Episode", "Movie", "Video", "MusicVideo"})
+PLAYABLE_PLAYLIST_ITEM_TYPES = VIDEO_PLAYLIST_ITEM_TYPES | frozenset({"Audio"})
 MAX_AUDIO_ENQUEUE_ITEMS = 50
 
 
@@ -1334,6 +1335,13 @@ async def async_register_services(hass: HomeAssistant) -> None:
             )
             tracks = res.get("Items", []) if isinstance(res, dict) else []
 
+        tracks = [
+            t
+            for t in tracks
+            if isinstance(t, dict)
+            and t.get("Id")
+            and str(t.get("Type") or "Audio") in PLAYABLE_PLAYLIST_ITEM_TYPES
+        ]
         if not tracks:
             raise ValueError(f"Playlist '{playlist_name}' has no playable tracks")
 
@@ -1349,6 +1357,8 @@ async def async_register_services(hass: HomeAssistant) -> None:
 
         entry_id = coordinator.entry.entry_id
         has_video = any(str(t.get("Type") or "") in VIDEO_PLAYLIST_ITEM_TYPES for t in tracks)
+        user_config_loaded = False
+        cached_user_config: dict[str, Any] | None = None
 
         from .cast_reporter import async_track_cast_playback
         from .media_strategy import MediaStrategy, async_resolve_cast_playback
@@ -1359,6 +1369,7 @@ async def async_register_services(hass: HomeAssistant) -> None:
             enqueue: str | None = None,
             chain: bool = False,
         ) -> None:
+            nonlocal user_config_loaded, cached_user_config
             raw_item = tracks[idx]
             item_id = raw_item["Id"]
             item_type = str(raw_item.get("Type") or "Audio")
@@ -1366,8 +1377,10 @@ async def async_register_services(hass: HomeAssistant) -> None:
 
             if is_video:
                 full_item = raw_item
+                sources = full_item.get("MediaSources") or []
+                first_source = sources[0] if sources and isinstance(sources[0], dict) else None
                 if not full_item.get("MediaStreams") and not (
-                    full_item.get("MediaSources") and full_item["MediaSources"][0].get("MediaStreams")
+                    first_source and first_source.get("MediaStreams")
                 ):
                     try:
                         fetched = await api.get_item(user_id, item_id)
@@ -1376,18 +1389,19 @@ async def async_register_services(hass: HomeAssistant) -> None:
                     except Exception as err:
                         _LOGGER.debug("Could not fetch full video details for %s: %s", item_id, err)
 
-                user_config = None
-                try:
-                    user_obj = await api.get_user(user_id)
-                    if user_obj:
-                        user_config = user_obj.get("Configuration", {})
-                except Exception:
-                    user_config = None
+                if not user_config_loaded:
+                    user_config_loaded = True
+                    try:
+                        user_obj = await api.get_user(user_id)
+                        if isinstance(user_obj, dict):
+                            cached_user_config = user_obj.get("Configuration", {})
+                    except Exception:
+                        cached_user_config = None
 
                 selected_sub = MediaStrategy.resolve_subtitle_stream(
                     item=full_item,
                     subtitle_mode="auto",
-                    user_config=user_config,
+                    user_config=cached_user_config,
                 )
                 playback_info = await async_resolve_cast_playback(
                     hass,
@@ -1415,8 +1429,6 @@ async def async_register_services(hass: HomeAssistant) -> None:
                 thumb_url = _sign_path(hass, thumb_path, timedelta(hours=24))
                 if base_url and thumb_url and thumb_url.startswith("/"):
                     thumb_url = f"{base_url.rstrip('/')}{thumb_url}"
-                elif not thumb_url:
-                    thumb_url = api.get_image_url(target_img_item_id, "Primary")
 
                 title = full_item.get("Name", "Jellyfin Media")
                 metadata: dict[str, Any] = {
@@ -1432,10 +1444,11 @@ async def async_register_services(hass: HomeAssistant) -> None:
                     })
                 extra_payload: dict[str, Any] = {
                     "title": title,
-                    "thumb": thumb_url,
                     "autoplay": True,
                     "metadata": metadata,
                 }
+                if thumb_url:
+                    extra_payload["thumb"] = thumb_url
                 if vtt_url:
                     extra_payload.update({
                         "subtitles": vtt_url,
@@ -1444,7 +1457,11 @@ async def async_register_services(hass: HomeAssistant) -> None:
                         "subtitle_id": 1,
                     })
                 media_sources = full_item.get("MediaSources") or []
-                media_source_id = media_sources[0].get("Id") if media_sources else None
+                media_source_id = (
+                    media_sources[0].get("Id")
+                    if media_sources and isinstance(media_sources[0], dict)
+                    else None
+                )
                 duration_seconds = _duration_seconds_from_item(full_item)
             else:
                 transformed = await coordinator._async_transform_item(raw_item)
@@ -1492,12 +1509,17 @@ async def async_register_services(hass: HomeAssistant) -> None:
 
                 extra_payload = {
                     "title": title,
-                    "thumb": thumb_url,
                     "autoplay": True,
                     "metadata": metadata,
                 }
+                if thumb_url:
+                    extra_payload["thumb"] = thumb_url
                 media_sources = raw_item.get("MediaSources") or []
-                media_source_id = media_sources[0].get("Id") if media_sources else None
+                media_source_id = (
+                    media_sources[0].get("Id")
+                    if media_sources and isinstance(media_sources[0], dict)
+                    else None
+                )
                 duration_seconds = _duration_seconds_from_item(raw_item)
 
             if idx == 0 and enqueue is None:
@@ -1543,8 +1565,19 @@ async def async_register_services(hass: HomeAssistant) -> None:
 
             if chain:
                 async def _advance() -> None:
-                    if idx + 1 < len(tracks):
-                        await _async_play_playlist_item(idx + 1, chain=True)
+                    for next_idx in range(idx + 1, len(tracks)):
+                        try:
+                            await _async_play_playlist_item(next_idx, chain=True)
+                            return
+                        except Exception as err:
+                            _LOGGER.warning(
+                                "Skipping unplayable playlist '%s' item %d/%d on %s: %s",
+                                playlist_name,
+                                next_idx + 1,
+                                len(tracks),
+                                target_player,
+                                err,
+                            )
 
                 await async_track_cast_playback(
                     hass,
